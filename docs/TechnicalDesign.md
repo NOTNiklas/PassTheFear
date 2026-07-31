@@ -59,6 +59,25 @@ geteilte Fundament-Ebene.
   gesetzt (`test_room.gd`). Das ist der idiomatische Godot-Ansatz fuer
   Top-Down-Spiele mit fester Kamera-Kind-Beziehung zum Spieler.
 
+## Datengetriebenes Waffensystem (ab v0.3)
+
+`WeaponData` (`resources/weapon_data.gd`) ist die Schema-Basisklasse;
+konkrete Waffen sind `.tres`-Instanzen im jeweiligen `weapons/<name>/`-
+Ordner (z.B. `weapons/pistol/pistol_data.tres`). Das Verhalten selbst liegt
+zentral in `weapons/_shared/ranged_weapon.gd` - eine einzelne generische
+Fernkampf-Waffen-Szene, die `WeaponData` liest, statt dass jede Waffe ihr
+eigenes fast-identisches Skript bekommt (siehe "Architektur-Grundprinzipien"
+oben, "Daten statt Code fuer Content"). Neue Waffen brauchen dadurch in der
+Regel nur eine neue `.tres`-Instanz + eine duenne `.tscn`, die
+`ranged_weapon.gd` referenziert.
+
+Ausgeruestet wird ueber `WeaponSlot` (`scripts/components/weapon_slot.gd`,
+Composition-Component wie Health-/Hitbox-/HurtboxComponent): haelt genau
+eine Waffen-Instanz, austauschbar zur Laufzeit per `equip(weapon_scene)`.
+`Player` nutzt das ueber `@export var starting_weapon: PackedScene` -
+neue Startwaffen brauchen dadurch keine Aenderung an `player.tscn`, nur
+einen anderen Szenen-Verweis im Inspector.
+
 ## Verifikation
 
 Godot ist als CLI vorhanden (`Godot_v4.7.1-stable_win64_console.exe`). Vor
@@ -78,6 +97,14 @@ Editor je geoeffnet wurde) meldet Godot faelschlich `Could not find type
 Klassen-Cache noch fehlt. Ein einmaliger `--headless --editor --quit-after 8`
 Lauf baut den Cache; danach verschwindet der Fehler. Das passiert beim
 normalen Oeffnen im echten Editor automatisch und ist kein echter Bug.
+
+Hinweis: `--script res://....gd`-Tools (wie `utilities/arena_bake.gd`)
+duerfen keine Skripte laden/kompilieren, die Autoload-Singleton-Bezeichner
+referenzieren (z.B. `ObjectPool`) - Autoloads sind in diesem CLI-Pfad beim
+Skript-Compile-Zeitpunkt noch nicht registriert, das ergibt einen
+`Identifier not found`-Compile-Fehler. Betrifft nur eigene `--script`-Tools,
+nicht den normalen Spiellauf (`run/main_scene` initialisiert Autoloads vor
+dem Laden jeder Szene).
 
 ## Collision-Layer-Konvention (ab v0.2)
 
