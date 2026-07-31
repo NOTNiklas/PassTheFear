@@ -7,9 +7,10 @@ ist.
 - [x] **v0.1 — Spielbarer Kern**: Projektgerüst, Autoloads (EventBus,
       GameManager, ObjectPool), Basis-Komponenten (Health/Hitbox/Hurtbox),
       Spieler mit 8-Richtungs-Movement + Dash, Kamera, Testraum.
-- [ ] **v0.2 — Combat**: Projektil-System (gepoolt), Basis-Waffe (Startwaffe
-      ohne Rarity/Evolution), Schadensfluss ueber Hitbox/Hurtbox, einfacher
-      Test-Dummy-Gegner zum Anvisieren.
+- [x] **v0.2 — Combat + erste Arena**: Gepooltes Projektil-System, Startwaffe
+      (Pistol, ohne Rarity/Evolution), Chaser-Testgegner mit Kontaktschaden,
+      Enemy-Spawner, HUD (HP-Balken), TileMapLayer-Arena mit Deckungs-Objekten
+      (ueber Bake-Tool erzeugt statt handkodiertem Tile-Format).
 - [ ] **v0.3 — Weapons**: Datengetriebenes Waffensystem (`WeaponData`
       Resource: Level, Seltenheit, Mods, Synergie-Tags), mehrere Startwaffen.
 - [ ] **v0.4 — Enemies**: KI-Basisklassen (Nahkampf, Fernkampf, Fliegend,

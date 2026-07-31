@@ -1,6 +1,7 @@
 extends CharacterBody2D
-## Spieler-Controller fuer v0.1: 8-Richtungs-Movement + Dash.
-## Combat-Stats (Damage, etc.) kommen ab v0.2 ueber Waffen-Resources, nicht hier.
+## Spieler-Controller: 8-Richtungs-Movement + Dash. Combat-Stats (Damage
+## etc.) leben in der jeweiligen Waffe (siehe weapons/pistol/pistol.gd),
+## nicht hier - der Player kuemmert sich nur um Bewegung + Health-Weiterleitung.
 
 enum State { IDLE, MOVE, DASH }
 
@@ -9,11 +10,18 @@ enum State { IDLE, MOVE, DASH }
 @export var dash_duration: float = 0.18
 @export var dash_cooldown: float = 0.7
 
+@onready var _health: HealthComponent = $HealthComponent
+
 var _state: State = State.IDLE
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
 var _dash_direction: Vector2 = Vector2.ZERO
 var _last_move_direction: Vector2 = Vector2.DOWN
+
+func _ready() -> void:
+	_health.health_changed.connect(_on_health_changed)
+	_health.died.connect(_on_died)
+	_on_health_changed(_health.current_health, _health.max_health)
 
 func _physics_process(delta: float) -> void:
 	_dash_cooldown_timer = max(_dash_cooldown_timer - delta, 0.0)
@@ -52,3 +60,10 @@ func _process_dash(delta: float) -> void:
 	_dash_timer -= delta
 	if _dash_timer <= 0.0:
 		_state = State.IDLE
+
+func _on_health_changed(current: float, max_hp: float) -> void:
+	EventBus.player_health_changed.emit(current, max_hp)
+
+func _on_died() -> void:
+	set_physics_process(false)
+	print("Player down - Game-Over-Flow folgt in einer spaeteren Session.")

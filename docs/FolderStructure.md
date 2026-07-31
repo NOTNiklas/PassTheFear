@@ -44,3 +44,11 @@ Top-Level-Ordner (scenes/scripts/resources) springen zu muessen. Ergaenzt um:
 `tests/` existiert als Ordner, wird aber erst ab v0.3 mit dem GUT-Framework
 befuellt (siehe Roadmap.md) — v0.1 hat keine testbare Logik jenseits von
 Bewegung, die man spielend statt per Unit-Test verifiziert.
+
+## Ergaenzung ab v0.2
+
+- `weapons/_shared/` — von mehreren Waffen wiederverwendbare Basis-Szenen
+  (z.B. `bullet.tscn`). Konkrete Waffen (`weapons/pistol/`) bleiben eigene
+  Unterordner wie geplant.
+- `utilities/arena_bake.gd` — wiederverwendbares CLI-Tool zum Erzeugen von
+  TileMapLayer-Zelldaten ueber die echte Engine-API (siehe TechnicalDesign.md).

@@ -28,3 +28,33 @@ genauso.)
 
 Naechster Schritt: manueller Spieltest im Godot-Editor durch den Nutzer,
 dann PR-Merge, danach v0.2 (Combat) in neuer Session.
+
+## v0.2-Implementierung
+
+Nutzer wollte kombiniert mit Combat direkt eine "coole Map" - bewusste
+Scope-Erweiterung gegenueber der urspruenglichen Roadmap-Formulierung (dort
+war die erste richtige Arena Teil von v0.4/Biom). Sinnvoll kombiniert, weil
+Combat-Testing ohne Deckung/Sichtlinien wenig aussagt.
+
+Tileset per Pillow (Python) prozedural generiert (`assets/sprites/placeholder/generate_tiles.py`)
+statt externer Quelle - vollstaendig reproduzierbar, keine Lizenzfragen.
+
+Kritische Entscheidung: TileMapLayer-Zelldaten NICHT von Hand ins .tscn-
+Textformat kodiert (Bruchrisiko, binaeres Format). Stattdessen
+`utilities/arena_bake.gd` geschrieben - ein per Godot-CLI ausfuehrbares Tool,
+das die echte `TileMapLayer.set_cell()`-API nutzt und die Szene danach neu
+speichert. Beim ersten Versuch schlug das fehl, weil das neu generierte PNG
+noch nicht importiert war (`--headless --editor --quit-after N` importiert
+Texturen nicht zuverlaessig headless) - geloest mit dem dedizierten
+`--headless --import`-Flag, das den Import synchron abschliesst. Nach dem
+Fix: sauberer Bake-Lauf, TileSet-ext_resource korrekt erhalten.
+
+Vollstaendige Verifikation: `--headless --path . --quit-after 300` (5s
+simulierte Physik, genug damit ein Chaser den Spieler erreicht und
+Kontaktschaden/Hurtbox-Kollision tatsaechlich durchlaeuft) - 0 SCRIPT ERROR,
+Exit Code 0. Die gemeldeten RID-/ObjectDB-Leaks beim Shutdown kommen vom
+warmgelaufenen ObjectPool (Instanzen ausserhalb des Baums werden beim
+Prozessende nicht explizit freigegeben) - kosmetisch, siehe KnownIssues.md.
+
+Naechster Schritt: manueller Spieltest im Editor durch den Nutzer, dann
+Merge des PRs, danach v0.3 (datengetriebenes Waffensystem) in neuer Session.
