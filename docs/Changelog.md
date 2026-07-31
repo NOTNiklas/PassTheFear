@@ -12,3 +12,28 @@
 - Kamera (Kind des Spielers, Smoothing, raumgebundene Limits)
 - Testraum (Boden/Waende als Primitiven, kein Combat)
 - Vollstaendige lebende Dokumentation (dieses Verzeichnis)
+
+## [v0.2] — Combat + erste Arena
+
+### Added
+
+- Gepooltes Projektil-System (`weapons/_shared/bullet.gd`, ueber `ObjectPool`)
+- Startwaffe "Pistol" (Mauszielung, Dauerfeuer mit Cooldown, ohne
+  Rarity/Evolution/Mods - das volle Waffensystem kommt mit v0.3)
+- Chaser-Testgegner (`enemies/chaser/`): laeuft auf den Spieler zu,
+  Kontaktschaden, gepoolt
+- `EnemySpawner`: haelt eine feste Anzahl Gegner am Leben, respawnt verzoegert
+- HUD (`ui/hud.tscn`): HP-Balken ueber `EventBus.player_health_changed`
+- Neue Arena (`scenes/core/arena.tscn`, ersetzt `test_room.tscn`):
+  TileMapLayer-Boden mit Grasvariation, Wand- und Deckungs-Tiles (Platzhalter,
+  prozedural per Pillow generiert), 3 Deckungs-Cluster, 4 Gegner-Spawnpunkte
+- `utilities/arena_bake.gd`: wiederverwendbares CLI-Tool, das TileMapLayer-
+  Zellen ueber die echte Engine-API setzt statt das binaere Tile-Format von
+  Hand zu kodieren
+- Collision-Layer-Konvention (siehe TechnicalDesign.md): 6 benannte 2D-Physik-
+  Layer fuer world/player/enemy Interaktionen
+
+### Changed
+
+- `HealthComponent` bekommt `reset()` fuer Wiederverwendung gepoolter Entitaeten
+- `Player` sendet Health-Aenderungen jetzt ueber `EventBus` an die HUD

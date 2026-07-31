@@ -78,3 +78,63 @@ Editor je geoeffnet wurde) meldet Godot faelschlich `Could not find type
 Klassen-Cache noch fehlt. Ein einmaliger `--headless --editor --quit-after 8`
 Lauf baut den Cache; danach verschwindet der Fehler. Das passiert beim
 normalen Oeffnen im echten Editor automatisch und ist kein echter Bug.
+
+## Collision-Layer-Konvention (ab v0.2)
+
+2D-Physik-Layer sind projektweit fest benannt (siehe `project.godot`
+`[layer_names]`), damit neue Waffen/Gegner konsistent eingebunden werden
+koennen, ohne die Bedeutung jeder Zahl neu nachschlagen zu muessen:
+
+| Layer | Name               | Traeger                                    |
+|-------|---------------------|---------------------------------------------|
+| 1     | `world`             | Waende/Deckung (StaticBody2D)               |
+| 2     | `player_hurtbox`    | Spieler-Area2D, empfaengt Schaden           |
+| 3     | `player_projectile` | Spieler-Projektile (Bullet)                 |
+| 4     | `enemy_body`        | Physischer Gegner-Koerper (CharacterBody2D) |
+| 5     | `enemy_hurtbox`     | Gegner-Area2D, empfaengt Schaden            |
+| 6     | `enemy_hitbox`      | Kontaktschaden-Area2D des Gegners           |
+
+Muster: Jede Waffe/jeder Gegner bekommt eine `HurtboxComponent` (empfangende
+Seite, Layer `*_hurtbox`) und optional eine `HitboxComponent` (verursachende
+Seite, Layer `*_projectile`/`*_hitbox`). Masken werden so gesetzt, dass nur
+die jeweils gegnerische Seite getroffen wird (z.B. Bullet-Mask =
+`world | enemy_hurtbox`, nie `player_hurtbox`).
+
+## Gepooltes Combat-Muster (ab v0.2)
+
+`Bullet` (`weapons/_shared/bullet.gd`) und `Chaser` (`enemies/chaser/chaser.gd`)
+folgen demselben Reuse-Muster: eine `activate()`/`launch()`-Methode setzt
+Position/Zustand beim Entnehmen aus dem `ObjectPool` zurueck, `_ready()`
+verbindet Signale nur einmal (Godot ruft `_ready()` nicht erneut auf, wenn
+ein Node aus dem Baum entfernt und spaeter wieder hinzugefuegt wird - exakt
+das gewuenschte Verhalten fuer Pooling). `HealthComponent.reset()` existiert
+aus demselben Grund. Neue Waffen/Gegner sollten dieses Muster uebernehmen
+statt `instantiate()`/`queue_free()` direkt zu nutzen.
+
+## Prozedurale Platzhalter-Tiles + Arena-Bake-Tool (ab v0.2)
+
+Das Test-Arena-Tileset (`assets/sprites/placeholder/tileset_arena.png`) wird
+per Pillow-Skript (`assets/sprites/placeholder/generate_tiles.py`) erzeugt -
+keine externe Quelle, daher lizenzfrei und jederzeit reproduzierbar.
+
+TileMapLayer-Zelldaten werden NICHT von Hand ins `.tscn`-Textformat kodiert
+(das Format ist ein binaer gepacktes `PackedByteArray`, hohes Bruchrisiko
+ohne Editor-Verifikation). Stattdessen setzt `utilities/arena_bake.gd` - ein
+per `godot --headless --script ... --quit` ausfuehrbares Tool - die Zellen
+ueber `TileMapLayer.set_cell()` (echte Engine-API) und speichert die Szene
+per `PackedScene.pack()` + `ResourceSaver.save()` neu. Wiederverwendbar fuer
+kuenftige Biom-Arenen. Physik-Kollision fuer Waende/Deckung laeuft bewusst
+ueber separate `StaticBody2D`-Rechtecke, nicht ueber pro-Tile-Physik-Polygone
+im TileSet (gleiche Risiko-Abwaegung).
+
+Wichtig: neu hinzugefuegte Textur-Assets muessen vor dem Bake-Lauf importiert
+sein, sonst wird der `ExtResource`-Verweis beim Neu-Speichern der Szene
+stillschweigend entfernt. Import erzwingen mit:
+
+```
+Godot_*_console.exe --headless --import
+```
+
+(Ein reiner `--headless --editor --quit-after N`-Lauf importiert Texturen
+nicht zuverlaessig - der Scan-Thread wird beim Quit abgebrochen, bevor der
+Import abgeschlossen ist.)
