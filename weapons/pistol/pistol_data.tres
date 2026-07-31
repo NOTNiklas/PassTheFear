@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://weapons/_shared/bullet.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+weapon_name = "Pistol"
+level = 1
+rarity = 0
+base_damage = 8.0
+base_fire_rate = 0.18
+muzzle_offset = 14.0
+pellet_count = 1
+spread_degrees = 0.0
+bullet_scene = ExtResource("2")
+mods = Array[String]([])
+synergy_tags = Array[String]([])

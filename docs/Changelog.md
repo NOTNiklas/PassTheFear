@@ -37,3 +37,32 @@
 
 - `HealthComponent` bekommt `reset()` fuer Wiederverwendung gepoolter Entitaeten
 - `Player` sendet Health-Aenderungen jetzt ueber `EventBus` an die HUD
+
+## [v0.3] — Weapons (in Arbeit)
+
+### Added
+
+- `WeaponData` (`resources/weapon_data.gd`): datengetriebenes Waffen-Schema
+  (Level, Rarity, Basiswerte, Mods-/Synergie-Tag-Slots) mit
+  `get_damage()`/`get_fire_rate()`-Skalierung
+- `weapons/_shared/ranged_weapon.gd`: generische Fernkampf-Waffen-Logik,
+  liest alle Werte aus `WeaponData` statt eigene Stat-Exports zu hardcoden;
+  unterstuetzt Multi-Pellet-Streuung
+- Zweite Startwaffe "Shotgun" (`weapons/shotgun/`): 4 Pellets, 30 Grad
+  Streuung, Uncommon-Rarity - testet den Datenschicht-Pfad, den Pistol allein
+  nicht abdeckt
+- Erste Rarity-Stufen (Common/Uncommon/Rare/Epic/Legendary) mit
+  Schadensmultiplikatoren, siehe Balancing.md
+
+### Changed
+
+- Pistol (`weapons/pistol/`) auf `WeaponData` umgestellt: `pistol.gd`
+  entfernt, Verhalten kommt jetzt aus `ranged_weapon.gd` + `pistol_data.tres`
+  (gleiche Werte wie zuvor, jetzt datengetrieben statt hartcodiert)
+
+### Bekannt offen
+
+- Kein Waffenwechsel/Equip-System - Shotgun existiert als eigene Szene,
+  ist aber noch nicht in Player/Arena eingebunden
+- v0.2 ist noch nicht per PR gemerged; die Weapons-Arbeit lief auf dem
+  gleichen Feature-Branch weiter (siehe TODO.md)
