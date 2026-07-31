@@ -12,16 +12,22 @@
 - [x] Erste Rarity-Stufen + einfache Stat-Skalierung (`WeaponData.get_damage()`,
       siehe Balancing.md fuer die Werte)
 
+## Erledigt (v0.3 Weapons, Equip-System)
+
+- [x] Branch/PR-Hygiene: v0.2 sauber als eigener PR (#1) gegen main gemerged,
+      Weapons-/Character-Arbeit laeuft auf `feature/v0.3-weapons` weiter
+- [x] Waffenwechsel/Equip-System: `WeaponSlot`-Component
+      (`scripts/components/weapon_slot.gd`) haelt/tauscht die aktive
+      Waffen-Instanz; `Player.starting_weapon` (Default Pistol) waehlt die
+      Startwaffe per Szenen-Property statt hartcodiertem Kind-Node
+
 ## Offen (naechste Session, v0.3 Weapons - Rest)
 
-- [ ] Branch/PR-Hygiene nachholen: Weapons-Arbeit lief auf
-      `feature/v0.2-combat-arena` weiter (v0.2 ist noch nicht gemerged) -
-      vor v0.4 klaeren, ob rueckwirkend aufgeteilt wird oder beide
-      Meilensteine gemeinsam in einem PR landen
-- [ ] Waffenwechsel/Equip-System (Shotgun liegt bislang nur als eigene Szene
-      vor, ist noch nicht in Player/Arena eingebunden)
 - [ ] `mods`/`synergy_tags` sind reine Daten-Slots ohne Wirkung - Anwendung
       folgt mit dem Item-/Synergie-System (v0.8)
+- [ ] Kein Runtime-Waffenwechsel/Pickup waehrend eines Runs - `WeaponSlot`
+      unterstuetzt es technisch (`equip()` jederzeit aufrufbar), aber es gibt
+      noch keinen Trigger dafuer (Pickup-Item, Levelup-Auswahl etc.)
 
 ## Nicht vergessen
 

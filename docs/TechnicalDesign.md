@@ -71,6 +71,13 @@ oben, "Daten statt Code fuer Content"). Neue Waffen brauchen dadurch in der
 Regel nur eine neue `.tres`-Instanz + eine duenne `.tscn`, die
 `ranged_weapon.gd` referenziert.
 
+Ausgeruestet wird ueber `WeaponSlot` (`scripts/components/weapon_slot.gd`,
+Composition-Component wie Health-/Hitbox-/HurtboxComponent): haelt genau
+eine Waffen-Instanz, austauschbar zur Laufzeit per `equip(weapon_scene)`.
+`Player` nutzt das ueber `@export var starting_weapon: PackedScene` -
+neue Startwaffen brauchen dadurch keine Aenderung an `player.tscn`, nur
+einen anderen Szenen-Verweis im Inspector.
+
 ## Verifikation
 
 Godot ist als CLI vorhanden (`Godot_v4.7.1-stable_win64_console.exe`). Vor

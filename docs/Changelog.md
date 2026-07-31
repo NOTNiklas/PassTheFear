@@ -54,15 +54,22 @@
 - Erste Rarity-Stufen (Common/Uncommon/Rare/Epic/Legendary) mit
   Schadensmultiplikatoren, siehe Balancing.md
 
+- `WeaponSlot` (`scripts/components/weapon_slot.gd`): wiederverwendbarer
+  Waffen-Mountpoint (Composition, wie Health-/Hitbox-/HurtboxComponent),
+  haelt/tauscht die aktive Waffen-Instanz zur Laufzeit ueber `equip()`
+
 ### Changed
 
 - Pistol (`weapons/pistol/`) auf `WeaponData` umgestellt: `pistol.gd`
   entfernt, Verhalten kommt jetzt aus `ranged_weapon.gd` + `pistol_data.tres`
   (gleiche Werte wie zuvor, jetzt datengetrieben statt hartcodiert)
+- `Player` ruestet seine Startwaffe jetzt ueber `WeaponSlot` + neues
+  `@export var starting_weapon: PackedScene` aus (Default Pistol), statt
+  Pistol als fest verdrahteten Kind-Node in `player.tscn` zu haben
 
 ### Bekannt offen
 
-- Kein Waffenwechsel/Equip-System - Shotgun existiert als eigene Szene,
-  ist aber noch nicht in Player/Arena eingebunden
-- v0.2 ist noch nicht per PR gemerged; die Weapons-Arbeit lief auf dem
-  gleichen Feature-Branch weiter (siehe TODO.md)
+- Kein Runtime-Waffenwechsel/Pickup waehrend eines Runs - `WeaponSlot`
+  unterstuetzt es technisch, es fehlt nur der Trigger dafuer
+- v0.2 ist jetzt per PR (#1) gemerged; v0.3 laeuft auf eigenem Branch
+  (`feature/v0.3-weapons`) weiter
