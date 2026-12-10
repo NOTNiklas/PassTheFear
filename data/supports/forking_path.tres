@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "forking_path"
+display_name = "Forking Path"
+description = "Projectiles fork into two after their first hit."
+required_tags = PackedStringArray("projectile")
+modifiers = {"fork": true, "damage_more": -10.0}
+order = 1

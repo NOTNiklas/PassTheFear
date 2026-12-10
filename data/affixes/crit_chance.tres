@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "crit_chance"
+kind = "suffix"
+stat = "crit_chance"
+text = "{v}% increased Critical Hit Chance"
+allowed_tags = PackedStringArray("weapon", "amulet", "helmet")
+tiers = [[1, 10.0, 20.0, 600], [14, 21.0, 40.0, 350]]
+group = "crit_chance"

@@ -1,0 +1,654 @@
+#!/usr/bin/env python3
+"""Bootstrap generator for the game's data resources (.tres in data/).
+
+The generated .tres files are the canonical data afterwards (editable in the Godot editor).
+Re-running this script OVERWRITES them – only do that while the data still lives here.
+"""
+import math
+import os
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data")
+
+
+# ----------------------------------------------------------------------------- tres writer
+def gd(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        return repr(round(v, 4))
+    if isinstance(v, str):
+        return '"' + v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+    if isinstance(v, Color):
+        return f"Color({v.r}, {v.g}, {v.b}, {v.a})"
+    if isinstance(v, V2):
+        return f"Vector2({v.x}, {v.y})"
+    if isinstance(v, V2i):
+        return f"Vector2i({v.x}, {v.y})"
+    if isinstance(v, PSA):
+        return "PackedStringArray(" + ", ".join(gd(s) for s in v.items) + ")"
+    if isinstance(v, dict):
+        return "{" + ", ".join(f"{gd(k)}: {gd(x)}" for k, x in v.items()) + "}"
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(gd(x) for x in v) + "]"
+    raise TypeError(v)
+
+
+class Color:
+    def __init__(self, r, g, b, a=1.0):
+        self.r, self.g, self.b, self.a = r, g, b, a
+
+
+class V2:
+    def __init__(self, x, y):
+        self.x, self.y = round(x, 1), round(y, 1)
+
+
+class V2i:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+
+class PSA:
+    def __init__(self, items):
+        self.items = list(items)
+
+
+def write_res(folder, name, script, cls, fields):
+    os.makedirs(os.path.join(DATA, folder), exist_ok=True)
+    path = os.path.join(DATA, folder, name + ".tres")
+    lines = [f'[gd_resource type="Resource" script_class="{cls}" load_steps=2 format=3]', "",
+             f'[ext_resource type="Script" path="res://scripts/{script}" id="1_s"]', "",
+             "[resource]", 'script = ExtResource("1_s")']
+    for k, v in fields.items():
+        if isinstance(v, list) and v and all(isinstance(x, str) for x in v) and k in PSA_FIELDS:
+            v = PSA(v)
+        lines.append(f"{k} = {gd(v)}")
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+PSA_FIELDS = {"tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+              "allowed_tags", "prerequisites", "reward_items"}
+
+
+# ----------------------------------------------------------------------------- skills
+def skill(sid, name, desc, tags, behavior, dtype, dmin, dmax, **kw):
+    d = dict(skill_id=sid, display_name=name, description=desc, tags=tags, behavior=behavior,
+             damage_type=dtype, base_damage_min=float(dmin), base_damage_max=float(dmax))
+    d.update(kw)
+    return d
+
+
+C = Color
+SKILLS = [
+    # Warrior
+    skill("heavy_strike", "Heavy Strike", "A forceful weapon blow. Chance to stun.",
+          ["attack", "melee", "physical"], "melee_arc", "physical", 2, 4, weapon_damage_mult=1.3,
+          cast_time=0.55, skill_range=2.6, arc_degrees=90.0, status_effect="stun", status_chance=20.0,
+          animation="Attack", vfx_color=C(1, 0.9, 0.7), icon_glyph="H"),
+    skill("cleave", "Cleave", "A wide sweeping swing that hits all enemies in front of you.",
+          ["attack", "melee", "area", "physical"], "melee_arc", "physical", 3, 6,
+          weapon_damage_mult=1.0, mana_cost=5.0, cast_time=0.65, skill_range=3.2, arc_degrees=170.0,
+          animation="Attack", vfx_color=C(1, 0.85, 0.6), icon_glyph="C"),
+    skill("ground_slam", "Ground Slam", "Smash the ground, sending a shockwave forward. Stuns.",
+          ["attack", "melee", "area", "physical"], "leap_slam", "physical", 8, 14,
+          weapon_damage_mult=1.5, mana_cost=10.0, cooldown=3.0, cast_time=0.75, skill_range=5.5,
+          area_radius=2.6, status_effect="stun", status_chance=60.0, animation="Attack2",
+          vfx_color=C(0.9, 0.7, 0.4), icon_glyph="S"),
+    skill("war_cry", "War Cry", "Let out a cry: +40% armour and +25% damage for 6 seconds.",
+          ["spell", "duration"], "buff", "physical", 0, 0, mana_cost=12.0, cooldown=10.0,
+          cast_time=0.4, duration=6.0, animation="Cast", vfx_color=C(1, 0.4, 0.2),
+          buff_stats={"armor_inc": 40.0, "damage": 25.0}, icon_glyph="W"),
+    skill("shield_charge", "Shield Charge", "Charge forward, damaging and stunning enemies in your path.",
+          ["attack", "melee", "movement", "physical"], "dash", "physical", 5, 9, weapon_damage_mult=0.8,
+          mana_cost=8.0, cooldown=2.5, cast_time=0.1, skill_range=7.0, area_radius=1.4,
+          status_effect="stun", status_chance=50.0, duration=0.35, animation="Dodge",
+          vfx_color=C(0.8, 0.8, 1), icon_glyph="G"),
+    # Ranger
+    skill("quick_shot", "Quick Shot", "Fire a fast arrow.", ["attack", "projectile", "physical"],
+          "projectile", "physical", 2, 4, weapon_damage_mult=1.0, cast_time=0.45, skill_range=22.0,
+          projectile_speed=28.0, animation="Attack", vfx_color=C(0.9, 0.85, 0.7), icon_glyph="A"),
+    skill("split_arrow", "Split Arrow", "Fire a fan of five arrows.",
+          ["attack", "projectile", "physical"], "projectile", "physical", 1, 3,
+          weapon_damage_mult=0.75, mana_cost=6.0, cast_time=0.55, skill_range=20.0, projectile_count=5,
+          projectile_speed=26.0, arc_degrees=40.0, animation="Attack", vfx_color=C(0.8, 0.9, 1),
+          icon_glyph="V"),
+    skill("venom_arrow", "Venom Arrow", "An arrow coated in venom that poisons and pierces.",
+          ["attack", "projectile", "chaos", "duration"], "projectile", "chaos", 4, 7,
+          weapon_damage_mult=0.9, mana_cost=7.0, cast_time=0.5, skill_range=22.0, pierce=2,
+          projectile_speed=26.0, status_effect="poison", status_chance=100.0,
+          animation="Attack", vfx_color=C(0.4, 1, 0.3), icon_glyph="P"),
+    skill("arrow_rain", "Arrow Rain", "Call down a hail of arrows on the target area.",
+          ["attack", "area", "physical"], "ground_target", "physical", 6, 10, weapon_damage_mult=1.2,
+          mana_cost=12.0, cooldown=4.0, cast_time=0.6, skill_range=16.0, area_radius=3.4,
+          duration=0.6, animation="Attack", vfx_color=C(1, 0.95, 0.8), icon_glyph="R"),
+    skill("rift_step", "Rift Step", "Blink a short distance toward the cursor.",
+          ["spell", "movement"], "dash", "physical", 0, 0, mana_cost=6.0, cooldown=2.0, cast_time=0.05,
+          skill_range=7.0, duration=0.12, animation="Cast", vfx_color=C(0.6, 0.4, 1), icon_glyph="T"),
+    # Sorcerer
+    skill("ember_lance", "Ember Lance", "Hurl a lance of fire. Chance to ignite.",
+          ["spell", "projectile", "fire"], "projectile", "fire", 6, 10, mana_cost=4.0, cast_time=0.55,
+          skill_range=22.0, projectile_speed=22.0, status_effect="burn", status_chance=25.0,
+          animation="Attack", vfx_color=C(1, 0.45, 0.1), icon_glyph="F"),
+    skill("storm_arc", "Storm Arc", "Lightning that leaps between up to four enemies. Shocks.",
+          ["spell", "chain", "lightning"], "chain", "lightning", 3, 15, mana_cost=7.0, cast_time=0.5,
+          skill_range=14.0, chain_count=4, status_effect="shock", status_chance=30.0,
+          animation="Attack", vfx_color=C(0.8, 0.7, 1), icon_glyph="L"),
+    skill("glacial_burst", "Glacial Burst", "An explosion of frost around you. Chills and may freeze.",
+          ["spell", "area", "cold"], "nova", "cold", 9, 14, mana_cost=12.0, cooldown=1.5,
+          cast_time=0.6, area_radius=4.5, status_effect="freeze", status_chance=30.0,
+          animation="Attack2", vfx_color=C(0.5, 0.85, 1), icon_glyph="B"),
+    skill("meteor", "Meteor", "Call a burning rock from the sky onto the target area.",
+          ["spell", "area", "fire"], "ground_target", "fire", 30, 45, mana_cost=22.0, cooldown=5.0,
+          cast_time=0.8, skill_range=16.0, area_radius=3.0, duration=1.0, status_effect="burn",
+          status_chance=60.0, animation="Cast", vfx_color=C(1, 0.35, 0.05), icon_glyph="M"),
+    # Witch
+    skill("chaos_bolt", "Chaos Bolt", "A bolt of corruption that poisons.",
+          ["spell", "projectile", "chaos"], "projectile", "chaos", 6, 11, mana_cost=4.0, cast_time=0.5,
+          skill_range=20.0, projectile_speed=18.0, status_effect="poison", status_chance=40.0,
+          animation="Attack", vfx_color=C(0.5, 1, 0.3), icon_glyph="X"),
+    skill("blight_field", "Blight Field", "Corrupt the ground: enemies inside are poisoned over time.",
+          ["spell", "area", "chaos", "duration"], "ground_target", "chaos", 3, 5, mana_cost=10.0,
+          cooldown=1.0, cast_time=0.55, skill_range=14.0, area_radius=3.0, duration=4.0,
+          status_effect="poison", status_chance=100.0, animation="Cast", vfx_color=C(0.35, 0.8, 0.2),
+          icon_glyph="Z"),
+    skill("bone_sentinel", "Bone Sentinel", "Raise a skeletal guardian that fights for you (max 3).",
+          ["spell", "minion", "duration"], "summon", "physical", 0, 0, mana_cost=18.0, cooldown=2.0,
+          cast_time=0.7, skill_range=3.0, duration=30.0, summon_enemy_id="bone_sentinel",
+          animation="Cast", vfx_color=C(0.6, 0.9, 1), icon_glyph="N"),
+    skill("hex_nova", "Hex Nova", "A ring of withering chaos that also slows enemies.",
+          ["spell", "area", "chaos"], "nova", "chaos", 7, 12, mana_cost=12.0, cooldown=2.0,
+          cast_time=0.6, area_radius=5.0, status_effect="chill", status_chance=100.0,
+          animation="Attack2", vfx_color=C(0.6, 0.2, 0.9), icon_glyph="O"),
+    # Monk
+    skill("palm_strike", "Palm Strike", "A quick strike charged with static. Shocks.",
+          ["attack", "melee", "lightning"], "melee_arc", "lightning", 3, 6, weapon_damage_mult=1.0,
+          cast_time=0.35, skill_range=2.4, arc_degrees=80.0, status_effect="shock", status_chance=15.0,
+          animation="Attack", vfx_color=C(0.7, 0.8, 1), icon_glyph="J"),
+    skill("tempest_flurry", "Tempest Flurry", "A spinning kick that releases lightning around you.",
+          ["attack", "melee", "area", "lightning"], "melee_arc", "lightning", 5, 10,
+          weapon_damage_mult=0.9, mana_cost=6.0, cast_time=0.5, skill_range=3.0, arc_degrees=360.0,
+          animation="Attack2", vfx_color=C(0.6, 0.75, 1), icon_glyph="K"),
+    skill("quake_stomp", "Quake Stomp", "Stomp the ground, stunning nearby enemies.",
+          ["attack", "area", "physical"], "nova", "physical", 8, 12, weapon_damage_mult=1.0,
+          mana_cost=10.0, cooldown=3.0, cast_time=0.5, area_radius=3.8, status_effect="stun",
+          status_chance=80.0, animation="Attack2", vfx_color=C(0.85, 0.75, 0.5), icon_glyph="Q"),
+    skill("flicker_strike", "Flicker Strike", "Dash to the cursor and strike everything you pass.",
+          ["attack", "melee", "movement", "lightning"], "dash", "lightning", 6, 10,
+          weapon_damage_mult=1.1, mana_cost=8.0, cooldown=1.5, cast_time=0.05, skill_range=8.0,
+          area_radius=1.6, duration=0.18, animation="Attack", vfx_color=C(0.7, 0.85, 1),
+          icon_glyph="Y"),
+    skill("inner_focus", "Inner Focus", "Centre yourself: +30% attack speed and +20% evasion for 6 s.",
+          ["spell", "duration"], "buff", "physical", 0, 0, mana_cost=10.0, cooldown=12.0,
+          cast_time=0.3, duration=6.0, buff_stats={"attack_speed": 30.0, "evasion_inc": 20.0},
+          animation="Cast", vfx_color=C(1, 0.9, 0.4), icon_glyph="U"),
+    # Mercenary
+    skill("bolt_shot", "Bolt Shot", "Fire a heavy crossbow bolt that pierces.",
+          ["attack", "projectile", "physical"], "projectile", "physical", 3, 6, weapon_damage_mult=1.1,
+          cast_time=0.55, skill_range=24.0, projectile_speed=32.0, pierce=1, animation="Attack",
+          vfx_color=C(0.9, 0.9, 0.8), icon_glyph="D"),
+    skill("scatter_shot", "Scatter Shot", "Fire three bolts in a tight spread.",
+          ["attack", "projectile", "physical"], "projectile", "physical", 2, 5, weapon_damage_mult=0.85,
+          mana_cost=6.0, cast_time=0.6, skill_range=18.0, projectile_count=3, arc_degrees=24.0,
+          projectile_speed=30.0, animation="Attack", vfx_color=C(1, 0.9, 0.7), icon_glyph="3"),
+    skill("frag_grenade", "Frag Grenade", "Lob a grenade that explodes and ignites the ground.",
+          ["attack", "area", "fire"], "ground_target", "fire", 14, 22, weapon_damage_mult=0.6,
+          mana_cost=10.0, cooldown=2.5, cast_time=0.5, skill_range=14.0, area_radius=3.0,
+          duration=0.7, status_effect="burn", status_chance=50.0, animation="Cast",
+          vfx_color=C(1, 0.5, 0.15), icon_glyph="8"),
+    skill("frost_grenade", "Frost Grenade", "Lob a grenade that bursts into freezing shards.",
+          ["attack", "area", "cold"], "ground_target", "cold", 10, 16, weapon_damage_mult=0.5,
+          mana_cost=10.0, cooldown=4.0, cast_time=0.5, skill_range=14.0, area_radius=3.4,
+          duration=0.7, status_effect="freeze", status_chance=50.0, animation="Cast",
+          vfx_color=C(0.6, 0.9, 1), icon_glyph="*"),
+    skill("smoke_dash", "Smoke Dash", "Dash backwards out of danger in a cloud of smoke.",
+          ["spell", "movement"], "dash", "physical", 0, 0, mana_cost=5.0, cooldown=3.0, cast_time=0.05,
+          skill_range=-6.0, duration=0.2, animation="Dodge", vfx_color=C(0.6, 0.6, 0.6),
+          icon_glyph="~"),
+    # Enemy / minion skills
+    skill("minion_strike", "Sentinel Strike", "", ["attack", "melee", "physical", "minion"],
+          "melee_arc", "physical", 4, 8, cast_time=0.5, skill_range=2.0, arc_degrees=90.0,
+          animation="Attack", icon_glyph="."),
+]
+
+SUPPORTS = [
+    dict(support_id="greater_impact", display_name="Greater Impact",
+         description="30% more damage, 30% more mana cost.", modifiers={"damage_more": 30.0, "mana_mult": 1.3}),
+    dict(support_id="forking_path", display_name="Forking Path",
+         description="Projectiles fork into two after their first hit.", required_tags=["projectile"],
+         modifiers={"fork": True, "damage_more": -10.0}),
+    dict(support_id="lingering_flame", display_name="Lingering Flame",
+         description="Hits leave burning ground for 3 seconds.", required_tags=["fire", "area"],
+         modifiers={"lingering_ground": True}),
+    dict(support_id="quick_channel", display_name="Quick Channel",
+         description="25% faster use, 20% more mana cost.",
+         modifiers={"cast_speed_inc": 25.0, "mana_mult": 1.2}),
+    dict(support_id="widened_reach", display_name="Widened Reach",
+         description="40% increased area and 20% increased range.", required_tags=["area", "melee"],
+         modifiers={"area_inc": 40.0, "range_inc": 20.0}),
+    dict(support_id="volley", display_name="Volley",
+         description="+2 projectiles, 15% less damage.", required_tags=["projectile"],
+         modifiers={"projectile_add": 2, "damage_more": -15.0}),
+    dict(support_id="chain_reaction", display_name="Chain Reaction",
+         description="Chains +2 times, projectiles pierce +1.", required_tags=["chain", "projectile"],
+         modifiers={"chain_add": 2, "pierce_add": 1}),
+    dict(support_id="festering", display_name="Festering",
+         description="+30% chance to apply the skill's ailment, ailments deal more damage.",
+         excluded_tags=["movement", "minion"], modifiers={"status_chance_add": 30.0, "dot_more": 25.0}),
+]
+
+# ----------------------------------------------------------------------------- classes
+CLASSES = [
+    dict(class_id="warrior", display_name="Warrior", role="Resilient melee bruiser",
+         description="An oath-breaker knight who survived the fall of the old kingdom. Heavy armour, "
+                     "sword and shield, crushing blows that stun.",
+         model_path="res://assets/characters/CHR_Warrior.glb", color=C(0.8, 0.25, 0.2),
+         base_strength=22, base_dexterity=12, base_intelligence=8, base_life=90.0, base_mana=35.0,
+         life_per_level=12.0, mana_per_level=3.0, base_armor=60.0, base_evasion=10.0,
+         starting_skills=["heavy_strike", "cleave", "ground_slam", "war_cry", "shield_charge"],
+         starting_items=["knight_sword", "round_shield", "life_flask", "life_flask"], move_speed=4.8),
+    dict(class_id="ranger", display_name="Ranger", role="Mobile ranged hunter",
+         description="A forest warden who hunts what crawls out of the mist. Fast arrows, poison and "
+                     "evasion.",
+         model_path="res://assets/characters/CHR_Ranger.glb", color=C(0.3, 0.7, 0.3),
+         base_strength=10, base_dexterity=24, base_intelligence=10, base_life=65.0, base_mana=45.0,
+         life_per_level=9.0, mana_per_level=4.0, base_armor=10.0, base_evasion=70.0,
+         starting_skills=["quick_shot", "split_arrow", "venom_arrow", "arrow_rain", "rift_step"],
+         starting_items=["hunting_bow", "life_flask", "mana_flask"], move_speed=5.4),
+    dict(class_id="sorcerer", display_name="Sorcerer", role="Elemental spellcaster",
+         description="A scholar of the three storms – fire, frost and lightning. Fragile, but "
+                     "devastating at range.",
+         model_path="res://assets/characters/CHR_Sorcerer.glb", color=C(0.3, 0.5, 1.0),
+         base_strength=8, base_dexterity=10, base_intelligence=26, base_life=55.0, base_mana=80.0,
+         life_per_level=8.0, mana_per_level=7.0, base_armor=5.0, base_evasion=15.0,
+         starting_skills=["ember_lance", "storm_arc", "glacial_burst", "meteor", "rift_step"],
+         starting_items=["ash_staff", "mana_flask", "life_flask"], move_speed=4.9),
+    dict(class_id="witch", display_name="Witch", role="Summoner and curse-weaver",
+         description="She bargained with the bone-dead for power. Commands sentinels and corrodes "
+                     "enemies with chaos.",
+         model_path="res://assets/characters/CHR_Witch.glb", color=C(0.6, 0.25, 0.8),
+         base_strength=8, base_dexterity=12, base_intelligence=24, base_life=66.0, base_mana=75.0,
+         life_per_level=8.0, mana_per_level=6.5, base_armor=5.0, base_evasion=20.0,
+         starting_skills=["chaos_bolt", "blight_field", "bone_sentinel", "hex_nova", "rift_step"],
+         starting_items=["bone_wand", "skull_focus", "mana_flask"], move_speed=4.9),
+    dict(class_id="monk", display_name="Monk", role="Swift martial artist",
+         description="A wanderer of the storm temples. Chains blows together, shocks enemies and "
+                     "dances out of reach.",
+         model_path="res://assets/characters/CHR_Monk.glb", color=C(0.95, 0.65, 0.15),
+         base_strength=14, base_dexterity=20, base_intelligence=14, base_life=72.0, base_mana=45.0,
+         life_per_level=10.0, mana_per_level=4.0, base_armor=10.0, base_evasion=60.0,
+         starting_skills=["palm_strike", "tempest_flurry", "quake_stomp", "flicker_strike", "inner_focus"],
+         starting_items=["iron_knuckles", "life_flask", "life_flask"], move_speed=5.6),
+    dict(class_id="mercenary", display_name="Mercenary", role="Tactical gunner",
+         description="A sellsword with a heavy crossbow and a bag of alchemical grenades. Bursts down "
+                     "groups from a distance.",
+         model_path="res://assets/characters/CHR_Mercenary.glb", color=C(0.7, 0.55, 0.35),
+         base_strength=16, base_dexterity=18, base_intelligence=10, base_life=72.0, base_mana=45.0,
+         life_per_level=10.0, mana_per_level=4.0, base_armor=30.0, base_evasion=35.0,
+         starting_skills=["bolt_shot", "scatter_shot", "frag_grenade", "frost_grenade", "smoke_dash"],
+         starting_items=["crude_crossbow", "life_flask", "mana_flask"], move_speed=5.0),
+]
+
+# ----------------------------------------------------------------------------- enemies
+ENEMIES = [
+    dict(enemy_id="skeleton", display_name="Risen Skeleton", model_path="res://assets/enemies/ENM_Skeleton.glb",
+         archetype="melee", base_life=30.0, life_per_level=10.0, base_damage=6.0, move_speed=3.4,
+         attack_range=1.9, attack_shape="cone", attack_radius=2.3, xp=9.0, armor=15.0,
+         resistances={"cold": 30.0, "chaos": 15.0}, loot_chance=0.35),
+    dict(enemy_id="skeleton_archer", display_name="Skeleton Bowman", model_path="res://assets/enemies/ENM_Skeleton.glb",
+         archetype="ranged", base_life=22.0, life_per_level=8.0, base_damage=5.0, move_speed=3.0,
+         attack_range=11.0, attack_shape="projectile", projectile_speed=16.0,
+         projectile_color=C(0.9, 0.9, 0.8), attack_windup=0.7, attack_cooldown=1.8, xp=10.0,
+         resistances={"cold": 30.0, "chaos": 15.0}, loot_chance=0.35),
+    dict(enemy_id="ghoul", display_name="Grave Ghoul", model_path="res://assets/enemies/ENM_Ghoul.glb",
+         archetype="melee", base_life=26.0, life_per_level=9.0, base_damage=5.0, move_speed=4.6,
+         attack_range=1.7, attack_windup=0.4, attack_recover=0.45, attack_cooldown=0.9,
+         attack_shape="cone", attack_radius=2.0, xp=8.0, armor=5.0, status_effect="bleed",
+         status_chance=25.0, loot_chance=0.3),
+    dict(enemy_id="cultist", display_name="Ash Cultist", model_path="res://assets/enemies/ENM_Cultist.glb",
+         archetype="caster", base_life=24.0, life_per_level=8.0, base_damage=9.0, damage_type="fire",
+         move_speed=3.0, attack_range=12.0, attack_windup=1.0, attack_recover=0.8, attack_cooldown=2.6,
+         attack_shape="circle", attack_radius=2.4, xp=12.0, armor=5.0, resistances={"fire": 40.0},
+         status_effect="burn", status_chance=40.0, loot_chance=0.45),
+    dict(enemy_id="bone_sentinel", display_name="Bone Sentinel", model_path="res://assets/enemies/ENM_Skeleton.glb",
+         model_scale=1.05, archetype="melee", base_life=60.0, life_per_level=14.0, base_damage=7.0,
+         damage_per_level=2.2, move_speed=5.0, attack_range=1.9, attack_shape="cone", attack_radius=2.2,
+         xp=0.0, armor=40.0, loot_chance=0.0),
+    dict(enemy_id="hollow_king", display_name="The Hollow King", model_path="res://assets/enemies/BOS_HollowKing.glb",
+         archetype="boss", base_life=900.0, life_per_level=120.0, base_damage=16.0, damage_per_level=3.0,
+         move_speed=3.2, attack_range=4.0, attack_windup=0.9, attack_recover=0.9, attack_cooldown=1.4,
+         attack_shape="cone", attack_radius=5.0, xp=400.0, armor=120.0,
+         resistances={"fire": 25.0, "cold": 25.0, "lightning": 25.0, "chaos": 40.0}, body_radius=1.0,
+         stagger_threshold=0.5, loot_chance=1.0),
+]
+
+# ----------------------------------------------------------------------------- items
+def base(bid, name, iclass, slot, fp, req, tags, glyph, col, **kw):
+    d = dict(base_id=bid, display_name=name, item_class=iclass, slot=slot, footprint=V2i(*fp),
+             required_level=req, drop_level=max(1, req), tags=tags, icon_glyph=glyph, icon_color=col)
+    d.update(kw)
+    return d
+
+
+ITEMS = [
+    # weapons
+    base("rusted_blade", "Rusted Blade", "weapon_1h", "weapon", (1, 3), 1, ["weapon", "attack_weapon", "melee", "sword"],
+         "/", C(0.6, 0.45, 0.35), phys_min=4.0, phys_max=9.0, attack_speed=1.4, crit_chance=5.0),
+    base("knight_sword", "Knight Sword", "weapon_1h", "weapon", (1, 3), 1, ["weapon", "attack_weapon", "melee", "sword"],
+         "/", C(0.8, 0.8, 0.85), phys_min=6.0, phys_max=12.0, attack_speed=1.35, crit_chance=5.0),
+    base("battle_axe", "Battle Axe", "weapon_2h", "weapon", (2, 3), 8, ["weapon", "attack_weapon", "melee", "axe", "two_hand"],
+         "P", C(0.7, 0.6, 0.5), phys_min=14.0, phys_max=26.0, attack_speed=1.1, crit_chance=5.0, weapon_range=2.8),
+    base("war_maul", "War Maul", "weapon_2h", "weapon", (2, 4), 14, ["weapon", "attack_weapon", "melee", "mace", "two_hand"],
+         "T", C(0.5, 0.5, 0.55), phys_min=22.0, phys_max=38.0, attack_speed=1.0, crit_chance=5.0, weapon_range=2.8),
+    base("hunting_bow", "Hunting Bow", "bow", "weapon", (2, 3), 1, ["weapon", "attack_weapon", "ranged", "bow", "two_hand"],
+         ")", C(0.6, 0.45, 0.25), phys_min=5.0, phys_max=11.0, attack_speed=1.45, crit_chance=6.0),
+    base("recurve_bow", "Recurve Bow", "bow", "weapon", (2, 3), 10, ["weapon", "attack_weapon", "ranged", "bow", "two_hand"],
+         ")", C(0.45, 0.3, 0.2), phys_min=11.0, phys_max=22.0, attack_speed=1.4, crit_chance=6.5),
+    base("ash_staff", "Ash Staff", "staff", "weapon", (1, 4), 1, ["weapon", "caster_weapon", "staff", "two_hand"],
+         "|", C(0.5, 0.4, 0.3), phys_min=5.0, phys_max=10.0, attack_speed=1.2, base_stats={"damage_spell": 20.0}),
+    base("storm_staff", "Storm Staff", "staff", "weapon", (1, 4), 12, ["weapon", "caster_weapon", "staff", "two_hand"],
+         "|", C(0.4, 0.5, 0.8), phys_min=9.0, phys_max=18.0, attack_speed=1.2, base_stats={"damage_spell": 35.0}),
+    base("bone_wand", "Bone Wand", "wand", "weapon", (1, 2), 1, ["weapon", "caster_weapon", "wand"],
+         "!", C(0.85, 0.8, 0.65), phys_min=3.0, phys_max=7.0, attack_speed=1.5, base_stats={"damage_spell": 12.0}),
+    base("crude_crossbow", "Crude Crossbow", "crossbow", "weapon", (2, 3), 1, ["weapon", "attack_weapon", "ranged", "crossbow", "two_hand"],
+         "+", C(0.55, 0.4, 0.3), phys_min=8.0, phys_max=14.0, attack_speed=1.2, crit_chance=5.0),
+    base("iron_crossbow", "Iron Crossbow", "crossbow", "weapon", (2, 3), 12, ["weapon", "attack_weapon", "ranged", "crossbow", "two_hand"],
+         "+", C(0.45, 0.45, 0.5), phys_min=15.0, phys_max=27.0, attack_speed=1.15, crit_chance=5.5),
+    base("iron_knuckles", "Iron Knuckles", "claw", "weapon", (1, 2), 1, ["weapon", "attack_weapon", "melee", "fist"],
+         "%", C(0.5, 0.5, 0.55), phys_min=4.0, phys_max=8.0, attack_speed=1.7, crit_chance=6.0, weapon_range=2.2),
+    base("quarterstaff", "Quarterstaff", "weapon_2h", "weapon", (1, 4), 6, ["weapon", "attack_weapon", "melee", "staff", "two_hand"],
+         "|", C(0.55, 0.45, 0.3), phys_min=10.0, phys_max=20.0, attack_speed=1.3, crit_chance=6.0, weapon_range=2.8),
+    # off-hands
+    base("round_shield", "Round Shield", "shield", "offhand", (2, 2), 1, ["armour", "shield", "str"], "O",
+         C(0.55, 0.4, 0.25), base_stats={"armor": 25.0, "block": 20.0}),
+    base("kite_shield", "Kite Shield", "shield", "offhand", (2, 3), 10, ["armour", "shield", "str"], "O",
+         C(0.6, 0.6, 0.65), base_stats={"armor": 55.0, "block": 24.0}),
+    base("skull_focus", "Skull Focus", "focus", "offhand", (2, 2), 1, ["armour", "focus", "int"], "@",
+         C(0.85, 0.8, 0.65), base_stats={"mana": 15.0, "damage_spell": 10.0}),
+    # armour
+    base("iron_cap", "Iron Cap", "helmet", "helmet", (2, 2), 1, ["armour", "helmet", "str"], "n",
+         C(0.6, 0.6, 0.62), base_stats={"armor": 18.0}),
+    base("leather_hood", "Leather Hood", "helmet", "helmet", (2, 2), 1, ["armour", "helmet", "dex"], "n",
+         C(0.45, 0.32, 0.2), base_stats={"evasion": 20.0}),
+    base("plate_helm", "Great Helm", "helmet", "helmet", (2, 2), 15, ["armour", "helmet", "str"], "n",
+         C(0.7, 0.7, 0.72), base_stats={"armor": 60.0}),
+    base("chain_vest", "Chain Vest", "body", "body", (2, 3), 1, ["armour", "body", "str"], "H",
+         C(0.55, 0.55, 0.58), base_stats={"armor": 40.0}),
+    base("leather_jerkin", "Leather Jerkin", "body", "body", (2, 3), 1, ["armour", "body", "dex"], "H",
+         C(0.45, 0.3, 0.18), base_stats={"evasion": 45.0}),
+    base("silk_robe", "Silk Robe", "body", "body", (2, 3), 1, ["armour", "body", "int"], "H",
+         C(0.3, 0.3, 0.6), base_stats={"mana": 20.0, "mana_regen": 1.0}),
+    base("plate_cuirass", "Plate Cuirass", "body", "body", (2, 3), 16, ["armour", "body", "str"], "H",
+         C(0.75, 0.75, 0.78), base_stats={"armor": 120.0}),
+    base("leather_gloves", "Leather Gloves", "gloves", "gloves", (2, 2), 1, ["armour", "gloves", "dex"], "w",
+         C(0.45, 0.3, 0.18), base_stats={"evasion": 12.0}),
+    base("iron_gauntlets", "Iron Gauntlets", "gloves", "gloves", (2, 2), 6, ["armour", "gloves", "str"], "w",
+         C(0.6, 0.6, 0.62), base_stats={"armor": 20.0}),
+    base("leather_boots", "Leather Boots", "boots", "boots", (2, 2), 1, ["armour", "boots", "dex"], "b",
+         C(0.45, 0.3, 0.18), base_stats={"evasion": 12.0}),
+    base("iron_greaves", "Iron Greaves", "boots", "boots", (2, 2), 6, ["armour", "boots", "str"], "b",
+         C(0.6, 0.6, 0.62), base_stats={"armor": 20.0}),
+    base("leather_belt", "Leather Belt", "belt", "belt", (2, 1), 1, ["belt"], "=", C(0.45, 0.3, 0.18),
+         base_stats={"life": 10.0}),
+    base("iron_ring", "Iron Ring", "ring", "ring", (1, 1), 1, ["jewellery", "ring"], "o", C(0.6, 0.6, 0.62),
+         base_stats={"added_phys_min": 1.0, "added_phys_max": 3.0}),
+    base("gold_ring", "Gold Ring", "ring", "ring", (1, 1), 8, ["jewellery", "ring"], "o", C(0.95, 0.8, 0.3),
+         base_stats={"item_rarity": 10.0}),
+    base("bone_amulet", "Bone Amulet", "amulet", "amulet", (1, 1), 1, ["jewellery", "amulet"], "v",
+         C(0.85, 0.8, 0.65), base_stats={"life_regen": 1.0}),
+    # consumables & currency
+    base("life_flask", "Life Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.85, 0.1, 0.1),
+         base_stats={"heal": 0.45}, stack_size=10),
+    base("mana_flask", "Mana Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.15, 0.3, 0.9),
+         base_stats={"mana_restore": 0.5}, stack_size=10),
+    base("shard_ascension", "Shard of Ascension", "currency", "", (1, 1), 1, ["currency"], "^",
+         C(1, 0.85, 0.3), stack_size=20, flavor="Upgrades a normal item to magic, or magic to rare."),
+    base("shard_renewal", "Shard of Renewal", "currency", "", (1, 1), 1, ["currency"], "&",
+         C(0.4, 0.9, 1.0), stack_size=20, flavor="Rerolls the random properties of a magic or rare item."),
+    base("shard_fortune", "Shard of Fortune", "currency", "", (1, 1), 3, ["currency"], "$",
+         C(0.9, 0.5, 1.0), stack_size=20, flavor="Adds a random property to a magic or rare item."),
+]
+for sp in SUPPORTS:
+    ITEMS.append(base("support_" + sp["support_id"], sp["display_name"] + " Support", "support", "", (1, 1), 1,
+                      ["support"], "s", C(0.4, 0.8, 0.5), flavor=sp["description"]))
+
+UNIQUES = [
+    base("unique_hollow_crown", "The Hollow Crown", "helmet", "helmet", (2, 2), 10, ["armour", "helmet", "unique"],
+         "n", C(0.9, 0.6, 0.2), base_stats={"armor": 50.0, "life": 40.0, "res_chaos": 30.0, "damage": 20.0,
+                                            "life_leech": 2.0},
+         flavor="The king was empty long before he died."),
+    base("unique_ember_heart", "Emberheart", "amulet", "amulet", (1, 1), 5, ["jewellery", "amulet", "unique"],
+         "v", C(1, 0.4, 0.1), base_stats={"damage_fire": 40.0, "res_fire": 25.0, "life": 20.0, "burn_chance": 15.0},
+         flavor="It still beats, slow and hot."),
+    base("unique_mistwalker", "Mistwalker Treads", "boots", "boots", (2, 2), 4, ["armour", "boots", "unique"],
+         "b", C(0.6, 0.8, 0.7), base_stats={"evasion": 60.0, "move_speed": 25.0, "res_cold": 20.0},
+         flavor="They leave no prints in the cursed soil."),
+]
+
+AFFIXES = [
+    # prefixes
+    ("life_flat", "prefix", "life", "+{v} to maximum Life", ["armour", "belt", "jewellery"],
+     [[1, 8, 15, 1000], [10, 16, 30, 800], [20, 31, 50, 500]]),
+    ("mana_flat", "prefix", "mana", "+{v} to maximum Mana", ["jewellery", "caster_weapon", "focus", "helmet", "gloves"],
+     [[1, 8, 15, 900], [12, 16, 30, 600]]),
+    ("armor_flat", "prefix", "armor", "+{v} to Armour", ["str", "shield"], [[1, 10, 25, 900], [12, 26, 60, 600]]),
+    ("evasion_flat", "prefix", "evasion", "+{v} to Evasion", ["dex"], [[1, 10, 25, 900], [12, 26, 60, 600]]),
+    ("armor_inc", "prefix", "armor_inc", "{v}% increased Armour", ["str", "shield"], [[3, 10, 25, 600], [15, 26, 50, 400]]),
+    ("added_phys", "prefix", "added_phys", "Adds {v} Physical Damage to Attacks", ["attack_weapon", "ring", "gloves"],
+     [[1, 2, 5, 800], [10, 5, 10, 600], [20, 10, 18, 300]]),
+    ("added_fire", "prefix", "added_fire", "Adds {v} Fire Damage to Attacks", ["attack_weapon", "ring", "gloves"],
+     [[2, 2, 6, 600], [14, 6, 14, 400]]),
+    ("added_cold", "prefix", "added_cold", "Adds {v} Cold Damage to Attacks", ["attack_weapon", "ring", "gloves"],
+     [[2, 2, 5, 600], [14, 5, 12, 400]]),
+    ("added_lightning", "prefix", "added_lightning", "Adds {v} Lightning Damage to Attacks",
+     ["attack_weapon", "ring", "gloves"], [[2, 1, 8, 600], [14, 2, 20, 400]]),
+    ("phys_inc", "prefix", "damage_physical", "{v}% increased Physical Damage", ["attack_weapon", "amulet"],
+     [[1, 15, 30, 800], [12, 31, 60, 500], [22, 61, 90, 200]]),
+    ("spell_inc", "prefix", "damage_spell", "{v}% increased Spell Damage", ["caster_weapon", "focus", "amulet"],
+     [[1, 12, 25, 800], [12, 26, 50, 500], [22, 51, 75, 200]]),
+    ("elemental_inc", "prefix", "damage_elemental", "{v}% increased Elemental Damage", ["jewellery", "caster_weapon"],
+     [[4, 8, 18, 500], [16, 19, 32, 300]]),
+    ("minion_inc", "prefix", "damage_minion", "Minions deal {v}% increased Damage", ["caster_weapon", "focus", "amulet"],
+     [[1, 15, 30, 400], [12, 31, 50, 250]]),
+    # suffixes
+    ("res_fire", "suffix", "res_fire", "+{v}% to Fire Resistance", ["armour", "jewellery", "belt"],
+     [[1, 6, 12, 1000], [10, 13, 24, 700], [20, 25, 35, 400]]),
+    ("res_cold", "suffix", "res_cold", "+{v}% to Cold Resistance", ["armour", "jewellery", "belt"],
+     [[1, 6, 12, 1000], [10, 13, 24, 700], [20, 25, 35, 400]]),
+    ("res_lightning", "suffix", "res_lightning", "+{v}% to Lightning Resistance", ["armour", "jewellery", "belt"],
+     [[1, 6, 12, 1000], [10, 13, 24, 700], [20, 25, 35, 400]]),
+    ("res_chaos", "suffix", "res_chaos", "+{v}% to Chaos Resistance", ["armour", "jewellery"],
+     [[8, 5, 10, 400], [18, 11, 20, 250]]),
+    ("str", "suffix", "str", "+{v} to Strength", ["armour", "jewellery", "belt", "weapon"], [[1, 5, 12, 800], [12, 13, 25, 500]]),
+    ("dex", "suffix", "dex", "+{v} to Dexterity", ["armour", "jewellery", "weapon"], [[1, 5, 12, 800], [12, 13, 25, 500]]),
+    ("int", "suffix", "int", "+{v} to Intelligence", ["armour", "jewellery", "weapon"], [[1, 5, 12, 800], [12, 13, 25, 500]]),
+    ("attack_speed", "suffix", "attack_speed", "{v}% increased Attack Speed", ["attack_weapon", "gloves", "ring"],
+     [[1, 5, 9, 700], [14, 10, 16, 400]]),
+    ("cast_speed", "suffix", "cast_speed", "{v}% increased Cast Speed", ["caster_weapon", "focus", "amulet", "ring"],
+     [[1, 5, 9, 700], [14, 10, 16, 400]]),
+    ("crit_chance", "suffix", "crit_chance", "{v}% increased Critical Hit Chance", ["weapon", "amulet", "helmet"],
+     [[1, 10, 20, 600], [14, 21, 40, 350]]),
+    ("crit_multi", "suffix", "crit_multi", "+{v}% to Critical Damage Bonus", ["weapon", "amulet", "gloves"],
+     [[5, 8, 15, 500], [16, 16, 28, 300]]),
+    ("move_speed", "suffix", "move_speed", "{v}% increased Movement Speed", ["boots"], [[1, 8, 12, 700], [15, 13, 20, 350]]),
+    ("life_regen", "suffix", "life_regen", "Regenerate {v} Life per second", ["armour", "jewellery", "belt"],
+     [[1, 1, 3, 600], [12, 3, 7, 350]]),
+    ("mana_regen", "suffix", "mana_regen", "Regenerate {v} Mana per second", ["jewellery", "caster_weapon", "focus"],
+     [[1, 1, 3, 600], [12, 3, 6, 350]]),
+    ("life_leech", "suffix", "life_leech", "{v}% of Damage Leeched as Life", ["attack_weapon", "ring", "amulet", "gloves"],
+     [[6, 1, 2, 300], [18, 2, 4, 150]]),
+    ("life_on_kill", "suffix", "life_on_kill", "Gain {v} Life per enemy killed", ["weapon", "gloves", "ring"],
+     [[1, 3, 8, 500], [12, 9, 18, 300]]),
+    ("mana_on_kill", "suffix", "mana_on_kill", "Gain {v} Mana per enemy killed", ["weapon", "gloves", "ring"],
+     [[1, 2, 5, 500], [12, 6, 12, 300]]),
+    ("block", "suffix", "block", "+{v}% Chance to Block", ["shield"], [[1, 2, 4, 500], [14, 5, 8, 250]]),
+    ("area_inc", "suffix", "area", "{v}% increased Area of Effect", ["amulet", "caster_weapon", "two_hand"],
+     [[6, 6, 12, 400], [18, 13, 20, 200]]),
+    ("projectile_inc", "suffix", "damage_projectile", "{v}% increased Projectile Damage", ["ranged", "ring", "gloves"],
+     [[1, 8, 16, 600], [12, 17, 30, 350]]),
+]
+
+# ----------------------------------------------------------------------------- passive tree
+CLASS_THEME = {
+    "warrior": [("life_inc", 6.0, "Vigour", "% increased maximum Life"),
+                ("armor_inc", 12.0, "Iron Skin", "% increased Armour"),
+                ("damage_melee", 10.0, "Brutality", "% increased Melee Damage"),
+                ("str", 10.0, "Might", " to Strength")],
+    "ranger": [("damage_projectile", 10.0, "Fletching", "% increased Projectile Damage"),
+               ("evasion_inc", 12.0, "Fleet", "% increased Evasion"),
+               ("attack_speed", 4.0, "Quickdraw", "% increased Attack Speed"),
+               ("dex", 10.0, "Agility", " to Dexterity")],
+    "sorcerer": [("damage_elemental", 10.0, "Elementalism", "% increased Elemental Damage"),
+                 ("cast_speed", 4.0, "Swift Incantation", "% increased Cast Speed"),
+                 ("mana_inc", 8.0, "Deep Reserves", "% increased maximum Mana"),
+                 ("int", 10.0, "Intellect", " to Intelligence")],
+    "witch": [("damage_chaos", 12.0, "Corruption", "% increased Chaos Damage"),
+              ("damage_minion", 12.0, "Dark Pact", "% increased Minion Damage"),
+              ("dot_damage", 12.0, "Rot", "% increased Damage over Time"),
+              ("int", 10.0, "Intellect", " to Intelligence")],
+    "monk": [("attack_speed", 4.0, "Flow", "% increased Attack Speed"),
+             ("damage_lightning", 12.0, "Storm Fist", "% increased Lightning Damage"),
+             ("evasion_inc", 12.0, "Fleet", "% increased Evasion"),
+             ("dex", 10.0, "Agility", " to Dexterity")],
+    "mercenary": [("damage_area", 10.0, "Demolition", "% increased Area Damage"),
+                  ("damage_projectile", 10.0, "Marksman", "% increased Projectile Damage"),
+                  ("crit_chance", 12.0, "Precision", "% increased Critical Hit Chance"),
+                  ("str", 10.0, "Might", " to Strength")],
+}
+NOTABLES = {
+    "warrior": ("Unbreakable", {"life_inc": 12.0, "armor_inc": 30.0, "life_regen": 3.0}),
+    "ranger": ("Hunter's Instinct", {"damage_projectile": 25.0, "move_speed": 6.0, "crit_chance": 20.0}),
+    "sorcerer": ("Tempest Mind", {"damage_elemental": 25.0, "mana_regen": 3.0, "cast_speed": 8.0}),
+    "witch": ("Ossuary Rites", {"damage_minion": 30.0, "minion_life": 30.0, "damage_chaos": 15.0}),
+    "monk": ("Thunder Within", {"attack_speed": 10.0, "damage_lightning": 25.0, "evasion_inc": 20.0}),
+    "mercenary": ("Powder and Steel", {"damage_area": 25.0, "damage_fire": 15.0, "crit_multi": 20.0}),
+}
+NOTABLES2 = {
+    "warrior": ("Bloodthirst", {"life_leech": 2.0, "damage_physical": 20.0}),
+    "ranger": ("Venomcraft", {"damage_chaos": 25.0, "poison_chance": 20.0}),
+    "sorcerer": ("Kindled Soul", {"damage_fire": 30.0, "burn_chance": 15.0}),
+    "witch": ("Blight Heart", {"dot_damage": 30.0, "res_chaos": 20.0}),
+    "monk": ("Iron Palm", {"damage_melee": 25.0, "stun_chance": 15.0}),
+    "mercenary": ("Cold Calculus", {"damage_cold": 25.0, "freeze_chance": 15.0}),
+}
+KEYSTONES = [
+    ("ks_blood_magic", "Blood Pact", {"blood_magic": 1.0, "life_inc": 20.0},
+     "Skills cost Life instead of Mana. 20% increased maximum Life."),
+    ("ks_glass", "Glass Resolve", {"damage": 40.0, "life_inc": -25.0},
+     "40% more damage, 25% less maximum Life."),
+    ("ks_iron_will", "Iron Will", {"armor_inc": 60.0, "move_speed": -10.0, "stun_immune": 1.0},
+     "60% increased Armour, cannot be stunned, 10% reduced Movement Speed."),
+]
+GENERIC = [("life", 8.0, "Life", " to maximum Life"), ("mana", 8.0, "Mana", " to maximum Mana"),
+           ("res_all", 6.0, "Warding", "% to all Elemental Resistances"), ("damage", 6.0, "Power", "% increased Damage")]
+
+
+def build_tree():
+    order = ["warrior", "mercenary", "ranger", "monk", "sorcerer", "witch"]  # around the circle
+    nodes = []
+
+    def add(nid, name, ntype, x, y, stats, links, desc="", class_id=""):
+        n = dict(id=nid, name=name, type=ntype, pos=V2(x, y), stats=stats, links=list(links), desc=desc)
+        if class_id:
+            n["class_id"] = class_id
+        nodes.append(n)
+        return nid
+
+    def pol(r, a):
+        return r * math.cos(a), r * math.sin(a)
+
+    # inner ring hub (connects all classes)
+    hub = []
+    for i in range(6):
+        a = math.radians(i * 60 + 30)
+        x, y = pol(90, a)
+        st, val, nm, _ = GENERIC[i % 4]
+        hub.append(add(f"hub_{i}", nm, "small", x, y, {st: val}, []))
+    for i in range(6):
+        nodes[i]["links"].append(hub[(i + 1) % 6])
+    centre = add("ks_centre_glass", KEYSTONES[1][1], "keystone", 0, 0, KEYSTONES[1][2], [hub[0], hub[3]],
+                 KEYSTONES[1][3])
+    for ci, cid in enumerate(order):
+        a = math.radians(ci * 60)
+        theme = CLASS_THEME[cid]
+        sx, sy = pol(230, a)
+        start = add(f"start_{cid}", cid.title(), "start", sx, sy, {}, [], class_id=cid)
+        # inward link to the hub
+        ix, iy = pol(160, a)
+        inner = add(f"{cid}_in", GENERIC[ci % 4][2], "small", ix, iy, {GENERIC[ci % 4][0]: GENERIC[ci % 4][1]},
+                    [start, hub[ci], hub[(ci + 5) % 6]])
+        # outward spine: 5 small nodes, notable, 3 more, notable2, keystone
+        prev = start
+        for k in range(5):
+            st, val, nm, _ = theme[k % 4]
+            x, y = pol(290 + k * 55, a + math.radians(6 * math.sin(k * 1.3)))
+            prev = add(f"{cid}_s{k}", nm, "small", x, y, {st: val}, [prev])
+        x, y = pol(590, a)
+        n1 = add(f"{cid}_notable", NOTABLES[cid][0], "notable", x, y, NOTABLES[cid][1], [prev])
+        # side branch toward next class
+        prev_b = f"{cid}_s1"
+        for k in range(3):
+            st, val, nm, _ = theme[(k + 2) % 4]
+            x, y = pol(345 + k * 30, a + math.radians(10 + k * 8))
+            prev_b = add(f"{cid}_b{k}", nm, "small", x, y, {st: val}, [prev_b])
+        x, y = pol(440, a + math.radians(34))
+        n2 = add(f"{cid}_notable2", NOTABLES2[cid][0], "notable", x, y, NOTABLES2[cid][1], [prev_b])
+        # bridge to the next class' side branch end
+        nxt = order[(ci + 1) % 6]
+        bx, by = pol(470, a + math.radians(30))
+        add(f"{cid}_bridge", "Wanderer's Path", "small", bx, by, {"life": 6.0, "mana": 4.0},
+            [n2, f"{nxt}_s2"])
+        # keystone at the end of the spine (cycle through the list)
+        ks = KEYSTONES[[0, 2, 0, 2, 2, 0][ci]]
+        kx, ky = pol(660, a)
+        add(f"{cid}_keystone", ks[1], "keystone", kx, ky, ks[2], [n1], ks[3])
+    # fix forward references (bridges to nodes created later are fine: links are ids)
+    return nodes
+
+
+# ----------------------------------------------------------------------------- quests
+QUESTS = [
+    dict(quest_id="q_mist", display_name="Into the Mist",
+         description="Scouts vanished in the Cursed Forest. Find out what stirs among the dead trees.",
+         objectives=[{"id": "kill", "text": "Slay the risen dead", "type": "kill", "target": "any", "count": 20},
+                     {"id": "shrine", "text": "Reach the old shrine", "type": "reach", "target": "forest_shrine",
+                      "count": 1}],
+         reward_xp=200.0, reward_items=["shard_ascension"]),
+    dict(quest_id="q_hollow_king", display_name="The Hollow King",
+         description="A crowned shell sits on the throne beyond the forest. End its reign.",
+         prerequisites=["q_mist"],
+         objectives=[{"id": "boss", "text": "Defeat the Hollow King", "type": "kill_boss", "target": "hollow_king",
+                      "count": 1}],
+         reward_xp=800.0, reward_items=["shard_fortune", "shard_renewal"], reward_passive_points=1),
+]
+
+
+def main():
+    for s in SKILLS:
+        write_res("skills", s["skill_id"], "abilities/skill_definition.gd", "SkillDefinition", s)
+    for i, s in enumerate(SUPPORTS):
+        s = dict(s, order=i)
+        write_res("supports", s["support_id"], "abilities/support_definition.gd", "SupportDefinition", s)
+    for c in CLASSES:
+        c = dict(c, passive_start="start_" + c["class_id"])
+        write_res("classes", c["class_id"], "progression/class_definition.gd", "ClassDefinition", c)
+    for e in ENEMIES:
+        write_res("enemies", e["enemy_id"], "ai/enemy_definition.gd", "EnemyDefinition", e)
+    for it in ITEMS + UNIQUES:
+        write_res("items", it["base_id"], "items/item_base.gd", "ItemBase", it)
+    for (aid, kind, stat, text, tags, tiers) in AFFIXES:
+        write_res("affixes", aid, "items/affix_definition.gd", "AffixDefinition",
+                  dict(affix_id=aid, kind=kind, stat=stat, text=text, allowed_tags=tags,
+                       tiers=[[int(a), float(b), float(c), int(d)] for a, b, c, d in tiers], group=aid))
+    write_res("passive_tree", "passive_tree", "progression/passive_tree_data.gd", "PassiveTreeData",
+              dict(nodes=build_tree()))
+    for q in QUESTS:
+        write_res("quests", q["quest_id"], "quests/quest_definition.gd", "QuestDefinition", q)
+    print("data written:", len(SKILLS), "skills,", len(ITEMS) + len(UNIQUES), "items,", len(AFFIXES), "affixes")
+
+
+if __name__ == "__main__":
+    main()

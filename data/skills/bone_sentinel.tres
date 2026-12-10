@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "bone_sentinel"
+display_name = "Bone Sentinel"
+description = "Raise a skeletal guardian that fights for you (max 3)."
+tags = PackedStringArray("spell", "minion", "duration")
+behavior = "summon"
+damage_type = "physical"
+base_damage_min = 0.0
+base_damage_max = 0.0
+mana_cost = 18.0
+cooldown = 2.0
+cast_time = 0.7
+skill_range = 3.0
+duration = 30.0
+summon_enemy_id = "bone_sentinel"
+animation = "Cast"
+vfx_color = Color(0.6, 0.9, 1, 1.0)
+icon_glyph = "N"

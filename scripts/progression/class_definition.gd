@@ -1,0 +1,23 @@
+class_name ClassDefinition
+extends Resource
+
+@export var class_id: String = ""
+@export var display_name: String = ""
+@export_multiline var description: String = ""
+@export var role: String = ""
+@export var model_path: String = ""
+@export var color: Color = Color(1, 1, 1)
+@export var base_strength: int = 10
+@export var base_dexterity: int = 10
+@export var base_intelligence: int = 10
+@export var base_life: float = 60.0
+@export var base_mana: float = 40.0
+@export var life_per_level: float = 8.0
+@export var mana_per_level: float = 4.0
+@export var base_armor: float = 0.0
+@export var base_evasion: float = 0.0
+## skill ids: [basic attack (LMB), RMB, Q, E, R]
+@export var starting_skills: PackedStringArray = []
+@export var starting_items: PackedStringArray = []
+@export var passive_start: String = ""
+@export var move_speed: float = 5.0

@@ -1,0 +1,33 @@
+class_name EnemyDefinition
+extends Resource
+
+@export var enemy_id: String = ""
+@export var display_name: String = ""
+@export var model_path: String = ""
+@export var model_scale: float = 1.0
+## melee | ranged | caster | boss
+@export var archetype: String = "melee"
+@export var base_life: float = 40.0
+@export var life_per_level: float = 12.0
+@export var base_damage: float = 6.0
+@export var damage_per_level: float = 1.6
+@export var damage_type: String = "physical"
+@export var move_speed: float = 3.5
+@export var attack_range: float = 1.8
+@export var aggro_range: float = 14.0
+@export var attack_windup: float = 0.55
+@export var attack_recover: float = 0.6
+@export var attack_cooldown: float = 1.2
+## circle | cone | line | projectile
+@export var attack_shape: String = "cone"
+@export var attack_radius: float = 2.2
+@export var projectile_speed: float = 12.0
+@export var projectile_color: Color = Color(1, 0.4, 0.1)
+@export var xp: float = 10.0
+@export var armor: float = 20.0
+@export var resistances: Dictionary = {}
+@export var status_effect: String = ""
+@export var status_chance: float = 0.0
+@export var body_radius: float = 0.45
+@export var stagger_threshold: float = 0.15
+@export var loot_chance: float = 0.35

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "palm_strike"
+display_name = "Palm Strike"
+description = "A quick strike charged with static. Shocks."
+tags = PackedStringArray("attack", "melee", "lightning")
+behavior = "melee_arc"
+damage_type = "lightning"
+base_damage_min = 3.0
+base_damage_max = 6.0
+weapon_damage_mult = 1.0
+cast_time = 0.35
+skill_range = 2.4
+arc_degrees = 80.0
+status_effect = "shock"
+status_chance = 15.0
+animation = "Attack"
+vfx_color = Color(0.7, 0.8, 1, 1.0)
+icon_glyph = "J"

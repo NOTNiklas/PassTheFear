@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "res_chaos"
+kind = "suffix"
+stat = "res_chaos"
+text = "+{v}% to Chaos Resistance"
+allowed_tags = PackedStringArray("armour", "jewellery")
+tiers = [[8, 5.0, 10.0, 400], [18, 11.0, 20.0, 250]]
+group = "res_chaos"

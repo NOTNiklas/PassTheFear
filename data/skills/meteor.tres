@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "meteor"
+display_name = "Meteor"
+description = "Call a burning rock from the sky onto the target area."
+tags = PackedStringArray("spell", "area", "fire")
+behavior = "ground_target"
+damage_type = "fire"
+base_damage_min = 30.0
+base_damage_max = 45.0
+mana_cost = 22.0
+cooldown = 5.0
+cast_time = 0.8
+skill_range = 16.0
+area_radius = 3.0
+duration = 1.0
+status_effect = "burn"
+status_chance = 60.0
+animation = "Cast"
+vfx_color = Color(1, 0.35, 0.05, 1.0)
+icon_glyph = "M"

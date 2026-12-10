@@ -1,0 +1,382 @@
+class_name AreaBase
+extends Node3D
+## Base for every playable area. Sets up lighting, fog, navigation, player, camera and UI,
+## and offers level-building helpers. Subclasses override build() and populate().
+
+const ENV := "res://assets/environment/ENV_%s.glb"
+
+var area_id := "hub"
+var area_level := 1
+var nav: NavigationRegion3D
+var props: Node3D
+var actors: Node3D
+var player: Player
+var rig: IsoCameraRig
+var ui: Node
+var spawns: Dictionary = {"default": Vector3.ZERO}
+var _cache: Dictionary = {}
+var env: Environment
+var sun: DirectionalLight3D
+var rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	area_level = SceneRouter.area_level(area_id)
+	GameState.current_area = area_id
+	rng.seed = hash(area_id) + 7
+	_setup_environment()
+	nav = NavigationRegion3D.new()
+	nav.name = "Navigation"
+	var nm := NavigationMesh.new()
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.geometry_collision_mask = 1
+	nm.agent_radius = 0.5
+	nm.agent_height = 2.0
+	nm.agent_max_climb = 0.25
+	nm.cell_size = 0.25
+	nm.cell_height = 0.25
+	nav.navigation_mesh = nm
+	add_child(nav)
+	props = Node3D.new()
+	props.name = "Props"
+	nav.add_child(props)
+	actors = Node3D.new()
+	actors.name = "Actors"
+	add_child(actors)
+	add_child(DamageNumbers.new())
+	build()
+	nav.bake_navigation_mesh(false)
+	_spawn_player()
+	ui = GameUI.new()
+	ui.name = "UI"
+	add_child(ui)
+	populate()
+	EventBus.player_died.connect(_on_player_died)
+	await get_tree().process_frame
+	EventBus.message.emit(SceneRouter.area_name(area_id), Color(0.95, 0.85, 0.6))
+
+
+## Override: lay out floor, walls and props.
+func build() -> void:
+	pass
+
+
+## Override: spawn monsters, chests, portals.
+func populate() -> void:
+	pass
+
+
+func _setup_environment() -> void:
+	var we := WorldEnvironment.new()
+	env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.03, 0.035, 0.045)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.42, 0.45, 0.55)
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.12, 0.13, 0.16)
+	env.fog_density = 0.012
+	env.glow_enabled = true
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.4
+	we.environment = env
+	add_child(we)
+	sun = DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52, 35, 0)
+	sun.light_color = Color(0.75, 0.78, 0.9)
+	sun.light_energy = 0.75
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 45.0
+	add_child(sun)
+
+
+func _spawn_player() -> void:
+	var sp: Vector3 = spawns.get(GameState.spawn_point, spawns["default"])
+	player = Player.new()
+	player.name = "Player"
+	actors.add_child(player)
+	player.global_position = sp + Vector3(0, 0.1, 0)
+	rig = IsoCameraRig.new()
+	rig.name = "CameraRig"
+	rig.add_to_group("camera_rig")
+	add_child(rig)
+	rig.target = player
+	player.rig = rig
+	rig.snap()
+
+
+func _on_player_died() -> void:
+	await get_tree().create_timer(1.6).timeout
+	if ui != null and ui.has_method("show_death"):
+		ui.show_death()
+
+
+## Called by the death screen.
+func respawn_player() -> void:
+	player.revive()
+	GameState.spawn_point = "default"
+	SceneRouter.go_to_area("hub" if area_id != "hub" else area_id)
+
+
+# ----------------------------------------------------------------- building helpers
+func model(env_name: String) -> Node3D:
+	if not _cache.has(env_name):
+		_cache[env_name] = load(ENV % env_name)
+	var ps: PackedScene = _cache[env_name]
+	return ps.instantiate() as Node3D
+
+
+## Places an environment model. `col` describes its collider:
+## {} = none, {"r": radius, "h": height} cylinder, {"box": Vector3 size, "y": centre height}.
+func prop(env_name: String, pos: Vector3, rot_y: float = 0.0, scl: float = 1.0, col: Dictionary = {},
+		occluder: bool = false) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = env_name
+	props.add_child(holder)
+	holder.position = pos
+	holder.rotation.y = rot_y
+	var m := model(env_name)
+	m.scale = Vector3.ONE * scl
+	holder.add_child(m)
+	if occluder:
+		holder.add_to_group("occluder")
+	if not col.is_empty():
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var cs := CollisionShape3D.new()
+		if col.has("box"):
+			var bs := BoxShape3D.new()
+			bs.size = (col["box"] as Vector3) * scl
+			cs.shape = bs
+			cs.position.y = float(col.get("y", bs.size.y * 0.5))
+		else:
+			var cyl := CylinderShape3D.new()
+			cyl.radius = float(col.get("r", 0.5)) * scl
+			cyl.height = float(col.get("h", 2.0)) * scl
+			cs.shape = cyl
+			cs.position.y = cyl.height * 0.5
+		body.add_child(cs)
+		holder.add_child(body)
+	return holder
+
+
+func ground(size: Vector2, center: Vector3 = Vector3.ZERO) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1 | (1 << 6)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(size.x, 1.0, size.y)
+	cs.shape = bs
+	cs.position = center + Vector3(0, -0.5, 0)
+	body.add_child(cs)
+	props.add_child(body)
+
+
+## Invisible walls around a rectangle (x/z in metres).
+func bounds(rect: Rect2) -> void:
+	var c := rect.get_center()
+	var sides := [
+		[Vector3(c.x, 2, rect.position.y - 0.5), Vector3(rect.size.x + 2, 4, 1)],
+		[Vector3(c.x, 2, rect.end.y + 0.5), Vector3(rect.size.x + 2, 4, 1)],
+		[Vector3(rect.position.x - 0.5, 2, c.y), Vector3(1, 4, rect.size.y + 2)],
+		[Vector3(rect.end.x + 0.5, 2, c.y), Vector3(1, 4, rect.size.y + 2)],
+	]
+	for sd in sides:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = sd[1]
+		cs.shape = bs
+		body.add_child(cs)
+		props.add_child(body)
+		body.position = sd[0]
+
+
+## Fills a rectangle with 4 m floor tiles (visual only; pair with ground()).
+func floor_tiles(tile: String, from: Vector2i, to: Vector2i) -> void:
+	for x in range(from.x, to.x + 1):
+		for z in range(from.y, to.y + 1):
+			var t := model(tile)
+			props.add_child(t)
+			t.position = Vector3(x * 4.0, 0.0, z * 4.0)
+			t.rotation.y = PI * 0.5 * ((x * 7 + z * 13) % 4)
+
+
+## Builds a wall from a to b out of 4 m segments with colliders.
+func wall_line(a: Vector3, b: Vector3, broken_every: int = 0, h: float = 1.0) -> void:
+	var d := b - a
+	var n := int(ceil(d.length() / 4.0))
+	var dir := d.normalized()
+	var rot := atan2(-dir.z, dir.x)
+	for i in n:
+		var p := a + dir * (4.0 * i + 2.0)
+		var broken := broken_every > 0 and i % broken_every == broken_every - 1
+		prop("Wall_Broken" if broken else "Wall", p, rot, 1.0, {"box": Vector3(4.0, 3.0 * h, 0.7)}, true)
+
+
+func pack(center: Vector3, ids: Array, count: int, spread: float = 3.0, rare_chance: float = 0.08) -> void:
+	var magic_left := 1 if rng.randf() < 0.35 else 0
+	for i in count:
+		var id: String = ids[rng.randi() % ids.size()]
+		var off := Vector3(rng.randf_range(-spread, spread), 0, rng.randf_range(-spread, spread))
+		var r := 0
+		if i == 0 and rng.randf() < rare_chance:
+			r = Enemy.Rarity.RARE
+		elif magic_left > 0 and rng.randf() < 0.5:
+			r = Enemy.Rarity.MAGIC
+			magic_left -= 1
+		spawn_enemy(id, center + off, area_level, r)
+
+
+func spawn_enemy(id: String, pos: Vector3, lvl: int, rarity: int = 0) -> Enemy:
+	var d := DB.enemy(id)
+	if d == null:
+		push_error("unknown enemy " + id)
+		return null
+	var e: Enemy
+	if id == "hollow_king":
+		e = BossHollowKing.new()
+		e.def = d
+		e.area_level = lvl
+		e.rarity = 0
+	else:
+		e = Enemy.create(d, lvl, rarity)
+	actors.add_child(e)
+	e.global_position = pos + Vector3(0, 0.1, 0)
+	e.rotation.y = 0.0
+	e.visual.face(Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)), true)
+	return e
+
+
+## Player summons (Bone Sentinel). Max 3 alive; oldest dies first.
+func spawn_minion(id: String, pos: Vector3, owner_actor: Node3D, duration: float) -> void:
+	var alive := get_tree().get_nodes_in_group("minion")
+	if alive.size() >= 3:
+		var oldest = alive[0]
+		oldest.combatant.apply_damage(oldest.combatant.life + 1.0, "physical", null)
+	var d := DB.enemy(id)
+	if d == null:
+		return
+	var e := Enemy.new()
+	e.def = d
+	e.is_minion = true
+	e.summoner = owner_actor
+	e.lifetime = duration
+	e.area_level = GameState.level
+	actors.add_child(e)
+	e.add_to_group("minion")
+	e.global_position = pos + Vector3(0, 0.1, 0)
+
+
+func drop_item(item: ItemInstance, pos: Vector3) -> void:
+	var p := pos
+	p.y = 0.02
+	WorldItem.spawn(actors, item, p)
+
+
+func portal(pos: Vector3, target: String, label: String, spawn: String = "default") -> Interactable:
+	var it := Interactable.new()
+	it.kind = "portal"
+	it.target_area = target
+	it.target_spawn = spawn
+	it.prompt_text = label
+	props.add_child(it)
+	it.position = pos
+	var arch := model("Arch")
+	it.add_child(arch)
+	var glow := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(2.0, 2.8)
+	glow.mesh = q
+	glow.material_override = Vfx.mat(Color(0.35, 0.55, 1.0, 0.45))
+	glow.position.y = 1.5
+	it.add_child(glow)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.4, 0.6, 1.0)
+	light.light_energy = 1.4
+	light.omni_range = 6.0
+	light.position.y = 1.6
+	it.add_child(light)
+	var lbl := Label3D.new()
+	lbl.text = label
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.pixel_size = 0.008
+	lbl.font_size = 28
+	lbl.outline_size = 8
+	lbl.position.y = 3.8
+	lbl.modulate = Color(0.7, 0.85, 1.0)
+	it.add_child(lbl)
+	return it
+
+
+func chest(pos: Vector3, rot_y: float = 0.0) -> Interactable:
+	var it := Interactable.new()
+	it.kind = "chest"
+	it.prompt_text = "Open chest"
+	it.area_level = area_level
+	props.add_child(it)
+	it.position = pos
+	it.rotation.y = rot_y
+	it.add_child(model("Chest"))
+	return it
+
+
+func shrine(pos: Vector3) -> Interactable:
+	var it := Interactable.new()
+	it.kind = "shrine"
+	it.prompt_text = "Pray at the shrine"
+	props.add_child(it)
+	it.position = pos
+	var m := model("Gravestone")
+	m.scale = Vector3.ONE * 1.8
+	it.add_child(m)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.5, 0.8, 1.0)
+	light.light_energy = 1.5
+	light.omni_range = 5.0
+	light.position.y = 2.0
+	it.add_child(light)
+	return it
+
+
+func fire_light(pos: Vector3, energy: float = 2.0, rng_m: float = 7.0) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.6, 0.25)
+	l.light_energy = energy
+	l.omni_range = rng_m
+	l.shadow_enabled = false
+	props.add_child(l)
+	l.position = pos
+	var tw := l.create_tween().set_loops()
+	tw.tween_property(l, "light_energy", energy * 0.8, 0.18)
+	tw.tween_property(l, "light_energy", energy * 1.05, 0.23)
+	return l
+
+
+## Scatters props in a rectangle. `avoid` holds Vector3(x, radius, z) keep-out circles.
+func scatter(names: Array, count: int, area: Rect2, avoid: Array, col: Dictionary = {}, occluder := false,
+		min_d: float = 3.0) -> void:
+	var placed: Array[Vector2] = []
+	var tries := 0
+	while placed.size() < count and tries < count * 25:
+		tries += 1
+		var p := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
+		var ok := true
+		for a in avoid:
+			var av: Vector3 = a
+			if p.distance_to(Vector2(av.x, av.z)) < av.y:
+				ok = false
+				break
+		for q in placed:
+			if p.distance_to(q) < min_d:
+				ok = false
+				break
+		if not ok:
+			continue
+		var n: String = names[rng.randi() % names.size()]
+		prop(n, Vector3(p.x, 0, p.y), rng.randf() * TAU, rng.randf_range(0.85, 1.2), col, occluder)
+		placed.append(p)

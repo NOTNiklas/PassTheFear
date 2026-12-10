@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "gold_ring"
+display_name = "Gold Ring"
+item_class = "ring"
+slot = "ring"
+footprint = Vector2i(1, 1)
+required_level = 8
+drop_level = 8
+tags = PackedStringArray("jewellery", "ring")
+icon_glyph = "o"
+icon_color = Color(0.95, 0.8, 0.3, 1.0)
+base_stats = {"item_rarity": 10.0}

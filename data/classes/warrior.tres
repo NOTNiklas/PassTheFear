@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "warrior"
+display_name = "Warrior"
+role = "Resilient melee bruiser"
+description = "An oath-breaker knight who survived the fall of the old kingdom. Heavy armour, sword and shield, crushing blows that stun."
+model_path = "res://assets/characters/CHR_Warrior.glb"
+color = Color(0.8, 0.25, 0.2, 1.0)
+base_strength = 22
+base_dexterity = 12
+base_intelligence = 8
+base_life = 90.0
+base_mana = 35.0
+life_per_level = 12.0
+mana_per_level = 3.0
+base_armor = 60.0
+base_evasion = 10.0
+starting_skills = PackedStringArray("heavy_strike", "cleave", "ground_slam", "war_cry", "shield_charge")
+starting_items = PackedStringArray("knight_sword", "round_shield", "life_flask", "life_flask")
+move_speed = 4.8
+passive_start = "start_warrior"

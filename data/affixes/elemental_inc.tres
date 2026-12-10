@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "elemental_inc"
+kind = "prefix"
+stat = "damage_elemental"
+text = "{v}% increased Elemental Damage"
+allowed_tags = PackedStringArray("jewellery", "caster_weapon")
+tiers = [[4, 8.0, 18.0, 500], [16, 19.0, 32.0, 300]]
+group = "elemental_inc"

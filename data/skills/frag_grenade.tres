@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "frag_grenade"
+display_name = "Frag Grenade"
+description = "Lob a grenade that explodes and ignites the ground."
+tags = PackedStringArray("attack", "area", "fire")
+behavior = "ground_target"
+damage_type = "fire"
+base_damage_min = 14.0
+base_damage_max = 22.0
+weapon_damage_mult = 0.6
+mana_cost = 10.0
+cooldown = 2.5
+cast_time = 0.5
+skill_range = 14.0
+area_radius = 3.0
+duration = 0.7
+status_effect = "burn"
+status_chance = 50.0
+animation = "Cast"
+vfx_color = Color(1, 0.5, 0.15, 1.0)
+icon_glyph = "8"

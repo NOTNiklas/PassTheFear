@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "leather_hood"
+display_name = "Leather Hood"
+item_class = "helmet"
+slot = "helmet"
+footprint = Vector2i(2, 2)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("armour", "helmet", "dex")
+icon_glyph = "n"
+icon_color = Color(0.45, 0.32, 0.2, 1.0)
+base_stats = {"evasion": 20.0}

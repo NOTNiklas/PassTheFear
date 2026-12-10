@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "ash_staff"
+display_name = "Ash Staff"
+item_class = "staff"
+slot = "weapon"
+footprint = Vector2i(1, 4)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("weapon", "caster_weapon", "staff", "two_hand")
+icon_glyph = "|"
+icon_color = Color(0.5, 0.4, 0.3, 1.0)
+phys_min = 5.0
+phys_max = 10.0
+attack_speed = 1.2
+base_stats = {"damage_spell": 20.0}

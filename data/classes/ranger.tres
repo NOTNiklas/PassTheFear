@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "ranger"
+display_name = "Ranger"
+role = "Mobile ranged hunter"
+description = "A forest warden who hunts what crawls out of the mist. Fast arrows, poison and evasion."
+model_path = "res://assets/characters/CHR_Ranger.glb"
+color = Color(0.3, 0.7, 0.3, 1.0)
+base_strength = 10
+base_dexterity = 24
+base_intelligence = 10
+base_life = 65.0
+base_mana = 45.0
+life_per_level = 9.0
+mana_per_level = 4.0
+base_armor = 10.0
+base_evasion = 70.0
+starting_skills = PackedStringArray("quick_shot", "split_arrow", "venom_arrow", "arrow_rain", "rift_step")
+starting_items = PackedStringArray("hunting_bow", "life_flask", "mana_flask")
+move_speed = 5.4
+passive_start = "start_ranger"

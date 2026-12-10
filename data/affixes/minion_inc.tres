@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "minion_inc"
+kind = "prefix"
+stat = "damage_minion"
+text = "Minions deal {v}% increased Damage"
+allowed_tags = PackedStringArray("caster_weapon", "focus", "amulet")
+tiers = [[1, 15.0, 30.0, 400], [12, 31.0, 50.0, 250]]
+group = "minion_inc"

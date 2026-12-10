@@ -1,30 +1,51 @@
-# Project Eclipse (Arbeitstitel)
+# DARK ASCENSION
 
-Ein Bullet-Hell-Roguelite in Godot 4.7 (GDScript, Compatibility-Renderer), inspiriert von Brotato, Enter the Gungeon, Vampire Survivors, Hades und Nuclear Throne — aber keine Kopie davon.
+An original isometric dark-fantasy action RPG built with **Godot 4.7 (Compatibility renderer)**.
+All 3D models (6 playable classes, enemies, boss, environment kit) are generated procedurally by
+**Blender Python scripts** and exported as glTF.
 
-**Status:** In aktiver Entwicklung. Aktueller Meilenstein siehe [docs/Roadmap.md](docs/Roadmap.md).
+> Genre-inspired, but every name, model, text and UI element in this repository is original.
 
-## Projektdokumentation
+## Play
+Open the folder in Godot 4.7 (desktop editor or the Godot Web Editor) and press Play.
+`Main menu → New Character → pick a class → Begin`.
 
-Alle lebenden Design- und Technik-Dokumente liegen in [`docs/`](docs/):
+| Input | Action |
+|---|---|
+| WASD / arrows | move (camera-relative) |
+| Mouse | aim |
+| LMB / RMB / Q / E / R | skills 1–5 (hold to repeat) |
+| Space | dodge roll (brief invulnerability) |
+| 1 / 2 | life / mana flask |
+| F | interact (portals, chests, shrines, loot) |
+| Alt | show all loot labels |
+| I / C / P / K / J | inventory / character / passive tree / skills & supports / quest log |
+| Mouse wheel | zoom |
+| Esc | close panels / pause menu |
 
-- [GameDesign.md](docs/GameDesign.md) — Vision, Pillars, Gameplay-Loop
-- [TechnicalDesign.md](docs/TechnicalDesign.md) — Architektur-Entscheidungen
-- [Roadmap.md](docs/Roadmap.md) — Versionsplan v0.1 → v2.0
-- [Balancing.md](docs/Balancing.md) — Zahlen & Kurven (füllt sich ab v0.3)
-- [Assets.md](docs/Assets.md) — Asset-Quellen & Lizenzen
-- [CodingStandards.md](docs/CodingStandards.md) — GDScript-Konventionen
-- [FolderStructure.md](docs/FolderStructure.md) — Ordnerstruktur & Begründung
-- [TODO.md](docs/TODO.md) — Kurzfristige Aufgaben
-- [KnownIssues.md](docs/KnownIssues.md) — Bekannte Probleme
-- [Changelog.md](docs/Changelog.md) — Versionshistorie
-- [DevLog.md](docs/DevLog.md) — Entwicklungstagebuch
+Loop: Ashfall Camp (hub) → The Cursed Forest (quest "Into the Mist") → The Hollow Throne (boss).
 
-## Setup
+## Classes
+Warrior (sword & shield), Ranger (bow), Sorcerer (staff, elemental spells), Witch (wand & skull,
+chaos + bone sentinels), Monk (fists, fast melee), Mercenary (crossbow & grenades).
 
-1. Godot 4.7+ öffnen, `project.godot` importieren.
-2. Play drücken (F5) — startet `scenes/core/main.tscn`.
+## Repository layout
+```
+blender/      procedural model + animation generators (bpy)
+assets/       exported GLBs (characters, enemies, environment)
+data/         .tres game data (skills, supports, classes, enemies, items, affixes, passive tree, quests)
+scripts/      game code (core, combat, abilities, ai, player, items, inventory, progression, world, ui)
+scenes/       entry scenes (main menu, three areas)
+tests/        unit tests + runtime smoke test
+tools/        setup, asset build, data generator, test runner
+docs/PLAN.md  production plan, status and next steps
+```
 
-## Namensfindung
-
-"Project Eclipse" ist ein Arbeitstitel. Ein finaler Name wird später gemeinsam mit dem Studio-Team (siehe GameDesign.md) festgelegt.
+## Toolchain
+```
+tools/setup_tools.sh      # downloads Godot 4.7.1 + installs bpy (Blender 5.3) into .tools/
+tools/build_assets.sh     # regenerate every GLB from the Blender scripts
+.tools/bvenv/bin/python tools/gen_data.py   # regenerate data/*.tres
+tools/run_tests.sh        # unit tests
+.tools/godot --headless --path . res://tests/smoke.tscn   # runtime smoke test
+```

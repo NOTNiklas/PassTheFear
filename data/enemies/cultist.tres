@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "cultist"
+display_name = "Ash Cultist"
+model_path = "res://assets/enemies/ENM_Cultist.glb"
+archetype = "caster"
+base_life = 24.0
+life_per_level = 8.0
+base_damage = 9.0
+damage_type = "fire"
+move_speed = 3.0
+attack_range = 12.0
+attack_windup = 1.0
+attack_recover = 0.8
+attack_cooldown = 2.6
+attack_shape = "circle"
+attack_radius = 2.4
+xp = 12.0
+armor = 5.0
+resistances = {"fire": 40.0}
+status_effect = "burn"
+status_chance = 40.0
+loot_chance = 0.45

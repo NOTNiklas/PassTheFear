@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "armor_flat"
+kind = "prefix"
+stat = "armor"
+text = "+{v} to Armour"
+allowed_tags = PackedStringArray("str", "shield")
+tiers = [[1, 10.0, 25.0, 900], [12, 26.0, 60.0, 600]]
+group = "armor_flat"

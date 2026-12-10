@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "hunting_bow"
+display_name = "Hunting Bow"
+item_class = "bow"
+slot = "weapon"
+footprint = Vector2i(2, 3)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("weapon", "attack_weapon", "ranged", "bow", "two_hand")
+icon_glyph = ")"
+icon_color = Color(0.6, 0.45, 0.25, 1.0)
+phys_min = 5.0
+phys_max = 11.0
+attack_speed = 1.45
+crit_chance = 6.0

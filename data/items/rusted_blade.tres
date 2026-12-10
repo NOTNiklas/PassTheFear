@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "rusted_blade"
+display_name = "Rusted Blade"
+item_class = "weapon_1h"
+slot = "weapon"
+footprint = Vector2i(1, 3)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("weapon", "attack_weapon", "melee", "sword")
+icon_glyph = "/"
+icon_color = Color(0.6, 0.45, 0.35, 1.0)
+phys_min = 4.0
+phys_max = 9.0
+attack_speed = 1.4
+crit_chance = 5.0

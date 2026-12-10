@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "projectile_inc"
+kind = "suffix"
+stat = "damage_projectile"
+text = "{v}% increased Projectile Damage"
+allowed_tags = PackedStringArray("ranged", "ring", "gloves")
+tiers = [[1, 8.0, 16.0, 600], [12, 17.0, 30.0, 350]]
+group = "projectile_inc"

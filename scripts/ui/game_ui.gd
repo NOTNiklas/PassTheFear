@@ -1,0 +1,172 @@
+class_name GameUI
+extends CanvasLayer
+## Owns the HUD and all in-game panels; routes the panel hotkeys, pause and death screen.
+
+var hud: HUD
+var inventory: InventoryPanel
+var character: CharacterPanel
+var passives: PassiveTreeUI
+var skills: SkillsPanel
+var quests: PanelContainer
+var pause_menu: Control
+var death: Control
+
+
+func _ready() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	hud = HUD.new()
+	add_child(hud)
+	inventory = InventoryPanel.new()
+	_place(inventory, Vector2(716, 170))
+	character = CharacterPanel.new()
+	_place(character, Vector2(20, 130))
+	skills = SkillsPanel.new()
+	_place(skills, Vector2(440, 120))
+	passives = PassiveTreeUI.new()
+	add_child(passives)
+	passives.visible = false
+	quests = _build_quests()
+	_place(quests, Vector2(20, 170))
+	pause_menu = _build_pause()
+	death = _build_death()
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if p != null:
+		hud.bind_player(p)
+
+
+## The canvas is stretched from a fixed 1600x900 layout, so absolute positions are stable.
+func _place(c: Control, pos: Vector2) -> void:
+	c.visible = false
+	add_child(c)
+	c.position = pos
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if death.visible:
+		return
+	if event.is_action_pressed("pause"):
+		if _close_all():
+			pass
+		else:
+			_toggle_pause(not pause_menu.visible)
+		get_viewport().set_input_as_handled()
+		return
+	if pause_menu.visible:
+		return
+	var map := {"inventory": inventory, "character": character, "passives": passives, "skills_menu": skills,
+		"quest_log": quests}
+	for a in map:
+		if event.is_action_pressed(a):
+			var c: Control = map[a]
+			c.visible = not c.visible
+			if a == "passives" and c.visible:
+				for o in [inventory, character, skills, quests]:
+					o.visible = false
+			if a == "quest_log" and c.visible:
+				_refresh_quests()
+				character.visible = false
+			if a == "character" and c.visible:
+				quests.visible = false
+			Sfx.play("ui", null, -10.0)
+			EventBus.ui_panel_toggled.emit(a, c.visible)
+			get_viewport().set_input_as_handled()
+			return
+
+
+func _close_all() -> bool:
+	var any := false
+	for c in [inventory, character, passives, skills, quests]:
+		if c.visible:
+			c.visible = false
+			any = true
+	return any
+
+
+func _toggle_pause(on: bool) -> void:
+	pause_menu.visible = on
+	get_tree().paused = on
+
+
+func _build_pause() -> Control:
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.visible = false
+	add_child(dim)
+	var p := UIKit.panel("Paused", Vector2(320, 0))
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.position = Vector2(-160, -150)
+	dim.add_child(p)
+	var b := UIKit.body(p)
+	b.add_theme_constant_override("separation", 8)
+	b.add_child(UIKit.button("Resume", func(): _toggle_pause(false)))
+	b.add_child(UIKit.button("Save game", func():
+		if SaveManager.save_game():
+			hud.show_message("Game saved.", UIKit.GOLD)))
+	b.add_child(UIKit.button("Save & quit to menu", func():
+		SaveManager.save_game()
+		_toggle_pause(false)
+		SceneRouter.go_to(SceneRouter.MAIN_MENU)))
+	b.add_child(UIKit.button("Save & exit game", func():
+		SaveManager.save_game()
+		get_tree().quit()))
+	return dim
+
+
+func _build_death() -> Control:
+	var dim := ColorRect.new()
+	dim.color = Color(0.1, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.visible = false
+	add_child(dim)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_CENTER)
+	v.position = Vector2(-200, -80)
+	v.custom_minimum_size = Vector2(400, 0)
+	dim.add_child(v)
+	var t := UIKit.label("You have fallen", 48, Color(0.85, 0.2, 0.15))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var s := UIKit.label("Your experience this level is diminished.", 16, UIKit.DIM)
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(s)
+	v.add_child(UIKit.button("Return to Ashfall Camp", _respawn, 20))
+	return dim
+
+
+func show_death() -> void:
+	_close_all()
+	death.visible = true
+	GameState.xp = max(0.0, GameState.xp - GameState.xp_needed() * 0.05)
+
+
+func _respawn() -> void:
+	death.visible = false
+	var area := get_tree().current_scene
+	if area.has_method("respawn_player"):
+		area.respawn_player()
+
+
+func _build_quests() -> PanelContainer:
+	var p := UIKit.panel("Quest Log", Vector2(380, 400))
+	return p
+
+
+func _refresh_quests() -> void:
+	var b := UIKit.body(quests)
+	for i in range(b.get_child_count() - 1, 1, -1):
+		b.get_child(i).queue_free()
+	for qid in DB.quests:
+		var q: QuestDefinition = DB.quests[qid]
+		var st: String = QuestManager.states.get(qid, {}).get("status", "locked")
+		if st == "locked":
+			continue
+		b.add_child(UIKit.label(q.display_name + ("  (complete)" if st == "done" else ""), 18,
+			UIKit.DIM if st == "done" else UIKit.GOLD))
+		var d := UIKit.label(q.description, 14, UIKit.TEXT)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.custom_minimum_size = Vector2(340, 0)
+		b.add_child(d)
+		for line in QuestManager.objective_text(qid):
+			b.add_child(UIKit.label("  " + str(line), 14, UIKit.DIM))

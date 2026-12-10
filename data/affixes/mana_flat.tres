@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "mana_flat"
+kind = "prefix"
+stat = "mana"
+text = "+{v} to maximum Mana"
+allowed_tags = PackedStringArray("jewellery", "caster_weapon", "focus", "helmet", "gloves")
+tiers = [[1, 8.0, 15.0, 900], [12, 16.0, 30.0, 600]]
+group = "mana_flat"

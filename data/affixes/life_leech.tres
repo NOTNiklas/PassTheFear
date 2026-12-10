@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "life_leech"
+kind = "suffix"
+stat = "life_leech"
+text = "{v}% of Damage Leeched as Life"
+allowed_tags = PackedStringArray("attack_weapon", "ring", "amulet", "gloves")
+tiers = [[6, 1.0, 2.0, 300], [18, 2.0, 4.0, 150]]
+group = "life_leech"

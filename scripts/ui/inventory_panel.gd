@@ -1,0 +1,264 @@
+class_name InventoryPanel
+extends Control
+## Equipment + 12x5 grid. Left click picks up / places, right click equips, unequips or
+## uses (flasks, currency: right click the shard, then left click the target item).
+
+const CELL := 42.0
+const GRID_POS := Vector2(330, 64)
+const SLOT_RECTS := {
+	"helmet": Rect2(118, 50, 84, 84), "amulet": Rect2(222, 70, 40, 40),
+	"weapon": Rect2(20, 100, 84, 168), "body": Rect2(118, 144, 84, 126), "offhand": Rect2(216, 120, 84, 168),
+	"ring_l": Rect2(64, 280, 40, 40), "belt": Rect2(118, 280, 84, 42), "ring_r": Rect2(216, 296, 40, 40),
+	"gloves": Rect2(20, 332, 84, 84), "boots": Rect2(216, 344, 84, 84),
+}
+
+var held: ItemInstance = null
+var held_from_slot := ""
+var currency_mode: ItemInstance = null
+var tooltip: PanelContainer
+var tip_text: RichTextLabel
+var inv: Inventory
+
+
+func _ready() -> void:
+	inv = GameState.inventory
+	custom_minimum_size = Vector2(860, 450)
+	size = custom_minimum_size
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	tooltip = PanelContainer.new()
+	tooltip.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.03, 0.03, 0.035, 0.97)))
+	tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tooltip.top_level = true
+	tooltip.z_index = 50
+	tip_text = RichTextLabel.new()
+	tip_text.bbcode_enabled = true
+	tip_text.fit_content = true
+	tip_text.custom_minimum_size = Vector2(320, 0)
+	tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip_text.scroll_active = false
+	tooltip.add_child(tip_text)
+	add_child(tooltip)
+	tooltip.visible = false
+	var close := UIKit.button("Discard held item", _discard, 14)
+	close.position = Vector2(330, 290)
+	add_child(close)
+	inv.changed.connect(queue_redraw)
+	EventBus.inventory_changed.connect(queue_redraw)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		held = null
+		currency_mode = null
+		if tooltip != null:
+			tooltip.visible = false
+
+
+func _cell_at(p: Vector2) -> Vector2i:
+	var g := (p - GRID_POS) / CELL
+	if g.x < 0 or g.y < 0 or g.x >= Inventory.WIDTH or g.y >= Inventory.HEIGHT:
+		return Vector2i(-1, -1)
+	return Vector2i(int(g.x), int(g.y))
+
+
+func _slot_at(p: Vector2) -> String:
+	for s in SLOT_RECTS:
+		if (SLOT_RECTS[s] as Rect2).has_point(p):
+			return s
+	return ""
+
+
+func _item_under(p: Vector2) -> ItemInstance:
+	var c := _cell_at(p)
+	if c.x >= 0:
+		return inv.item_at(c)
+	var s := _slot_at(p)
+	if s != "":
+		return inv.equipment.get(s)
+	return null
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_update_tooltip(event.position)
+		queue_redraw()
+	elif event is InputEventMouseButton and event.pressed:
+		var p: Vector2 = event.position
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_left_click(p)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_right_click(p)
+		accept_event()
+		queue_redraw()
+		_update_tooltip(p)
+
+
+func _left_click(p: Vector2) -> void:
+	var under := _item_under(p)
+	if currency_mode != null:
+		if under != null and under != currency_mode and under.is_equippable():
+			if LootGenerator.apply_currency(currency_mode.base_id, under, GameState.rng):
+				inv.consume(currency_mode.base_id, 1)
+				Sfx.play("levelup", null, -8.0)
+				GameState.rebuild_stats()
+				EventBus.inventory_changed.emit()
+			else:
+				EventBus.message.emit("That shard has no effect on this item.", UIKit.DIM)
+		if inv.count_of(currency_mode.base_id) <= 0 or under == null or Input.is_key_pressed(KEY_SHIFT) == false:
+			currency_mode = null
+		return
+	var cell := _cell_at(p)
+	var slot := _slot_at(p)
+	if held == null:
+		if under != null:
+			held = under
+			held_from_slot = ""
+			for s in inv.equipment:
+				if inv.equipment[s] == under:
+					held_from_slot = s
+			Sfx.play("ui", null, -10.0)
+		return
+	# place held item
+	if cell.x >= 0:
+		var fp := held.footprint()
+		var target := Vector2i(clamp(cell.x - (fp.x - 1) / 2, 0, Inventory.WIDTH - fp.x),
+			clamp(cell.y - (fp.y - 1) / 2, 0, Inventory.HEIGHT - fp.y))
+		var ok := false
+		if held_from_slot != "":
+			ok = inv.unequip_to(held_from_slot, target)
+		else:
+			ok = inv.move(held, target)
+		if ok:
+			held = null
+			Sfx.play("ui", null, -10.0)
+	elif slot != "" and held_from_slot != "":
+		held = null  # slot-to-slot moves are not supported; cancel
+	elif slot != "":
+		if inv.equip(held, slot):
+			held = null
+			Sfx.play("ui", null, -6.0)
+		else:
+			EventBus.message.emit("Cannot equip that there.", Color(1, 0.5, 0.4))
+	else:
+		held = null
+
+
+func _right_click(p: Vector2) -> void:
+	held = null
+	var under := _item_under(p)
+	if under == null:
+		return
+	var slot := _slot_at(p)
+	if slot != "":
+		if not inv.unequip(slot):
+			EventBus.message.emit("Inventory full", Color(1, 0.4, 0.3))
+		return
+	var b := under.base()
+	if b.item_class == "currency":
+		currency_mode = under
+		EventBus.message.emit("Select an item to use %s on." % b.display_name, UIKit.GOLD)
+	elif under.is_equippable():
+		if not inv.equip(under):
+			EventBus.message.emit("Cannot equip (level or slot).", Color(1, 0.5, 0.4))
+	elif b.item_class == "potion":
+		var pl := get_tree().get_first_node_in_group("player")
+		if pl != null:
+			pl.call("_use_flask", "life" if under.base_id == "life_flask" else "mana")
+	elif under.base_id.begins_with("support_"):
+		EventBus.message.emit("Open the Skills panel (K) to socket support gems.", UIKit.GOLD)
+
+
+func _discard() -> void:
+	if held == null:
+		return
+	var pl := get_tree().get_first_node_in_group("player") as Node3D
+	var scene := get_tree().current_scene
+	if held_from_slot != "":
+		if not inv.unequip(held_from_slot):
+			return
+	if inv.remove(held) and pl != null and scene.has_method("drop_item"):
+		scene.drop_item(held, pl.global_position + pl.call("facing") * 1.2)
+	held = null
+	queue_redraw()
+
+
+func _update_tooltip(p: Vector2) -> void:
+	var it := _item_under(p)
+	if it == null or held != null:
+		tooltip.visible = false
+		return
+	var cmp: ItemInstance = null
+	if it.is_equippable() and _slot_at(p) == "":
+		cmp = inv.equipment.get(it.base().slot)
+	tip_text.text = UIKit.item_bbcode(it, cmp)
+	tooltip.visible = true
+	tooltip.reset_size()
+	var gp := get_global_mouse_position() + Vector2(18, 12)
+	var vs := get_viewport_rect().size
+	if gp.x + tooltip.size.x > vs.x:
+		gp.x -= tooltip.size.x + 36
+	if gp.y + tooltip.size.y > vs.y:
+		gp.y = vs.y - tooltip.size.y - 8
+	tooltip.global_position = gp
+
+
+func _draw_item(it: ItemInstance, r: Rect2, alpha: float = 1.0) -> void:
+	var b := it.base()
+	var bg := Color(0.1, 0.1, 0.14) if it.rarity == ItemInstance.Rarity.MAGIC else Color(0.09, 0.08, 0.07)
+	if it.rarity == ItemInstance.Rarity.RARE:
+		bg = Color(0.14, 0.12, 0.05)
+	elif it.rarity == ItemInstance.Rarity.UNIQUE:
+		bg = Color(0.15, 0.08, 0.03)
+	draw_rect(r.grow(-2), Color(bg, 0.95 * alpha))
+	var ic := b.icon_color if b != null else Color.GRAY
+	draw_rect(Rect2(r.position + r.size * 0.2, r.size * 0.6), Color(ic.darkened(0.3), 0.8 * alpha))
+	var f := get_theme_default_font()
+	var g := b.icon_glyph if b != null else "?"
+	var fs := int(min(r.size.x, r.size.y) * 0.5)
+	var w := f.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string_outline(f, r.get_center() + Vector2(-w * 0.5, fs * 0.35), g, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4,
+		Color(0, 0, 0, alpha))
+	draw_string(f, r.get_center() + Vector2(-w * 0.5, fs * 0.35), g, HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
+		Color(ic.lightened(0.4), alpha))
+	draw_rect(r.grow(-2), Color(it.color(), 0.8 * alpha), false, 1.5)
+	if it.quantity > 1:
+		draw_string(f, r.position + Vector2(4, 14), str(it.quantity), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, alpha))
+	if it.is_equippable() and not inv.meets_requirements(it):
+		draw_rect(r.grow(-2), Color(0.8, 0.1, 0.1, 0.25 * alpha))
+
+
+func _draw() -> void:
+	draw_style_box(UIKit.panel_style(), Rect2(Vector2.ZERO, size))
+	var f := get_theme_default_font()
+	draw_string(f, Vector2(20, 32), "Equipment", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIKit.GOLD)
+	draw_string(f, Vector2(GRID_POS.x, 32), "Inventory", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIKit.GOLD)
+	var mp := get_local_mouse_position()
+	for s in SLOT_RECTS:
+		var r: Rect2 = SLOT_RECTS[s]
+		var hl := held != null and inv.slot_accepts(s, held)
+		draw_rect(r, Color(0.12, 0.1, 0.08) if hl else Color(0.07, 0.065, 0.06))
+		draw_rect(r, UIKit.GOLD if hl else UIKit.EDGE, false, 1.5)
+		var it: ItemInstance = inv.equipment.get(s)
+		if it != null:
+			_draw_item(it, r, 0.4 if it == held else 1.0)
+		else:
+			draw_string(f, r.position + Vector2(4, 14), s.replace("_", " "), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UIKit.DIM)
+	for x in Inventory.WIDTH:
+		for y in Inventory.HEIGHT:
+			var r := Rect2(GRID_POS + Vector2(x, y) * CELL, Vector2(CELL, CELL))
+			draw_rect(r.grow(-1), Color(0.07, 0.065, 0.06))
+			draw_rect(r.grow(-1), Color(0.22, 0.18, 0.13), false, 1.0)
+	for e in inv.entries:
+		var it: ItemInstance = e["item"]
+		var pos: Vector2i = e["pos"]
+		var fp := it.footprint()
+		_draw_item(it, Rect2(GRID_POS + Vector2(pos) * CELL, Vector2(fp) * CELL), 0.4 if it == held else 1.0)
+	if held != null:
+		var fp2 := held.footprint()
+		var r2 := Rect2(mp - Vector2(fp2) * CELL * 0.5, Vector2(fp2) * CELL)
+		_draw_item(held, r2, 0.85)
+	if currency_mode != null:
+		draw_string(f, Vector2(GRID_POS.x, 360), "Using %s — left click an item (Shift: keep using)." %
+			currency_mode.base().display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UIKit.GOLD)
+	draw_string(f, Vector2(GRID_POS.x, 410), "Left: pick up / place   Right: equip, unequip, use   Alt: show loot labels",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIKit.DIM)

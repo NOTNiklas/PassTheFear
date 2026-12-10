@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "sorcerer"
+display_name = "Sorcerer"
+role = "Elemental spellcaster"
+description = "A scholar of the three storms – fire, frost and lightning. Fragile, but devastating at range."
+model_path = "res://assets/characters/CHR_Sorcerer.glb"
+color = Color(0.3, 0.5, 1.0, 1.0)
+base_strength = 8
+base_dexterity = 10
+base_intelligence = 26
+base_life = 55.0
+base_mana = 80.0
+life_per_level = 8.0
+mana_per_level = 7.0
+base_armor = 5.0
+base_evasion = 15.0
+starting_skills = PackedStringArray("ember_lance", "storm_arc", "glacial_burst", "meteor", "rift_step")
+starting_items = PackedStringArray("ash_staff", "mana_flask", "life_flask")
+move_speed = 4.9
+passive_start = "start_sorcerer"

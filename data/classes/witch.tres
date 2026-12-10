@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "witch"
+display_name = "Witch"
+role = "Summoner and curse-weaver"
+description = "She bargained with the bone-dead for power. Commands sentinels and corrodes enemies with chaos."
+model_path = "res://assets/characters/CHR_Witch.glb"
+color = Color(0.6, 0.25, 0.8, 1.0)
+base_strength = 8
+base_dexterity = 12
+base_intelligence = 24
+base_life = 66.0
+base_mana = 75.0
+life_per_level = 8.0
+mana_per_level = 6.5
+base_armor = 5.0
+base_evasion = 20.0
+starting_skills = PackedStringArray("chaos_bolt", "blight_field", "bone_sentinel", "hex_nova", "rift_step")
+starting_items = PackedStringArray("bone_wand", "skull_focus", "mana_flask")
+move_speed = 4.9
+passive_start = "start_witch"

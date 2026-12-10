@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "shield_charge"
+display_name = "Shield Charge"
+description = "Charge forward, damaging and stunning enemies in your path."
+tags = PackedStringArray("attack", "melee", "movement", "physical")
+behavior = "dash"
+damage_type = "physical"
+base_damage_min = 5.0
+base_damage_max = 9.0
+weapon_damage_mult = 0.8
+mana_cost = 8.0
+cooldown = 2.5
+cast_time = 0.1
+skill_range = 7.0
+area_radius = 1.4
+status_effect = "stun"
+status_chance = 50.0
+duration = 0.35
+animation = "Dodge"
+vfx_color = Color(0.8, 0.8, 1, 1.0)
+icon_glyph = "G"

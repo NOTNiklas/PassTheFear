@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "crude_crossbow"
+display_name = "Crude Crossbow"
+item_class = "crossbow"
+slot = "weapon"
+footprint = Vector2i(2, 3)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("weapon", "attack_weapon", "ranged", "crossbow", "two_hand")
+icon_glyph = "+"
+icon_color = Color(0.55, 0.4, 0.3, 1.0)
+phys_min = 8.0
+phys_max = 14.0
+attack_speed = 1.2
+crit_chance = 5.0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_hollow_crown"
+display_name = "The Hollow Crown"
+item_class = "helmet"
+slot = "helmet"
+footprint = Vector2i(2, 2)
+required_level = 10
+drop_level = 10
+tags = PackedStringArray("armour", "helmet", "unique")
+icon_glyph = "n"
+icon_color = Color(0.9, 0.6, 0.2, 1.0)
+base_stats = {"armor": 50.0, "life": 40.0, "res_chaos": 30.0, "damage": 20.0, "life_leech": 2.0}
+flavor = "The king was empty long before he died."

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "plate_helm"
+display_name = "Great Helm"
+item_class = "helmet"
+slot = "helmet"
+footprint = Vector2i(2, 2)
+required_level = 15
+drop_level = 15
+tags = PackedStringArray("armour", "helmet", "str")
+icon_glyph = "n"
+icon_color = Color(0.7, 0.7, 0.72, 1.0)
+base_stats = {"armor": 60.0}

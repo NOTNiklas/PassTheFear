@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "armor_inc"
+kind = "prefix"
+stat = "armor_inc"
+text = "{v}% increased Armour"
+allowed_tags = PackedStringArray("str", "shield")
+tiers = [[3, 10.0, 25.0, 600], [15, 26.0, 50.0, 400]]
+group = "armor_inc"

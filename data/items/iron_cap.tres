@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "iron_cap"
+display_name = "Iron Cap"
+item_class = "helmet"
+slot = "helmet"
+footprint = Vector2i(2, 2)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("armour", "helmet", "str")
+icon_glyph = "n"
+icon_color = Color(0.6, 0.6, 0.62, 1.0)
+base_stats = {"armor": 18.0}
