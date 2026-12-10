@@ -21,6 +21,9 @@ static func body_r(a: Node) -> float:
 
 
 static func hit(caster: Node3D, target: Node3D, skill: SkillDefinition, mods: Dictionary, mult: float = 1.0) -> float:
+	# projectiles and delayed effects can outlive their caster (death, scene change)
+	if caster == null or not is_instance_valid(caster) or target == null or not is_instance_valid(target):
+		return 0.0
 	var c: Combatant = caster.get("combatant")
 	var tc: Combatant = target.get("combatant")
 	if c == null or tc == null or tc.dead:
@@ -47,11 +50,19 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 		fwd = caster.call("facing") if caster.has_method("facing") else Vector3.FORWARD
 	fwd = fwd.normalized()
 	var col := skill.vfx_color
-	match skill.behavior:
+	# morph modifier: deliver the skill through another behaviour
+	var behavior: String = str(mods.get("behavior", ""))
+	var morphed := behavior != "" and behavior != skill.behavior
+	if not morphed:
+		behavior = skill.behavior
+	_schedule_echoes(skill, mods, caster, point, active_time)
+	match behavior:
 		"melee_arc":
 			_melee_arc(skill, mods, caster, c, fwd, active_time)
 		"projectile":
-			var count := skill.projectile_count + int(mods.get("projectile_add", 0))
+			var count := maxi(1, skill.projectile_count) + int(mods.get("projectile_add", 0))
+			var speed := float(mods.get("morph_speed", 0.0)) if morphed else skill.projectile_speed
+			var reach := float(mods.get("morph_range", 0.0)) if morphed else skill.skill_range
 			var spread := skill.arc_degrees if count > 1 and skill.arc_degrees < 180.0 else 0.0
 			if count > 1 and spread <= 0.0:
 				spread = 8.0 * count
@@ -59,15 +70,15 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 				var ang := 0.0 if count == 1 else -spread / 2.0 + spread * i / (count - 1)
 				var d := fwd.rotated(Vector3.UP, deg_to_rad(ang))
 				var start := origin + Vector3(0, 1.2, 0) + d * 0.6
-				Projectile.spawn(caster.get_tree().current_scene, start, d, skill.projectile_speed * (1.0 +
-					c.stats.get_stat("projectile_speed") / 100.0), skill.skill_range * range_mult(mods),
-					hostile_group(caster), col, func(t: Node3D): hit(caster, t, skill, mods),
+				Projectile.spawn(caster.get_tree().current_scene, start, d, speed * (1.0 +
+					c.stats.get_stat("projectile_speed") / 100.0), reach * range_mult(mods),
+					hostile_group(caster), col, _hit_cb(caster, skill, mods),
 					{"pierce": skill.pierce + int(mods.get("pierce_add", 0)), "fork": bool(mods.get("fork", false)),
 					"chain": int(mods.get("chain_add", 0)) if skill.has_tag("projectile") else 0,
 					"size": 1.4 if skill.has_tag("spell") else 0.8})
 			Sfx.play("arrow" if skill.is_attack() else Sfx.element_sound(skill.damage_type), origin)
 		"nova":
-			var r := skill.area_radius * area_mult(skill, mods, c)
+			var r := (float(mods.get("morph_radius", 0.0)) if morphed else skill.area_radius) * area_mult(skill, mods, c)
 			for t in HitQuery.actors_in_radius(caster, origin, r):
 				hit(caster, t, skill, mods)
 			Vfx.ring(caster, origin, r, col, 0.4, 0.35)
@@ -96,6 +107,35 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 			Vfx.ring(caster, origin, 2.5, col, 0.5)
 			Vfx.sparks(caster, origin + Vector3(0, 1.0, 0), col, 30, 3.0, 0.8)
 			Sfx.play("cast", origin)
+
+
+## Projectile hit callback holding only a weak reference to the caster (projectiles may outlive it).
+static func _hit_cb(caster: Node3D, skill: SkillDefinition, mods: Dictionary) -> Callable:
+	var wc: WeakRef = weakref(caster)
+	return func(t: Node3D):
+		var cc = wc.get_ref()
+		if cc != null:
+			hit(cc, t, skill, mods)
+
+
+## Echo modifier: repeats the whole skill `echo_count` times, `echo_delay` apart, at `echo_mult`
+## damage. Echoes never echo again and stop if the caster died or left the tree.
+static func _schedule_echoes(skill: SkillDefinition, mods: Dictionary, caster: Node3D, point: Vector3,
+		active_time: float) -> void:
+	var n := int(mods.get("echo_count", 0))
+	if n <= 0 or mods.has("_echo") or not caster.is_inside_tree():
+		return
+	var echo_mods := mods.duplicate()
+	echo_mods["_echo"] = true
+	echo_mods["hit_mult"] = float(mods.get("hit_mult", 1.0)) * float(mods.get("echo_mult", 1.0))
+	var delay := float(mods.get("echo_delay", 0.3))
+	for i in n:
+		caster.get_tree().create_timer(delay * (i + 1), false).timeout.connect(func():
+			var cc = caster.get("combatant") if is_instance_valid(caster) else null
+			if cc == null or cc.dead or not caster.is_inside_tree():
+				return
+			Vfx.ring(caster, caster.global_position, 1.4, Color(skill.vfx_color, 0.6), 0.25)
+			execute(skill, echo_mods, caster, point, active_time))
 
 
 static func _shake(caster: Node, amount: float) -> void:

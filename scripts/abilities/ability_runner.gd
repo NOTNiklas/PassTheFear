@@ -21,6 +21,47 @@ var _action_seq := 0  # increments per activation; a pending effect only resolve
 var _action_skill: SkillDefinition = null
 var _action_t := 0.0
 var _action_time := 0.0
+## Trigger modifiers: slot -> msec when the slot may trigger again.
+var _trigger_ready: Dictionary = {}
+var triggered_count := 0
+
+
+func _ready() -> void:
+	for ev in SupportDefinition.TRIGGER_EVENTS:
+		CombatEvents.subscribe(ev, _on_combat_event)
+
+
+func _exit_tree() -> void:
+	for ev in SupportDefinition.TRIGGER_EVENTS:
+		CombatEvents.unsubscribe(ev, _on_combat_event)
+
+
+## Trigger family: a socketed skill casts itself (free, no animation lock) when its event is
+## caused by this combatant. Internal cooldown per slot; the cast is deferred one physics frame
+## so it never runs inside the damage pipeline that raised the event.
+func _on_combat_event(ctx: Dictionary) -> void:
+	if combatant == null or ctx.get("source") != combatant or combatant.dead:
+		return
+	var tgt: Combatant = ctx.get("target")
+	var ta: Node3D = tgt.actor() if tgt != null and is_instance_valid(tgt) else null
+	var point: Vector3 = ta.global_position if ta != null and ta.is_inside_tree() else actor.global_position
+	for slot in GameState.skill_bar.size():
+		var mods := GameState.activation_mods(slot)
+		if str(mods.get("trigger_event", "")) != ctx.get("event", ""):
+			continue
+		if Time.get_ticks_msec() < int(_trigger_ready.get(slot, 0)):
+			continue
+		_trigger_ready[slot] = Time.get_ticks_msec() + int(float(mods.get("trigger_cooldown", 1.0)) * 1000.0)
+		_trigger_cast.call_deferred(slot, mods, point)
+
+
+func _trigger_cast(slot: int, mods: Dictionary, point: Vector3) -> void:
+	var skill := GameState.skill_in_slot(slot)
+	if skill == null or not is_instance_valid(actor) or combatant.dead or combatant.is_disabled():
+		return
+	triggered_count += 1
+	mods["_triggered"] = true
+	SkillExecutor.execute(skill, mods, actor, point, 0.0)
 
 
 func _process(delta: float) -> void:
@@ -70,6 +111,11 @@ func cooldown_left(skill_id: String) -> float:
 	return float(cooldowns.get(skill_id, 0.0))
 
 
+## Life paid by a sacrifice modifier (percent of maximum life).
+func sacrifice_cost(mods: Dictionary) -> float:
+	return combatant.max_life() * float(mods.get("sacrifice_life_pct", 0.0)) / 100.0
+
+
 func cost_of(skill: SkillDefinition, mods: Dictionary) -> float:
 	return skill.mana_cost_at(int(mods.get("skill_level", 1))) * float(mods.get("mana_mult", 1.0))
 
@@ -94,10 +140,19 @@ func activate(slot: int, point: Vector3) -> float:
 		activation_failed.emit("cooldown")
 		return -1.0
 	var cost := cost_of(skill, mods)
+	var life_cost := sacrifice_cost(mods)
+	if life_cost > 0.0 and combatant.life - life_cost < 1.0:
+		activation_failed.emit("life")
+		EventBus.message.emit("Not enough life to sacrifice", Color(0.9, 0.2, 0.2))
+		return -1.0
 	if not combatant.pay(cost):
 		activation_failed.emit("mana")
 		EventBus.message.emit("Not enough mana", Color(0.4, 0.6, 1.0))
 		return -1.0
+	if life_cost > 0.0:
+		combatant.life -= life_cost
+		combatant.health_changed.emit(combatant.life, combatant.max_life())
+		CombatEvents.emit_event("resource_consumed", {"source": combatant, "resource": "life", "amount": life_cost})
 	if skill.cooldown > 0.0:
 		cooldowns[skill.skill_id] = skill.cooldown * float(mods.get("cooldown_mult", 1.0)) / \
 			(1.0 + combatant.stats.get_stat("cooldown_recovery") / 100.0)

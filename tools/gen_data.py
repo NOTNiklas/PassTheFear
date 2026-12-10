@@ -70,7 +70,7 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
               "allowed_tags", "prerequisites", "reward_items"}
 
 
@@ -287,6 +287,7 @@ SKILLS = [
           animation="Attack", icon_glyph="."),
 ]
 
+HIT = ['melee_arc', 'projectile', 'nova', 'ground_target', 'chain', 'leap_slam']  # behaviours that deal hits
 SUPPORTS = [
     dict(support_id="greater_impact", display_name="Greater Impact",
          description="30% more damage, 30% more mana cost.", modifiers={"damage_more": 30.0, "mana_mult": 1.3}),
@@ -311,6 +312,43 @@ SUPPORTS = [
     dict(support_id="festering", display_name="Festering",
          description="+30% chance to apply the skill's ailment, ailments deal more damage.",
          excluded_tags=["movement", "minion"], modifiers={"status_chance_add": 30.0, "dot_more": 25.0}),
+    # ---- Day 8: modifier families (morph / element / trigger / echo / sacrifice)
+    dict(support_id="nova_conversion", display_name="Nova Conversion", family="morph",
+         description="The skill bursts around you instead of flying: a 4 m nova, 20% less damage.",
+         allowed_behaviors=["projectile", "chain"], excluded_tags=["minion"], behavior_override="nova",
+         morph_radius=4.0, modifiers={"damage_more": -20.0}),
+    dict(support_id="focused_bolt", display_name="Focused Bolt", family="morph",
+         description="The burst is focused into a fast bolt (16 m), 10% more damage.",
+         allowed_behaviors=["nova"], excluded_tags=["minion"], behavior_override="projectile", morph_speed=22.0,
+         morph_range=16.0, modifiers={"damage_more": 10.0}),
+    dict(support_id="tidal_infusion", display_name="Tidal Infusion", family="element",
+         description="Hits soak enemies (Wet), enabling Electrified Ground and Steam Burst. 10% less damage.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], adds_status="wet", adds_status_chance=100.0,
+         modifiers={"damage_more": -10.0}),
+    dict(support_id="cinder_infusion", display_name="Cinder Infusion", family="element",
+         description="Converts 50% of the damage to fire; hits have a 25% chance to ignite.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], damage_type_override="fire", convert_fraction=0.5,
+         adds_status="burn", adds_status_chance=25.0),
+    dict(support_id="storm_infusion", display_name="Storm Infusion", family="element",
+         description="Converts 50% of the damage to lightning; hits have a 20% chance to shock.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], damage_type_override="lightning", convert_fraction=0.5,
+         adds_status="shock", adds_status_chance=20.0),
+    dict(support_id="twin_echo", display_name="Twin Echo", family="echo",
+         description="The skill repeats once after 0.35 s at 60% damage. 40% more mana cost.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], echo_count=1, echo_delay=0.35, echo_mult=0.6,
+         modifiers={"mana_mult": 1.4}),
+    dict(support_id="opportunist", display_name="Opportunist", family="trigger",
+         description="Also casts the skill at the target when you land a critical hit (1.5 s cooldown). "
+                     "25% less damage.",
+         allowed_behaviors=["nova", "projectile", "chain", "ground_target"], excluded_tags=["minion"],
+         trigger_event="critical_hit", trigger_cooldown=1.5, modifiers={"damage_more": -25.0}),
+    dict(support_id="reapers_call", display_name="Reaper's Call", family="trigger",
+         description="Also casts the skill where an enemy you killed fell (2 s cooldown).",
+         allowed_behaviors=["nova", "ground_target"], excluded_tags=["minion"], trigger_event="enemy_killed",
+         trigger_cooldown=2.0),
+    dict(support_id="blood_tithe", display_name="Blood Tithe", family="sacrifice",
+         description="Each use costs 6% of your maximum life; 40% more damage.",
+         excluded_tags=["minion"], allowed_behaviors=HIT, sacrifice_life_pct=6.0, modifiers={"damage_more": 40.0}),
 ]
 
 # ----------------------------------------------------------------------------- classes

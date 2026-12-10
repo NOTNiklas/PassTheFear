@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "support_storm_infusion"
+display_name = "Storm Infusion Support"
+item_class = "support"
+slot = ""
+footprint = Vector2i(1, 1)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("support")
+icon_glyph = "s"
+icon_color = Color(0.4, 0.8, 0.5, 1.0)
+flavor = "Converts 50% of the damage to lightning; hits have a 20% chance to shock."

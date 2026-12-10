@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "cinder_infusion"
+display_name = "Cinder Infusion"
+family = "element"
+description = "Converts 50% of the damage to fire; hits have a 25% chance to ignite."
+allowed_behaviors = PackedStringArray("melee_arc", "projectile", "nova", "ground_target", "chain", "leap_slam")
+excluded_tags = PackedStringArray("minion")
+damage_type_override = "fire"
+convert_fraction = 0.5
+adds_status = "burn"
+adds_status_chance = 25.0
+order = 11

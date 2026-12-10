@@ -377,3 +377,53 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 4. New supports (generated): Tidal Infusion (element water → wet, enables reactions), Cinder Infusion,
    Nova Morph, Twin Echo, Retaliation Trigger (on crit), Blood Tithe (sacrifice).
 5. Skills panel shows family and incompatibility reasons; tests for ≥ 3 skills with distinct variants.
+
+## Day 8 – Skill modifiers (2026-12-10)
+
+### Work steps
+1. `SupportDefinition` gained `family`, `allowed_behaviors` and typed family fields (morph, element,
+   trigger, echo, sacrifice); `incompatibility()` explains refusals; `family_mods()` feeds activation mods.
+2. `GameState.socket_problem()` (tags, behaviour, one per family, capacity, duplicates);
+   `socket_support()` uses it; skills panel shows family badges and greyed-out gems with reasons.
+3. Executor: morph behaviour switch with morph radius/speed/range; echo scheduling (weak, pause-aware);
+   projectile hit callbacks hold a weak caster reference.
+4. DamageService: element conversion, `hit_mult`, extra status (`HitData.extra_status`); ailment code split
+   into `_apply_one()` used for both statuses.
+5. AbilityRunner: sacrifice life cost; trigger subscriptions to CombatEvents with per-slot cooldown and
+   deferred free casts.
+6. Nine generated modifiers + gem items; data-integrity checks per family; 5 integration tests.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 8 – Skill modifiers
+- **Implemented systems:** modifier families, compatibility rules with reasons, 9 new modifiers
+- **New files:** `data/supports/` (9), `data/items/support_*.tres` (9), `tests/integration/test_skill_modifiers.gd`,
+  `documentation/gameplay/SKILL_MODIFIERS.md`
+- **Changed files:** `scripts/abilities/{support_definition,skill_executor,ability_runner}.gd`,
+  `scripts/combat/{damage_service,hit_data}.gd`, `scripts/core/game_state.gd`, `scripts/ui/skills_panel.gd`,
+  `tools/gen_data.py`, `tests/unit/test_data_integrity.gd`, documentation
+- **Successful tests:** compile 86/86; 91/91; smoke 0 failures; input 0 failures
+- **Failed tests:** two Variant-inference compile errors (fixed); the new morph test exposed a crash
+- **Fixed bugs:** a projectile that outlived its caster called `SkillExecutor.hit` with a freed caster
+  ("Cannot call method 'get' on a null value") → null/validity guard + weak caster reference
+- **Open problems:** modifier gems are untiered (no gem levels); triggered casts have no own VFX cue beyond
+  the skill's; echo of ground-target skills re-uses the original point
+- **Technical risks:** trigger + echo + reactions multiply hits per cast; bounded by cooldowns and the event
+  depth guard, watch the Day 20 perf run
+- **Architecture changes:** activation mods now carry family keys; HitData has a second status
+- **Performance:** no new per-frame work (echo timers, event listeners only)
+- **Next day block:** Day 9 – Attributes and passives
+- **Acceptance status:** ACCEPTED – three skills with distinct working variants (morph, echo, trigger,
+  element, sacrifice), covered by tests
+
+### Day 9 plan (attributes and passives)
+1. Attributes Strength, Dexterity, Intelligence, Vitality, Willpower: extend `ClassDefinition` with
+   `base_vitality` / `base_willpower`, stats `vitality` / `willpower`, and derived bonuses in one place
+   (`scripts/progression/attribute_rules.gd`): Str → life + melee damage, Dex → evasion + attack speed,
+   Int → mana + spell damage, Vit → life + life regen, Will → mana regen + status resistance (shorter
+   statuses on the player).
+2. `PassiveNodeData` view over the existing tree resource: node kinds (attribute / minor / notable /
+   keystone), validation of links and class starts; attribute nodes for Vit/Will.
+3. Character panel lists all five attributes with derived values; passive tree tooltips show kinds.
+4. Tests: derived stat formulas, status duration reduced by Willpower, passive tree connectivity, save round
+   trip of the new attributes.

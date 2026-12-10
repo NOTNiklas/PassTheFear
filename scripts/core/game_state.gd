@@ -243,17 +243,38 @@ func support_mods(slot: int) -> Dictionary:
 				mods[k] = float(mods.get(k, 1.0)) * float(v)
 			else:
 				mods[k] = mods.get(k, 0.0) + v
+		var fm: Dictionary = sp.family_mods()
+		for k in fm:
+			mods[k] = fm[k]
 	return mods
+
+
+## "" if support `sid` may be socketed into bar slot `slot`, else the reason (UI shows it).
+func socket_problem(slot: int, sid: String) -> String:
+	var sp: SupportDefinition = DB.supports.get(sid)
+	var skill := skill_in_slot(slot)
+	if sp == null:
+		return "unknown modifier"
+	var why := sp.incompatibility(skill)
+	if why != "":
+		return why
+	if supports[slot].has(sid):
+		return "already socketed"
+	if supports[slot].size() >= modifier_capacity(slot):
+		return "no free modifier slot"
+	if sp.family != "amplify":
+		for other in supports[slot]:
+			var o: SupportDefinition = DB.supports.get(other)
+			if o != null and o.family == sp.family:
+				return "only one %s modifier per skill" % sp.family
+	return ""
 
 
 func socket_support(slot: int, item: ItemInstance) -> bool:
 	if item == null or not item.base_id.begins_with("support_"):
 		return false
 	var sid := item.base_id.trim_prefix("support_")
-	var sp: SupportDefinition = DB.supports.get(sid)
-	if sp == null or not sp.is_compatible(skill_in_slot(slot)):
-		return false
-	if supports[slot].size() >= modifier_capacity(slot) or supports[slot].has(sid):
+	if socket_problem(slot, sid) != "":
 		return false
 	if not inventory.remove(item):
 		return false

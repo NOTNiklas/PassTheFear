@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "focused_bolt"
+display_name = "Focused Bolt"
+family = "morph"
+description = "The burst is focused into a fast bolt (16 m), 10% more damage."
+allowed_behaviors = PackedStringArray("nova")
+excluded_tags = PackedStringArray("minion")
+behavior_override = "projectile"
+morph_speed = 22.0
+morph_range = 16.0
+modifiers = {"damage_more": 10.0}
+order = 9

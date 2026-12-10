@@ -45,17 +45,34 @@ Script `scripts/abilities/skill_definition.gd` · data `data/skills/` (29 files)
 | `buff_stats` | Dictionary | `{}` |
 
 ### SupportDefinition (≙ SkillModifierData)
-Script `scripts/abilities/support_definition.gd` · data `data/supports/` (8 files)
+Script `scripts/abilities/support_definition.gd` · data `data/supports/` (17 files) · families and rules in
+`documentation/gameplay/SKILL_MODIFIERS.md`
 
 | Field | Type | Default |
 |---|---|---|
 | `support_id` | String | `""` |
 | `display_name` | String | `""` |
 | `description` | String | `""` |
+| `family` | String (`amplify`/`morph`/`element`/`trigger`/`echo`/`sacrifice`) | `"amplify"` |
 | `required_tags` | PackedStringArray | `[]` |
 | `excluded_tags` | PackedStringArray | `[]` |
+| `allowed_behaviors` | PackedStringArray | `[]` |
 | `modifiers` | Dictionary | `{}` |
 | `order` | int | `0` |
+| `behavior_override` | String (morph) | `""` |
+| `morph_radius` | float (morph → nova) | `0.0` |
+| `morph_speed` | float (morph → projectile) | `0.0` |
+| `morph_range` | float (morph → projectile) | `0.0` |
+| `damage_type_override` | String (element) | `""` |
+| `convert_fraction` | float (element) | `0.0` |
+| `adds_status` | String (element) | `""` |
+| `adds_status_chance` | float (element) | `0.0` |
+| `trigger_event` | String (trigger) | `""` |
+| `trigger_cooldown` | float (trigger) | `1.0` |
+| `echo_count` | int (echo) | `0` |
+| `echo_delay` | float (echo) | `0.3` |
+| `echo_mult` | float (echo) | `1.0` |
+| `sacrifice_life_pct` | float (sacrifice) | `0.0` |
 
 ### ClassDefinition (≙ CharacterClassData)
 Script `scripts/progression/class_definition.gd` · data `data/classes/` (6 files)
@@ -234,7 +251,6 @@ Script `scripts/reactions/reaction_data.gd` · data `data/reactions/` (5 files, 
 
 | Resource | Day | Folder | Core fields |
 |---|---|---|---|
-| `SkillModifierData` | 8 | `data/supports/` (extends SupportDefinition) | `family (morph/element/trigger/echo/sacrifice), behaviour_override, damage_type_override, trigger_event, echo_count, echo_delay, sacrifice_cost` |
 | `PassiveNodeData` | 9 | inside tree resource | `node_id, kind (attribute/minor/notable/specialisation/mastery/keystone), stats, links, class_start, cost` |
 | `BossPhaseData` | 12 | `data/bosses/` | `phase_index, life_threshold, attack_pattern [ids], summons, arena_events, speed_mult` |
 | `CraftingRecipeData` | 14 | `data/crafting/` | `recipe_id, workshop, inputs {material: qty}, operation, valid_item_tags, rarity_range` |

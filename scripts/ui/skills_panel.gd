@@ -65,7 +65,9 @@ func _row(i: int) -> Control:
 	for sid in GameState.supports[i]:
 		var sp: SupportDefinition = DB.supports.get(sid)
 		var nm: String = sp.display_name if sp != null else sid
-		var b := UIKit.button("◆ " + nm + "  ✕", func(): GameState.unsocket_support(i, sid), 13)
+		var fam: String = sp.family.capitalize() if sp != null and sp.family != "amplify" else ""
+		var b := UIKit.button("◆ " + nm + ("  [%s]" % fam if fam != "" else "") + "  ✕",
+			func(): GameState.unsocket_support(i, sid), 13)
 		b.tooltip_text = (sp.description if sp != null else "") + "\nClick to remove."
 		socks.add_child(b)
 	if GameState.supports[i].size() < GameState.modifier_capacity(i):
@@ -78,11 +80,18 @@ func _row(i: int) -> Control:
 			var it: ItemInstance = e["item"]
 			if it.base_id.begins_with("support_"):
 				var sp2: SupportDefinition = DB.supports.get(it.base_id.trim_prefix("support_"))
-				if sp2 != null and sp2.is_compatible(sk) and not GameState.supports[i].has(sp2.support_id):
+				if sp2 == null or GameState.supports[i].has(sp2.support_id):
+					continue
+				var why := GameState.socket_problem(i, sp2.support_id)
+				if why == "":
 					options.append(it)
-					pop.add_item(sp2.display_name)
-		if options.is_empty():
-			pop.add_item("(no compatible gems in inventory)")
+					pop.add_item(sp2.display_name, options.size() - 1)
+				else:
+					# shown greyed out with the reason, never selectable
+					pop.add_item("%s – %s" % [sp2.display_name, why], 1000 + pop.item_count)
+					pop.set_item_disabled(pop.item_count - 1, true)
+		if pop.item_count == 0:
+			pop.add_item("(no modifier gems in inventory)")
 			pop.set_item_disabled(0, true)
 		pop.id_pressed.connect(func(idx: int):
 			if idx < options.size():

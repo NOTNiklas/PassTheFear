@@ -89,10 +89,10 @@ Last update: 2026-12-10 (Day 5)
 ### Day 8 – Skill modifiers
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D08-01 | SkillModifierData with families (morph/element/trigger/echo/sacrifice) | NOT_STARTED | extend SupportDefinition |
-| D08-02 | Compatibility rules (tags) | NOT_STARTED | |
-| D08-03 | Modifier management (slots, UI hook) | NOT_STARTED | existing panel |
-| D08-04 | ≥ 3 skills with distinct working variants + tests | NOT_STARTED | |
+| D08-01 | SkillModifierData with families (morph/element/trigger/echo/sacrifice) | COMPLETED | `SupportDefinition.family` + typed family fields; 9 new modifiers (2 morph, 3 element, 2 trigger, 1 echo, 1 sacrifice) |
+| D08-02 | Compatibility rules (tags) | COMPLETED | tags + `allowed_behaviors` + one modifier per family; `GameState.socket_problem()` reasons |
+| D08-03 | Modifier management (slots, UI hook) | COMPLETED | skills panel shows family badge and greyed-out gems with the reason |
+| D08-04 | ≥ 3 skills with distinct working variants + tests | COMPLETED | Ember Lance (morph, sacrifice), Glacial Burst (bolt morph, echo, trigger, tidal), Storm Arc (reaction combo) – `test_skill_modifiers.gd` |
 
 ### Day 9 – Attributes and passives
 | ID | Task | Status | Notes |

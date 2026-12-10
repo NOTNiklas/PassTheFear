@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "storm_infusion"
+display_name = "Storm Infusion"
+family = "element"
+description = "Converts 50% of the damage to lightning; hits have a 20% chance to shock."
+allowed_behaviors = PackedStringArray("melee_arc", "projectile", "nova", "ground_target", "chain", "leap_slam")
+excluded_tags = PackedStringArray("minion")
+damage_type_override = "lightning"
+convert_fraction = 0.5
+adds_status = "shock"
+adds_status_chance = 20.0
+order = 12

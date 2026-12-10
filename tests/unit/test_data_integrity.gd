@@ -164,3 +164,36 @@ func test_reaction_definitions() -> void:
 		runner.check(r.effect != "zone" or (r.zone_duration > 0.0 and r.zone_tick > 0.0), "reaction %s: zone timing" % id)
 		runner.check(r.cooldown > 0.0, "reaction %s: positive cooldown (loop safety)" % id)
 		runner.check(r.max_chain_depth <= CombatEvents.MAX_DEPTH, "reaction %s: chain depth within guard" % id)
+
+
+func test_skill_modifier_definitions() -> void:
+	var families := {}
+	for id in DB.supports:
+		var sp: SupportDefinition = DB.supports[id]
+		runner.check(sp.family in SupportDefinition.FAMILIES, "modifier %s: family %s" % [id, sp.family])
+		families[sp.family] = true
+		for b in sp.allowed_behaviors:
+			runner.check(b in BEHAVIORS, "modifier %s: behaviour %s" % [id, b])
+		match sp.family:
+			"morph":
+				runner.check(sp.behavior_override in BEHAVIORS, "modifier %s: morph target" % id)
+				runner.check(not sp.allowed_behaviors.has(sp.behavior_override), "modifier %s: morph changes behaviour" % id)
+				runner.check(sp.behavior_override != "nova" or sp.morph_radius > 0.0, "modifier %s: nova radius" % id)
+				runner.check(sp.behavior_override != "projectile" or (sp.morph_speed > 0.0 and sp.morph_range > 0.0),
+					"modifier %s: projectile speed/range" % id)
+			"element":
+				runner.check(sp.damage_type_override == "" or sp.damage_type_override in DAMAGE_TYPES,
+					"modifier %s: element type" % id)
+				runner.check(_status_ok(sp.adds_status), "modifier %s: added status exists" % id)
+				runner.check(sp.damage_type_override != "" or sp.adds_status != "", "modifier %s: does something" % id)
+			"trigger":
+				runner.check(sp.trigger_event in SupportDefinition.TRIGGER_EVENTS, "modifier %s: trigger event" % id)
+				runner.check(sp.trigger_cooldown >= 0.5, "modifier %s: trigger cooldown >= 0.5 s" % id)
+			"echo":
+				runner.check(sp.echo_count >= 1 and sp.echo_count <= 3, "modifier %s: echo count 1-3" % id)
+				runner.check(sp.echo_mult > 0.0 and sp.echo_mult <= 1.0, "modifier %s: echo damage" % id)
+			"sacrifice":
+				runner.check(sp.sacrifice_life_pct > 0.0 and sp.sacrifice_life_pct < 50.0, "modifier %s: life cost" % id)
+		runner.check(DB.items.has("support_" + id), "modifier %s: has a gem item" % id)
+	for f in SupportDefinition.FAMILIES:
+		runner.check(families.has(f), "family %s has at least one modifier" % f)
