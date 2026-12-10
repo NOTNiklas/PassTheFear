@@ -3,8 +3,8 @@ extends Node
 
 const AREAS := {
 	"hub": {"scene": "res://scenes/world/hub.tscn", "name": "Ashfall Camp", "level": 1},
-	"forest": {"scene": "res://scenes/world/forest.tscn", "name": "The Cursed Forest", "level": 3},
-	"throne": {"scene": "res://scenes/world/throne.tscn", "name": "The Hollow Throne", "level": 6},
+	"forest": {"scene": "res://scenes/world/forest.tscn", "name": "The Cursed Forest", "level": 2},
+	"throne": {"scene": "res://scenes/world/throne.tscn", "name": "The Hollow Throne", "level": 5},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

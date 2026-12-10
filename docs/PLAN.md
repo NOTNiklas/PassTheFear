@@ -73,9 +73,12 @@ Legend: `[x]` done & verified (tests / headless smoke run / rendered screenshots
 
 ### Phase 5+ – Content / Endgame / Polish  ← NEXT
 - [ ] **Human play-test**: tune dodge distance, attack timing, camera distance, enemy density
-- [ ] Balance pass: early kill speed differs per class (see smoke log: witch slowest); enemy damage; XP curve
-- [ ] Enemy health bar fill alignment (billboard offset is approximate) – consider a Sprite3D/SubViewport bar
-- [ ] Mercenary crossbow is held sideways in Idle; skeleton skull material reads too dark/brown
+- [~] Balance pass 1 (`BALANCE=1` probe, 20 s per class in the forest): forest level 3→2, throne 6→5,
+      undead chaos res 50→15, witch base life 58→66, chaos bolt 6–11. Result: 19–40 dps, 9–17 kills,
+      no deaths except witch (stand-still bot). Next: XP curve vs. area levels, boss HP at level ~5
+- [x] Enemy health bar fill alignment (bar root now copies the camera basis; fill left-aligned)
+- [x] Checked "crossbow sideways" and "dark skulls": measured in the GLB the crossbow aims forward
+      (the front preview shows the prod end-on); the brown "skulls" are the rusted helmets – no change
 - [ ] Stash in the hub; vendor (sell for shards); skill unlocks by level (field exists: `unlock_level`)
 - [ ] Settings menu (volume, fullscreen, camera distance), controller UI navigation
 - [ ] Further biomes (Forgotten Desert, Fallen Kingdom, Ashen Depths) – reuse AreaBase helpers
@@ -90,6 +93,7 @@ tools/run_tests.sh            # unit tests (21) – must print "RESULT: 21 passe
 .tools/godot --headless --path . res://tests/smoke.tscn          # runtime smoke, "SMOKE RESULT: 0 failures"
 SMOKE_SHOTS=/some/dir xvfb-run -a -s "-screen 0 1600x900x24" \
   .tools/godot --rendering-driver opengl3 --path . res://tests/smoke.tscn   # + screenshots
+BALANCE=1 .tools/godot --headless --path . res://tests/smoke.tscn   # balance probe (prints "BAL ..." lines)
 INPUT_TEST=1 xvfb-run -a -s "-screen 0 1600x900x24" \
   .tools/godot --rendering-driver opengl3 --path . res://tests/smoke.tscn   # synthetic input, "INPUT RESULT: 0 failures"
 ```
@@ -114,3 +118,5 @@ dictionary lookups, `min()/max()/clamp()` (use `minf/maxf/clampf`) or untyped ar
   Godot core systems + 21 unit tests; full gameplay layer (player, skills, AI, boss, 3 areas, UI);
   headless + rendered smoke test across all classes passes with 0 failures; synthetic-input test
   (menu → class select → move/dodge/skills/flask/panels/pause/shrine save) passes 22/22.
+- 2026-12-10, session 1 (cont.): recurring scheduled task "DARK ASCENSION: continue plan" (every 3 h)
+  resumes this session; health bars fixed; balance pass 1 with new probe.

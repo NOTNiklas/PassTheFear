@@ -143,7 +143,6 @@ func _bar_quad(size: Vector2, col: Color, prio: int) -> MeshInstance3D:
 	mi.mesh = q
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.no_depth_test = true
 	m.render_priority = prio
@@ -159,17 +158,16 @@ func _update_bar(delta: float) -> void:
 		return
 	_bar_timer = max(0.0, _bar_timer - delta)
 	_bar_root.visible = (_bar_timer > 0.0 or rarity != Rarity.NORMAL or is_minion) and not combatant.dead
-	var r := combatant.life_ratio()
-	var q := _bar_fill.mesh as QuadMesh
-	var full := (_bar_bg.mesh as QuadMesh).size.x - 0.06
-	_bar_fill.scale.x = max(0.001, r)
-	# shift left-aligned in camera space approximately (billboard): offset along camera right
+	if not _bar_root.visible:
+		return
 	var cam := get_viewport().get_camera_3d()
 	if cam != null:
-		var right := cam.global_transform.basis.x
-		_bar_fill.global_position = _bar_root.global_position - right * full * 0.5 * (1.0 - r) + \
-			cam.global_transform.basis.z * 0.01
-	q.size.x = full
+		# face the camera manually so the fill can be left-aligned in local space
+		_bar_root.global_basis = cam.global_basis
+	var r := clampf(combatant.life_ratio(), 0.0, 1.0)
+	var full := (_bar_fill.mesh as QuadMesh).size.x
+	_bar_fill.scale.x = max(0.001, r)
+	_bar_fill.position = Vector3(-full * 0.5 * (1.0 - r), 0.0, 0.005)
 
 
 # ----------------------------------------------------------------- feedback
