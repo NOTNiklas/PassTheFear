@@ -13,6 +13,8 @@ const ACTION_TAIL := 0.08
 var combatant: Combatant
 var visual: CharacterVisual
 var runner: AbilityRunner
+## Class mechanic resource node (CombatFocus for the Warden) or null.
+var class_resource: Node = null
 var rig: IsoCameraRig
 var hurtbox: Hurtbox
 var input := PlayerInput.new()
@@ -71,6 +73,12 @@ func _ready() -> void:
 	runner.combatant = combatant
 	add_child(runner)
 	runner.skill_used.connect(_on_skill_used)
+	if cdef != null and cdef.class_mechanic == "combat_focus":
+		var focus := CombatFocus.new()
+		focus.name = "CombatFocus"
+		focus.setup(combatant)
+		add_child(focus)
+		class_resource = focus
 
 	EventBus.player_stats_changed.connect(_on_stats_changed)
 	EventBus.level_up.connect(_on_level_up)

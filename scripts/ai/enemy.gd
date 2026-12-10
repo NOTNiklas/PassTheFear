@@ -80,6 +80,7 @@ func _ready() -> void:
 	combatant.died.connect(_on_died)
 	combatant.damaged.connect(_on_damaged)
 	combatant.stunned.connect(_on_stunned)
+	combatant.status_applied.connect(_on_status_applied)
 
 	visual = CharacterVisual.new()
 	visual.name = "Visual"
@@ -295,8 +296,24 @@ func _drop_loot() -> void:
 
 
 # ----------------------------------------------------------------- AI
+## Taunt (status "taunted"): forced onto the taunter.
+func _on_status_applied(status_id: String, source: Combatant) -> void:
+	if status_id != "taunted" or source == null or not is_instance_valid(source) or is_minion:
+		return
+	var a := source.actor()
+	if a != null and a.is_inside_tree():
+		target = a
+		if state == "idle":
+			state = "chase"
+
+
+## While taunted, other attackers cannot pull this enemy away.
+func is_taunted() -> bool:
+	return combatant.has_status("taunted")
+
+
 func _aggro(t: Node3D) -> void:
-	if t == null or not is_instance_valid(t):
+	if t == null or not is_instance_valid(t) or (is_taunted() and _valid_target() and t != target):
 		return
 	target = t
 	if state == "idle":

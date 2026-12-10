@@ -103,7 +103,11 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 			Sfx.play("cast", origin)
 		"buff":
 			if caster.has_method("apply_buff"):
-				caster.apply_buff(skill.skill_id, skill.buff_stats, skill.duration)
+				var scale := 1.0 + float(mods.get("buff_scale", 0.0))
+				var st := {}
+				for k in skill.buff_stats:
+					st[k] = float(skill.buff_stats[k]) * scale
+				caster.apply_buff(skill.skill_id, st, skill.duration)
 			Vfx.ring(caster, origin, 2.5, col, 0.5)
 			Vfx.sparks(caster, origin + Vector3(0, 1.0, 0), col, 30, 3.0, 0.8)
 			Sfx.play("cast", origin)

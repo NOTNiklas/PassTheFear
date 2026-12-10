@@ -8,6 +8,8 @@ signal died(killer: Combatant)
 signal damaged(amount: float, damage_type: String, is_crit: bool)
 signal stunned(duration: float)
 signal status_changed
+## A status was applied (after rules/immunity). Source may be null.
+signal status_applied(status_id: String, source: Combatant)
 
 @export var team: String = "enemy"
 
@@ -30,8 +32,17 @@ var _avoid_cooldown := 0.0
 var _dot_accum := 0.0
 
 
+## Balance/regression runs set a seed base; every combatant then gets base + creation index.
+static var seed_base: int = 0
+static var _seed_seq: int = 0
+
+
 func _ready() -> void:
-	rng.randomize()
+	if seed_base != 0:
+		rng.seed = seed_base + _seed_seq
+		_seed_seq += 1
+	else:
+		rng.randomize()
 	StatusService.register(self)
 
 
@@ -158,6 +169,7 @@ func apply_status(status_id: String, magnitude: float = -1.0, duration: float = 
 		return false
 	if DB.status(status_id).disables_actions:
 		stunned.emit(status.remaining(status_id))
+	status_applied.emit(status_id, source)
 	status_changed.emit()
 	return true
 

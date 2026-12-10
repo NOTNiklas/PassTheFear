@@ -22,4 +22,8 @@ extends Resource
 @export var starting_skills: PackedStringArray = []
 @export var starting_items: PackedStringArray = []
 @export var passive_start: String = ""
+## Class mechanic node created on the player: "" | "combat_focus"
+@export var class_mechanic: String = ""
+## Shown in the class select screen; "legacy" classes are kept for old saves and testing.
+@export var roster: String = "legacy"
 @export var move_speed: float = 5.0

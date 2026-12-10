@@ -43,6 +43,8 @@ Script `scripts/abilities/skill_definition.gd` · data `data/skills/` (29 files)
 | `icon_glyph` | String | `"?"` |
 | `summon_enemy_id` | String | `""` |
 | `buff_stats` | Dictionary | `{}` |
+| `class_resource_spend` | float | `0.0` |
+| `spend_bonus` | Dictionary | `{}` |
 
 ### SupportDefinition (≙ SkillModifierData)
 Script `scripts/abilities/support_definition.gd` · data `data/supports/` (17 files) · families and rules in
@@ -75,7 +77,7 @@ Script `scripts/abilities/support_definition.gd` · data `data/supports/` (17 fi
 | `sacrifice_life_pct` | float (sacrifice) | `0.0` |
 
 ### ClassDefinition (≙ CharacterClassData)
-Script `scripts/progression/class_definition.gd` · data `data/classes/` (6 files)
+Script `scripts/progression/class_definition.gd` · data `data/classes/` (7 files)
 
 | Field | Type | Default |
 |---|---|---|
@@ -99,6 +101,8 @@ Script `scripts/progression/class_definition.gd` · data `data/classes/` (6 file
 | `starting_skills` | PackedStringArray | `[]` |
 | `starting_items` | PackedStringArray | `[]` |
 | `passive_start` | String | `""` |
+| `class_mechanic` | String (`""`/`combat_focus`) | `""` |
+| `roster` | String (`core`/`legacy`) | `"legacy"` |
 | `move_speed` | float | `5.0` |
 
 ### EnemyDefinition (≙ EnemyData)

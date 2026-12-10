@@ -34,3 +34,10 @@ attributes, six rarities and an Artifact slot.
 + The playable prototype stays intact while the roster converges.
 − Temporary roster of up to 9 classes during transition; balance tests must cover all of them.
 − Owner may prefer different English names; changing them later is a data/alias edit only.
+
+## Amendment – Day 10 (2026-12-10)
+The Warden was implemented as its **own class** (`warden`, `roster = core`) next to the legacy Warrior
+instead of renaming `warrior`: old saves keep loading unchanged and the legacy class remains a balance
+reference. The id alias table is introduced only when a legacy class is removed (Vertical Slice gate).
+`ClassDefinition.roster` (`core` / `legacy`) drives the class-select labels; `DB.class_order()` lists the
+core roster first.

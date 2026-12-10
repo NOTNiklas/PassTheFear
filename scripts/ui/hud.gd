@@ -13,6 +13,9 @@ var xp_bar: ProgressBar
 var xp_label: Label
 var boss_box: VBoxContainer
 var boss_bar: ProgressBar
+## Class resource bar (Combat Focus); hidden for classes without a mechanic.
+var resource_bar: ProgressBar
+var resource_label: Label
 var boss_name: Label
 var boss_c: Combatant
 var feed: VBoxContainer
@@ -162,6 +165,23 @@ func _build() -> void:
 	points_label = UIKit.label("", 16, UIKit.GOLD)
 	points_label.position = Vector2(20, 16)
 	add_child(points_label)
+	resource_bar = ProgressBar.new()
+	resource_bar.show_percentage = false
+	resource_bar.position = Vector2(12, -16)
+	resource_bar.size = Vector2(636, 10)
+	var rfill := StyleBoxFlat.new()
+	rfill.bg_color = Color(0.95, 0.55, 0.15)
+	var rbg := StyleBoxFlat.new()
+	rbg.bg_color = Color(0.1, 0.07, 0.05, 0.85)
+	resource_bar.add_theme_stylebox_override("fill", rfill)
+	resource_bar.add_theme_stylebox_override("background", rbg)
+	resource_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resource_bar.visible = false
+	bar_bg.add_child(resource_bar)
+	resource_label = UIKit.label("", 12, Color(1, 0.75, 0.45))
+	resource_label.position = Vector2(14, -34)
+	resource_label.visible = false
+	bar_bg.add_child(resource_label)
 	var help := UIKit.label("I Inventory  C Character  P Passives  K Skills  J Quests  Esc Menu", 13, UIKit.DIM)
 	help.position = Vector2(20, 42)
 	add_child(help)
@@ -189,6 +209,12 @@ func _process(_d: float) -> void:
 		f.queue_redraw()
 	if boss_c != null and is_instance_valid(boss_c):
 		boss_bar.value = boss_c.life_ratio() * 100.0
+	var res = player.class_resource
+	resource_bar.visible = res != null
+	resource_label.visible = res != null
+	if res != null:
+		resource_bar.value = float(res.value) / float(res.MAX) * 100.0
+		resource_label.text = "%s  %d" % [res.RESOURCE_NAME, int(res.value)]
 	var st: Array = player.combatant.status_list()
 	status_label.text = ", ".join(st.map(_status_text))
 	points_label.text = ("%d unspent passive point(s) — press P" % GameState.passive_points) \

@@ -17,6 +17,10 @@ func _wait(sec: float) -> void:
 
 
 func _probe(cid: String) -> void:
+	# fixed seeds: world generation (global RNG) and every combatant's RNG
+	seed(4242)
+	Combatant.seed_base = 4242
+	Combatant._seed_seq = 0
 	GameState.new_character(cid, "Probe")
 	QuestManager.reset()
 	GameState.spawn_point = "default"
@@ -67,5 +71,8 @@ func _probe(cid: String) -> void:
 		t += 0.1
 	EventBus.enemy_killed.disconnect(cb)
 	EventBus.damage_number.disconnect(cb2)
+	var res = p.class_resource
+	if res != null:
+		print("BAL %-10s focus at end %d" % [cid, int(res.value)])
 	print("BAL %-10s kills %2d  dps %5.1f  taken %5.0f  deaths %d  lvl %d" % [cid, kills[0],
 		dealt[0] / FIGHT_TIME, taken[0], deaths, GameState.level])

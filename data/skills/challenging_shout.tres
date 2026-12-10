@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "challenging_shout"
+display_name = "Challenging Shout"
+description = "A booming challenge: enemies within 6 m are taunted for 4 seconds and must fight you. Each taunted enemy grants Combat Focus."
+tags = PackedStringArray("warcry", "area", "duration")
+behavior = "nova"
+damage_type = "physical"
+base_damage_min = 0.0
+base_damage_max = 0.0
+mana_cost = 8.0
+cooldown = 8.0
+cast_time = 0.4
+area_radius = 6.0
+status_effect = "taunted"
+status_chance = 100.0
+animation = "Cast"
+vfx_color = Color(1, 0.55, 0.2, 1.0)
+icon_glyph = "!"

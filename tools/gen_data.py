@@ -102,6 +102,8 @@ STATUSES = [
            "damage_taken", "R", Color(0.75, 0.9, 1), default_magnitude=0.15, damage_taken_types=["physical"]),
     status("wet", "Wet", "Soaked: conducts lightning, resists ignition.", ["water"], "strongest", 1, 6.0, "none",
            "W", Color(0.3, 0.5, 1)),
+    status("taunted", "Taunted", "Forced to fight the one who taunted it.", ["control", "warcry"], "strongest", 1,
+           4.0, "none", "T", Color(1, 0.55, 0.2)),
     status("mark_shadow", "Shadow Mark", "Marked by shadow.", ["mark", "shadow"], "strongest", 1, 8.0, "none",
            "M", Color(0.5, 0.3, 0.8)),
     status("mark_blood", "Blood Mark", "Marked by blood.", ["mark", "blood"], "strongest", 1, 8.0, "none",
@@ -155,6 +157,30 @@ def skill(sid, name, desc, tags, behavior, dtype, dmin, dmax, **kw):
 
 C = Color
 SKILLS = [
+    # Warden (new roster, ADR-0002) – spends Combat Focus
+    skill("shattering_blow", "Shattering Blow", "A crushing overhead blow. Spends up to 40 Combat Focus: up to "
+          "100% more damage and a much higher stun chance.", ["attack", "melee", "physical"], "melee_arc",
+          "physical", 6, 10, weapon_damage_mult=1.6, mana_cost=6.0, cast_time=0.6, skill_range=2.8,
+          arc_degrees=100.0, status_effect="stun", status_chance=25.0, animation="Attack2",
+          vfx_color=C(1, 0.8, 0.55), icon_glyph="X", class_resource_spend=40.0,
+          spend_bonus={"damage_more": 100.0, "status_chance_add": 75.0}),
+    skill("ironskin", "Ironskin", "Harden yourself for 6 seconds: +60% armour, +10% to all elemental "
+          "resistances and life regeneration. Spends up to 50 Combat Focus to double the effect.",
+          ["spell", "buff", "duration"], "buff", "physical", 0, 0, mana_cost=10.0, cooldown=12.0, cast_time=0.35,
+          duration=6.0, animation="Cast", vfx_color=C(0.75, 0.75, 0.85), icon_glyph="I",
+          buff_stats={"armor_inc": 60.0, "res_all": 10.0, "life_regen": 4.0}, class_resource_spend=50.0,
+          spend_bonus={"buff_scale": 1.0}),
+    skill("challenging_shout", "Challenging Shout", "A booming challenge: enemies within 6 m are taunted for "
+          "4 seconds and must fight you. Each taunted enemy grants Combat Focus.", ["warcry", "area", "duration"],
+          "nova", "physical", 0, 0, mana_cost=8.0, cooldown=8.0, cast_time=0.4, area_radius=6.0,
+          status_effect="taunted", status_chance=100.0, animation="Cast", vfx_color=C(1, 0.55, 0.2),
+          icon_glyph="!"),
+    skill("ground_breaker", "Ground Breaker", "Leap and break the ground: area damage that leaves enemies "
+          "brittle. Spends up to 30 Combat Focus for a larger, stronger impact.",
+          ["attack", "melee", "area", "physical"], "leap_slam", "physical", 10, 16, weapon_damage_mult=1.6,
+          mana_cost=12.0, cooldown=4.0, cast_time=0.75, skill_range=6.0, area_radius=3.0,
+          status_effect="brittle", status_chance=100.0, animation="Attack2", vfx_color=C(0.85, 0.65, 0.4),
+          icon_glyph="B", class_resource_spend=30.0, spend_bonus={"area_inc": 60.0, "damage_more": 30.0}),
     # Warrior
     skill("heavy_strike", "Heavy Strike", "A forceful weapon blow. Chance to stun.",
           ["attack", "melee", "physical"], "melee_arc", "physical", 2, 4, weapon_damage_mult=1.3,
@@ -353,6 +379,16 @@ SUPPORTS = [
 
 # ----------------------------------------------------------------------------- classes
 CLASSES = [
+    dict(class_id="warden", display_name="Warden", role="Steadfast frontline guardian", roster="core",
+         description="A sworn keeper of the last bastions. Plate, shield and discipline: every blow struck "
+                     "and taken sharpens Combat Focus, which the Warden spends on crushing strikes and an "
+                     "unbreakable guard.",
+         model_path="res://assets/characters/CHR_Warrior.glb", color=C(0.75, 0.55, 0.3),
+         base_strength=24, base_dexterity=10, base_intelligence=8, base_vitality=16, base_willpower=12,
+         base_life=78.0, base_mana=35.0, life_per_level=13.0, mana_per_level=3.0, base_armor=70.0,
+         base_evasion=5.0, class_mechanic="combat_focus",
+         starting_skills=["heavy_strike", "shattering_blow", "ground_breaker", "challenging_shout", "ironskin"],
+         starting_items=["knight_sword", "round_shield", "life_flask", "life_flask"], move_speed=4.7),
     dict(class_id="warrior", display_name="Warrior", role="Resilient melee bruiser",
          description="An oath-breaker knight who survived the fall of the old kingdom. Heavy armour, "
                      "sword and shield, crushing blows that stun.",
@@ -689,6 +725,10 @@ def build_tree():
         theme = CLASS_THEME[cid]
         sx, sy = pol(230, a)
         start = add(f"start_{cid}", cid.title(), "start", sx, sy, {}, [], class_id=cid)
+        if cid == "warrior":
+            # Warden (new roster) starts beside the Warrior and shares its neighbourhood
+            wx, wy = pol(215, a - math.radians(9))
+            add("start_warden", "Warden", "start", wx, wy, {}, [f"{cid}_in", f"{cid}_s0"], class_id="warden")
         # inward link to the hub
         ix, iy = pol(160, a)
         inner = add(f"{cid}_in", GENERIC[ci % 4][2], "small", ix, iy, {GENERIC[ci % 4][0]: GENERIC[ci % 4][1]},

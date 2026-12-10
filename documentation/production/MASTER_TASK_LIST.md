@@ -105,11 +105,11 @@ Last update: 2026-12-10 (Day 5)
 ### Day 10 – First playable class (Warden)
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D10-01 | Warden data, start attributes | NOT_STARTED | from Warrior |
-| D10-02 | Class mechanic Combat Focus | NOT_STARTED | |
-| D10-03 | Four actives: Shattering Blow, Ironskin, Challenging Shout, Ground Breaker | NOT_STARTED | |
-| D10-04 | First class passives, modifiers, test equipment | NOT_STARTED | |
-| D10-05 | Integration: full small combat loop | NOT_STARTED | |
+| D10-01 | Warden data, start attributes | COMPLETED | `data/classes/warden.tres` (roster core; Str 24 Dex 10 Int 8 Vit 16 Will 12), start node beside the Warrior |
+| D10-02 | Class mechanic Combat Focus | COMPLETED | `CombatFocus` (scripts/classes/): gain on melee hits/hits taken/taunts, idle decay, spend; HUD bar |
+| D10-03 | Four actives: Shattering Blow, Ironskin, Challenging Shout, Ground Breaker | COMPLETED | shattering_blow, ironskin, challenging_shout (taunt), ground_breaker (brittle) – `spend_bonus` data |
+| D10-04 | First class passives, modifiers, test equipment | COMPLETED | class passives = shared tree from start_warden; modifiers apply (families); starting gear sword+shield |
+| D10-05 | Integration: full small combat loop | COMPLETED | `tests/integration/test_warden.gd` combat loop; seeded balance run (dps 23.0, reproducible) |
 
 ### Day 11 – Enemy AI
 | ID | Task | Status | Notes |

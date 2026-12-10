@@ -54,6 +54,12 @@ extends Resource
 @export var buff_stats: Dictionary = {}
 
 
+## Class resource (e.g. Combat Focus) consumed on use, at most this much (0 = none).
+@export var class_resource_spend: float = 0.0
+## Activation mods added at a full spend, scaled by the fraction paid: {"damage_more": 100.0, ...}.
+## "buff_scale" multiplies buff_stats by (1 + value).
+@export var spend_bonus: Dictionary = {}
+
 const KNOWN_TAGS := ["attack", "spell", "melee", "projectile", "area", "chain", "movement", "minion",
 	"duration", "physical", "fire", "cold", "lightning", "chaos", "poison", "blood", "shadow", "summon",
 	"channeling", "dot", "ground", "trap", "mark", "aura", "curse", "warcry", "buff"]

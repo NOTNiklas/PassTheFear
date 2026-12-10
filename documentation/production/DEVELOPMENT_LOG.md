@@ -473,3 +473,56 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
    per enemy, applies mark), Ground Breaker (leap slam that leaves a fissure zone).
 4. Fixed-seed balance driver (variance noted on Day 4/9) and a Warden run.
 5. Tests: Focus gain/decay/spend, each skill's effect, a short combat loop with the Warden.
+
+## Day 10 – Warden class (2026-12-10)
+
+### Work steps
+1. Class `warden` (roster core) with its own passive start beside the Warrior; legacy classes keep working
+   (ADR-0002 amendment). `ClassDefinition.class_mechanic` / `roster`; class select shows all five attributes,
+   the mechanic and a legacy label.
+2. `CombatFocus` node on the player (gain/decay/spend, `changed` signal); HUD resource bar.
+3. Generic class-resource spenders: `SkillDefinition.class_resource_spend` + `spend_bonus`; buff scaling
+   (`buff_scale`) in the executor.
+4. Four skills generated: Shattering Blow, Ironskin, Challenging Shout, Ground Breaker; status `taunted`;
+   enemies obey taunts (`Combatant.status_applied` signal, `Enemy.is_taunted`).
+5. Seeded balance driver (`Combatant.seed_base`, global `seed()`); Warden added to the run.
+6. Tests: `tests/integration/test_warden.gd` (7).
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 10 – Warden class
+- **Implemented systems:** Warden class, Combat Focus, class-resource spenders, taunt, seeded balance runs
+- **New files:** `scripts/classes/combat_focus.gd`, `data/classes/warden.tres`,
+  `data/skills/{shattering_blow,ironskin,challenging_shout,ground_breaker}.tres`,
+  `data/status_effects/taunted.tres`, `tests/integration/test_warden.gd`,
+  `documentation/gameplay/classes/WARDEN.md`
+- **Changed files:** `scripts/abilities/{ability_runner,skill_definition,skill_executor}.gd`,
+  `scripts/combat/combatant.gd`, `scripts/ai/enemy.gd`, `scripts/player/player.gd`,
+  `scripts/progression/class_definition.gd`, `scripts/core/db.gd`, `scripts/ui/{hud,main_menu}.gd`,
+  `tests/integration/balance_driver.gd`, `tools/gen_data.py`, passive tree, documentation, ADR-0002
+- **Successful tests:** compile 91/91; 104/104; smoke 0 failures; input 0 failures; two seeded balance runs
+- **Failed tests:** `CombatFocus._set` clashed with `Object._set` (compile error) → renamed `_set_value`
+- **Fixed bugs:** none
+- **Open problems:** Warden uses the Warrior model (Meshy, Day 15); Focus has no sound/VFX cue yet (Day 16);
+  bosses can be taunted (decide on Day 12)
+- **Technical risks:** balance variance reduced: Warden/Sorcerer/Monk/Mercenary reproduce exactly;
+  Ranger/Witch still vary (frame-timing dependent AI) – acceptable
+- **Architecture changes:** class mechanics are nodes on the player (`Player.class_resource`); skills spend
+  class resources through data
+- **Performance:** unchanged (one extra event listener for the Warden)
+- **Balance:** warden 9/23.0, warrior 9/20.4–20.8, ranger 9–12/25.9–29.0, sorcerer 12/31.3, witch 9–11/20.3–23.7,
+  monk 9/20.2, mercenary 17/38.9–39.2
+- **Next day block:** Day 11 – Enemy AI
+- **Acceptance status:** ACCEPTED – Warden playable with Combat Focus and four actives in a full combat loop
+
+### Day 11 plan (enemy AI)
+1. `EnemyDefinition.archetype` (melee / ranged / support) and split `enemy.gd` (R-10) into components:
+   `EnemyBrain` (state machine), `EnemyMotor` (movement, separation, knockback), existing bar/visual parts.
+   Behaviour must stay identical for melee and ranged (regression tests first: chase, attack, telegraph,
+   death, knockback).
+2. Support archetype (new): keeps distance, heals or shields allies (status `warded`), flees when targeted.
+   One new enemy: Ashen Chanter.
+3. Ranged: kiting distance, line-of-sight check (existing), retreat when the player is too close.
+4. AI update budget: brains think at 10 Hz staggered by id; separation steering against crowding (R-03);
+   perf run with the forest.
+5. Tests: each archetype's decisions in isolation + a mixed pack fight.

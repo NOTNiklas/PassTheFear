@@ -111,6 +111,20 @@ func cooldown_left(skill_id: String) -> float:
 	return float(cooldowns.get(skill_id, 0.0))
 
 
+## Class resource spenders: pays up to `class_resource_spend` and adds `spend_bonus` × paid fraction
+## to the activation mods (mods["resource_ratio"] = fraction).
+func _spend_class_resource(skill: SkillDefinition, mods: Dictionary) -> void:
+	if skill.class_resource_spend <= 0.0:
+		return
+	var res = actor.get("class_resource") if actor != null else null
+	if res == null:
+		return
+	var r: float = res.spend(skill.class_resource_spend) / skill.class_resource_spend
+	mods["resource_ratio"] = r
+	for k in skill.spend_bonus:
+		mods[k] = float(mods.get(k, 0.0)) + float(skill.spend_bonus[k]) * r
+
+
 ## Life paid by a sacrifice modifier (percent of maximum life).
 func sacrifice_cost(mods: Dictionary) -> float:
 	return combatant.max_life() * float(mods.get("sacrifice_life_pct", 0.0)) / 100.0
@@ -149,6 +163,7 @@ func activate(slot: int, point: Vector3) -> float:
 		activation_failed.emit("mana")
 		EventBus.message.emit("Not enough mana", Color(0.4, 0.6, 1.0))
 		return -1.0
+	_spend_class_resource(skill, mods)
 	if life_cost > 0.0:
 		combatant.life -= life_cost
 		combatant.health_changed.emit(combatant.life, combatant.max_life())
