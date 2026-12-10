@@ -28,50 +28,85 @@ from any existing game).
 
 ## Phases
 
-Legend: `[x]` done & verified headless, `[~]` done but only partially verified, `[ ]` open.
+Legend: `[x]` done & verified (tests / headless smoke run / rendered screenshots),
+`[~]` done but only partially verified, `[ ]` open.
 
 ### Phase 0 – Setup
-- [ ] New project.godot (Compatibility, 3D, InputMap, autoloads)
-- [ ] Toolchain scripts (setup / build assets / tests)
-- [ ] Blender lib: humanoid generator (skin-modifier body, procedural weights, rig)
-- [ ] Blender lib: PBR material helper with generated textures
-- [ ] Blender lib: procedural animation library (idle, run, dodge, attack variants, cast, hit, death)
-- [ ] GLB import validation scene
+- [x] New project.godot (Compatibility, 3D, InputMap, autoloads)
+- [x] Toolchain scripts (setup / build assets / tests / smoke)
+- [x] Blender lib: humanoid generator (skin-modifier body, procedural weights, rig) – `blender/lib/da_humanoid.py`
+- [x] Blender lib: PBR material helper with generated textures – `blender/lib/da_core.py`
+- [x] Blender lib: procedural animation library (idle, run, dodge, attack variants, cast, hit, death) – `da_anim.py`
+- [x] GLB import validation – covered by `tests/smoke.tscn` (loads every class/enemy model in play)
 
 ### Phase 1 – Combat prototype
-- [ ] IsoCameraRig (follow, zoom, occlusion fade)
-- [ ] Player controller (CharacterBody3D, WASD, mouse aim, dodge roll + i-frames)
-- [ ] Combatant + StatBlock + DamageService (central formula, tested)
-- [ ] Status effects (burn, chill/freeze, shock, poison, bleed, stun) on a central tick
-- [ ] AbilityRunner + SkillDefinition resources (cost, cooldown, tags)
-- [ ] Enemy AI (NavigationAgent3D, state machine: idle/chase/windup/attack/recover/stagger/dead)
+- [x] IsoCameraRig (follow, zoom, occlusion fade) – `scripts/player/iso_camera_rig.gd`
+- [~] Player controller (WASD, mouse aim, dodge + i-frames, flasks, input buffer, hold-to-repeat) –
+      runs in the smoke test, but keyboard/mouse input has not been exercised by a human yet
+- [x] Combatant + Stats + DamageService (central formula, unit-tested)
+- [x] Status effects (burn, chill/freeze, shock, poison, bleed, stun) on StatusService 10 Hz tick
+- [x] AbilityRunner + SkillExecutor (melee_arc, projectile, nova, ground_target, chain, dash, leap_slam,
+      summon, buff) + SkillDefinition resources
+- [x] Enemy AI (NavigationAgent3D + runtime navmesh, idle/chase/windup/recover/stagger/dead, telegraphs,
+      magic/rare packs, aggro sharing, kiting casters/archers) – `scripts/ai/enemy.gd`
 
 ### Phase 2 – Vertical slice (6 classes)
-- [ ] 6 class models (Warrior, Ranger, Sorcerer, Witch, Monk, Mercenary) – GLB with rig + anims
-- [ ] Class definitions + starting skills (4 per class)
-- [ ] Enemy models: Skeleton, Ghoul, Cultist caster, Hollow King boss
-- [ ] Environment kit: floor, walls, pillars, rocks, dead trees, props, chest
-- [ ] Hub camp + Cursed Forest area + boss arena
-- [ ] Boss "The Hollow King" with 3 phases and telegraphs
-- [ ] HUD: life/mana orbs, skill bar with cooldowns, boss bar, damage numbers, XP bar
-- [ ] Main menu + class selection with 3D preview
+- [x] 6 class models (Warrior, Ranger, Sorcerer, Witch, Monk, Mercenary) – GLB with rig + 8 anims
+- [x] Class definitions + 5 starting skills each
+- [x] Enemy models: Skeleton, Ghoul, Cultist caster, Hollow King boss
+- [x] Environment kit: 22 GLBs (floors, walls, pillars, rocks, trees, props, chest, arch, throne)
+- [x] Hub camp + Cursed Forest + Hollow Throne (`scripts/world/*.gd`, scenes in `scenes/world/`)
+- [x] Boss "The Hollow King": 3 phases (cleave/slam → rifts + summons + cracks → faster combos)
+- [x] HUD: orbs, skill bar with cooldowns, flasks, XP bar, boss bar, damage numbers, radar, quest tracker
+- [x] Main menu + class selection with rotating 3D preview + continue
 
 ### Phase 3 – RPG core
-- [ ] XP curve + level up + attributes
-- [ ] ItemDefinition / ItemInstance / affixes / LootGenerator (seeded)
-- [ ] Grid inventory + equipment slots + tooltips + drag & drop
-- [ ] Save/Load (versioned JSON in user://)
+- [x] XP curve + level up + attributes
+- [x] ItemBase / ItemInstance / affixes / LootGenerator (seeded) / 3 currency shards
+- [x] Grid inventory + equipment + tooltips + click-to-move (pick up / place), discard, currency use
+- [x] Save/Load (versioned JSON, tmp+rename), autosave on area change and at shrines
 
 ### Phase 4 – Build depth
-- [ ] Support modifiers (tag compatible)
-- [ ] Passive tree graph data + UI (path validation, respec)
+- [x] Support gems (tag compatible, 2 per skill) + skills panel (K) with socketing and key swapping
+- [x] Passive tree data (6 class starts, hub ring, notables, 3 keystones) + UI (pan/zoom, allocate, refund)
 
-### Phase 5+ – Content / Endgame / Polish
-- [ ] Further biomes (Forgotten Desert, Fallen Kingdom, Ashen Depths)
-- [ ] Quests (QuestManager + quest log)
-- [ ] Area modifiers / boss runs
-- [ ] Audio (procedural SFX), settings menu, controller UI navigation
-- [ ] Web export test
+### Phase 5+ – Content / Endgame / Polish  ← NEXT
+- [ ] **Play-test pass with real input** (xvfb + xdotool or a human): mouse aim, dodge feel, panel clicks
+- [ ] Balance pass: early kill speed differs per class (see smoke log: witch slowest); enemy damage; XP curve
+- [ ] Enemy health bar fill alignment (billboard offset is approximate) – consider a Sprite3D/SubViewport bar
+- [ ] Mercenary crossbow is held sideways in Idle; skeleton skull material reads too dark/brown
+- [ ] Stash in the hub; vendor (sell for shards); skill unlocks by level (field exists: `unlock_level`)
+- [ ] Settings menu (volume, fullscreen, camera distance), controller UI navigation
+- [ ] Further biomes (Forgotten Desert, Fallen Kingdom, Ashen Depths) – reuse AreaBase helpers
+- [ ] Area modifiers / boss re-runs ("endgame" loop)
+- [ ] Web export test (Compatibility renderer is already set; add export preset, check thread/audio)
+- [ ] Music / ambience (SFX are synthesized in `scripts/core/sfx.gd`)
+
+## How to verify (commands)
+```
+tools/setup_tools.sh          # once per fresh container
+tools/run_tests.sh            # unit tests (21) – must print "RESULT: 21 passed, 0 failed"
+.tools/godot --headless --path . res://tests/smoke.tscn          # runtime smoke, "SMOKE RESULT: 0 failures"
+SMOKE_SHOTS=/some/dir xvfb-run -a -s "-screen 0 1600x900x24" \
+  .tools/godot --rendering-driver opengl3 --path . res://tests/smoke.tscn   # + screenshots
+```
+Gotcha: Godot 4.7 treats "type inferred from Variant" as an error – never use `:=` with
+dictionary lookups, `min()/max()/clamp()` (use `minf/maxf/clampf`) or untyped array items.
+
+## Architecture map
+- Autoloads: `EventBus`, `DB` (loads `data/**/*.tres`), `GameState`, `StatusService`, `SaveManager`,
+  `QuestManager`, `SceneRouter`, `Sfx`
+- Data: `tools/gen_data.py` bootstraps every `.tres` in `data/` (re-run after editing it; only the
+  changed files show up in git)
+- Actors: `Player` (scripts/player), `Enemy` / `BossHollowKing` (scripts/ai) – all built in code;
+  each has a `Combatant` child, a `CharacterVisual` (GLB + AnimationPlayer) and `body_radius`
+- Groups: `player`, `player_team` (player + minions), `enemy`, `boss`, `minion`, `interactable`,
+  `occluder`, `camera_rig`
+- Areas: `AreaBase` (lighting, fog, navmesh bake, spawn helpers `prop/wall_line/pack/chest/portal/shrine`)
+- UI: `GameUI` (CanvasLayer) owns `HUD`, `InventoryPanel`, `CharacterPanel`, `PassiveTreeUI`,
+  `SkillsPanel`, quest log, pause and death screens; fixed 1600×900 layout (canvas_items stretch)
 
 ## Session log
-- 2026-12-10: Session 1 started. Repo wiped, plan created.
+- 2026-12-10, session 1: repo wiped; plan; Blender pipeline (6 classes, 4 enemies, 22 env GLBs);
+  Godot core systems + 21 unit tests; full gameplay layer (player, skills, AI, boss, 3 areas, UI);
+  headless + rendered smoke test across all classes passes with 0 failures.
