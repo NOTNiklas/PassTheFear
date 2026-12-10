@@ -239,13 +239,26 @@ func _remove_silent(item: ItemInstance) -> void:
 func _snapshot() -> Dictionary:
 	var e := []
 	for x in entries:
-		e.append({"item": x["item"], "pos": x["pos"]})
+		e.append({"item": x["item"], "pos": x["pos"], "qty": x["item"].quantity})
 	return {"entries": e, "equipment": equipment.duplicate()}
 
 
 func _restore(s: Dictionary) -> void:
-	entries = s["entries"]
+	entries = []
+	for x in s["entries"]:
+		x["item"].quantity = int(x["qty"])
+		entries.append({"item": x["item"], "pos": x["pos"]})
 	equipment = s["equipment"]
+
+
+## Public transaction helpers (object identity and stack sizes are preserved).
+func snapshot() -> Dictionary:
+	return _snapshot()
+
+
+func restore(s: Dictionary) -> void:
+	_restore(s)
+	changed.emit()
 
 
 func to_dict() -> Dictionary:

@@ -19,6 +19,7 @@ var allocated: Array = []
 var skill_bar: Array = []
 var supports: Array = []
 var inventory := Inventory.new()
+var stash := Inventory.new()  # hub storage, never equipped from
 var unlocked_areas: Array = ["hub"]
 var current_area: String = "hub"
 var spawn_point: String = "default"
@@ -65,6 +66,7 @@ func new_character(cid: String, cname: String) -> void:
 		else:
 			inventory.add(it)
 	inventory.add(ItemInstance.create("support_greater_impact", 1))
+	stash = Inventory.new()
 	unlocked_areas = ["hub"]
 	current_area = "hub"
 	spawn_point = "default"
@@ -265,7 +267,7 @@ func swap_bar(slot: int, skill_id: String) -> void:
 # ------------------------------------------------------------------ save data
 func to_dict() -> Dictionary:
 	return {"class_id": class_id, "name": char_name, "level": level, "xp": xp, "passive_points": passive_points,
-		"allocated": allocated, "skill_bar": skill_bar, "supports": supports, "inventory": inventory.to_dict(),
+		"allocated": allocated, "skill_bar": skill_bar, "supports": supports, "inventory": inventory.to_dict(), "stash": stash.to_dict(),
 		"unlocked_areas": unlocked_areas, "area": current_area, "playtime": playtime}
 
 
@@ -284,6 +286,8 @@ func load_dict(d: Dictionary) -> void:
 	inventory.changed.connect(_on_inventory_changed)
 	inventory.character_level = level
 	inventory.load_dict(d.get("inventory", {}))
+	stash = Inventory.new()
+	stash.load_dict(d.get("stash", {}))
 	unlocked_areas = d.get("unlocked_areas", ["hub"])
 	current_area = str(d.get("area", "hub"))
 	playtime = float(d.get("playtime", 0.0))

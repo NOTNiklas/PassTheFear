@@ -94,3 +94,37 @@ func test_serialisation_roundtrip() -> void:
 	var r2: ItemInstance = inv2.entries[0]["item"]
 	runner.check(r2.uid == r.uid and r2.affixes.size() == r.affixes.size() and r2.display_name() == r.display_name(),
 		"rare item identical after roundtrip")
+
+
+func test_trade_and_stash() -> void:
+	var inv := Inventory.new()
+	var stash := Inventory.new()
+	var rare := LootGenerator.roll_item("knight_sword", 5, ItemInstance.Rarity.RARE, RandomNumberGenerator.new())
+	runner.check(inv.add(rare), "rare added")
+	runner.check(Trade.sell(inv, rare), "rare sold")
+	runner.check(inv.count_of("shard_ascension") == 1 and inv.count_of("shard_renewal") == 1, "paid in shards")
+	runner.check(inv.find_entry(rare).is_empty(), "sold item gone")
+	runner.check(not Trade.sell(inv, ItemInstance.create("knight_sword", 1)), "item not in inventory cannot be sold")
+	runner.check(Trade.buy(inv, "life_flask"), "bought a flask with a renewal shard")
+	runner.check(inv.count_of("shard_renewal") == 0 and inv.count_of("life_flask") == 1, "price paid")
+	runner.check(not Trade.buy(inv, "mana_flask"), "cannot buy without shards")
+	var ring := ItemInstance.create("gold_ring", 1)
+	inv.add(ring)
+	runner.check(Trade.transfer(inv, stash, ring), "to stash")
+	runner.check(stash.find_entry(ring).size() > 0 and inv.find_entry(ring).is_empty(), "ring moved")
+	# full target: transfer must fail and leave both sides untouched
+	var full := Inventory.new()
+	while full.add(ItemInstance.create("gold_ring", 1)):
+		pass
+	var n_full := full.entries.size()
+	runner.check(not Trade.transfer(stash, full, ring), "transfer into a full grid fails")
+	runner.check(stash.find_entry(ring).size() > 0 and full.entries.size() == n_full, "atomic on failure")
+	# buying with no room for the flask rolls back the consumed shards (stack size restored)
+	var tight := Inventory.new()
+	var shards := ItemInstance.create("shard_renewal", 1)
+	shards.quantity = 3
+	tight.add(shards)
+	while tight.add(ItemInstance.create("gold_ring", 1)):
+		pass
+	runner.check(not Trade.buy(tight, "life_flask"), "no room for the flask")
+	runner.check(tight.count_of("shard_renewal") == 3, "shards restored after failed buy")
