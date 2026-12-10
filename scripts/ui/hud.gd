@@ -56,8 +56,7 @@ func _build() -> void:
 	# bottom bar background
 	var bar_bg := Panel.new()
 	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.045, 0.85)))
-	bar_bg.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar_bg.position = Vector2(-330, -96)
+	bar_bg.position = Vector2(470, 804)
 	bar_bg.size = Vector2(660, 92)
 	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bar_bg)
@@ -96,34 +95,29 @@ func _build() -> void:
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_bg.add_child(xp_bar)
 	xp_label = UIKit.label("", 13, UIKit.DIM)
-	xp_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	xp_label.position = Vector2(-200, -118)
+	xp_label.position = Vector2(600, 780)
 	xp_label.size = Vector2(400, 20)
 	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(xp_label)
 
 	life_orb = Orb.new()
 	life_orb.color = Color(0.78, 0.07, 0.07)
-	life_orb.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	life_orb.position = Vector2(24, -160)
+	life_orb.position = Vector2(24, 744)
 	life_orb.size = Vector2(140, 140)
 	life_orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(life_orb)
 	mana_orb = Orb.new()
 	mana_orb.color = Color(0.12, 0.25, 0.85)
-	mana_orb.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	mana_orb.position = Vector2(-164, -160)
+	mana_orb.position = Vector2(1436, 744)
 	mana_orb.size = Vector2(140, 140)
 	mana_orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(mana_orb)
 	status_label = UIKit.label("", 14, Color(1, 0.7, 0.5))
-	status_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	status_label.position = Vector2(180, -60)
+	status_label.position = Vector2(180, 860)
 	add_child(status_label)
 
 	boss_box = VBoxContainer.new()
-	boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	boss_box.position = Vector2(-320, 18)
+	boss_box.position = Vector2(480, 18)
 	boss_box.size = Vector2(640, 50)
 	boss_box.visible = false
 	boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -144,28 +138,24 @@ func _build() -> void:
 	boss_box.add_child(boss_bar)
 
 	feed = VBoxContainer.new()
-	feed.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	feed.position = Vector2(-300, 110)
+	feed.position = Vector2(500, 110)
 	feed.size = Vector2(600, 200)
 	feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(feed)
 
 	prompt = UIKit.label("", 18, UIKit.GOLD)
-	prompt.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt.position = Vector2(-250, -140)
+	prompt.position = Vector2(550, 750)
 	prompt.size = Vector2(500, 24)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.visible = false
 	add_child(prompt)
 
 	radar = Radar.new()
-	radar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	radar.position = Vector2(-206, 16)
+	radar.position = Vector2(1394, 16)
 	radar.size = Vector2(190, 190)
 	add_child(radar)
 	quest_box = VBoxContainer.new()
-	quest_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	quest_box.position = Vector2(-330, 220)
+	quest_box.position = Vector2(1270, 220)
 	quest_box.size = Vector2(314, 200)
 	quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(quest_box)
@@ -173,7 +163,6 @@ func _build() -> void:
 	points_label.position = Vector2(20, 16)
 	add_child(points_label)
 	var help := UIKit.label("I Inventory  C Character  P Passives  K Skills  J Quests  Esc Menu", 13, UIKit.DIM)
-	help.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	help.position = Vector2(20, 42)
 	add_child(help)
 

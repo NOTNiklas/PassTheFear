@@ -36,7 +36,8 @@ func build() -> void:
 	prop("Barrel", Vector3(-9.2, 0, -5.2), 0.0, 1.0, {"r": 0.4, "h": 1.0})
 	scatter(["Tree_Pine", "Tree_Dead_A", "Tree_Dead_B"], 22, Rect2(-24, -24, 48, 48),
 		[Vector3(0, 18.5, 0)], {"r": 0.45, "h": 4.0}, true, 4.0)
-	scatter(["Rock_A", "Rock_B"], 6, Rect2(-15, -15, 30, 30), [Vector3(0, 6, 0), Vector3(0, 5, -14)],
+	scatter(["Rock_A", "Rock_B"], 6, Rect2(-15, -15, 30, 30), [Vector3(0, 6, 0), Vector3(0, 5, -14), Vector3(-8, 3.5, 2), Vector3(8, 3.5, 4),
+		Vector3(-5, 3.5, 9), Vector3(10, 2.5, -3)],
 		{"r": 0.9, "h": 1.2}, false, 5.0)
 
 

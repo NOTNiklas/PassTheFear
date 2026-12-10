@@ -129,7 +129,7 @@ static func _melee_arc(skill: SkillDefinition, mods: Dictionary, caster: Node3D,
 			continue
 		hit(caster, t, skill, mods)
 		any = true
-	Vfx.arc(caster, origin, fwd, reach, arc_deg, Color(skill.vfx_color, 0.55))
+	Vfx.arc(caster, origin, fwd, reach, arc_deg, Color(skill.vfx_color, 0.3))
 	Sfx.play("hit" if any else "swing", origin)
 	if any:
 		_shake(caster, 0.12)

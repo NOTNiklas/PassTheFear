@@ -79,8 +79,9 @@ func _setup_environment() -> void:
 	env.fog_light_color = Color(0.12, 0.13, 0.16)
 	env.fog_density = 0.012
 	env.glow_enabled = true
-	env.glow_intensity = 0.6
-	env.glow_bloom = 0.05
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.4
 	we.environment = env
 	add_child(we)
 	sun = DirectionalLight3D.new()
