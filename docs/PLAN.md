@@ -41,8 +41,9 @@ Legend: `[x]` done & verified (tests / headless smoke run / rendered screenshots
 
 ### Phase 1 – Combat prototype
 - [x] IsoCameraRig (follow, zoom, occlusion fade) – `scripts/player/iso_camera_rig.gd`
-- [~] Player controller (WASD, mouse aim, dodge + i-frames, flasks, input buffer, hold-to-repeat) –
-      runs in the smoke test, but keyboard/mouse input has not been exercised by a human yet
+- [x] Player controller (WASD, mouse aim, dodge + i-frames, flasks, input buffer, hold-to-repeat) –
+      verified with synthetic keyboard/mouse events (`INPUT_TEST=1`, 22 checks); game *feel* still
+      needs a human play session
 - [x] Combatant + Stats + DamageService (central formula, unit-tested)
 - [x] Status effects (burn, chill/freeze, shock, poison, bleed, stun) on StatusService 10 Hz tick
 - [x] AbilityRunner + SkillExecutor (melee_arc, projectile, nova, ground_target, chain, dash, leap_slam,
@@ -71,7 +72,7 @@ Legend: `[x]` done & verified (tests / headless smoke run / rendered screenshots
 - [x] Passive tree data (6 class starts, hub ring, notables, 3 keystones) + UI (pan/zoom, allocate, refund)
 
 ### Phase 5+ – Content / Endgame / Polish  ← NEXT
-- [ ] **Play-test pass with real input** (xvfb + xdotool or a human): mouse aim, dodge feel, panel clicks
+- [ ] **Human play-test**: tune dodge distance, attack timing, camera distance, enemy density
 - [ ] Balance pass: early kill speed differs per class (see smoke log: witch slowest); enemy damage; XP curve
 - [ ] Enemy health bar fill alignment (billboard offset is approximate) – consider a Sprite3D/SubViewport bar
 - [ ] Mercenary crossbow is held sideways in Idle; skeleton skull material reads too dark/brown
@@ -89,6 +90,8 @@ tools/run_tests.sh            # unit tests (21) – must print "RESULT: 21 passe
 .tools/godot --headless --path . res://tests/smoke.tscn          # runtime smoke, "SMOKE RESULT: 0 failures"
 SMOKE_SHOTS=/some/dir xvfb-run -a -s "-screen 0 1600x900x24" \
   .tools/godot --rendering-driver opengl3 --path . res://tests/smoke.tscn   # + screenshots
+INPUT_TEST=1 xvfb-run -a -s "-screen 0 1600x900x24" \
+  .tools/godot --rendering-driver opengl3 --path . res://tests/smoke.tscn   # synthetic input, "INPUT RESULT: 0 failures"
 ```
 Gotcha: Godot 4.7 treats "type inferred from Variant" as an error – never use `:=` with
 dictionary lookups, `min()/max()/clamp()` (use `minf/maxf/clampf`) or untyped array items.
@@ -109,4 +112,5 @@ dictionary lookups, `min()/max()/clamp()` (use `minf/maxf/clampf`) or untyped ar
 ## Session log
 - 2026-12-10, session 1: repo wiped; plan; Blender pipeline (6 classes, 4 enemies, 22 env GLBs);
   Godot core systems + 21 unit tests; full gameplay layer (player, skills, AI, boss, 3 areas, UI);
-  headless + rendered smoke test across all classes passes with 0 failures.
+  headless + rendered smoke test across all classes passes with 0 failures; synthetic-input test
+  (menu → class select → move/dodge/skills/flask/panels/pause/shrine save) passes 22/22.
