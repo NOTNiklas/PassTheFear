@@ -49,7 +49,8 @@ Enemies still use the direct playback API until their Day 11 refactor.
 | Dodge | Space | A (0) |
 | Interact | F | B (1) |
 | Life / mana flask | 1 / 2 | d-pad left (13) / d-pad right (14) |
-| Inventory / character / passives | I / C / P | back (4) / start (6) / left shoulder (9) |
-| Skills menu, quest log, pause | K, J, Esc | not mapped yet → Day 17 (gamepad UI navigation) |
+| Inventory / character / passives | I / C / P | back (4) / d-pad up (11) / left shoulder (9) |
+| Skills menu, quest log, pause | K, J, Esc | d-pad down (12) / right stick click (8) / start (6) – Day 17 |
+| Panels open (gamepad) | mouse | left stick moves the UI cursor, A/X = left/right click, right stick = wheel, B closes (UI_AND_MENUS.md) |
 
 The active device switches automatically on the last meaningful input (stick noise below 0.3 ignored).

@@ -15,6 +15,8 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 | 8 | `Sfx` | procedural sound synthesis, pooled playback, per-sound voice limits | gameplay decisions |
 | 9 | `Feedback` (Day 16) | turning gameplay events into data-driven audiovisual cues (impact, crit, status, kill, dodge, loot, boss), cue cooldowns; frees the Vfx pool on exit | change gameplay state; decide outcomes |
 | 10 | `Music` (Day 16) | ambience bed per area, music state explore/combat/boss with cross-fades, procedural loops | anything outside audio |
+| 11 | `Settings` (Day 17) | player options: load/save `user://settings.cfg`, clamp, apply (UI scale, FX tier, bus volumes, shake) | gameplay state; UI building |
+| 12 | `Tooltips` (Day 17) | the single tooltip panel: placement, clamping, hover and focus attachment | writing tooltip text (that is `TooltipText`) |
 
 ## Non-autoload services and components
 | System | Type | Responsible for |

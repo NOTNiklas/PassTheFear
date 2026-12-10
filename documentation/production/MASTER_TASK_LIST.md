@@ -162,8 +162,8 @@ Last update: 2026-12-10 (Day 5)
 ### Day 17 – UI and character menus
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D17-01 | HUD, skill bar, inventory, character, tree (existing) – align | NOT_STARTED | existing |
-| D17-02 | Attribute overview, tooltip system, UI scaling, settings menu, gamepad navigation | NOT_STARTED | |
+| D17-01 | HUD, skill bar, inventory, character, tree (existing) – align | COMPLETED | audit in UI_AND_MENUS.md; shared tooltips, layout pinning |
+| D17-02 | Attribute overview, tooltip system, UI scaling, settings menu, gamepad navigation | COMPLETED | `Tooltips`/`TooltipText`, `Settings`/`SettingsPanel`, `UILayout`, `GamepadCursor`, test_ui_menus |
 
 ### Day 18 – Save and load
 | ID | Task | Status | Notes |

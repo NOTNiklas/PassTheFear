@@ -321,6 +321,8 @@ func _update_interact() -> void:
 
 # ----------------------------------------------------------------- motion
 func _move_input() -> Vector3:
+	if GamepadCursor.captured:  # left stick drives the UI cursor while a panel is open
+		return Vector3.ZERO
 	return PlayerInput.to_world(input.move_vector(), _ground_basis())
 
 

@@ -364,6 +364,12 @@ Script `scripts/crafting/crafting_recipe_data.gd` · data `data/crafting/` (9 sm
 | `min_quality` | int | lowest quality tier showing the VFX (sound always plays) |
 | `shake` | float | camera shake when within 14 m of the player |
 
+### Player settings (new, Day 17)
+`user://settings.cfg` (ConfigFile, section `settings`), owned by the `Settings` autoload; never part of
+the save game. Keys, defaults and ranges: `ui_scale` 1.0 (0.8–1.25), `fx_quality` 2 (0–2),
+`vol_master` 1.0, `vol_music` 0.7, `vol_sfx` 1.0, `vol_ambience` 0.8 (0–1, linear), `screen_shake`
+1.0 (0–1). Unknown keys are ignored, values are clamped on load (UI_AND_MENUS.md §4).
+
 ## Planned resources (schemas fixed when their day starts)
 
 | Resource | Day | Folder | Core fields |

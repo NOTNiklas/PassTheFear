@@ -138,7 +138,8 @@ func _run() -> void:
 	await _wait(0.1)
 	_check(ui.inventory.visible, "I opens inventory")
 	var used_before: int = used[0]
-	await _click(Vector2(1000, 300))
+	# click inside the panel wherever the layout placed it (UILayout, Day 17)
+	await _click(get_viewport().get_screen_transform() * ui.inventory.get_global_rect().get_center())
 	await _wait(0.4)
 	_check(used[0] == used_before, "clicks on the inventory do not fire skills")
 	await _tap(KEY_ESCAPE)

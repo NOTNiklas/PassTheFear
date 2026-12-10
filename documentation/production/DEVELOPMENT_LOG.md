@@ -938,3 +938,82 @@ Master Plan §70. Acceptance: every core system can be reached through a working
 7. Tests: UI reachability test (each panel opens and closes from its action and lists the right
    data), tooltip content test, settings round-trip test, scaling layout test at the three
    resolutions; smoke screenshots of every panel.
+
+---
+
+## Day 17 – UI and character menus
+
+### Work steps
+1. Audit of every core system's UI entry point for mouse, keyboard and gamepad (UI_AND_MENUS.md §1).
+   Gaps: no gamepad button for skills menu, quest log and pause; no attribute breakdown; three
+   separate tooltip implementations plus Godot's default tooltips (no focus support); no settings;
+   every element at a fixed 1600×900 position.
+2. Shared tooltips: `Tooltips` autoload (one panel, hover + focus, clamped, above bottom elements)
+   and `TooltipText` (the only tooltip formatter). Inventory, stash, smithy, passive tree, skills
+   panel and HUD skill/flask slots moved to it. `DamageService.skill_damage_range` (same steps as
+   `roll_skill_hit`; the scaling step was extracted into `_more_mult`/`_scaled`, used by both) gives
+   the skill tooltip its damage per type.
+3. Character window: attribute overview (value + what it grants now), resources, defence,
+   resistances, offence; every row with a sources tooltip; unspent passive points.
+4. `Settings` autoload + `SettingsPanel` (pause menu and title screen): UI scale, effects tier,
+   four volumes, screen shake; `user://settings.cfg`; applied at boot and on change.
+5. `UILayout`: HUD elements and panels pinned to their nearest edge and clamped, re-placed when the
+   visible canvas changes (scale, aspect) or a panel opens. The title screen suspends the scale.
+6. Gamepad: Start = pause, D-pad up/down = character/skills, R3 = quest log (character moved off
+   Start); focus navigation for button menus; `GamepadCursor` virtual mouse for the panels; player
+   ignores the sticks while it is active.
+7. Tests and runs: `test_ui_menus.gd` (5 tests), smoke screenshots of the new screens at scale 1.0
+   and 1.25 (rendered check found clipped values in the character sheet, the skill tooltip covering
+   the skill bar and the title screen breaking at 1.25 – all fixed), input driver updated to click the
+   inventory where the layout puts it.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 17 – UI and character menus
+- **Implemented systems:** shared tooltip layer and formatter, character attribute overview, settings
+  (storage, application, menu), scale/aspect-safe layout, gamepad focus navigation and UI cursor
+- **New files:** `scripts/ui/{tooltip_layer,tooltip_text,settings_panel,ui_layout,gamepad_cursor}.gd`,
+  `scripts/core/settings.gd`, `tests/integration/test_ui_menus.gd`, `documentation/gameplay/UI_AND_MENUS.md`
+- **Changed files:** `scripts/ui/{game_ui,hud,character_panel,inventory_panel,service_panel,skills_panel,
+  passive_tree_ui,main_menu,ui_kit}.gd`, `scripts/combat/damage_service.gd` (range function, shared
+  scaling step), `scripts/player/{player,iso_camera_rig}.gd` (cursor capture, shake setting),
+  `project.godot` (autoloads Settings, Tooltips; gamepad buttons), `tests/integration/{smoke,input}_driver.gd`,
+  documentation (CHARACTER_CONTROLLER, TECHNICAL_ARCHITECTURE, SYSTEM_RESPONSIBILITIES,
+  SYSTEM_DEPENDENCIES, DATA_RESOURCES, RISK_REGISTER, MASTER_TASK_LIST)
+- **Successful tests:** compile + 162/162 (5 new UI tests, 7 classes × 5 skills damage-range check);
+  headless smoke 0 failures; input driver 0 failures; rendered smoke at scale 1.0 and 1.25 (see below)
+- **Failed tests:** first input run failed "clicks on the inventory do not fire skills": the driver
+  clicked a fixed point, the inventory now sits where the layout puts it (headless canvas is
+  1600×1600) → driver clicks the panel's centre
+- **Fixed bugs:** character sheet values clipped by horizontal scrolling; skill tooltip over the skill
+  bar; title screen layout at scale 1.25; character rows renamed during rebuild (old rows now
+  removed before new ones are added)
+- **Open problems:** skills panel overlaps the inventory when both are open; no key rebinding; name
+  entry needs a keyboard
+- **Technical risks:** R-14 mitigated; new R-29 (fixed layout) and R-30 (tooltip drift) closed
+- **Architecture changes:** autoloads `Settings` and `Tooltips` after `Music`; tooltip text only in
+  `TooltipText`; UI positions only through `UILayout.pin`; in-game panel buttons stay unfocusable,
+  menu buttons focusable (`UIKit.focusable`)
+- **Performance:** relayout runs only when the canvas size changes or a panel opens (≈ 30 controls);
+  no per-frame UI cost added
+- **Next day block:** Day 18 – Save and load
+- **Acceptance status:** ACCEPTED – every core system in the audit opens from a key and a gamepad
+  button (tested), shows its data, and explains it through tooltips that use the combat formulas
+
+### Day 18 plan (save and load)
+Master Plan §71. Acceptance: a character can be saved, loaded and restored exactly.
+1. Audit `SaveManager` (schema v2, migration, atomic write, legacy import) against the list: character
+   data, inventory and stash, skill bar and supports, passives, quests, world progress (unlocked
+   areas, current area/spawn, boss kills, opened chests/shrines if any), currencies, playtime.
+   Gaps become tasks; settings stay in `settings.cfg`.
+2. Round-trip test that compares a full snapshot (GameState + quests + world) before save and after
+   load for every class with a rich state (levelled, passives, sockets, crafted items, stash, quest
+   progress), byte-equal after a second save.
+3. Versioning: schema v3 if new fields are needed, migration chain v1→v2→v3 tested with stored fixture
+   files; unknown future versions refused with a clear message.
+4. Error handling: corrupt JSON, truncated file, missing keys, unknown item/skill/passive ids
+   (dropped with a log line, never a crash), write failure (keep the previous file), backup slot
+   (`.bak` from the previous save) and automatic fallback to it.
+5. Save points: autosave on area change (exists), on level up and after a boss kill; manual save in
+   the pause menu (exists); save indicator on the HUD.
+6. Docs: SAVE_SYSTEM.md (format, versions, recovery), DATA_RESOURCES save schema section.

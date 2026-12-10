@@ -41,6 +41,10 @@ Downloads: unlimited on this plan.
 | `Sfx` | – | synthesized sound effects, pooled players, voice limits |
 | `Feedback` | CombatEvents, DB, Sfx, Vfx | audiovisual cues for gameplay events (Day 16) |
 | `Music` | CombatEvents, EventBus | ambience and music states (Day 16) |
+| `Settings` | Vfx, AudioServer buses (Sfx/Music create them) | applies options (Day 17) |
+| `Tooltips` | UIKit | shared tooltip panel (Day 17) |
+| `TooltipText` | GameState, DB, DamageService, AttributeRules, Stats | tooltip BBCode; reads only (Day 17) |
+| `GameUI` | HUD, panels, Settings, Tooltips, UILayout, GamepadCursor | panel routing, layout, gamepad UI (Day 17) |
 
 Note: `GameState ↔ QuestManager` reference each other at runtime (not at load time). This is safe
 because neither touches the other in `_init`; keep it that way (documented as a constraint).

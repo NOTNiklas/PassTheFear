@@ -10,10 +10,13 @@ var name_edit: LineEdit
 var selected := ""
 var menu: VBoxContainer
 var select_root: Control
+var settings: SettingsPanel
+var _view := Vector2.ZERO
 
 
 func _ready() -> void:
 	get_tree().paused = false
+	Settings.suspend_ui_scale(true)  # the title screen keeps its full-size layout
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.03, 0.025, 0.03)
@@ -21,32 +24,48 @@ func _ready() -> void:
 	add_child(bg)
 	_build_preview()
 	var title := UIKit.label("ASHEN COVENANT", 72, UIKit.GOLD)
-	title.position = Vector2(80, 70)
+	UILayout.pin(title, Vector2(80, 70), Vector2(0, 0))
 	add_child(title)
 	var sub := UIKit.label("A dark-fantasy action RPG", 20, UIKit.DIM)
-	sub.position = Vector2(86, 160)
+	UILayout.pin(sub, Vector2(86, 160), Vector2(0, 0))
 	add_child(sub)
 	menu = VBoxContainer.new()
-	menu.position = Vector2(86, 260)
+	UILayout.pin(menu, Vector2(86, 260), Vector2(0, 0))
 	menu.custom_minimum_size = Vector2(320, 0)
 	menu.add_theme_constant_override("separation", 12)
 	add_child(menu)
 	if SaveManager.has_save(0):
 		menu.add_child(UIKit.button("Continue  —  " + SaveManager.summary(0), _continue, 20))
 	menu.add_child(UIKit.button("New Character", _show_select, 20))
+	menu.add_child(UIKit.button("Settings", _show_settings, 20))
 	menu.add_child(UIKit.button("Quit", func(): get_tree().quit(), 20))
 	var foot := UIKit.label("WASD move · Mouse aim · LMB/RMB/Q/E/R skills · Space dodge · 1/2 flasks · F interact",
 		14, UIKit.DIM)
-	foot.position = Vector2(86, 850)
+	UILayout.pin(foot, Vector2(86, 850), Vector2(0, 1))
 	add_child(foot)
 	_build_select()
+	settings = SettingsPanel.new()
+	settings.visible = false
+	settings.set_anchors_preset(Control.PRESET_CENTER)
+	settings.position = Vector2(-260, -220)
+	add_child(settings)
+	settings.closed.connect(func():
+		menu.visible = true
+		GameUI._focus_first(menu))
 	preview("warrior")
+	UIKit.focusable(self)
+	GameUI._focus_first(menu)
+
+
+func _show_settings() -> void:
+	menu.visible = false
+	settings.visible = true
 
 
 func _build_preview() -> void:
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
-	svc.position = Vector2(820, 60)
+	UILayout.pin(svc, Vector2(820, 60), Vector2(1, 0.5))
 	svc.size = Vector2(720, 780)
 	add_child(svc)
 	preview_vp = SubViewport.new()
@@ -103,9 +122,17 @@ func _build_preview() -> void:
 	world.add_child(preview_pivot)
 
 
+func _exit_tree() -> void:
+	Settings.suspend_ui_scale(false)
+
+
 func _process(delta: float) -> void:
 	if preview_pivot != null:
 		preview_pivot.rotation.y += delta * 0.35
+	var v := get_viewport_rect().size
+	if v != _view:
+		_view = v
+		UILayout.relayout(self, v)
 
 
 func preview(cid: String) -> void:
@@ -143,17 +170,18 @@ func _build_select() -> void:
 	select_root.visible = false
 	add_child(select_root)
 	class_box = VBoxContainer.new()
-	class_box.position = Vector2(86, 230)
+	UILayout.pin(class_box, Vector2(86, 230), Vector2(0, 0))
 	class_box.add_theme_constant_override("separation", 8)
 	select_root.add_child(class_box)
 	for cid in DB.class_order():
 		var cdef := DB.class_def(cid)
 		var b := UIKit.button(cdef.display_name, func(): preview(cid), 20)
 		b.custom_minimum_size = Vector2(220, 44)
+		b.focus_entered.connect(func(): preview(cid))  # gamepad browsing shows each class
 		class_box.add_child(b)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.05, 0.9)))
-	panel.position = Vector2(330, 230)
+	UILayout.pin(panel, Vector2(330, 230), Vector2(0, 0))
 	panel.custom_minimum_size = Vector2(470, 470)
 	select_root.add_child(panel)
 	info = RichTextLabel.new()
@@ -162,7 +190,7 @@ func _build_select() -> void:
 	info.add_theme_font_size_override("normal_font_size", 15)
 	panel.add_child(info)
 	var row := HBoxContainer.new()
-	row.position = Vector2(86, 720)
+	UILayout.pin(row, Vector2(86, 720), Vector2(0, 1))
 	row.add_theme_constant_override("separation", 10)
 	select_root.add_child(row)
 	name_edit = LineEdit.new()
@@ -174,13 +202,15 @@ func _build_select() -> void:
 	row.add_child(UIKit.button("Begin", _start_new, 20))
 	row.add_child(UIKit.button("Back", func():
 		select_root.visible = false
-		menu.visible = true, 20))
+		menu.visible = true
+		GameUI._focus_first(menu), 20))
 
 
 func _show_select() -> void:
 	menu.visible = false
 	select_root.visible = true
 	preview(selected if selected != "" else "warrior")
+	GameUI._focus_first(class_box)
 
 
 func _start_new() -> void:

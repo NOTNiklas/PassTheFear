@@ -82,9 +82,24 @@ static func button(text: String, cb: Callable, size: int = 18) -> Button:
 	b.add_theme_stylebox_override("hover", panel_style(Color(0.16, 0.13, 0.11), GOLD, 3, 1))
 	b.add_theme_stylebox_override("pressed", panel_style(Color(0.2, 0.15, 0.1), GOLD, 3, 2))
 	b.add_theme_stylebox_override("disabled", panel_style(Color(0.07, 0.07, 0.07), Color(0.2, 0.2, 0.2), 3, 1))
-	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_stylebox_override("focus", panel_style(Color(0, 0, 0, 0), GOLD, 3, 2))
+	b.focus_mode = Control.FOCUS_NONE  # in-game panels: no focus, so Space (dodge) never presses a button
 	b.pressed.connect(cb)
 	return b
+
+
+## Menus navigated by keyboard/gamepad focus (title, pause, settings, death): makes every button
+## under `root` focusable. Call after the menu is built.
+static func focusable(root: Node) -> void:
+	for b in root.find_children("*", "BaseButton", true, false):
+		(b as Control).focus_mode = Control.FOCUS_ALL
+
+
+## Hover + focus tooltip through the shared `Tooltips` layer. `content` is BBCode or a Callable
+## returning BBCode (evaluated when the tooltip opens).
+static func tip(c: Control, content: Variant) -> void:
+	var provider: Callable = content if content is Callable else func(): return str(content)
+	Tooltips.attach(c, provider)
 
 
 static func stat_name(key: String) -> String:

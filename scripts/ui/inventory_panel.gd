@@ -24,8 +24,6 @@ var service_mode := ""
 var held: ItemInstance = null
 var held_from_slot := ""
 var currency_mode: ItemInstance = null
-var tooltip: PanelContainer
-var tip_text: RichTextLabel
 var inv: Inventory
 
 
@@ -34,20 +32,6 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(860, 450)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	tooltip = PanelContainer.new()
-	tooltip.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.03, 0.03, 0.035, 0.97)))
-	tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tooltip.top_level = true
-	tooltip.z_index = 50
-	tip_text = RichTextLabel.new()
-	tip_text.bbcode_enabled = true
-	tip_text.fit_content = true
-	tip_text.custom_minimum_size = Vector2(320, 0)
-	tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tip_text.scroll_active = false
-	tooltip.add_child(tip_text)
-	add_child(tooltip)
-	tooltip.visible = false
 	var close := UIKit.button("Discard held item", _discard, 14)
 	close.position = Vector2(330, 290)
 	add_child(close)
@@ -59,8 +43,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		held = null
 		currency_mode = null
-		if tooltip != null:
-			tooltip.visible = false
+		Tooltips.hide_tip(self)
+	elif what == NOTIFICATION_MOUSE_EXIT:
+		Tooltips.hide_tip(self)
 
 
 func _cell_at(p: Vector2) -> Vector2i:
@@ -217,27 +202,19 @@ func _discard() -> void:
 func _update_tooltip(p: Vector2) -> void:
 	var it := _item_under(p)
 	if it == null or held != null:
-		tooltip.visible = false
+		Tooltips.hide_tip(self)
 		return
 	var cmp: ItemInstance = null
 	if it.is_equippable() and _slot_at(p) == "":
 		cmp = GameState.inventory.compare_target(it)
-	tip_text.text = UIKit.item_bbcode(it, cmp)
+	var txt := TooltipText.item(it, cmp)
 	if service_mode == "trader" and _slot_at(p) == "":
 		var pay := Trade.sell_value(it)
 		var parts: PackedStringArray = []
 		for pp in pay:
 			parts.append("%d × %s" % [int(pp[1]), DB.item(pp[0]).display_name])
-		tip_text.text += "\n[color=#dcb36b]Sells for: %s[/color]" % (", ".join(parts) if not parts.is_empty() else "nothing")
-	tooltip.visible = true
-	tooltip.reset_size()
-	var gp := get_global_mouse_position() + Vector2(18, 12)
-	var vs := get_viewport_rect().size
-	if gp.x + tooltip.size.x > vs.x:
-		gp.x -= tooltip.size.x + 36
-	if gp.y + tooltip.size.y > vs.y:
-		gp.y = vs.y - tooltip.size.y - 8
-	tooltip.global_position = gp
+		txt += "\n[color=#dcb36b]Sells for: %s[/color]" % (", ".join(parts) if not parts.is_empty() else "nothing")
+	Tooltips.show_text(txt, get_global_transform() * p, Rect2(), self)
 
 
 func _draw_item(it: ItemInstance, r: Rect2, alpha: float = 1.0) -> void:

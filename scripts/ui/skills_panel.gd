@@ -52,7 +52,9 @@ func _row(i: int) -> Control:
 		return p
 	var mods := GameState.activation_mods(i)
 	var lv := int(mods["skill_level"])
-	info.add_child(UIKit.label("%s   Lv %d" % [sk.display_name, lv], 17, sk.vfx_color.lightened(0.3)))
+	var name_l := UIKit.label("%s   Lv %d" % [sk.display_name, lv], 17, sk.vfx_color.lightened(0.3))
+	UIKit.tip(name_l, func(): return TooltipText.skill(i))
+	info.add_child(name_l)
 	var desc := UIKit.label(sk.description, 13, UIKit.DIM)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(320, 0)
@@ -68,7 +70,7 @@ func _row(i: int) -> Control:
 		var fam: String = sp.family.capitalize() if sp != null and sp.family != "amplify" else ""
 		var b := UIKit.button("◆ " + nm + ("  [%s]" % fam if fam != "" else "") + "  ✕",
 			func(): GameState.unsocket_support(i, sid), 13)
-		b.tooltip_text = (sp.description if sp != null else "") + "\nClick to remove."
+		UIKit.tip(b, TooltipText.support(sid) + "\n[color=#8a857c]Click / A to remove.[/color]")
 		socks.add_child(b)
 	if GameState.supports[i].size() < GameState.modifier_capacity(i):
 		var mb := MenuButton.new()
@@ -105,6 +107,6 @@ func _row(i: int) -> Control:
 		swap.add_item(s2.display_name if s2 != null else sid2)
 	swap.selected = ids.find(sk.skill_id)
 	swap.item_selected.connect(func(idx: int): GameState.swap_bar(i, ids[idx]))
-	swap.tooltip_text = "Swap which key uses which skill"
+	UIKit.tip(swap, "Swap which key uses which skill")
 	h.add_child(swap)
 	return p

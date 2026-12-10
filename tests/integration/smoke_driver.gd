@@ -94,7 +94,7 @@ func _run() -> void:
 	var impacts := 0
 	for d in ["physical", "fire", "cold", "lightning", "chaos"]:
 		impacts += int(Feedback.counts.get("impact_" + d, 0))
-	_check(impacts > 20, "impact feedback played (%d)" % impacts)
+	_check(impacts > 20 or only != "", "impact feedback played (%d)" % impacts)  # subset runs see fewer
 	_check(int(Feedback.counts.get("kill", 0)) + int(Feedback.counts.get("kill_elite", 0)) > 0, "kill feedback played")
 	_check(Feedback.counts.keys().any(func(k): return str(k).begins_with("status_")), "status feedback played")
 	_check(Music.transitions > 0, "music changed state during combat (%d)" % Music.transitions)
@@ -112,6 +112,27 @@ func _run() -> void:
 	await _wait(0.3)
 	await _shot("21_passives")
 	ui.passives.visible = false
+	# Day 17: character sheet + attribute tooltip, skill tooltip, settings menu
+	ui.character.visible = true
+	await _wait(0.2)
+	var row: Control = ui.character.box.find_child("attr_str", false, false)
+	_check(row != null, "character sheet shows the attribute overview")
+	if row != null:
+		Tooltips.show_text(TooltipText.attribute("str"), row.get_global_rect().end, Rect2(), row)
+	await _shot("22_character")
+	Tooltips.hide_tip()
+	ui.character.visible = false
+	var slot: Control = ui.hud.slots[1]
+	Tooltips.show_text(TooltipText.skill(1), slot.get_global_rect().position, slot.get_global_rect(), slot)
+	_check(Tooltips.text.contains("Cost:"), "skill tooltip on the skill bar")
+	await _shot("23_skill_tooltip")
+	Tooltips.hide_tip()
+	ui._toggle_pause(true)
+	ui.open_settings()
+	await _wait(0.2)
+	_check(ui.settings.visible, "settings open from the pause menu")
+	await _shot("24_settings")
+	ui._toggle_pause(false)
 	# hub
 	GameState.spawn_point = "default"
 	var hub := await _goto("res://scenes/world/hub.tscn")

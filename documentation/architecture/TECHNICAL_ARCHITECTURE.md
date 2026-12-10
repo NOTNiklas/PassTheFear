@@ -41,7 +41,7 @@ Status: Day 1 baseline (2026-12-10). Living document: update it whenever an ADR 
 ```
 
 Autoload order (`project.godot`) is significant: `EventBus → CombatEvents → DB → GameState → StatusService →
-ReactionManager → LegendaryEffects → SaveManager → QuestManager → SceneRouter → Sfx → Feedback → Music`. `GameState` uses `DB` in `_ready`; nothing earlier
+ReactionManager → LegendaryEffects → SaveManager → QuestManager → SceneRouter → Sfx → Feedback → Music → Settings → Tooltips`. `GameState` uses `DB` in `_ready`; nothing earlier
 may depend on later autoloads.
 
 ## 3. Mapping: Master Plan core systems → code
@@ -64,7 +64,7 @@ may depend on later autoloads.
 | Quest Manager | `QuestManager` autoload | `scripts/quests/` |
 | World Manager | `SceneRouter` + `AreaBase` → `RegionData`/`DungeonData` (Vertical Slice) | `scripts/core/`, `scripts/world/` |
 | Save Manager | `SaveManager` autoload (schema v1 → v2 with migration) | `scripts/save/` |
-| UI Manager | `GameUI` (CanvasLayer, owns panels) | `scripts/ui/` |
+| UI Manager | `GameUI` (CanvasLayer, owns panels, gamepad cursor, relayout) + `Tooltips` layer + `UILayout` + `Settings`/`SettingsPanel` (Day 17) | `scripts/ui/`, `scripts/core/settings.gd` |
 | Audio Manager | `Sfx` autoload (procedural, pooled, voice limits) + `Music` (ambience, explore/combat/boss music) on the SFX/Music/Ambience buses | `scripts/core/sfx.gd`, `scripts/fx/music_director.gd` |
 | VFX Manager | `Vfx` static helpers with node pool, live/particle caps and quality tiers + `Feedback` cue layer (`data/feedback`) | `scripts/combat/vfx.gd`, `scripts/fx/feedback.gd` |
 

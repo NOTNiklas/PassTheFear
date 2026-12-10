@@ -7,18 +7,12 @@ var zoom := 0.55
 var _drag := false
 var _drag_moved := 0.0
 var _hover := ""
-var tip: Label
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
-	tip = UIKit.label("", 15)
-	tip.add_theme_stylebox_override("normal", UIKit.panel_style(Color(0.03, 0.03, 0.035, 0.96)))
-	tip.visible = false
-	tip.z_index = 10
-	add_child(tip)
 	EventBus.player_stats_changed.connect(queue_redraw)
 	_center_on_start()
 
@@ -76,6 +70,9 @@ func _gui_input(event: InputEvent) -> void:
 			var id2 := _node_at(mb.position)
 			if id2 != "" and GameState.refund_passive(id2):
 				Sfx.play("ui", null, -6.0)
+		if mb.pressed == false or mb.button_index == MOUSE_BUTTON_RIGHT:
+			_hover = _node_at(mb.position)
+			_update_tip(mb.position)
 		accept_event()
 		queue_redraw()
 	elif event is InputEventMouseMotion:
@@ -96,29 +93,15 @@ func _zoom_at(p: Vector2, f: float) -> void:
 
 
 func _update_tip(p: Vector2) -> void:
-	if _hover == "":
-		tip.visible = false
+	if _hover == "" or not is_visible_in_tree():
+		Tooltips.hide_tip(self)
 		return
-	var pn := DB.passive_tree.node(_hover)
-	var lines: Array = ["%s   [%s]" % [pn.display_name, pn.kind.capitalize()]]
-	for k in pn.stats:
-		var v := float(pn.stats[k])
-		lines.append("%s%s %s" % ["+" if v > 0 else "", str(int(v)) if v == floor(v) else "%.1f" % v, UIKit.stat_name(k)])
-	for k in pn.more_stats:
-		var m := float(pn.more_stats[k])
-		lines.append("%d%% %s %s" % [int(absf(m)), "more" if m > 0 else "less", UIKit.stat_name(k).trim_prefix("Maximum ")])
-	if pn.description != "":
-		lines.append(pn.description)
-	if GameState.allocated.has(_hover):
-		lines.append("(allocated — right click to refund)")
-	elif GameState.can_allocate(_hover):
-		lines.append("(left click to allocate)")
-	tip.text = "\n".join(lines)
-	tip.visible = true
-	tip.reset_size()
-	tip.position = p + Vector2(16, 16)
-	if tip.position.x + tip.size.x > size.x:
-		tip.position.x = p.x - tip.size.x - 16
+	Tooltips.show_text(TooltipText.passive(_hover), get_global_transform() * p, Rect2(), self)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT or (what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()):
+		Tooltips.hide_tip(self)
 
 
 func _draw() -> void:

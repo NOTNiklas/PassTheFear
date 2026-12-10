@@ -78,12 +78,9 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 				if hi > 0.0:
 					base[e] = base.get(e, 0.0) + rng.randf_range(lo, hi) * share
 	_convert(base, str(mods.get("convert_to", "")), float(mods.get("convert_fraction", 0.0)))
-	var more := 1.0 + float(mods.get("damage_more", 0.0)) / 100.0
-	more *= float(mods.get("hit_mult", 1.0))
-	more *= stats.more("damage")
+	var more := _more_mult(stats, mods)
 	for dtype in base:
-		var inc := increased_pct(stats, dtype, skill.tags, hit.is_attack, src.is_minion) + skill.attribute_bonus(stats)
-		hit.damage[dtype] = max(base[dtype] * (1.0 + inc / 100.0) * more, 0.0)
+		hit.damage[dtype] = _scaled(base[dtype], dtype, stats, skill, mods, hit.is_attack, src.is_minion, more)
 	var crit_base: float = src.weapon.get("crit", 5.0) if hit.is_attack else skill.base_crit
 	var crit_chance: float = clamp(crit_base * (1.0 + stats.get_stat("crit_chance") / 100.0), 0.0, 95.0)
 	if rng.randf() * 100.0 < crit_chance:
@@ -102,6 +99,56 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 	debug_last = {"skill": skill.skill_id, "base": base, "more": more, "crit": hit.is_crit,
 		"result": hit.damage.duplicate()}
 	return hit
+
+
+static func _more_mult(stats: Stats, mods: Dictionary) -> float:
+	var more := 1.0 + float(mods.get("damage_more", 0.0)) / 100.0
+	more *= float(mods.get("hit_mult", 1.0))
+	return more * stats.more("damage")
+
+
+static func _scaled(amount: float, dtype: String, stats: Stats, skill: SkillDefinition, _mods: Dictionary,
+		is_attack: bool, is_minion: bool, more: float) -> float:
+	var inc := increased_pct(stats, dtype, skill.tags, is_attack, is_minion) + skill.attribute_bonus(stats)
+	return max(amount * (1.0 + inc / 100.0) * more, 0.0)
+
+
+## Non-crit damage range per type for a skill hit (tooltips): the same steps as roll_skill_hit
+## with every roll at its minimum and maximum. {dtype: Vector2(min, max)}
+static func skill_damage_range(src: Combatant, skill: SkillDefinition, mods: Dictionary) -> Dictionary:
+	var stats := src.stats
+	var lvl := skill.level_damage_mult(int(mods.get("skill_level", src.level)))
+	var out := {}
+	for end in [0, 1]:
+		var base := {}
+		if skill.base_damage_max > 0.0:
+			base[skill.damage_type] = (skill.base_damage_min if end == 0 else skill.base_damage_max) * lvl
+		if skill.is_attack() and skill.weapon_damage_mult > 0.0:
+			var w: Dictionary = src.weapon
+			var share := skill.weapon_damage_mult
+			var phys: float = float(w.get("phys_min", 1.0) if end == 0 else w.get("phys_max", 2.0))
+			phys += stats.get_stat("added_phys_min" if end == 0 else "added_phys_max")
+			base["physical"] = base.get("physical", 0.0) + phys * share
+			for e in ELEMENTS:
+				if stats.get_stat("added_%s_max" % e) > 0.0:
+					base[e] = base.get(e, 0.0) + stats.get_stat("added_%s_%s" % [e, "min" if end == 0 else "max"]) * share
+		_convert(base, str(mods.get("convert_to", "")), float(mods.get("convert_fraction", 0.0)))
+		var more := _more_mult(stats, mods)
+		for dtype in base:
+			var v := _scaled(base[dtype], dtype, stats, skill, mods, skill.is_attack(), src.is_minion, more)
+			var r: Vector2 = out.get(dtype, Vector2.ZERO)
+			if end == 0:
+				r.x = v
+			else:
+				r.y = v
+			out[dtype] = r
+	return out
+
+
+## Crit chance (%) a skill hit from `src` would roll with.
+static func skill_crit_chance(src: Combatant, skill: SkillDefinition) -> float:
+	var crit_base: float = src.weapon.get("crit", 5.0) if skill.is_attack() else skill.base_crit
+	return clamp(crit_base * (1.0 + src.stats.get_stat("crit_chance") / 100.0), 0.0, 95.0)
 
 
 ## Element modifier: moves `fraction` of every other damage type into `to_type` (in place).
