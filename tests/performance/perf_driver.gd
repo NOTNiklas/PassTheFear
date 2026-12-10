@@ -1,6 +1,14 @@
 extends Node
 ## Performance probe: loads each area, lets it settle, then samples frame/process/physics
 ## times, draw calls and object counts for a few seconds. Run with PERF=1.
+## Values are compared with documentation/architecture/PERFORMANCE_BUDGETS.md. Over-budget
+## values print WARN; enforcement (non-zero exit) starts with the Day 20 spike review.
+
+const BUDGETS := {
+	"process_ms": 6.0, "physics_ms": 8.0, "draw_calls": 2000.0, "nodes": 5000.0, "enemies": 60.0,
+}
+
+var warnings := 0
 
 
 func _ready() -> void:
@@ -28,10 +36,26 @@ func _ready() -> void:
 			proc += Performance.get_monitor(Performance.TIME_PROCESS)
 			phys += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
 		var secs := (Time.get_ticks_msec() - t0) / 1000.0
+		var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		_budget(area, "process_ms", proc / frames * 1000.0)
+		_budget(area, "physics_ms", phys / frames * 1000.0)
+		if draw_calls > 0.0:  # headless runs do not render
+			_budget(area, "draw_calls", draw_calls)
+		_budget(area, "nodes", Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		_budget(area, "enemies", get_tree().get_nodes_in_group("enemy").size())
 		print("PERF %-7s fps %5.1f  worst_frame %5.1f ms  process %5.2f ms  physics %5.2f ms  draw_calls %4d  objects %5d  nodes %4d  enemies %d" % [
 			area, frames / secs, worst, proc / frames * 1000.0, phys / frames * 1000.0,
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 			get_tree().get_nodes_in_group("enemy").size()])
+	print("PERF RESULT: %d budget warnings" % warnings)
 	get_tree().quit(0)
+
+
+func _budget(area: String, key: String, value: float) -> void:
+	var limit: float = BUDGETS[key]
+	var ok := value <= limit
+	if not ok:
+		warnings += 1
+	print("BUDGET %-7s %-11s %8.2f / %8.2f  %s" % [area, key, value, limit, "PASS" if ok else "WARN"])

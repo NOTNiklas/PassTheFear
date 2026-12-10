@@ -9,6 +9,7 @@ var affixes: Dictionary = {}
 var enemies: Dictionary = {}
 var quests: Dictionary = {}
 var passive_tree: PassiveTreeData
+var _reported: Dictionary = {}  # "kind:id" of unknown ids already logged
 
 
 func _ready() -> void:
@@ -25,7 +26,7 @@ func _ready() -> void:
 func _load_dir(path: String, target: Dictionary, id_field: String) -> void:
 	var dir := DirAccess.open(path)
 	if dir == null:
-		push_error("DB: missing data folder %s" % path)
+		Log.error("data", "missing data folder %s" % path)
 		return
 	for file in dir.get_files():
 		# exported builds list remapped files as *.tres.remap
@@ -34,25 +35,38 @@ func _load_dir(path: String, target: Dictionary, id_field: String) -> void:
 			continue
 		var res: Resource = load(path + "/" + f)
 		if res == null:
-			push_error("DB: failed to load %s/%s" % [path, f])
+			Log.error("data", "failed to load %s/%s" % [path, f])
 			continue
-		target[res.get(id_field)] = res
+		var id := str(res.get(id_field))
+		if target.has(id):
+			Log.error("data", "duplicate %s '%s' in %s" % [id_field, id, path])
+		target[id] = res
 
 
+## Lookup helpers return null for unknown ids. A non-empty unknown id is a data error and is
+## logged once per id (an empty id means "none" and is silent).
 func skill(id: String) -> SkillDefinition:
-	return skills.get(id) as SkillDefinition
+	return _lookup(skills, "skill", id) as SkillDefinition
 
 
 func item(id: String) -> ItemBase:
-	return items.get(id) as ItemBase
+	return _lookup(items, "item", id) as ItemBase
 
 
 func enemy(id: String) -> EnemyDefinition:
-	return enemies.get(id) as EnemyDefinition
+	return _lookup(enemies, "enemy", id) as EnemyDefinition
 
 
 func class_def(id: String) -> ClassDefinition:
-	return classes.get(id) as ClassDefinition
+	return _lookup(classes, "class", id) as ClassDefinition
+
+
+func _lookup(table: Dictionary, kind: String, id: String) -> Resource:
+	var res: Resource = table.get(id)
+	if res == null and id != "" and not _reported.has(kind + ":" + id):
+		_reported[kind + ":" + id] = true
+		Log.error("data", "unknown %s id '%s'" % [kind, id])
+	return res
 
 
 func class_order() -> Array:

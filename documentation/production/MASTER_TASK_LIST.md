@@ -4,7 +4,7 @@ Statuses: NOT_STARTED · IN_PROGRESS · BLOCKED · REVIEW · COMPLETED.
 Rule (§81): no task is skipped without a written reason; BLOCKED tasks name cause and proposed fix.
 "Existing" marks work already present from the prototype that must be verified/aligned, not rewritten.
 
-Last update: 2026-12-10 (Day 1)
+Last update: 2026-12-10 (Day 2)
 
 ## Technical Spike (Days 1–20)
 
@@ -25,17 +25,17 @@ Last update: 2026-12-10 (Day 1)
 ### Day 2 – Project foundation
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D02-01 | Review core directories; document folder ownership | NOT_STARTED | conventions/PROJECT_STRUCTURE.md |
-| D02-02 | Global system responsibilities (autoload contracts) | NOT_STARTED | architecture/SYSTEM_RESPONSIBILITIES.md |
-| D02-03 | Data resource definitions (existing + planned schemas) | NOT_STARTED | architecture/DATA_RESOURCES.md |
-| D02-04 | ID conventions + validator (`tools/validate_data` / test) | NOT_STARTED | conventions/NAMING.md, tests/unit/test_data_integrity.gd |
-| D02-05 | Error handling policy | NOT_STARTED | conventions/ERROR_HANDLING.md |
-| D02-06 | Logging: `Log` helper with levels/channels + tests | NOT_STARTED | scripts/core/log.gd |
-| D02-07 | Test structure: unit/integration/regression/performance + runner discovery | NOT_STARTED | tests/ |
-| D02-08 | Documentation structure + index; old docs/PLAN.md points to new docs | NOT_STARTED | documentation/README.md |
-| D02-09 | Rename project to Ashen Covenant (title, menu, README); save path migration | NOT_STARTED | ADR-0002 |
-| D02-10 | Performance budgets document | NOT_STARTED | architecture/PERFORMANCE_BUDGETS.md |
-| D02-11 | Glossary DE↔EN | NOT_STARTED | gameplay/GLOSSARY.md |
+| D02-01 | Review core directories; document folder ownership | COMPLETED | conventions/PROJECT_STRUCTURE.md |
+| D02-02 | Global system responsibilities (autoload contracts) | COMPLETED | architecture/SYSTEM_RESPONSIBILITIES.md |
+| D02-03 | Data resource definitions (existing + planned schemas) | COMPLETED | architecture/DATA_RESOURCES.md (generated field tables) |
+| D02-04 | ID conventions + validator (`tools/validate_data` / test) | COMPLETED | conventions/NAMING.md + tests/unit/test_data_integrity.gd (6 checks, all green) |
+| D02-05 | Error handling policy | COMPLETED | conventions/ERROR_HANDLING.md |
+| D02-06 | Logging: `Log` helper with levels/channels + tests | COMPLETED | scripts/core/log.gd + tests/unit/test_log.gd; adopted in DB + SaveManager |
+| D02-07 | Test structure: unit/integration/regression/performance + runner discovery | COMPLETED | tests/{unit,integration,regression,performance}; conventions/TESTING.md |
+| D02-08 | Documentation structure + index; old docs/PLAN.md points to new docs | COMPLETED | documentation/README.md; docs/PLAN.md + README point to it |
+| D02-09 | Rename project to Ashen Covenant (title, menu, README); save path migration | COMPLETED | project name/menu/README; SaveManager imports legacy saves (regression test) |
+| D02-10 | Performance budgets document | COMPLETED | architecture/PERFORMANCE_BUDGETS.md; PERF=1 prints BUDGET lines |
+| D02-11 | Glossary DE↔EN | COMPLETED | gameplay/GLOSSARY.md |
 
 ### Day 3 – Character controller
 | ID | Task | Status | Notes |

@@ -1,0 +1,192 @@
+# DATA RESOURCES
+
+Catalogue of all gameplay definition resources. Existing classes keep the `*Definition` name
+(ADR-0001); new ones use `*Data`. Field tables for existing resources are generated from the
+scripts (`@export` lines) on Day 2; keep them in sync when fields change.
+
+Definitions are immutable at runtime. Mutable state lives in: `Combatant` (life, mana, statuses),
+`ItemInstance` (rolled affixes, quantity), `GameState` (character run), `QuestManager` (progress).
+
+## Existing resources
+
+### SkillDefinition (≙ SkillData)
+Script `scripts/abilities/skill_definition.gd` · data `data/skills/` (29 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `skill_id` | String | `""` |
+| `display_name` | String | `""` |
+| `description` | String | `""` |
+| `tags` | PackedStringArray | `[]` |
+| `behavior` | String | `"melee_arc"` |
+| `damage_type` | String | `"physical"` |
+| `base_damage_min` | float | `0.0` |
+| `base_damage_max` | float | `0.0` |
+| `weapon_damage_mult` | float | `0.0` |
+| `mana_cost` | float | `0.0` |
+| `cooldown` | float | `0.0` |
+| `cast_time` | float | `0.5` |
+| `skill_range` | float | `2.5` |
+| `area_radius` | float | `0.0` |
+| `arc_degrees` | float | `120.0` |
+| `projectile_count` | int | `1` |
+| `projectile_speed` | float | `18.0` |
+| `pierce` | int | `0` |
+| `chain_count` | int | `0` |
+| `status_effect` | String | `""` |
+| `status_chance` | float | `0.0` |
+| `duration` | float | `0.0` |
+| `base_crit` | float | `5.0` |
+| `animation` | String | `"Attack"` |
+| `vfx_color` | Color | `Color(1, 1, 1)` |
+| `unlock_level` | int | `1` |
+| `icon_glyph` | String | `"?"` |
+| `summon_enemy_id` | String | `""` |
+| `buff_stats` | Dictionary | `{}` |
+
+### SupportDefinition (≙ SkillModifierData)
+Script `scripts/abilities/support_definition.gd` · data `data/supports/` (8 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `support_id` | String | `""` |
+| `display_name` | String | `""` |
+| `description` | String | `""` |
+| `required_tags` | PackedStringArray | `[]` |
+| `excluded_tags` | PackedStringArray | `[]` |
+| `modifiers` | Dictionary | `{}` |
+| `order` | int | `0` |
+
+### ClassDefinition (≙ CharacterClassData)
+Script `scripts/progression/class_definition.gd` · data `data/classes/` (6 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `class_id` | String | `""` |
+| `display_name` | String | `""` |
+| `description` | String | `""` |
+| `role` | String | `""` |
+| `model_path` | String | `""` |
+| `color` | Color | `Color(1, 1, 1)` |
+| `base_strength` | int | `10` |
+| `base_dexterity` | int | `10` |
+| `base_intelligence` | int | `10` |
+| `base_life` | float | `60.0` |
+| `base_mana` | float | `40.0` |
+| `life_per_level` | float | `8.0` |
+| `mana_per_level` | float | `4.0` |
+| `base_armor` | float | `0.0` |
+| `base_evasion` | float | `0.0` |
+| `starting_skills` | PackedStringArray | `[]` |
+| `starting_items` | PackedStringArray | `[]` |
+| `passive_start` | String | `""` |
+| `move_speed` | float | `5.0` |
+
+### EnemyDefinition (≙ EnemyData)
+Script `scripts/ai/enemy_definition.gd` · data `data/enemies/` (6 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `enemy_id` | String | `""` |
+| `display_name` | String | `""` |
+| `model_path` | String | `""` |
+| `model_scale` | float | `1.0` |
+| `archetype` | String | `"melee"` |
+| `base_life` | float | `40.0` |
+| `life_per_level` | float | `12.0` |
+| `base_damage` | float | `6.0` |
+| `damage_per_level` | float | `1.6` |
+| `damage_type` | String | `"physical"` |
+| `move_speed` | float | `3.5` |
+| `attack_range` | float | `1.8` |
+| `aggro_range` | float | `14.0` |
+| `attack_windup` | float | `0.55` |
+| `attack_recover` | float | `0.6` |
+| `attack_cooldown` | float | `1.2` |
+| `attack_shape` | String | `"cone"` |
+| `attack_radius` | float | `2.2` |
+| `projectile_speed` | float | `12.0` |
+| `projectile_color` | Color | `Color(1, 0.4, 0.1)` |
+| `xp` | float | `10.0` |
+| `armor` | float | `20.0` |
+| `resistances` | Dictionary | `{}` |
+| `status_effect` | String | `""` |
+| `status_chance` | float | `0.0` |
+| `body_radius` | float | `0.45` |
+| `stagger_threshold` | float | `0.15` |
+| `loot_chance` | float | `0.35` |
+
+### ItemBase (≙ ItemData)
+Script `scripts/items/item_base.gd` · data `data/items/` (47 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `base_id` | String | `""` |
+| `display_name` | String | `""` |
+| `item_class` | String | `""` |
+| `slot` | String | `""` |
+| `footprint` | Vector2i | `Vector2i(1, 1)` |
+| `required_level` | int | `1` |
+| `drop_level` | int | `1` |
+| `tags` | PackedStringArray | `[]` |
+| `phys_min` | float | `0.0` |
+| `phys_max` | float | `0.0` |
+| `attack_speed` | float | `1.0` |
+| `crit_chance` | float | `5.0` |
+| `weapon_range` | float | `2.4` |
+| `base_stats` | Dictionary | `{}` |
+| `stack_size` | int | `1` |
+| `icon_color` | Color | `Color(0.7, 0.7, 0.7)` |
+| `icon_glyph` | String | `"?"` |
+| `flavor` | String | `""` |
+
+### AffixDefinition (≙ AffixData)
+Script `scripts/items/affix_definition.gd` · data `data/affixes/` (33 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `affix_id` | String | `""` |
+| `kind` | String | `"prefix"` |
+| `stat` | String | `""` |
+| `text` | String | `"+{v}"` |
+| `tiers` | Array | `[]` |
+| `allowed_tags` | PackedStringArray | `[]` |
+| `group` | String | `""` |
+| `is_float` | bool | `false` |
+
+### PassiveTreeData (nodes ≙ PassiveNodeData)
+Script `scripts/progression/passive_tree_data.gd` · data `data/passive_tree/` (1 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `nodes` | Array | `[]` |
+
+### QuestDefinition (≙ QuestData)
+Script `scripts/quests/quest_definition.gd` · data `data/quests/` (2 files)
+
+| Field | Type | Default |
+|---|---|---|
+| `quest_id` | String | `""` |
+| `display_name` | String | `""` |
+| `description` | String | `""` |
+| `prerequisites` | PackedStringArray | `[]` |
+| `objectives` | Array | `[]` |
+| `reward_xp` | float | `0.0` |
+| `reward_items` | PackedStringArray | `[]` |
+| `reward_passive_points` | int | `0` |
+
+PassiveTreeData node dictionary: `id, name, type (small|notable|keystone|start), pos: Vector2,
+stats: {stat: value}, links: [id], desc, class_id (start nodes)`. Typed `PassiveNodeData` follows on Day 9.
+
+## Planned resources (schemas fixed when their day starts)
+
+| Resource | Day | Folder | Core fields |
+|---|---|---|---|
+| `StatusEffectData` | 6 | `data/status_effects/` | `status_id, display_name, tags, max_stacks, stack_rule (refresh/add/independent/strongest), duration, tick_interval, dot_type, dot_scaling, stat_mods, blocks_action, color, icon` |
+| `ReactionData` | 7 | `data/reactions/` | `reaction_id, required_states, trigger (on_hit/on_status/on_death/on_crit), trigger_tags, priority, consumes_states, effect (damage/area/status/spawn), damage_type, damage_mult, radius, duration, cooldown, max_chain_depth` |
+| `SkillModifierData` | 8 | `data/supports/` (extends SupportDefinition) | `family (morph/element/trigger/echo/sacrifice), behaviour_override, damage_type_override, trigger_event, echo_count, echo_delay, sacrifice_cost` |
+| `PassiveNodeData` | 9 | inside tree resource | `node_id, kind (attribute/minor/notable/specialisation/mastery/keystone), stats, links, class_start, cost` |
+| `BossPhaseData` | 12 | `data/bosses/` | `phase_index, life_threshold, attack_pattern [ids], summons, arena_events, speed_mult` |
+| `CraftingRecipeData` | 14 | `data/crafting/` | `recipe_id, workshop, inputs {material: qty}, operation, valid_item_tags, rarity_range` |
+| `RegionData` / `DungeonData` | VS | `data/regions/`, `data/dungeons/` | `region_id, areas, level_range, enemy_pool, boss_id, music` |
+| `AssetRecord` (JSON row) | 15 | `assets/asset_registry.json` | §46 metadata + `credits_spent`, `meshy_task_ids` |
