@@ -36,6 +36,11 @@ var _aggro_shared := false
 var brain: EnemyBrain
 var motor: EnemyMotor
 var life_bar: EnemyLifeBar
+## Elite modifiers (Day 12): rolled for magic (1) / rare (2) monsters from data/elite_modifiers.
+## `forced_modifiers` (set before _ready) overrides the roll – used by tests and scripted encounters.
+var elite_mods: Array[EliteModifierData] = []
+var forced_modifiers: PackedStringArray = []
+const ELITE_MOD_COUNT := {1: 1, 2: 2}
 
 
 static func create(p_def: EnemyDefinition, p_level: int, p_rarity: int = 0) -> Enemy:
@@ -70,6 +75,7 @@ func _ready() -> void:
 	combatant.stun_immune = combatant.is_boss
 	add_child(combatant)
 	_setup_stats()
+	_roll_elite_mods()
 	combatant.reset_full()
 	combatant.died.connect(_on_died)
 	combatant.damaged.connect(_on_damaged)
@@ -104,6 +110,57 @@ func _ready() -> void:
 		life_bar = EnemyLifeBar.new()
 		add_child(life_bar)
 		life_bar.build(self)
+
+
+## Picks distinct elite modifiers (seeded combatant rng) and applies their stats as source "elite".
+func _roll_elite_mods() -> void:
+	elite_mods.clear()
+	if is_minion or combatant.is_boss:
+		return
+	if not forced_modifiers.is_empty():
+		for mid in forced_modifiers:
+			var fm := DB.elite_modifier(mid)
+			if fm != null:
+				elite_mods.append(fm)
+	else:
+		var want: int = ELITE_MOD_COUNT.get(rarity, 0)
+		var pool: Array = DB.elite_modifiers.keys()
+		pool.sort()
+		while elite_mods.size() < want and not pool.is_empty():
+			var i := combatant.rng.randi_range(0, pool.size() - 1)
+			elite_mods.append(DB.elite_modifiers[pool[i]])
+			pool.remove_at(i)
+	if elite_mods.is_empty():
+		combatant.stats.remove_source("elite")
+		return
+	var total := {}
+	for m in elite_mods:
+		for k in m.stats:
+			total[k] = float(total.get(k, 0.0)) + float(m.stats[k])
+	combatant.stats.set_source("elite", total)
+
+
+func has_elite_mod(mid: String) -> bool:
+	for m in elite_mods:
+		if m.modifier_id == mid:
+			return true
+	return false
+
+
+func elite_windup_mult() -> float:
+	var w := 1.0
+	for m in elite_mods:
+		w *= m.windup_mult
+	return w
+
+
+## "Hasted Volatile Ghoul" – shown above magic/rare monsters.
+func elite_name() -> String:
+	var parts: PackedStringArray = []
+	for m in elite_mods:
+		parts.append(m.display_name)
+	parts.append(def.display_name)
+	return " ".join(parts)
 
 
 func _setup_stats() -> void:
@@ -176,6 +233,9 @@ func _on_died(_killer: Combatant) -> void:
 	Sfx.play("death", global_position, -3.0)
 	if life_bar != null:
 		life_bar.visible = false
+	for m in elite_mods:
+		if m.death_explosion_radius > 0.0:
+			_death_explosion(m)
 	if not is_minion:
 		var xp := def.xp * (1.0 + 0.12 * (area_level - 1))
 		if rarity == Rarity.MAGIC:
@@ -189,6 +249,21 @@ func _on_died(_killer: Combatant) -> void:
 	tw.tween_interval(4.0)
 	tw.tween_property(self, "position:y", position.y - 1.5, 1.5)
 	tw.tween_callback(queue_free)
+
+
+## Volatile & co: a telegraphed circle that detonates `death_explosion_delay` s after death.
+func _death_explosion(m: EliteModifierData) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var at := global_position
+	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", m.death_explosion_delay,
+		{"radius": m.death_explosion_radius, "target_group": "player_team", "color": Color(m.color, 0.5)})
+	t.resolved.connect(func(ts: Array):
+		Vfx.flash(scene, at + Vector3(0, 0.5, 0), m.death_explosion_radius, Color(m.color, 0.8), 0.3)
+		Sfx.play("fire", at, -2.0)
+		for tg in ts:
+			_deal(tg, m.death_explosion_mult, m.death_explosion_type))
 
 
 func _drop_loot() -> void:
@@ -205,8 +280,14 @@ func _drop_loot() -> void:
 		rolls = 3
 		bonus = 120.0
 	if combatant.is_boss:
-		rolls = 6
-		bonus = 300.0
+		var bd := DB.boss(def.enemy_id)
+		rolls = bd.loot_rolls if bd != null else 6
+		bonus = bd.loot_rarity_bonus if bd != null else 300.0
+		if bd != null:
+			for bid in bd.guaranteed_items:
+				var gi := ItemInstance.create(bid, area_level)
+				if gi != null:
+					scene.drop_item(gi, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
 	for i in rolls:
 		if rng.randf() < def.loot_chance or i > 0:
 			var item := LootGenerator.roll_drop(area_level, rng, bonus + GameState.stats.get_stat("item_rarity"))
@@ -379,7 +460,7 @@ func _begin_attack() -> void:
 	_attack_dir = to.normalized() if to.length() > 0.01 else visual.forward()
 	visual.face(_attack_dir, true)
 	state = "windup"
-	var wind := def.attack_windup * (0.85 if rarity == Rarity.RARE else 1.0)
+	var wind := def.attack_windup * (0.85 if rarity == Rarity.RARE else 1.0) * elite_windup_mult()
 	_state_t = wind
 	_cooldown = def.attack_cooldown + randf_range(0.0, 0.4)
 	var anim_name := "Cast" if def.archetype == "caster" else "Attack"
@@ -431,7 +512,7 @@ func _resolve_attack() -> void:
 		Sfx.play("arrow", global_position, -6.0)
 
 
-func _deal(t: Node3D, mult: float) -> void:
+func _deal(t: Node3D, mult: float, type_override: String = "") -> void:
 	if t == null or not is_instance_valid(t):
 		return
 	var tc = t.get("combatant")
@@ -439,6 +520,16 @@ func _deal(t: Node3D, mult: float) -> void:
 		return
 	var h := DamageService.roll_enemy_hit(combatant, def, mult, combatant.rng)
 	h.origin = global_position
+	if type_override != "":
+		var sum := 0.0
+		for k in h.damage:
+			sum += float(h.damage[k])
+		h.damage = {type_override: sum}
+		h.can_be_evaded = false
+	for m in elite_mods:
+		if m.hit_status != "" and h.extra_status == "":
+			h.extra_status = m.hit_status
+			h.extra_status_chance = m.hit_status_chance
 	var dealt: float = tc.take_hit(h)
 	if t.has_method("on_hit_feedback"):
 		t.on_hit_feedback(h, dealt)

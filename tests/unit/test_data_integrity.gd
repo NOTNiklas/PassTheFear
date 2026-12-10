@@ -200,3 +200,46 @@ func test_skill_modifier_definitions() -> void:
 		runner.check(DB.items.has("support_" + id), "modifier %s: has a gem item" % id)
 	for f in SupportDefinition.FAMILIES:
 		runner.check(families.has(f), "family %s has at least one modifier" % f)
+
+
+const BOSS_PATTERNS := ["cleave", "slam", "rifts"]
+
+
+func test_boss_and_elite_definitions() -> void:
+	runner.check(DB.bosses.size() >= 1, "at least one boss definition")
+	for id in DB.bosses:
+		var b: BossData = DB.bosses[id]
+		var ed := DB.enemy(id)
+		runner.check(ed != null and ed.archetype == "boss", "boss %s: enemy with archetype boss" % id)
+		runner.check(b.engage_range > 0.0, "boss %s: engage range" % id)
+		for sid in b.immune_statuses:
+			runner.check(DB.status_effects.has(sid), "boss %s: immune status %s exists" % [id, sid])
+		for iid in b.guaranteed_items:
+			runner.check(DB.items.has(iid), "boss %s: guaranteed item %s exists" % [id, iid])
+		var phases := DB.phases_of(id)
+		runner.check(phases.size() >= 1 and phases[0].phase_index == 1, "boss %s: has phase 1" % id)
+		var last := 1.01
+		for i in phases.size():
+			var ph: BossPhaseData = phases[i]
+			runner.check(ph.phase_index == i + 1, "boss %s: phases numbered 1..n" % id)
+			runner.check(ph.life_threshold < last, "boss %s: thresholds strictly decreasing" % id)
+			last = ph.life_threshold
+			runner.check(not ph.patterns.is_empty(), "phase %s: has patterns" % ph.phase_id)
+			for pat in ph.patterns:
+				runner.check(pat in BOSS_PATTERNS, "phase %s: pattern %s known" % [ph.phase_id, pat])
+			runner.check(ph.ranged_pattern == "" or ph.ranged_pattern in BOSS_PATTERNS, "phase %s: ranged pattern" % ph.phase_id)
+			runner.check(ph.speed_mult > 0.3 and ph.speed_mult <= 1.5, "phase %s: speed mult" % ph.phase_id)
+			runner.check(ph.summon_count == 0 or DB.enemies.has(ph.summon_enemy_id), "phase %s: summon exists" % ph.phase_id)
+	for pid in DB.boss_phases:
+		runner.check(DB.bosses.has(DB.boss_phases[pid].boss_id), "phase %s belongs to a boss" % pid)
+	runner.check(DB.elite_modifiers.size() >= 4, "at least four elite modifiers")
+	for id in DB.elite_modifiers:
+		var m: EliteModifierData = DB.elite_modifiers[id]
+		runner.check(m.display_name != "" and m.description != "", "elite %s: name/description" % id)
+		runner.check(m.windup_mult >= 0.6 and m.windup_mult <= 1.2, "elite %s: windup mult fair" % id)
+		runner.check(_status_ok(m.hit_status), "elite %s: hit status exists" % id)
+		runner.check(m.death_explosion_radius <= 0.0 or m.death_explosion_delay >= 0.5,
+			"elite %s: death explosion telegraphed >= 0.5 s" % id)
+		runner.check(m.death_explosion_type == "" or m.death_explosion_type in DAMAGE_TYPES, "elite %s: type" % id)
+		var does := not m.stats.is_empty() or m.windup_mult != 1.0 or m.hit_status != "" or m.death_explosion_radius > 0.0
+		runner.check(does, "elite %s: does something" % id)

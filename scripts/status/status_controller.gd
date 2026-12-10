@@ -20,7 +20,7 @@ func _init(p_owner: Combatant) -> void:
 ## Returns false when the status is unknown, the owner is dead or immune.
 func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, source: Combatant = null) -> bool:
 	var def := DB.status(status_id)
-	if def == null or owner.dead:
+	if def == null or owner.dead or owner.immune_statuses.has(status_id):
 		return false
 	var mag := magnitude if magnitude >= 0.0 else def.default_magnitude
 	var t := duration if duration >= 0.0 else def.default_duration

@@ -77,3 +77,12 @@ Urzeitliche Prüfungen → Primal Trials · Das endlose Archiv → The Endless A
 ## Prototype content (existing, kept as Ashmark content)
 Ashfall Camp (hub), The Cursed Forest, The Hollow Throne, Hollow King (boss), Skeleton, Skeleton
 Archer, Ghoul, Cultist, Bone Sentinel (minion).
+
+## Elites and bosses (Day 12)
+| Master Plan (DE) | In-game (EN) | Id |
+|---|---|---|
+| Elitegegner | Elite (magic/rare monster with modifiers) | `data/elite_modifiers/*` |
+| Bosscontroller | Boss controller | `Boss` (`scripts/ai/boss.gd`) |
+| Bossphase | Boss phase | `BossPhaseData` |
+| Bossarena | Arena seal | `ArenaSeal` (Hollow Throne) |
+| Hohler König | The Hollow King | `hollow_king` |

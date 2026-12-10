@@ -573,3 +573,67 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 3. Status interactions for bosses: taunt immunity flag, reduced crowd control (existing 0.3 multiplier) in data.
 4. Rewards: boss loot table data; arena lock/unlock events through CombatEvents.
 5. Tests: elite modifier effects, phase transitions at thresholds, Hollow King regression, rewards.
+
+## Day 12 – Elites and bosses (2026-12-10)
+
+### Work steps
+1. Hollow King regression test (3) written and green against the old hard-coded boss.
+2. Data classes `BossData`, `BossPhaseData`, `EliteModifierData`; DB tables `bosses`, `boss_phases`,
+   `elite_modifiers`; `Combatant.immune_statuses` checked in `StatusController.apply`.
+3. Generic `Boss` controller ported from `BossHollowKing` (pattern library cleave/slam/rifts, cracks,
+   follow-up slam, summons); `BossHollowKing` reduced to an empty subclass; `AreaBase.spawn_enemy`
+   creates `Boss` for every enemy with `BossData`; Hollow King phases generated with identical numbers.
+4. Elite modifiers in `Enemy`: seeded roll (magic 1, rare 2, distinct), stat source `elite`, windup
+   multiplier, on-hit status, telegraphed death explosion, `elite_name()` label on the life bar.
+5. Rewards from `BossData` (rolls, rarity bonus, guaranteed items).
+6. Arena: CombatEvents `boss_engaged` / `boss_phase_changed` / `boss_defeated`; the Hollow Throne seals
+   its arena entrance while the fight runs.
+7. Tests: `test_bosses_elites.gd` (7), data integrity for bosses/phases/elites, smoke seal checks.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 12 – Elites and bosses
+- **Implemented systems:** elite modifiers, data-driven boss controller and phases, boss status immunity,
+  boss rewards from data, arena seal via boss CombatEvents
+- **New files:** `scripts/ai/{boss,boss_data,boss_phase_data,elite_modifier_data}.gd`,
+  `data/bosses/hollow_king.tres`, `data/boss_phases/hollow_king_p{1,2,3}.tres`,
+  `data/elite_modifiers/{hasted,fortified,volatile,frostbound,vampiric}.tres`,
+  `tests/regression/test_boss_regression.gd`, `tests/integration/test_bosses_elites.gd`,
+  `documentation/gameplay/BOSSES_AND_ELITES.md`
+- **Changed files:** `scripts/ai/{boss_hollow_king,enemy,enemy_life_bar}.gd`, `scripts/core/{db,combat_events}.gd`,
+  `scripts/combat/combatant.gd`, `scripts/status/status_controller.gd`, `scripts/world/{area_base,throne}.gd`,
+  `tests/unit/test_data_integrity.gd`, `tests/integration/smoke_driver.gd`, `tools/gen_data.py`, documentation
+- **Successful tests:** compile 104/104; 124/124; smoke 0 failures (incl. 3-phase boss fight + seal);
+  input 0 failures; perf: `enemy_ai_ms` forest 1.25 / throne 0.35 (budget 2.0)
+- **Failed tests:** first compile of the new test file (passing `null` to the typed `magnitude` argument
+  of `apply_status`) – fixed in the test; no gameplay failures
+- **Fixed bugs:** none
+- **Open problems:** no unique items yet for `guaranteed_items` (Day 13); arena seal is Throne-specific
+  (a generic arena component follows with the Vertical Slice dungeons); elite combo balance (R-22)
+- **Technical risks:** R-22 (new) elite difficulty; process/draw-call WARNs under software GL unchanged (R-04, R-15)
+- **Architecture changes:** `Boss` is the boss base class; boss behaviour is data; three boss CombatEvents;
+  `Enemy._deal(target, mult, type_override)`
+- **Performance:** AI cost forest 1.7 → 1.25 ms (run-to-run variance; elites add no per-frame cost)
+- **Balance (seeded):** warden 9/25.1, warrior 9/20.1, ranger 12/26.8, sorcerer 12/38.6, witch 9/19.4
+  (1 death), monk 9/19.5, mercenary 17/38.6 – elites make the forest packs harder, as intended
+- **Next day block:** Day 13 – Inventory and loot
+- **Acceptance status:** ACCEPTED – the Hollow King is a three-phase, data-driven fight that is fully
+  playable (smoke: engage, seal, phases 2 and 3, defeat, unseal, portal); elites have readable, tested effects
+
+### Day 13 plan (inventory and loot)
+Master Plan §66 and §32–35: items can be collected, equipped and their values applied (already true
+for 10 slots and 4 rarities). Extend it to the plan's item model:
+1. Rarities ×6: Common, Magic, Rare, Epic, Legendary, Mythic. `ItemInstance.Rarity` is extended. The
+   old `UNIQUE` maps to Legendary, and a save migration (version bump) keeps old saves loading.
+   Affix counts per rarity, colours and names.
+2. Artifact slot (11th slot): new `ItemBase` slot `artifact`, artifact bases with a single
+   implicit stat, inventory/character panel slot.
+3. Affix configuration by item type, rarity and item level: `AffixDefinition.allowed_slots`,
+   `min_rarity`, tiers by `min_level`. The plan's prefix/suffix lists (max life, spell, physical,
+   minion life, armour, elemental resistance / attack speed, crit, move speed, resource regen,
+   status duration, cooldown reduction) are checked against the data.
+4. Legendary items as data: 2–4 original legendaries with an effect hook (e.g. burning spread,
+   echo on attack), built on CombatEvents. Hollow King `guaranteed_items` gets one legendary roll.
+5. Item comparison: tooltip shows the stat delta against the equipped item.
+6. Tests: rarity/affix rules, save migration, artifact equip, legendary hook, loot distribution.
+

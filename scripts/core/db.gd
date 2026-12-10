@@ -10,6 +10,9 @@ var enemies: Dictionary = {}
 var quests: Dictionary = {}
 var status_effects: Dictionary = {}
 var reactions: Dictionary = {}
+var bosses: Dictionary = {}
+var boss_phases: Dictionary = {}
+var elite_modifiers: Dictionary = {}
 var passive_tree: PassiveTreeData
 var _reported: Dictionary = {}  # "kind:id" of unknown ids already logged
 
@@ -24,6 +27,9 @@ func _ready() -> void:
 	_load_dir("res://data/quests", quests, "quest_id")
 	_load_dir("res://data/status_effects", status_effects, "status_id")
 	_load_dir("res://data/reactions", reactions, "reaction_id")
+	_load_dir("res://data/bosses", bosses, "boss_id")
+	_load_dir("res://data/boss_phases", boss_phases, "phase_id")
+	_load_dir("res://data/elite_modifiers", elite_modifiers, "modifier_id")
 	passive_tree = load("res://data/passive_tree/passive_tree.tres") as PassiveTreeData
 
 
@@ -69,6 +75,21 @@ func reaction(id: String) -> ReactionData:
 	return _lookup(reactions, "reaction", id) as ReactionData
 
 
+func boss(id: String) -> BossData:
+	return bosses.get(id) as BossData  # optional: most enemies are not bosses
+
+
+## Phases of a boss sorted by phase_index.
+func phases_of(boss_id: String) -> Array:
+	var out: Array = []
+	for pid in boss_phases:
+		var ph: BossPhaseData = boss_phases[pid]
+		if ph.boss_id == boss_id:
+			out.append(ph)
+	out.sort_custom(func(a, b): return a.phase_index < b.phase_index)
+	return out
+
+
 func class_def(id: String) -> ClassDefinition:
 	return _lookup(classes, "class", id) as ClassDefinition
 
@@ -84,3 +105,7 @@ func _lookup(table: Dictionary, kind: String, id: String) -> Resource:
 ## Classes in select-screen order: the new roster first, then legacy classes (ADR-0002).
 func class_order() -> Array:
 	return ["warden", "warrior", "ranger", "sorcerer", "witch", "monk", "mercenary"]
+
+
+func elite_modifier(id: String) -> EliteModifierData:
+	return _lookup(elite_modifiers, "elite modifier", id) as EliteModifierData

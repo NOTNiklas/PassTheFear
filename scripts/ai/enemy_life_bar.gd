@@ -8,6 +8,7 @@ const MAX_PIPS := 6
 var enemy: Enemy
 var always_visible := false
 var timer := 0.0
+var name_label: Label3D
 var _fill: MeshInstance3D
 var _pips: Array[MeshInstance3D] = []
 
@@ -31,6 +32,17 @@ func build(e: Enemy) -> void:
 		pip.visible = false
 		_pips.append(pip)
 	always_visible = e.rarity != Enemy.Rarity.NORMAL or e.is_minion
+	if not e.elite_mods.is_empty():
+		name_label = Label3D.new()
+		name_label.text = e.elite_name()
+		name_label.font_size = 28
+		name_label.pixel_size = 0.006
+		name_label.outline_size = 6
+		name_label.no_depth_test = true
+		name_label.render_priority = 3
+		name_label.modulate = col.lightened(0.3)
+		name_label.position = Vector3(0, 0.22, 0.01)
+		add_child(name_label)
 	e.combatant.status_changed.connect(refresh_pips)
 	e.combatant.damaged.connect(func(_a, _t, _c): timer = 4.0)
 	visible = false

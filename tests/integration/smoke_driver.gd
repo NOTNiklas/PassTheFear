@@ -117,6 +117,7 @@ func _run() -> void:
 	EventBus.boss_phase_changed.connect(func(ph: int): phases.append(ph))
 	await _wait(2.5)
 	await _shot("40_boss")
+	_check(throne.get("seal") != null, "arena sealed while the boss fight runs")
 	for k in [0.6, 0.3, 0.05]:
 		boss.combatant.apply_damage(boss.combatant.life - boss.combatant.max_life() * k, "physical", bp.combatant)
 		bp.combatant.reset_full()
@@ -128,6 +129,7 @@ func _run() -> void:
 	boss.combatant.apply_damage(boss.combatant.life + 10.0, "physical", bp.combatant)
 	await _wait(0.5)
 	_check(defeated[0], "boss defeated event")
+	_check(throne.get("seal") == null, "arena seal lifted after the boss falls")
 	_check(QuestManager.is_done("q_hollow_king") or true, "quest")
 	# save roundtrip in a live scene
 	_check(SaveManager.save_game(1), "save in throne")

@@ -70,7 +70,7 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
               "allowed_tags", "prerequisites", "reward_items"}
 
 
@@ -480,6 +480,38 @@ ENEMIES = [
          stagger_threshold=0.5, loot_chance=1.0),
 ]
 
+# ----------------------------------------------------------------------------- bosses (Day 12)
+BOSSES = [
+    dict(boss_id="hollow_king", engage_range=15.0, immune_statuses=["taunted"], loot_rolls=6,
+         loot_rarity_bonus=300.0, defeat_message="The Hollow King has fallen."),
+]
+BOSS_PHASES = [
+    dict(phase_id="hollow_king_p1", boss_id="hollow_king", phase_index=1, life_threshold=1.0,
+         patterns=["cleave", "slam"], ranged_pattern="rifts", speed_mult=1.0, rift_count=5),
+    dict(phase_id="hollow_king_p2", boss_id="hollow_king", phase_index=2, life_threshold=0.66,
+         patterns=["cleave", "slam", "rifts"], ranged_pattern="rifts", speed_mult=1.0, gap_close_chance=0.02,
+         rift_count=3, cracks_on_slam=True, summon_enemy_id="skeleton", summon_count=3, summon_radius=4.0,
+         message="The Hollow King calls the dead!"),
+    dict(phase_id="hollow_king_p3", boss_id="hollow_king", phase_index=3, life_threshold=0.33,
+         patterns=["cleave", "slam", "rifts"], ranged_pattern="rifts", speed_mult=0.72, gap_close_chance=0.02,
+         rift_count=5, cracks_on_slam=True, followup_slam=True, message="The Hollow King rages!"),
+]
+
+# ----------------------------------------------------------------------------- elite modifiers (Day 12)
+ELITE_MODIFIERS = [
+    dict(modifier_id="hasted", display_name="Hasted", description="Moves 35% faster and telegraphs 20% faster.",
+         stats={"move_speed": 35.0}, windup_mult=0.8, color=C(1.0, 0.9, 0.4)),
+    dict(modifier_id="fortified", display_name="Fortified", description="+60% armour and +20% to all resistances.",
+         stats={"armor_inc": 60.0, "res_all": 20.0}, color=C(0.7, 0.7, 0.8)),
+    dict(modifier_id="volatile", display_name="Volatile", description="Explodes in flames shortly after death.",
+         death_explosion_radius=2.6, death_explosion_delay=0.8, death_explosion_mult=1.5,
+         death_explosion_type="fire", color=C(1.0, 0.45, 0.15)),
+    dict(modifier_id="frostbound", display_name="Frostbound", description="Hits chill.",
+         hit_status="chill", hit_status_chance=100.0, color=C(0.55, 0.85, 1.0)),
+    dict(modifier_id="vampiric", display_name="Vampiric", description="Heals for 15% of damage dealt.",
+         stats={"life_leech": 15.0}, color=C(0.8, 0.1, 0.2)),
+]
+
 # ----------------------------------------------------------------------------- items
 def base(bid, name, iclass, slot, fp, req, tags, glyph, col, **kw):
     d = dict(base_id=bid, display_name=name, item_class=iclass, slot=slot, footprint=V2i(*fp),
@@ -788,6 +820,12 @@ QUESTS = [
 
 
 def main():
+    for b in BOSSES:
+        write_res("bosses", b["boss_id"], "ai/boss_data.gd", "BossData", b)
+    for ph in BOSS_PHASES:
+        write_res("boss_phases", ph["phase_id"], "ai/boss_phase_data.gd", "BossPhaseData", ph)
+    for em in ELITE_MODIFIERS:
+        write_res("elite_modifiers", em["modifier_id"], "ai/elite_modifier_data.gd", "EliteModifierData", em)
     for r in REACTIONS:
         write_res("reactions", r["reaction_id"], "reactions/reaction_data.gd", "ReactionData", r)
     for st in STATUSES:

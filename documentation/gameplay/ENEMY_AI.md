@@ -50,3 +50,8 @@ green beam + ring VFX. First support enemy: **Ashen Chanter** (fire projectile, 
   for determinism (first version was flaky because enemy attacks could be evaded).
 - `tests/integration/test_enemy_archetypes.gd` (4): brain per archetype, support heal + ward + cooldown,
   support flees, mixed pack fight.
+
+## Elites and bosses (Day 12)
+Elite modifiers and the data-driven `Boss` controller build on the components above; see
+`BOSSES_AND_ELITES.md`. `Boss` keeps the shared state machine and overrides only `_wants_attack`,
+`_speed_mult`, `_begin_attack` and `_on_died`.

@@ -10,7 +10,7 @@ Target (§51): 60 FPS on a PC baseline (frame budget 16.6 ms). Checked by `PERF=
 | Draw calls (rendered) | ≤ 2 000 | 3 004 (throne, software GL) | **WARN** | R-04 |
 | Scene nodes | ≤ 5 000 | 4 185 (throne) | PASS (close) | R-04 |
 | Active enemies per area | ≤ 60 | 37 | PASS | R-03 |
-| Enemy AI per physics frame (`enemy_ai_ms`, measured inside `Enemy._physics_process`) | ≤ 2 ms | Day 11: 2.9 ms before / 1.7 ms after resting-body sleep (forest, 37) | PASS | R-03 |
+| Enemy AI per physics frame (`enemy_ai_ms`, measured inside `Enemy._physics_process`) | ≤ 2 ms | Day 11: 2.9 ms before / 1.7 ms after resting-body sleep (forest, 37); Day 12: 1.25 ms forest / 0.35 ms throne with elites | PASS | R-03 |
 | Active projectiles | ≤ 150 | not measured | – | R-05 |
 | Active particles (GPU/CPU) | ≤ 4 000 / 1 000 | not measured | – | R-05 |
 | Dynamic lights visible | ≤ 8 | not measured (fire_light per brazier) | – | ADR-0005 |

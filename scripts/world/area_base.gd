@@ -243,6 +243,11 @@ func spawn_enemy(id: String, pos: Vector3, lvl: int, rarity: int = 0) -> Enemy:
 		e.def = d
 		e.area_level = lvl
 		e.rarity = 0
+	elif DB.boss(id) != null:
+		e = Boss.new()
+		e.def = d
+		e.area_level = lvl
+		e.rarity = 0
 	else:
 		e = Enemy.create(d, lvl, rarity)
 	actors.add_child(e)

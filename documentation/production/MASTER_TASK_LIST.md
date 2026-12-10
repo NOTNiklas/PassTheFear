@@ -123,9 +123,10 @@ Last update: 2026-12-10 (Day 5)
 ### Day 12 – Elite and boss
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D12-01 | Elite modifiers (existing rarity system) | NOT_STARTED | |
-| D12-02 | Generic BossController + BossPhaseData | NOT_STARTED | |
-| D12-03 | Attack patterns, telegraphs, status interactions, rewards, arena | NOT_STARTED | partly existing |
+| D12-01 | Elite modifiers (existing rarity system) | COMPLETED | 5 `EliteModifierData`; magic 1 / rare 2; stats, windup, on-hit status, death explosion, name label |
+| D12-02 | Generic BossController + BossPhaseData | COMPLETED | `Boss` + `BossData`/`BossPhaseData`; Hollow King ported with identical numbers (regression test first) |
+| D12-03 | Attack patterns, telegraphs, status interactions, rewards, arena | COMPLETED | pattern library cleave/slam/rifts; taunt immunity; loot from BossData; arena seal via CombatEvents |
+| D12-04 | Tests | COMPLETED | `test_boss_regression.gd` (3), `test_bosses_elites.gd` (7), data integrity, smoke seal checks |
 
 ### Day 13 – Inventory and loot
 | ID | Task | Status | Notes |

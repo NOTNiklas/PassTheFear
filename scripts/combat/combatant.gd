@@ -27,6 +27,8 @@ var status: StatusController = StatusController.new(self)
 var stagger: float = 0.0
 var stagger_threshold: float = 0.15
 var stun_immune: bool = false
+## Status ids this combatant ignores (bosses: e.g. "taunted").
+var immune_statuses: PackedStringArray = []
 var rng := RandomNumberGenerator.new()
 var _avoid_cooldown := 0.0
 var _dot_accum := 0.0

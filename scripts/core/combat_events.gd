@@ -17,7 +17,8 @@ extends Node
 
 const MAX_DEPTH := 4
 const EVENTS := ["skill_activated", "hit", "critical_hit", "status_applied", "status_expired", "enemy_killed",
-	"area_entered", "area_exited", "elemental_reaction", "resource_consumed"]
+	"area_entered", "area_exited", "elemental_reaction", "resource_consumed",
+	"boss_engaged", "boss_phase_changed", "boss_defeated"]
 
 var depth := 0
 var dropped := 0
