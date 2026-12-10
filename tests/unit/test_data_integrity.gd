@@ -13,6 +13,7 @@ const DAMAGE_TYPES := ["physical", "fire", "cold", "lightning", "chaos"]
 const KINDS := {
 	"classes": "class_id", "skills": "skill_id", "supports": "support_id", "items": "base_id",
 	"affixes": "affix_id", "enemies": "enemy_id", "quests": "quest_id", "status_effects": "status_id",
+	"reactions": "reaction_id",
 }
 
 
@@ -141,3 +142,25 @@ func test_status_effect_definitions() -> void:
 		runner.check(sd.dot_type == "" or sd.magnitude_kind == "dps", "status %s: DoT needs dps" % id)
 		runner.check(not sd.tags.is_empty(), "status %s: has tags" % id)
 		runner.check(sd.display_name != "", "status %s: display name" % id)
+
+
+func test_reaction_definitions() -> void:
+	runner.check(DB.reactions.size() >= 3, "at least three reactions (acceptance)")
+	for id in DB.reactions:
+		var r: ReactionData = DB.reactions[id]
+		runner.check(r.trigger in ["hit", "status_applied"], "reaction %s: trigger %s" % [id, r.trigger])
+		runner.check(r.effect in ["burst", "zone"], "reaction %s: effect" % id)
+		runner.check(r.damage_type in DAMAGE_TYPES, "reaction %s: damage type" % id)
+		runner.check(not r.required_statuses.is_empty(), "reaction %s: needs required statuses" % id)
+		if r.trigger == "hit":
+			runner.check(not r.trigger_damage_types.is_empty(), "reaction %s: hit trigger types" % id)
+			for t in r.trigger_damage_types:
+				runner.check(t in DAMAGE_TYPES, "reaction %s: trigger type %s" % [id, t])
+		else:
+			runner.check(not r.trigger_statuses.is_empty(), "reaction %s: trigger statuses" % id)
+		for sid in r.required_statuses + r.trigger_statuses + r.consumes:
+			runner.check(DB.status_effects.has(sid), "reaction %s: status %s exists" % [id, sid])
+		runner.check(_status_ok(r.apply_status), "reaction %s: applied status exists" % id)
+		runner.check(r.effect != "zone" or (r.zone_duration > 0.0 and r.zone_tick > 0.0), "reaction %s: zone timing" % id)
+		runner.check(r.cooldown > 0.0, "reaction %s: positive cooldown (loop safety)" % id)
+		runner.check(r.max_chain_depth <= CombatEvents.MAX_DEPTH, "reaction %s: chain depth within guard" % id)

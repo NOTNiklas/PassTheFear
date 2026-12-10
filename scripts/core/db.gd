@@ -9,6 +9,7 @@ var affixes: Dictionary = {}
 var enemies: Dictionary = {}
 var quests: Dictionary = {}
 var status_effects: Dictionary = {}
+var reactions: Dictionary = {}
 var passive_tree: PassiveTreeData
 var _reported: Dictionary = {}  # "kind:id" of unknown ids already logged
 
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_load_dir("res://data/enemies", enemies, "enemy_id")
 	_load_dir("res://data/quests", quests, "quest_id")
 	_load_dir("res://data/status_effects", status_effects, "status_id")
+	_load_dir("res://data/reactions", reactions, "reaction_id")
 	passive_tree = load("res://data/passive_tree/passive_tree.tres") as PassiveTreeData
 
 
@@ -61,6 +63,10 @@ func enemy(id: String) -> EnemyDefinition:
 
 func status(id: String) -> StatusEffectData:
 	return _lookup(status_effects, "status", id) as StatusEffectData
+
+
+func reaction(id: String) -> ReactionData:
+	return _lookup(reactions, "reaction", id) as ReactionData
 
 
 func class_def(id: String) -> ClassDefinition:

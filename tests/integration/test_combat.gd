@@ -215,3 +215,27 @@ func test_new_skills_from_data_only() -> void:
 	for d in defs:
 		DB.skills.erase(d.skill_id)
 	await _cleanup()
+
+
+func test_reaction_burst_spreads_to_nearby_enemies() -> void:
+	var p := _arena()
+	var a := _enemy(Vector3(0, 0, 3))
+	var b := _enemy(Vector3(1.5, 0, 3))
+	var far := _enemy(Vector3(12, 0, 3))
+	for e in [a, b, far]:
+		e.combatant.stats.set_source("tough", {"life": 5000.0})
+		e.combatant.reset_full()
+	await _frames(3)
+	ReactionManager.reset_state()
+	a.combatant.apply_status("freeze", -1.0, 2.0)
+	var h := HitData.new()
+	h.source = p.combatant
+	h.damage = {"physical": 40.0}
+	h.can_be_evaded = false
+	a.combatant.take_hit(h)
+	runner.check(int(ReactionManager.fired.get("shatter", 0)) == 1, "shatter fired in the world")
+	runner.check(b.combatant.life < b.combatant.max_life(), "neighbour inside 2.5 m took shatter damage")
+	runner.check(b.combatant.has_status("brittle"), "neighbour became brittle")
+	runner.check(is_equal_approx(far.combatant.life, far.combatant.max_life()), "distant enemy untouched")
+	runner.check(p.combatant.life == p.combatant.max_life(), "reaction never hits the caster's team")
+	await _cleanup()

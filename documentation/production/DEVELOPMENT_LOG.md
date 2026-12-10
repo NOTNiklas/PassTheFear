@@ -321,3 +321,59 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
    shocks), plus steam (wet + fire, removes wet, blinds) and conduct (shock + wet chain).
 4. Cyclic-definition unit test (two reactions feeding each other) must terminate.
 5. Reaction text popups via EventBus; integration test with a real hit pipeline.
+
+## Day 7 – Elemental reaction engine (2026-12-10)
+
+### Work steps
+1. `ReactionData` (`scripts/reactions/reaction_data.gd`): trigger (hit / status_applied), trigger
+   statuses or damage types, required statuses, priority, consumes, burst/zone effect, damage formula,
+   radius, applied status, zone timing, per-target cooldown, max chain depth, colour.
+2. `ReactionManager` autoload (after StatusService) subscribed to CombatEvents `hit` and `status_applied`;
+   one reaction per event and target, highest priority first; counters `fired`, `blocked_by_cooldown`,
+   `blocked_by_depth`; `register`/`unregister` for runtime/test definitions.
+3. `ReactionZone` (ground area, physics tick, falls back to the anchor target without a 3D world).
+4. Five generated reactions: toxic_burn, shatter, electrified_ground (acceptance three) + steam_burst,
+   overload. Id `electrified_ground` follows the glossary (first draft used `electric_field`).
+5. Feedback: `EventBus.reaction_triggered` → coloured popup in `DamageNumbers`; ring + flash VFX.
+6. Tests: `tests/integration/test_reactions.gd` (9), world spread test in `test_combat.gd`, reaction
+   validation in data integrity.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 7 – Elemental reaction engine
+- **Implemented systems:** ReactionData, ReactionManager, ReactionZone, 5 reactions, reaction popups
+- **New files:** `scripts/reactions/{reaction_data,reaction_manager,reaction_zone}.gd`,
+  `data/reactions/*.tres` (5), `tests/integration/test_reactions.gd`, `documentation/gameplay/REACTIONS.md`
+- **Changed files:** `project.godot` (autoload), `scripts/core/{db,event_bus}.gd`,
+  `scripts/world/damage_numbers.gd`, `tools/gen_data.py`, `tests/unit/test_data_integrity.gd`,
+  `tests/integration/test_combat.gd`, documentation
+- **Successful tests:** compile 85/85; 85/85; smoke 0 failures; input 0 failures; balance run complete
+- **Failed tests:** `test_chain_depth_limit` first version: the real `shatter` (same priority) was evaluated
+  first, so the depth-limited copy was never reached → test copy gets priority 99
+- **Fixed bugs:** none in shipped code
+- **Open problems:** no player source of `wet` yet (Day 8 Element modifier); glossary status `blind` and the
+  class reactions (blood_blaze, phantom_burst, control_break, soul_discharge) arrive with their classes
+- **Technical risks:** R-09 closed. Reactions add one listener per hit (cheap); bursts query the broadphase
+  once per reaction
+- **Architecture changes:** new autoload `ReactionManager`, folder `scripts/reactions/`, EventBus signal
+  `reaction_triggered`
+- **Performance:** no measurable change in the balance run (warrior 9 kills/22.5 dps, ranger 13/30.5,
+  sorcerer 17/43.9, witch 9/18.8, monk 9/20.9, mercenary 17/41.0)
+- **Next day block:** Day 8 – Skill modifiers
+- **Acceptance status:** ACCEPTED – five reactions (≥ 3 required) fire through the real hit pipeline, loops
+  terminate (tests)
+
+### Day 8 plan (skill modifiers)
+1. Extend `SupportDefinition` (≙ SkillModifierData) with `family` (morph / element / trigger / echo /
+   sacrifice / amplify for the existing numeric supports) and typed fields: `behavior_override`,
+   `damage_type_override` + `convert_fraction`, `adds_status` + chance, `trigger_event` + `trigger_skill`,
+   `echo_count` + `echo_delay` + `echo_mult`, `sacrifice_life_pct` + `sacrifice_more`.
+2. Compatibility: tag rules plus family rules (one morph and one echo per skill; trigger needs a target
+   event; morph only between compatible behaviours) – `GameState` refuses invalid sockets with a reason.
+3. Executor/AbilityRunner apply families: morph swaps behaviour (e.g. projectile → nova), element converts
+   damage and adds wet/chill/…, echo repeats the cast, trigger fires the skill on a CombatEvent
+   (critical_hit, enemy_killed, elemental_reaction) with an internal cooldown, sacrifice pays life for more
+   damage.
+4. New supports (generated): Tidal Infusion (element water → wet, enables reactions), Cinder Infusion,
+   Nova Morph, Twin Echo, Retaliation Trigger (on crit), Blood Tithe (sacrifice).
+5. Skills panel shows family and incompatibility reasons; tests for ≥ 3 skills with distinct variants.

@@ -70,7 +70,7 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
               "allowed_tags", "prerequisites", "reward_items"}
 
 
@@ -108,6 +108,40 @@ STATUSES = [
            "M", Color(0.9, 0.1, 0.2)),
     status("mark_soul", "Soul Mark", "Marked for the soul harvest.", ["mark", "soul"], "strongest", 1, 8.0,
            "none", "M", Color(0.4, 0.9, 0.9)),
+]
+
+
+# ----------------------------------------------------------------------------- reactions
+def reaction(rid, name, desc, trigger, col, **kw):
+    d = dict(reaction_id=rid, display_name=name, description=desc, trigger=trigger, color=col)
+    d.update(kw)
+    return d
+
+
+REACTIONS = [
+    reaction("toxic_burn", "Toxic Burn", "Burning poison erupts: chaos damage around the target and poison "
+             "spreads to nearby foes.", "status_applied", Color(0.7, 0.9, 0.2),
+             trigger_statuses=["burn", "poison"], required_statuses=["burn", "poison"], priority=20,
+             effect="burst", damage_type="chaos", damage_mult=1.5, flat_damage=4.0, radius=3.0,
+             apply_status="poison", apply_magnitude_mult=0.5, apply_duration=3.0, cooldown=2.0),
+    reaction("shatter", "Shatter", "A physical blow shatters a frozen target, hurting foes around it and "
+             "leaving them brittle.", "hit", Color(0.75, 0.95, 1.0),
+             trigger_damage_types=["physical"], required_statuses=["freeze"], priority=30, consumes=["freeze"],
+             effect="burst", damage_type="physical", damage_mult=0.6, flat_damage=6.0, radius=2.5,
+             apply_status="brittle", cooldown=1.0),
+    reaction("electrified_ground", "Electrified Ground", "Lightning through a soaked target electrifies the ground, "
+             "shocking everything that stands in it.", "hit", Color(0.55, 0.7, 1.0),
+             trigger_damage_types=["lightning"], required_statuses=["wet"], priority=30, consumes=["wet"],
+             effect="zone", damage_type="lightning", damage_mult=0.12, flat_damage=2.0, radius=3.0,
+             apply_status="shock", zone_duration=4.0, zone_tick=0.5, cooldown=3.0),
+    reaction("steam_burst", "Steam Burst", "Fire boils the water off a soaked target in a scalding cloud.",
+             "hit", Color(0.9, 0.9, 0.9), trigger_damage_types=["fire"], required_statuses=["wet"], priority=20,
+             consumes=["wet", "burn"], effect="burst", damage_type="fire", damage_mult=0.4, flat_damage=3.0,
+             radius=2.5, cooldown=1.5),
+    reaction("overload", "Overload", "Shock meets flame: the target discharges a lightning burst.",
+             "status_applied", Color(1.0, 0.85, 0.3), trigger_statuses=["shock", "burn"],
+             required_statuses=["shock", "burn"], priority=10, consumes=["shock"], effect="burst",
+             damage_type="lightning", damage_mult=1.0, flat_damage=8.0, radius=2.0, cooldown=2.5),
 ]
 
 
@@ -666,6 +700,8 @@ QUESTS = [
 
 
 def main():
+    for r in REACTIONS:
+        write_res("reactions", r["reaction_id"], "reactions/reaction_data.gd", "ReactionData", r)
     for st in STATUSES:
         write_res("status_effects", st["status_id"], "status/status_effect_data.gd", "StatusEffectData", st)
     for s in SKILLS:

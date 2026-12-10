@@ -28,7 +28,7 @@ Status: Day 1 baseline (2026-12-10). Living document: update it whenever an ADR 
 ┌──────────────┴───────────── Gameplay ───────────┴──────────────────────┐
 │ Player / Enemy / BossX (actors)  ─ components: Combatant, AbilityRunner │
 │ SkillExecutor ─ Projectile ─ DamageService ─ HitData ─ StatusService    │
-│ StatusEffectData/StatusController · CombatEvents · [new] ReactionManager │
+│ StatusEffectData/StatusController · CombatEvents · ReactionManager      │
 │ LootGenerator · Inventory · Trade · [new] Crafting                      │
 │ AreaBase (Hub/Forest/Throne) · Interactable · WorldItem                 │
 └──────────────▲─────────────────────────────────────────────────────────┘
@@ -41,7 +41,7 @@ Status: Day 1 baseline (2026-12-10). Living document: update it whenever an ADR 
 ```
 
 Autoload order (`project.godot`) is significant: `EventBus → CombatEvents → DB → GameState → StatusService →
-SaveManager → QuestManager → SceneRouter → Sfx`. `GameState` uses `DB` in `_ready`; nothing earlier
+ReactionManager → SaveManager → QuestManager → SceneRouter → Sfx`. `GameState` uses `DB` in `_ready`; nothing earlier
 may depend on later autoloads.
 
 ## 3. Mapping: Master Plan core systems → code

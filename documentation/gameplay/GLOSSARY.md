@@ -49,6 +49,8 @@ Modifier families: Morph, Element, Trigger, Echo, Sacrifice (same in EN).
 | Toxische Verbrennung | Toxic Burn | reaction `toxic_burn` |
 | Zerschmettern | Shatter | reaction `shatter` |
 | Elektrische Fläche | Electrified Ground | reaction `electrified_ground` |
+| Dampfstoß | Steam Burst | reaction `steam_burst` |
+| Überladung | Overload | reaction `overload` |
 | Blutbrand | Blood Blaze | reaction `blood_blaze` |
 | Phantomexplosion | Phantom Burst | reaction `phantom_burst` |
 | Kontrollbruch | Control Break | reaction `control_break` |

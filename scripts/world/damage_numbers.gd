@@ -11,6 +11,15 @@ var _count := 0
 
 func _ready() -> void:
 	EventBus.damage_number.connect(_on_number)
+	EventBus.reaction_triggered.connect(_on_reaction)
+
+
+## Reaction name popup: larger, in the reaction colour.
+func _on_reaction(pos: Vector3, text: String, color: Color) -> void:
+	_on_number(pos, -1.0, true, text, false)
+	var l := get_child(get_child_count() - 1) as Label3D
+	if l != null and l.text == text:
+		l.modulate = color
 
 
 func _on_number(pos: Vector3, amount: float, is_crit: bool, dtype: String, to_player: bool) -> void:

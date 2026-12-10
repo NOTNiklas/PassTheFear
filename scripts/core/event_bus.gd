@@ -6,6 +6,7 @@ signal player_died
 signal enemy_killed(enemy_id: String, position: Vector3, xp: float, is_boss: bool)
 signal damage_number(position: Vector3, amount: float, is_crit: bool, damage_type: String, to_player: bool)
 signal hit_feedback(position: Vector3, damage_type: String)
+signal reaction_triggered(position: Vector3, text: String, color: Color)
 signal item_picked(item: ItemInstance)
 signal inventory_changed
 signal equipment_changed

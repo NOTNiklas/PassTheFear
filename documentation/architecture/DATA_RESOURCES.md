@@ -201,11 +201,39 @@ Script `scripts/status/status_effect_data.gd` · data `data/status_effects/` (12
 | `color` | Color | `Color(1, 1, 1)` |
 | `icon_glyph` | String | `"?"` |
 
+### ReactionData (new, Day 7)
+Script `scripts/reactions/reaction_data.gd` · data `data/reactions/` (5 files, generated) · rules in
+`documentation/gameplay/REACTIONS.md`
+
+| Field | Type | Default |
+|---|---|---|
+| `reaction_id` | String | `""` |
+| `display_name` | String | `""` |
+| `description` | String | `""` |
+| `trigger` | String (`hit`/`status_applied`) | `"hit"` |
+| `trigger_statuses` | PackedStringArray | `[]` |
+| `trigger_damage_types` | PackedStringArray | `[]` |
+| `required_statuses` | PackedStringArray | `[]` |
+| `priority` | int | `0` |
+| `consumes` | PackedStringArray | `[]` |
+| `effect` | String (`burst`/`zone`) | `"burst"` |
+| `damage_type` | String | `"physical"` |
+| `damage_mult` | float | `0.0` |
+| `flat_damage` | float | `0.0` |
+| `radius` | float | `0.0` |
+| `apply_status` | String | `""` |
+| `apply_magnitude_mult` | float | `0.0` |
+| `apply_duration` | float | `-1.0` |
+| `zone_duration` | float | `0.0` |
+| `zone_tick` | float | `0.5` |
+| `cooldown` | float | `1.0` |
+| `max_chain_depth` | int | `3` |
+| `color` | Color | `Color(1, 1, 1)` |
+
 ## Planned resources (schemas fixed when their day starts)
 
 | Resource | Day | Folder | Core fields |
 |---|---|---|---|
-| `ReactionData` | 7 | `data/reactions/` | `reaction_id, required_states, trigger (on_hit/on_status/on_death/on_crit), trigger_tags, priority, consumes_states, effect (damage/area/status/spawn), damage_type, damage_mult, radius, duration, cooldown, max_chain_depth` |
 | `SkillModifierData` | 8 | `data/supports/` (extends SupportDefinition) | `family (morph/element/trigger/echo/sacrifice), behaviour_override, damage_type_override, trigger_event, echo_count, echo_delay, sacrifice_cost` |
 | `PassiveNodeData` | 9 | inside tree resource | `node_id, kind (attribute/minor/notable/specialisation/mastery/keystone), stats, links, class_start, cost` |
 | `BossPhaseData` | 12 | `data/bosses/` | `phase_index, life_threshold, attack_pattern [ids], summons, arena_events, speed_mult` |

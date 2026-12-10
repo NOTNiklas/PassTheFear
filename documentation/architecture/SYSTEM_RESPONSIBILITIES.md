@@ -20,6 +20,7 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 | `DamageService` | static service | the single hit pipeline: roll hit, mitigation, ailments, leech, stagger |
 | `Combatant` | actor component | life/mana pools, status facade (`apply_status`, `has_status`, …) over its `StatusController`, death; forwards hits to DamageService |
 | `StatusController` | RefCounted per Combatant | status instances, stacking, timers, DoT per damage type, slow/damage-taken/disable queries; emits status events |
+| `ReactionManager` | autoload | matches ReactionData on `hit`/`status_applied`, cooldowns, chain limit, burst/zone effects |
 | `CombatEvents` | autoload | ordered, prioritised gameplay events with a recursion depth guard (reactions, modifiers, triggers) |
 | `AbilityRunner` | actor component | cooldowns, costs, use time, impact timing, buffs |
 | `SkillExecutor` | static service | behaviour implementations (melee arc, projectile, nova, …) |

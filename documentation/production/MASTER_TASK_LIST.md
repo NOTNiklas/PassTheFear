@@ -80,11 +80,11 @@ Last update: 2026-12-10 (Day 5)
 ### Day 7 – Elemental reaction engine
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D07-01 | ReactionData + ReactionManager | NOT_STARTED | |
-| D07-02 | Priorities, trigger rules | NOT_STARTED | |
-| D07-03 | Fire+Poison (toxic burn), Ice shatter, Water+Lightning (electric field) | NOT_STARTED | |
-| D07-04 | Loop protection | NOT_STARTED | R-09 |
-| D07-05 | Integration tests | NOT_STARTED | |
+| D07-01 | ReactionData + ReactionManager | COMPLETED | `ReactionData` (`scripts/reactions/`), `ReactionManager` autoload, `ReactionZone`; 5 resources |
+| D07-02 | Priorities, trigger rules | COMPLETED | triggers hit/status_applied, priority (one reaction per event+target), per-target cooldown |
+| D07-03 | Fire+Poison (toxic burn), Ice shatter, Water+Lightning (electric field) | COMPLETED | toxic_burn, shatter, electrified_ground (+ steam_burst, overload) |
+| D07-04 | Loop protection | COMPLETED | event depth guard + max_chain_depth + cooldown; cyclic-definition test |
+| D07-05 | Integration tests | COMPLETED | `tests/integration/test_reactions.gd` (9) + world spread test in test_combat |
 
 ### Day 8 – Skill modifiers
 | ID | Task | Status | Notes |
