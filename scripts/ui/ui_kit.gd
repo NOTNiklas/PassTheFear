@@ -11,7 +11,10 @@ const EDGE := Color(0.42, 0.33, 0.22)
 const STAT_NAMES := {
 	"life": "Maximum Life", "mana": "Maximum Mana", "armor": "Armour", "evasion": "Evasion",
 	"life_regen": "Life Regeneration per second", "mana_regen": "Mana Regeneration per second",
-	"str": "Strength", "dex": "Dexterity", "int": "Intelligence", "heal": "Recovers % of Life",
+	"str": "Strength", "dex": "Dexterity", "int": "Intelligence", "vit": "Vitality", "will": "Willpower",
+	"status_duration_reduction": "% shorter Statuses on you", "damage_melee": "% increased Melee Damage",
+	"damage_projectile": "% increased Projectile Damage", "damage_spell": "% increased Spell Damage",
+	"evasion_inc": "% increased Evasion", "heal": "Recovers % of Life",
 	"mana_restore": "Recovers % of Mana", "block": "% Chance to Block", "res_fire": "% Fire Resistance",
 	"res_cold": "% Cold Resistance", "res_lightning": "% Lightning Resistance", "res_chaos": "% Chaos Resistance",
 	"move_speed": "% increased Movement Speed", "crit_chance": "% increased Critical Strike Chance",

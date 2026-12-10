@@ -24,6 +24,9 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 		return false
 	var mag := magnitude if magnitude >= 0.0 else def.default_magnitude
 	var t := duration if duration >= 0.0 else def.default_duration
+	if def.is_debuff:
+		# Willpower (AttributeRules): shorter harmful statuses
+		t *= 1.0 - clampf(owner.stats.get_stat("status_duration_reduction"), 0.0, AttributeRules.MAX_STATUS_REDUCTION) / 100.0
 	if def.disables_actions:
 		if owner.stun_immune or owner.stats.get_stat("stun_immune") > 0.0:
 			return false

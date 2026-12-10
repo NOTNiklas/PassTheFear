@@ -97,10 +97,10 @@ Last update: 2026-12-10 (Day 5)
 ### Day 9 – Attributes and passives
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D09-01 | Attribute system Str/Dex/Int/Vit/Will + derived stats | NOT_STARTED | |
-| D09-02 | PassiveNodeData, tree structure, prerequisites | NOT_STARTED | existing tree |
-| D09-03 | Point allocation, respec basis, class start positions | NOT_STARTED | existing |
-| D09-04 | Tests | NOT_STARTED | |
+| D09-01 | Attribute system Str/Dex/Int/Vit/Will + derived stats | COMPLETED | `AttributeRules` (single source of formulas), `vit`/`will` stats, class bases; Willpower shortens statuses |
+| D09-02 | PassiveNodeData, tree structure, prerequisites | COMPLETED | `PassiveNodeData` typed view (kinds start/attribute/minor/notable/keystone, `more_stats`); name-based keystone hack removed |
+| D09-03 | Point allocation, respec basis, class start positions | COMPLETED | existing allocate/refund (connectivity-checked) and class starts; reachability tested for all 6 starts |
+| D09-04 | Tests | COMPLETED | `tests/unit/test_attributes_passives.gd` (6) |
 
 ### Day 10 – First playable class (Warden)
 | ID | Task | Status | Notes |

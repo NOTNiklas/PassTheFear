@@ -113,22 +113,25 @@ func rebuild_stats() -> void:
 		"str": float(cdef.base_strength),
 		"dex": float(cdef.base_dexterity),
 		"int": float(cdef.base_intelligence),
+		"vit": float(cdef.base_vitality),
+		"will": float(cdef.base_willpower),
 		"crit_multi": 0.0,
 	})
 	var passive := {}
 	var more := {}
 	for id in allocated:
-		var n := DB.passive_tree.get_node_data(id)
-		for k in n.get("stats", {}):
-			if id.begins_with("ks_centre_glass") or n.get("name", "") == "Glass Resolve":
-				more[k] = float(n["stats"][k])
-				continue
-			passive[k] = passive.get(k, 0.0) + float(n["stats"][k])
+		var n := DB.passive_tree.node(id)
+		if n == null:
+			continue
+		for k in n.stats:
+			passive[k] = passive.get(k, 0.0) + float(n.stats[k])
+		for k in n.more_stats:
+			more[k] = more.get(k, 0.0) + float(n.more_stats[k])
 	stats.set_source("passives", passive)
 	if more.is_empty():
 		stats.remove_source("keystone_more")
 	else:
-		stats.set_more("keystone_more", {"damage": more.get("damage", 0.0), "life": more.get("life_inc", 0.0)})
+		stats.set_more("keystone_more", more)
 	for slot in Inventory.SLOTS:
 		if inventory.equipment.has(slot):
 			stats.set_source("equip:" + slot, inventory.equipment[slot].stats())
@@ -136,14 +139,10 @@ func rebuild_stats() -> void:
 			stats.remove_source("equip:" + slot)
 	# attributes (read after the other sources so gear/passive attributes count)
 	stats.set_source("attributes", {})
-	var s := stats.get_stat("str")
-	var d := stats.get_stat("dex")
-	var i := stats.get_stat("int")
-	stats.set_source("attributes", {
-		"life": floor(s / 2.0), "damage_melee": floor(s / 5.0),
-		"evasion_inc": floor(d / 5.0) * 2.0, "damage_projectile": floor(d / 5.0),
-		"mana": floor(i / 2.0), "damage_spell": floor(i / 5.0),
-	})
+	var attrs := {}
+	for a in AttributeRules.ATTRIBUTES:
+		attrs[a] = stats.get_stat(a)
+	stats.set_source("attributes", AttributeRules.derived(attrs))
 	EventBus.player_stats_changed.emit()
 
 

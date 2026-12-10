@@ -88,6 +88,8 @@ Script `scripts/progression/class_definition.gd` · data `data/classes/` (6 file
 | `base_strength` | int | `10` |
 | `base_dexterity` | int | `10` |
 | `base_intelligence` | int | `10` |
+| `base_vitality` | int | `10` |
+| `base_willpower` | int | `10` |
 | `base_life` | float | `60.0` |
 | `base_mana` | float | `40.0` |
 | `life_per_level` | float | `8.0` |
@@ -178,6 +180,10 @@ Script `scripts/progression/passive_tree_data.gd` · data `data/passive_tree/` (
 |---|---|---|
 | `nodes` | Array | `[]` |
 
+Node dictionary keys: `id, name, type (start/small/notable/keystone), pos, stats, more_stats (keystones),
+links, class_id (start), desc`. Typed access: `PassiveTreeData.node(id)` → `PassiveNodeData`
+(`scripts/progression/passive_node_data.gd`; kind `attribute` = small node granting only attributes).
+
 ### QuestDefinition (≙ QuestData)
 Script `scripts/quests/quest_definition.gd` · data `data/quests/` (2 files)
 
@@ -251,7 +257,6 @@ Script `scripts/reactions/reaction_data.gd` · data `data/reactions/` (5 files, 
 
 | Resource | Day | Folder | Core fields |
 |---|---|---|---|
-| `PassiveNodeData` | 9 | inside tree resource | `node_id, kind (attribute/minor/notable/specialisation/mastery/keystone), stats, links, class_start, cost` |
 | `BossPhaseData` | 12 | `data/bosses/` | `phase_index, life_threshold, attack_pattern [ids], summons, arena_events, speed_mult` |
 | `CraftingRecipeData` | 14 | `data/crafting/` | `recipe_id, workshop, inputs {material: qty}, operation, valid_item_tags, rarity_range` |
 | `RegionData` / `DungeonData` | VS | `data/regions/`, `data/dungeons/` | `region_id, areas, level_range, enemy_pool, boss_id, music` |

@@ -427,3 +427,49 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 3. Character panel lists all five attributes with derived values; passive tree tooltips show kinds.
 4. Tests: derived stat formulas, status duration reduced by Willpower, passive tree connectivity, save round
    trip of the new attributes.
+
+## Day 9 – Attributes and passives (2026-12-10)
+
+### Work steps
+1. `AttributeRules` holds the five attribute formulas; GameState applies them generically.
+2. Vitality and Willpower: class fields, generated class values (Vitality's life subtracted from base life),
+   Willpower shortens harmful statuses (StatusController).
+3. `PassiveNodeData` typed nodes; keystone `more_stats` replaces the name-based "Glass Resolve" hack;
+   bridge nodes now grant +10 Vitality / +10 Willpower.
+4. UI: character panel lists all five attributes with derived-bonus tooltips and the status reduction;
+   passive tooltip shows kind and more/less stats; new stat names.
+5. Tests: `tests/unit/test_attributes_passives.gd` (6).
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 9 – Attributes and passives
+- **Implemented systems:** five-attribute model, Willpower status reduction, typed passive nodes, data keystones
+- **New files:** `scripts/progression/{attribute_rules,passive_node_data}.gd`,
+  `tests/unit/test_attributes_passives.gd`, `documentation/gameplay/ATTRIBUTES_AND_PASSIVES.md`
+- **Changed files:** `scripts/core/game_state.gd`, `scripts/progression/{class_definition,passive_tree_data}.gd`,
+  `scripts/status/status_controller.gd`, `scripts/ui/{character_panel,passive_tree_ui,ui_kit}.gd`,
+  `tools/gen_data.py`, `data/classes/*.tres`, `data/passive_tree/passive_tree.tres`, documentation
+- **Successful tests:** compile 89/89; 97/97; smoke 0 failures; input 0 failures; balance complete
+- **Failed tests:** none
+- **Fixed bugs:** keystone multipliers depended on the node name (fragile) → data field
+- **Open problems:** Dexterity does not grant attack speed (plan idea) to keep balance; no attribute affixes on
+  items yet (Day 13); no respec cost/currency yet
+- **Technical risks:** none new
+- **Architecture changes:** attribute formulas centralised; tree nodes may carry `more_stats`
+- **Performance:** unchanged
+- **Balance:** warrior 9/21.2, ranger 12/27.4, sorcerer 12/32.8 (within its 12–17 variance), witch 9/20.3,
+  monk 9/19.7, mercenary 17/38.6
+- **Next day block:** Day 10 – Warden class
+- **Acceptance status:** ACCEPTED – attributes affect derived stats, passives allocate/refund, tests green
+
+### Day 10 plan (Warden)
+1. Class `warden` (ADR-0002: Warden ← Warrior). New class data with the glossary skills; the legacy
+   `warrior` stays playable until the class roster is switched (no save breaks).
+2. Class mechanic **Combat Focus** (`scripts/classes/combat_focus.gd`): a 0–100 resource on the player;
+   melee hits build Focus, taking hits builds a little, it decays out of combat; spenders consume it for
+   bonus effects. HUD bar.
+3. Four actives (generated skills): Shattering Blow (heavy strike, spends Focus for a stun burst),
+   Ironskin (buff: armour + damage reduction, stronger with Focus), Challenging Shout (taunt + Focus gain
+   per enemy, applies mark), Ground Breaker (leap slam that leaves a fissure zone).
+4. Fixed-seed balance driver (variance noted on Day 4/9) and a Warden run.
+5. Tests: Focus gain/decay/spend, each skill's effect, a short combat loop with the Warden.

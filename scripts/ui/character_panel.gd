@@ -19,13 +19,15 @@ func _ready() -> void:
 	refresh()
 
 
-func _row(k: String, v: String, col: Color = UIKit.TEXT) -> void:
+func _row(k: String, v: String, col: Color = UIKit.TEXT) -> HBoxContainer:
 	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_STOP
 	var a := UIKit.label(k, 15, UIKit.DIM)
 	a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(a)
 	h.add_child(UIKit.label(v, 15, col))
 	box.add_child(h)
+	return h
 
 
 func _head(t: String) -> void:
@@ -44,9 +46,12 @@ func refresh() -> void:
 	box.add_child(title)
 	_row("Experience", "%d / %d" % [int(GameState.xp), int(GameState.xp_needed())])
 	_head("Attributes")
-	_row("Strength", str(int(s.get_stat("str"))))
-	_row("Dexterity", str(int(s.get_stat("dex"))))
-	_row("Intelligence", str(int(s.get_stat("int"))))
+	for a in AttributeRules.ATTRIBUTES:
+		var v := s.get_stat(a)
+		var r := _row(AttributeRules.NAMES[a], str(int(v)))
+		if r != null:
+			r.tooltip_text = AttributeRules.describe(a, v)
+	_row("Shorter statuses on you", "%d%%" % int(s.get_stat("status_duration_reduction")))
 	_head("Defence")
 	_row("Life", str(int(s.get_stat("life"))), Color(1, 0.5, 0.45))
 	_row("Mana", str(int(s.get_stat("mana"))), Color(0.5, 0.65, 1))

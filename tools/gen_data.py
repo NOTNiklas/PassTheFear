@@ -357,7 +357,7 @@ CLASSES = [
          description="An oath-breaker knight who survived the fall of the old kingdom. Heavy armour, "
                      "sword and shield, crushing blows that stun.",
          model_path="res://assets/characters/CHR_Warrior.glb", color=C(0.8, 0.25, 0.2),
-         base_strength=22, base_dexterity=12, base_intelligence=8, base_life=90.0, base_mana=35.0,
+         base_strength=22, base_dexterity=12, base_intelligence=8, base_vitality=14, base_willpower=8, base_life=76.0, base_mana=35.0,
          life_per_level=12.0, mana_per_level=3.0, base_armor=60.0, base_evasion=10.0,
          starting_skills=["heavy_strike", "cleave", "ground_slam", "war_cry", "shield_charge"],
          starting_items=["knight_sword", "round_shield", "life_flask", "life_flask"], move_speed=4.8),
@@ -365,7 +365,7 @@ CLASSES = [
          description="A forest warden who hunts what crawls out of the mist. Fast arrows, poison and "
                      "evasion.",
          model_path="res://assets/characters/CHR_Ranger.glb", color=C(0.3, 0.7, 0.3),
-         base_strength=10, base_dexterity=24, base_intelligence=10, base_life=65.0, base_mana=45.0,
+         base_strength=10, base_dexterity=24, base_intelligence=10, base_vitality=10, base_willpower=10, base_life=55.0, base_mana=45.0,
          life_per_level=9.0, mana_per_level=4.0, base_armor=10.0, base_evasion=70.0,
          starting_skills=["quick_shot", "split_arrow", "venom_arrow", "arrow_rain", "rift_step"],
          starting_items=["hunting_bow", "life_flask", "mana_flask"], move_speed=5.4),
@@ -373,7 +373,7 @@ CLASSES = [
          description="A scholar of the three storms – fire, frost and lightning. Fragile, but "
                      "devastating at range.",
          model_path="res://assets/characters/CHR_Sorcerer.glb", color=C(0.3, 0.5, 1.0),
-         base_strength=8, base_dexterity=10, base_intelligence=26, base_life=55.0, base_mana=80.0,
+         base_strength=8, base_dexterity=10, base_intelligence=26, base_vitality=8, base_willpower=14, base_life=47.0, base_mana=80.0,
          life_per_level=8.0, mana_per_level=7.0, base_armor=5.0, base_evasion=15.0,
          starting_skills=["ember_lance", "storm_arc", "glacial_burst", "meteor", "rift_step"],
          starting_items=["ash_staff", "mana_flask", "life_flask"], move_speed=4.9),
@@ -381,7 +381,7 @@ CLASSES = [
          description="She bargained with the bone-dead for power. Commands sentinels and corrodes "
                      "enemies with chaos.",
          model_path="res://assets/characters/CHR_Witch.glb", color=C(0.6, 0.25, 0.8),
-         base_strength=8, base_dexterity=12, base_intelligence=24, base_life=66.0, base_mana=75.0,
+         base_strength=8, base_dexterity=12, base_intelligence=24, base_vitality=8, base_willpower=14, base_life=58.0, base_mana=75.0,
          life_per_level=8.0, mana_per_level=6.5, base_armor=5.0, base_evasion=20.0,
          starting_skills=["chaos_bolt", "blight_field", "bone_sentinel", "hex_nova", "rift_step"],
          starting_items=["bone_wand", "skull_focus", "mana_flask"], move_speed=4.9),
@@ -389,7 +389,7 @@ CLASSES = [
          description="A wanderer of the storm temples. Chains blows together, shocks enemies and "
                      "dances out of reach.",
          model_path="res://assets/characters/CHR_Monk.glb", color=C(0.95, 0.65, 0.15),
-         base_strength=14, base_dexterity=20, base_intelligence=14, base_life=72.0, base_mana=45.0,
+         base_strength=14, base_dexterity=20, base_intelligence=14, base_vitality=12, base_willpower=12, base_life=60.0, base_mana=45.0,
          life_per_level=10.0, mana_per_level=4.0, base_armor=10.0, base_evasion=60.0,
          starting_skills=["palm_strike", "tempest_flurry", "quake_stomp", "flicker_strike", "inner_focus"],
          starting_items=["iron_knuckles", "life_flask", "life_flask"], move_speed=5.6),
@@ -397,7 +397,7 @@ CLASSES = [
          description="A sellsword with a heavy crossbow and a bag of alchemical grenades. Bursts down "
                      "groups from a distance.",
          model_path="res://assets/characters/CHR_Mercenary.glb", color=C(0.7, 0.55, 0.35),
-         base_strength=16, base_dexterity=18, base_intelligence=10, base_life=72.0, base_mana=45.0,
+         base_strength=16, base_dexterity=18, base_intelligence=10, base_vitality=12, base_willpower=8, base_life=60.0, base_mana=45.0,
          life_per_level=10.0, mana_per_level=4.0, base_armor=30.0, base_evasion=35.0,
          starting_skills=["bolt_shot", "scatter_shot", "frag_grenade", "frost_grenade", "smoke_dash"],
          starting_items=["crude_crossbow", "life_flask", "mana_flask"], move_speed=5.0),
@@ -648,7 +648,7 @@ NOTABLES2 = {
 KEYSTONES = [
     ("ks_blood_magic", "Blood Pact", {"blood_magic": 1.0, "life_inc": 20.0},
      "Skills cost Life instead of Mana. 20% increased maximum Life."),
-    ("ks_glass", "Glass Resolve", {"damage": 40.0, "life_inc": -25.0},
+    ("ks_glass", "Glass Resolve", {},
      "40% more damage, 25% less maximum Life."),
     ("ks_iron_will", "Iron Will", {"armor_inc": 60.0, "move_speed": -10.0, "stun_immune": 1.0},
      "60% increased Armour, cannot be stunned, 10% reduced Movement Speed."),
@@ -661,10 +661,12 @@ def build_tree():
     order = ["warrior", "mercenary", "ranger", "monk", "sorcerer", "witch"]  # around the circle
     nodes = []
 
-    def add(nid, name, ntype, x, y, stats, links, desc="", class_id=""):
+    def add(nid, name, ntype, x, y, stats, links, desc="", class_id="", more_stats=None):
         n = dict(id=nid, name=name, type=ntype, pos=V2(x, y), stats=stats, links=list(links), desc=desc)
         if class_id:
             n["class_id"] = class_id
+        if more_stats:
+            n["more_stats"] = more_stats
         nodes.append(n)
         return nid
 
@@ -681,7 +683,7 @@ def build_tree():
     for i in range(6):
         nodes[i]["links"].append(hub[(i + 1) % 6])
     centre = add("ks_centre_glass", KEYSTONES[1][1], "keystone", 0, 0, KEYSTONES[1][2], [hub[0], hub[3]],
-                 KEYSTONES[1][3])
+                 KEYSTONES[1][3], more_stats={"damage": 40.0, "life": -25.0})
     for ci, cid in enumerate(order):
         a = math.radians(ci * 60)
         theme = CLASS_THEME[cid]
@@ -710,8 +712,8 @@ def build_tree():
         # bridge to the next class' side branch end
         nxt = order[(ci + 1) % 6]
         bx, by = pol(470, a + math.radians(30))
-        add(f"{cid}_bridge", "Wanderer's Path", "small", bx, by, {"life": 6.0, "mana": 4.0},
-            [n2, f"{nxt}_s2"])
+        bridge = ("Vitality", {"vit": 10.0}) if ci % 2 == 0 else ("Willpower", {"will": 10.0})
+        add(f"{cid}_bridge", bridge[0], "small", bx, by, bridge[1], [n2, f"{nxt}_s2"])
         # keystone at the end of the spine (cycle through the list)
         ks = KEYSTONES[[0, 2, 0, 2, 2, 0][ci]]
         kx, ky = pol(660, a)
