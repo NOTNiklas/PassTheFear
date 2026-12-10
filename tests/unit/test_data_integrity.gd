@@ -103,6 +103,9 @@ func test_enemy_and_quest_references() -> void:
 		var e: EnemyDefinition = DB.enemies[eid]
 		runner.check(ResourceLoader.exists(e.model_path), "enemy %s: model exists" % eid)
 		runner.check(_status_ok(e.status_effect), "enemy %s: status known" % eid)
+		runner.check(e.archetype in ["melee", "ranged", "caster", "support", "boss"], "enemy %s: archetype" % eid)
+		runner.check(_status_ok(e.support_status), "enemy %s: support status known" % eid)
+		runner.check(e.archetype != "support" or e.support_heal_pct > 0.0, "enemy %s: support heals" % eid)
 		runner.check(e.damage_type in DAMAGE_TYPES, "enemy %s: damage type known" % eid)
 	for qid in DB.quests:
 		var q: QuestDefinition = DB.quests[qid]

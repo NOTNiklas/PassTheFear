@@ -114,11 +114,11 @@ Last update: 2026-12-10 (Day 5)
 ### Day 11 – Enemy AI
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D11-01 | EnemyData archetypes; state machine as components | NOT_STARTED | R-10 |
-| D11-02 | Melee, ranged (existing), support (new) | NOT_STARTED | |
-| D11-03 | Aggro, target tracking, telegraphs (existing) | NOT_STARTED | |
-| D11-04 | AI update budget + spatial separation | NOT_STARTED | R-03 |
-| D11-05 | Tests | NOT_STARTED | |
+| D11-01 | EnemyData archetypes; state machine as components | COMPLETED | `EnemyBrain` per archetype + `EnemyMotor` + `EnemyLifeBar`; Enemy keeps the shared state machine (boss overrides intact) |
+| D11-02 | Melee, ranged (existing), support (new) | COMPLETED | melee/ranged unchanged (regression tests first); support archetype + Ashen Chanter (heal 15 %, Warded) |
+| D11-03 | Aggro, target tracking, telegraphs (existing) | COMPLETED | existing aggro/telegraphs kept; taunt lock (Day 10); support target-flee |
+| D11-04 | AI update budget + spatial separation | COMPLETED | `enemy_ai_ms` probe + 2 ms budget; staggered separation, resting-body sleep: 2.9 → 1.7 ms |
+| D11-05 | Tests | COMPLETED | `tests/regression/test_enemy_ai_regression.gd` (5), `tests/integration/test_enemy_archetypes.gd` (4) |
 
 ### Day 12 – Elite and boss
 | ID | Task | Status | Notes |

@@ -6,6 +6,7 @@ extends Node
 
 const BUDGETS := {
 	"process_ms": 6.0, "physics_ms": 8.0, "draw_calls": 2000.0, "nodes": 5000.0, "enemies": 60.0,
+	"enemy_ai_ms": 2.0,
 }
 
 var warnings := 0
@@ -25,6 +26,9 @@ func _ready() -> void:
 		var proc := 0.0
 		var phys := 0.0
 		var worst := 0.0
+		Enemy.profiling = true
+		Enemy.profile_usec = 0
+		var pf0 := Engine.get_physics_frames()
 		var t0 := Time.get_ticks_msec()
 		var last := t0
 		while Time.get_ticks_msec() - t0 < 4000:
@@ -36,6 +40,9 @@ func _ready() -> void:
 			proc += Performance.get_monitor(Performance.TIME_PROCESS)
 			phys += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
 		var secs := (Time.get_ticks_msec() - t0) / 1000.0
+		var ai_ms := Enemy.profile_usec / 1000.0 / maxf(1.0, float(Engine.get_physics_frames() - pf0))
+		Enemy.profiling = false
+		_budget(area, "enemy_ai_ms", ai_ms)
 		var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		_budget(area, "process_ms", proc / frames * 1000.0)
 		_budget(area, "physics_ms", phys / frames * 1000.0)
@@ -43,6 +50,8 @@ func _ready() -> void:
 			_budget(area, "draw_calls", draw_calls)
 		_budget(area, "nodes", Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		_budget(area, "enemies", get_tree().get_nodes_in_group("enemy").size())
+		print("PERF %-7s enemy AI %.3f ms per physics frame (%d enemies)" % [area, ai_ms,
+			get_tree().get_nodes_in_group("enemy").size()])
 		print("PERF %-7s fps %5.1f  worst_frame %5.1f ms  process %5.2f ms  physics %5.2f ms  draw_calls %4d  objects %5d  nodes %4d  enemies %d" % [
 			area, frames / secs, worst, proc / frames * 1000.0, phys / frames * 1000.0,
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),

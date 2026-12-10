@@ -6,6 +6,7 @@ extends Resource
 @export var model_path: String = ""
 @export var model_scale: float = 1.0
 ## melee | ranged | caster | boss
+## melee | ranged | caster | support | boss (EnemyBrain.for_archetype)
 @export var archetype: String = "melee"
 @export var base_life: float = 40.0
 @export var life_per_level: float = 12.0
@@ -31,3 +32,10 @@ extends Resource
 @export var body_radius: float = 0.45
 @export var stagger_threshold: float = 0.15
 @export var loot_chance: float = 0.35
+@export_group("Support archetype")
+## Seconds between heals; heal = support_heal_pct % of the ally's maximum life.
+@export var support_cooldown: float = 5.0
+@export var support_heal_pct: float = 0.0
+@export var support_radius: float = 9.0
+## Status applied to the healed ally (e.g. "warded").
+@export var support_status: String = ""

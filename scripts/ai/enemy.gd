@@ -1,6 +1,10 @@
 class_name Enemy
 extends CharacterBody3D
-## Generic monster: chase via NavigationAgent3D, telegraphed attacks, stagger, death, loot.
+## Generic monster (composition root): shared state machine idle → chase → windup → recover,
+## stagger, dead; telegraphed attacks, death, loot. Components (Day 11):
+##   EnemyBrain (scripts/ai/brains/) – archetype decisions in "chase" (+ support actions)
+##   EnemyMotor – navigation, separation, knockback, body movement
+##   EnemyLifeBar – life bar and status pips
 ## Minions (summoned by the player) reuse this with team "player_team".
 
 signal defeated(enemy: Enemy)
@@ -27,21 +31,11 @@ var _cooldown := 0.0
 var _repath := 0.0
 var _telegraph: Telegraph = null
 var _attack_dir := Vector3.FORWARD
-var _bar_root: Node3D
-var _bar_fill: MeshInstance3D
-var _bar_bg: MeshInstance3D
-var _bar_timer := 0.0
-## Status pips above the life bar (pooled quads, recoloured on status_changed).
-const MAX_PIPS := 6
-var _pips: Array[MeshInstance3D] = []
 var _strafe := 1.0
 var _aggro_shared := false
-var _knock := Vector3.ZERO  # knockback velocity, decays quickly
-
-## Knockback tuning (m/s): base, cap, decay (m/s²). Bosses and staggered-immune targets ignore it.
-const KNOCK_MIN := 1.5
-const KNOCK_MAX := 6.0
-const KNOCK_DECAY := 40.0
+var brain: EnemyBrain
+var motor: EnemyMotor
+var life_bar: EnemyLifeBar
 
 
 static func create(p_def: EnemyDefinition, p_level: int, p_rarity: int = 0) -> Enemy:
@@ -104,8 +98,12 @@ func _ready() -> void:
 	home = global_position
 	_cooldown = randf_range(0.2, def.attack_cooldown)
 	_strafe = 1.0 if randf() < 0.5 else -1.0
+	brain = EnemyBrain.for_archetype(def.archetype).attach(self)
+	motor = EnemyMotor.new(self)
 	if not combatant.is_boss:
-		_build_bar()
+		life_bar = EnemyLifeBar.new()
+		add_child(life_bar)
+		life_bar.build(self)
 
 
 func _setup_stats() -> void:
@@ -131,76 +129,6 @@ func _setup_stats() -> void:
 
 
 # ----------------------------------------------------------------- health bar
-func _build_bar() -> void:
-	_bar_root = Node3D.new()
-	add_child(_bar_root)
-	_bar_root.position.y = max(2.2, body_radius * 4.4) * def.model_scale
-	var w := 1.0 if rarity == Rarity.NORMAL else 1.4
-	_bar_bg = _bar_quad(Vector2(w + 0.06, 0.14), Color(0, 0, 0, 0.75), 0)
-	var col := Color(0.85, 0.15, 0.1)
-	if is_minion:
-		col = Color(0.3, 0.85, 0.4)
-	elif rarity == Rarity.MAGIC:
-		col = Color(0.35, 0.5, 1.0)
-	elif rarity == Rarity.RARE:
-		col = Color(1.0, 0.75, 0.15)
-	_bar_fill = _bar_quad(Vector2(w, 0.09), col, 1)
-	for i in MAX_PIPS:
-		var pip := _bar_quad(Vector2(0.1, 0.1), Color.WHITE, 2)
-		pip.position = Vector3(-w * 0.5 + 0.05 + i * 0.13, 0.15, 0.01)
-		pip.visible = false
-		_pips.append(pip)
-	combatant.status_changed.connect(_refresh_pips)
-	_bar_root.visible = false
-
-
-## Shows one coloured pip per active status (colour from StatusEffectData).
-func _refresh_pips() -> void:
-	var ids: Array = combatant.status_list()
-	for i in _pips.size():
-		var pip := _pips[i]
-		pip.visible = i < ids.size()
-		if pip.visible:
-			var sd := DB.status(ids[i])
-			(pip.material_override as StandardMaterial3D).albedo_color = sd.color if sd != null else Color.WHITE
-	if not ids.is_empty():
-		_bar_timer = maxf(_bar_timer, 1.0)
-
-
-func _bar_quad(size: Vector2, col: Color, prio: int) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = size
-	mi.mesh = q
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.no_depth_test = true
-	m.render_priority = prio
-	m.albedo_color = col
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_bar_root.add_child(mi)
-	return mi
-
-
-func _update_bar(delta: float) -> void:
-	if _bar_root == null:
-		return
-	_bar_timer = max(0.0, _bar_timer - delta)
-	_bar_root.visible = (_bar_timer > 0.0 or rarity != Rarity.NORMAL or is_minion) and not combatant.dead
-	if not _bar_root.visible:
-		return
-	var cam := get_viewport().get_camera_3d()
-	if cam != null:
-		# face the camera manually so the fill can be left-aligned in local space
-		_bar_root.global_basis = cam.global_basis
-	var r := clampf(combatant.life_ratio(), 0.0, 1.0)
-	var full := (_bar_fill.mesh as QuadMesh).size.x
-	_bar_fill.scale.x = max(0.001, r)
-	_bar_fill.position = Vector3(-full * 0.5 * (1.0 - r), 0.0, 0.005)
-
-
 # ----------------------------------------------------------------- feedback
 func on_hit_feedback(_hit: HitData, dealt: float) -> void:
 	if dealt > 0.0 and not combatant.is_boss and not combatant.dead:
@@ -208,26 +136,17 @@ func on_hit_feedback(_hit: HitData, dealt: float) -> void:
 		if _hit.is_crit:
 			visual.hit_pause(0.06)
 	if dealt > 0.0:
-		_bar_timer = 4.0
 		if target == null and not is_minion:
 			_aggro(_hit.source.actor() if _hit.source != null else null)
 
 
-## Pushes the enemy away from `origin`; strength grows with the share of life lost.
+## Pushes the enemy away from `origin` (EnemyMotor).
 func apply_knockback(origin: Vector3, dealt: float, crit: bool) -> void:
-	var away := global_position - origin
-	away.y = 0.0
-	if away.length() < 0.01:
-		return
-	var k := clampf(dealt / maxf(1.0, combatant.max_life()) * 20.0, KNOCK_MIN, KNOCK_MAX)
-	if crit:
-		k = minf(KNOCK_MAX, k * 1.5)
-	_knock = away.normalized() * k
+	motor.apply_knockback(origin, dealt, crit)
 
 
 func _on_damaged(_amount: float, _type: String, _crit: bool) -> void:
 	visual.flash(Color(1, 1, 1), 0.55)
-	_bar_timer = 4.0
 
 
 func _on_stunned(duration: float) -> void:
@@ -255,8 +174,8 @@ func _on_died(_killer: Combatant) -> void:
 	remove_from_group("player_team")
 	visual.play("Death", 1.0, 0.08, true)
 	Sfx.play("death", global_position, -3.0)
-	if _bar_root != null:
-		_bar_root.visible = false
+	if life_bar != null:
+		life_bar.visible = false
 	if not is_minion:
 		var xp := def.xp * (1.0 + 0.12 * (area_level - 1))
 		if rarity == Rarity.MAGIC:
@@ -341,12 +260,27 @@ func _find_target() -> Node3D:
 	return best
 
 
+## AI cost probe (perf driver): total microseconds spent in enemy physics steps while enabled.
+static var profiling := false
+static var profile_usec := 0
+
+
 func _physics_process(delta: float) -> void:
+	if not profiling:
+		_physics_step(delta)
+		return
+	var t0 := Time.get_ticks_usec()
+	_physics_step(delta)
+	profile_usec += Time.get_ticks_usec() - t0
+
+
+func _physics_step(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= 20.0 * delta
 	else:
 		velocity.y = -0.5
-	_update_bar(delta)
+	if life_bar != null:
+		life_bar.step(delta)
 	if state == "dead":
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -375,9 +309,9 @@ func _physics_process(delta: float) -> void:
 					_aggro(t)
 				elif is_minion and summoner != null:
 					if summoner.global_position.distance_to(global_position) > 3.5:
-						desired = _nav_dir(summoner.global_position)
+						desired = motor.nav_dir(summoner.global_position)
 			if is_minion and summoner != null and summoner.global_position.distance_to(global_position) > 3.0:
-				desired = _nav_dir(summoner.global_position)
+				desired = motor.nav_dir(summoner.global_position)
 		"chase":
 			if not _valid_target():
 				target = null
@@ -385,17 +319,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				var to := target.global_position - global_position
 				to.y = 0.0
-				var dist := to.length()
-				var reach := def.attack_range + body_r(target)
-				if _wants_attack(dist, reach) and _cooldown <= 0.0 and _has_los(target):
-					_begin_attack()
-				elif def.archetype in ["ranged", "caster"] and dist < def.attack_range * 0.45:
-					desired = -to.normalized()  # kite away
-				elif dist > reach * 0.85 or not _has_los(target):
-					desired = _nav_dir(target.global_position)
-				else:
-					desired = to.normalized().cross(Vector3.UP) * _strafe * 0.35
-					visual.face(to)
+				desired = brain.chase(to, to.length(), def.attack_range + body_r(target))
 				if is_minion and summoner != null and summoner.global_position.distance_to(global_position) > 16.0:
 					target = null
 					state = "idle"
@@ -415,31 +339,17 @@ func _physics_process(delta: float) -> void:
 		"stagger":
 			if _state_t <= 0.0 and not combatant.is_disabled():
 				state = "chase" if _valid_target() else "idle"
-	_separate(desired)
-	if desired.length() > 0.01 and state in ["chase", "idle"]:
-		desired = desired.normalized()
-		velocity.x = desired.x * spd
-		velocity.z = desired.z * spd
-		visual.face(desired)
-		visual.play("Run", spd / 4.0)
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
-		if state in ["chase", "idle"]:
-			visual.play("Idle")
-	velocity.x += _knock.x
-	velocity.z += _knock.z
-	move_and_slide()
-	velocity.x -= _knock.x
-	velocity.z -= _knock.z
-	_knock = _knock.move_toward(Vector3.ZERO, KNOCK_DECAY * delta)
+	if state not in ["dead", "stagger"]:
+		brain.think(delta)
+	motor.separate()
+	motor.move(desired, spd, delta)
 
 
 func _wants_attack(dist: float, reach: float) -> bool:
 	return dist <= reach
 
 
-func body_r(n: Node) -> float:
+static func body_r(n: Node) -> float:
 	var r = n.get("body_radius")
 	return r if r != null else 0.4
 
@@ -458,38 +368,9 @@ func _has_los(t: Node3D) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## Navigation direction toward `goal` (EnemyMotor; kept for subclasses).
 func _nav_dir(goal: Vector3) -> Vector3:
-	_repath -= get_physics_process_delta_time()
-	if _repath <= 0.0:
-		_repath = 0.25
-		agent.target_position = goal
-	var nxt := agent.get_next_path_position()
-	var d := nxt - global_position
-	d.y = 0.0
-	if d.length() < 0.05 or NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) == 0:
-		d = goal - global_position
-		d.y = 0.0
-	return d.normalized()
-
-
-func _separate(desired: Vector3) -> void:
-	# light crowd separation so packs don't stack on one point
-	if state == "dead":
-		return
-	var push := Vector3.ZERO
-	for e in get_tree().get_nodes_in_group("enemy" if not is_minion else "player_team"):
-		if e == self or not (e is Node3D):
-			continue
-		var d: Vector3 = global_position - (e as Node3D).global_position
-		d.y = 0.0
-		var l := d.length()
-		var min_d := body_radius + body_r(e)
-		if l > 0.01 and l < min_d:
-			push += d / l * (min_d - l)
-	if push.length() > 0.0:
-		global_position += push * 0.3
-	if desired == Vector3.ZERO:
-		return
+	return motor.nav_dir(goal)
 
 
 func _begin_attack() -> void:

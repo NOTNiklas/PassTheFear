@@ -526,3 +526,50 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 4. AI update budget: brains think at 10 Hz staggered by id; separation steering against crowding (R-03);
    perf run with the forest.
 5. Tests: each archetype's decisions in isolation + a mixed pack fight.
+
+## Day 11 – Enemy AI (2026-12-10)
+
+### Work steps
+1. Regression tests for melee/ranged behaviour on the old code first (5).
+2. Split `enemy.gd`: `EnemyBrain` (+ `RangedBrain`, `SupportBrain`), `EnemyMotor`, `EnemyLifeBar`.
+   The shared state machine stays in `Enemy`, so the boss subclass overrides keep working.
+3. Support archetype: EnemyDefinition support fields, status `warded`, enemy **Ashen Chanter**, added to one
+   forest pack.
+4. AI budget: `Enemy.profiling` probe and `enemy_ai_ms` budget in the perf driver; staggered separation and
+   resting-body sleep.
+5. Tests: archetype tests (4), data integrity for archetypes and support statuses.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 11 – Enemy AI
+- **Implemented systems:** archetype brains, support enemy, enemy motor/life bar components, AI cost probe
+- **New files:** `scripts/ai/{enemy_motor,enemy_life_bar}.gd`, `scripts/ai/brains/{enemy_brain,ranged_brain,support_brain}.gd`,
+  `data/enemies/ashen_chanter.tres`, `data/status_effects/warded.tres`,
+  `tests/regression/test_enemy_ai_regression.gd`, `tests/integration/test_enemy_archetypes.gd`,
+  `documentation/gameplay/ENEMY_AI.md`
+- **Changed files:** `scripts/ai/{enemy,enemy_definition}.gd`, `scripts/world/forest.gd`,
+  `tests/performance/perf_driver.gd`, `tests/unit/test_data_integrity.gd`, `tools/gen_data.py`, documentation
+- **Successful tests:** compile 98/98; 113/113 (5 consecutive runs stable); smoke 0; input 0; balance complete
+- **Failed tests:** the new regression tests were flaky (2 of 4 runs) because enemy attacks could be evaded →
+  player evasion/block removed in those tests; stable afterwards
+- **Fixed bugs:** none in gameplay
+- **Open problems:** spatial hash for > 60 enemies (R-03) deferred to Day 20; support heal has no sound
+- **Technical risks:** R-03 and R-10 mitigated (not closed). Headless physics monitor unreliable (7–55 ms for
+  the same scene) → direct AI probe used as the budget of record
+- **Architecture changes:** enemy components; `Enemy.body_r` is static; `Enemy._physics_step` split for profiling
+- **Performance:** enemy AI forest 2.9 → 1.7 ms/physics frame (37 enemies), throne 0.6 ms (11)
+- **Balance (seeded):** warden 9/25.1, warrior 9/21.3, ranger 15/33.0, sorcerer 14/39.4, witch 8/19.0,
+  monk 9/19.4, mercenary 17/39.8
+- **Next day block:** Day 12 – Elites and bosses
+- **Acceptance status:** ACCEPTED – melee, ranged and support enemies behave distinctly and are tested
+
+### Day 12 plan (elites and bosses)
+1. Elite modifiers on top of rarity (magic/rare): data `EliteModifierData` (`data/elite_modifiers/`):
+   e.g. Hasted, Fortified (warded aura), Volatile (death explosion), Frost-touched (cold hits chill), Vampiric;
+   rare = 2 modifiers, magic = 1; name prefixes in the life bar label.
+2. `BossController` + `BossPhaseData` (`data/bosses/`): phases by life threshold with attack pattern lists,
+   summons, speed multiplier, arena events; the Hollow King's hard-coded phases move to data with identical
+   numbers (regression test first).
+3. Status interactions for bosses: taunt immunity flag, reduced crowd control (existing 0.3 multiplier) in data.
+4. Rewards: boss loot table data; arena lock/unlock events through CombatEvents.
+5. Tests: elite modifier effects, phase transitions at thresholds, Hollow King regression, rewards.
