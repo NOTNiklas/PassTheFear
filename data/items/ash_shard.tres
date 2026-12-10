@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "ash_shard"
+display_name = "Ash Shard"
+item_class = "material"
+slot = ""
+footprint = Vector2i(1, 1)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("material")
+icon_glyph = "a"
+icon_color = Color(0.75, 0.7, 0.65, 1.0)
+stack_size = 50
+flavor = "Smithing material. Tempers and awakens items."

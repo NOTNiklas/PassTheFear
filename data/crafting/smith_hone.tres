@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_recipe_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+recipe_id = "smith_hone"
+display_name = "Hone"
+sort_order = 6
+operation = "reroll_values"
+description = "Rerolls the values of all properties."
+inputs = {"ash_shard": 2, "rune_dust": 1}
+min_rarity = 1
+max_rarity = 3

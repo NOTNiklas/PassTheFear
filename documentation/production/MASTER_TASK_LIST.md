@@ -140,10 +140,10 @@ Last update: 2026-12-10 (Day 5)
 ### Day 14 – Crafting
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D14-01 | Crafting data, materials (Ash Shards, Rune Dust, Soul Essence, …) | NOT_STARTED | |
-| D14-02 | Affix modify/add/remove, upgrade, validation | NOT_STARTED | partly existing |
-| D14-03 | Forge menu | NOT_STARTED | |
-| D14-04 | Tests | NOT_STARTED | |
+| D14-01 | Crafting data, materials (Ash Shards, Rune Dust, Soul Essence, …) | COMPLETED | `CraftingRecipeData` (9 smithy recipes), 6 materials with level-gated drops, salvage |
+| D14-02 | Affix modify/add/remove, upgrade, validation | COMPLETED | `CraftingService` check/craft (atomic), Awaken/Ennoble/Exalt, Temper/Grind/Hone/Recall/Reforge, Improve |
+| D14-03 | Forge menu | COMPLETED | hub smithy service point, `ServicePanel` mode `smithy`, disabled buttons with reasons |
+| D14-04 | Tests | COMPLETED | `test_crafting.gd` (7), crafting integrity, smoke smithy step |
 
 ### Day 15 – Meshy asset integration
 | ID | Task | Status | Notes |

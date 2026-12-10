@@ -70,7 +70,7 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"legendary_effects", "guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"valid_tags", "legendary_effects", "guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
               "allowed_tags", "prerequisites", "reward_items"}
 
 
@@ -513,6 +513,33 @@ ELITE_MODIFIERS = [
          stats={"life_leech": 15.0}, color=C(0.8, 0.1, 0.2)),
 ]
 
+# ----------------------------------------------------------------------------- crafting (Day 14)
+RECIPES = [
+    dict(recipe_id="smith_awaken", display_name="Awaken", sort_order=1, operation="upgrade_rarity",
+         description="Common → Magic: adds a property.", inputs={"ash_shard": 2}, min_rarity=0, max_rarity=0),
+    dict(recipe_id="smith_ennoble", display_name="Ennoble", sort_order=2, operation="upgrade_rarity",
+         description="Magic → Rare: adds properties up to three.", inputs={"ash_shard": 4, "rune_dust": 2},
+         min_rarity=1, max_rarity=1),
+    dict(recipe_id="smith_exalt", display_name="Exalt", sort_order=3, operation="upgrade_rarity",
+         description="Rare → Epic: adds properties up to five.", inputs={"soul_essence": 2, "elemental_core": 1},
+         min_rarity=2, max_rarity=2, min_item_level=10),
+    dict(recipe_id="smith_temper", display_name="Temper", sort_order=4, operation="add_affix",
+         description="Adds a random property.", inputs={"ash_shard": 3}, min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_grind", display_name="Grind", sort_order=5, operation="remove_affix",
+         description="Removes a random property.", inputs={"rune_dust": 2}, min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_hone", display_name="Hone", sort_order=6, operation="reroll_values",
+         description="Rerolls the values of all properties.", inputs={"ash_shard": 2, "rune_dust": 1},
+         min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_recall", display_name="Recall", sort_order=7, operation="reroll_one_affix",
+         description="Replaces one random property with a new one.", inputs={"lost_memory": 1},
+         min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_reforge", display_name="Reforge", sort_order=8, operation="reroll_affixes",
+         description="Replaces all properties.", inputs={"rune_dust": 3}, min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_improve", display_name="Improve", sort_order=9, operation="improve",
+         description="+3 item level, then rerolls values (higher tiers become possible).",
+         inputs={"primal_fragment": 1, "ash_shard": 2}, min_rarity=0, max_rarity=3, level_step=3),
+]
+
 # ----------------------------------------------------------------------------- items
 def base(bid, name, iclass, slot, fp, req, tags, glyph, col, **kw):
     d = dict(base_id=bid, display_name=name, item_class=iclass, slot=slot, footprint=V2i(*fp),
@@ -595,6 +622,19 @@ ITEMS = [
          base_stats={"minion_life": 15.0}),
     base("ember_sigil", "Ember Sigil", "artifact", "artifact", (1, 1), 8, ["artifact"], "*", C(1.0, 0.5, 0.2),
          base_stats={"status_duration": 12.0}),
+    # crafting materials (Day 14, Master Plan §37) – stackable, dropped and salvaged
+    base("ash_shard", "Ash Shard", "material", "", (1, 1), 1, ["material"], "a", C(0.75, 0.7, 0.65),
+         stack_size=50, flavor="Smithing material. Tempers and awakens items."),
+    base("rune_dust", "Rune Dust", "material", "", (1, 1), 1, ["material"], "r", C(0.5, 0.7, 1.0),
+         stack_size=50, flavor="Smithing material. Grinds away and reforges properties."),
+    base("soul_essence", "Soul Essence", "material", "", (1, 1), 3, ["material"], "e", C(0.7, 0.5, 1.0),
+         stack_size=30, flavor="Raises a rare item to epic."),
+    base("elemental_core", "Elemental Core", "material", "", (1, 1), 5, ["material"], "c", C(1.0, 0.55, 0.3),
+         stack_size=30, flavor="A knot of raw element. Needed for epic smithing."),
+    base("lost_memory", "Lost Memory", "material", "", (1, 1), 6, ["material"], "m", C(0.85, 0.85, 0.95),
+         stack_size=20, flavor="Recalls one property and replaces it."),
+    base("primal_fragment", "Primal Fragment", "material", "", (1, 1), 8, ["material"], "p", C(0.95, 0.3, 0.35),
+         stack_size=20, flavor="Improves an item beyond its origin."),
     base("life_flask", "Life Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.85, 0.1, 0.1),
          base_stats={"heal": 0.45}, stack_size=10),
     base("mana_flask", "Mana Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.15, 0.3, 0.9),
@@ -844,6 +884,8 @@ QUESTS = [
 
 
 def main():
+    for r in RECIPES:
+        write_res("crafting", r["recipe_id"], "crafting/crafting_recipe_data.gd", "CraftingRecipeData", r)
     for b in BOSSES:
         write_res("bosses", b["boss_id"], "ai/boss_data.gd", "BossData", b)
     for ph in BOSS_PHASES:

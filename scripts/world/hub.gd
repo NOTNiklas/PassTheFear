@@ -45,6 +45,7 @@ func populate() -> void:
 	shrine(Vector3(0, 0, -2))
 	service_point("stash", Vector3(-5, 0, -3), 0.4)
 	service_point("trader", Vector3(5, 0, -4), -0.4)
+	service_point("smithy", Vector3(3, 0, 8), 2.8)
 	portal(Vector3(0, 0, -16), "forest", "The Cursed Forest", "default")
 	if GameState.unlocked_areas.has("throne"):
 		portal(Vector3(8, 0, -13), "throne", "The Hollow Throne", "default").rotation.y = -0.5

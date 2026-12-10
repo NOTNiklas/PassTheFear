@@ -42,9 +42,11 @@ static func roll_base_id(area_level: int, rng: RandomNumberGenerator) -> String:
 	var r := rng.randf()
 	if r < 0.14:
 		return ["shard_ascension", "shard_ascension", "shard_renewal", "shard_fortune"][rng.randi() % 4]
-	if r < 0.24:
+	if r < 0.22:
+		return roll_material(area_level, rng)
+	if r < 0.32:
 		return "life_flask" if rng.randf() < 0.6 else "mana_flask"
-	if r < 0.28:
+	if r < 0.36:
 		var sup := []
 		for id in DB.items:
 			if id.begins_with("support_"):
@@ -59,6 +61,29 @@ static func roll_base_id(area_level: int, rng: RandomNumberGenerator) -> String:
 	if pool.is_empty():
 		return ""
 	return pool[rng.randi() % pool.size()]
+
+
+## Crafting materials by drop weight; rarer materials need a higher area level (ItemBase.drop_level).
+const MATERIAL_WEIGHTS := {"ash_shard": 40.0, "rune_dust": 30.0, "soul_essence": 12.0, "elemental_core": 10.0,
+	"lost_memory": 5.0, "primal_fragment": 3.0}
+
+
+static func roll_material(area_level: int, rng: RandomNumberGenerator) -> String:
+	var ids: Array = MATERIAL_WEIGHTS.keys()
+	ids.sort()
+	var total := 0.0
+	var pool: Array = []
+	for id in ids:
+		var b := DB.item(id)
+		if b != null and b.drop_level <= area_level + 2:
+			pool.append(id)
+			total += float(MATERIAL_WEIGHTS[id])
+	var x := rng.randf() * total
+	for id in pool:
+		x -= float(MATERIAL_WEIGHTS[id])
+		if x <= 0.0:
+			return id
+	return pool[-1] if not pool.is_empty() else "ash_shard"
 
 
 static func roll_drop(area_level: int, rng: RandomNumberGenerator, rarity_bonus: float = 0.0) -> ItemInstance:
@@ -203,6 +228,31 @@ static func add_random_affix(it: ItemInstance, rng: RandomNumberGenerator, force
 
 
 static func _apply(it: ItemInstance, def: AffixDefinition, tiers: Array, rng: RandomNumberGenerator) -> void:
+	it.affixes.append({"id": def.affix_id, "stat": def.stat, "v": _roll_value(it, def, tiers, rng)})
+
+
+## Tiers of `def` available at the item's level (empty if none).
+static func tiers_for(it: ItemInstance, def: AffixDefinition) -> Array:
+	var out := []
+	for row in def.tiers:
+		if int(row[0]) <= it.item_level:
+			out.append(row)
+	return out
+
+
+## Rerolls the value (tier + roll) of every affix the item has, keeping the affixes themselves
+## (crafting "Hone" / "Improve"). Unknown affix ids keep their value.
+static func reroll_values(it: ItemInstance, rng: RandomNumberGenerator) -> void:
+	for a in it.affixes:
+		var def: AffixDefinition = DB.affixes.get(a["id"])
+		if def == null:
+			continue
+		var tiers := tiers_for(it, def)
+		if not tiers.is_empty():
+			a["v"] = _roll_value(it, def, tiers, rng)
+
+
+static func _roll_value(it: ItemInstance, def: AffixDefinition, tiers: Array, rng: RandomNumberGenerator) -> Variant:
 	var tw := 0.0
 	for row in tiers:
 		tw += float(row[3])
@@ -214,14 +264,11 @@ static func _apply(it: ItemInstance, def: AffixDefinition, tiers: Array, rng: Ra
 			tier = t2
 	var lo := float(tier[1])
 	var hi := float(tier[2])
-	var v
 	if def.stat.begins_with("added_"):
 		var a := roundf(rng.randf_range(lo, (lo + hi) * 0.5))
 		var b := roundf(rng.randf_range(max(a + 1.0, (lo + hi) * 0.5), hi * 1.6))
-		v = [a, b]
-	else:
-		v = roundf(rng.randf_range(lo, hi))
-	it.affixes.append({"id": def.affix_id, "stat": def.stat, "v": v})
+		return [a, b]
+	return roundf(rng.randf_range(lo, hi))
 
 
 static func _pick_tier(tiers: Array, tw: float, rng: RandomNumberGenerator) -> Array:

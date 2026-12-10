@@ -710,3 +710,64 @@ Master Plan §67 and §36–38. Acceptance: an item can be changed through the c
 5. Validation: data integrity for recipes (known materials and operations, sane ranges); tests for
    each operation, atomicity (no material loss on failure), Legendary/Mythic protection, save round trip.
 
+## Day 14 – Crafting (2026-12-10)
+
+### Work steps
+1. `LootGenerator` refactor without behaviour change: `tiers_for`, `reroll_values`, `_roll_value`
+   (seeded results identical, 138/138 before any crafting code).
+2. `CraftingRecipeData` + 9 generated smithy recipes; six materials (Ash Shard, Rune Dust, Soul
+   Essence, Elemental Core, Lost Memory, Primal Fragment) with level-gated drops (8 % of drops).
+3. `CraftingService`: `check` (reasons), `craft` (atomic, materials consumed only on success),
+   operations add/remove/reroll values/reroll all/replace one/upgrade rarity (Common → Epic)/improve;
+   salvage by rarity.
+4. Smithy: hub service point (forge brazier), `ServicePanel` mode `smithy` with item info, recipe
+   buttons (disabled with the reason as tooltip), salvage, materials line; inventory right click selects.
+5. Tests: `test_crafting.gd` (7), crafting data integrity, smoke smithy step; rendered screenshot reviewed.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 14 – Crafting
+- **Implemented systems:** recipe data, materials and drops, crafting service with validation and
+  atomic application, salvage, smithy menu
+- **New files:** `scripts/crafting/{crafting_recipe_data,crafting_service}.gd`, `data/crafting/*.tres` (9),
+  `data/items/{ash_shard,rune_dust,soul_essence,elemental_core,lost_memory,primal_fragment}.tres`,
+  `tests/unit/test_crafting.gd`, `documentation/gameplay/CRAFTING.md`
+- **Changed files:** `scripts/items/loot_generator.gd`, `scripts/core/db.gd`, `scripts/ui/{service_panel,
+  inventory_panel,game_ui}.gd`, `scripts/world/{area_base,hub,interactable,world_item}.gd`, `tools/gen_data.py`,
+  `tests/unit/test_data_integrity.gd`, `tests/integration/smoke_driver.gd`, documentation
+- **Successful tests:** compile 112/112; 146/146; smoke (headless) 0 failures incl. stash and smithy;
+  balance complete
+- **Failed tests:** none new. Rendered smoke still shows only the known R-23 witch item
+- **Fixed bugs:** none
+- **Open problems:** Identify, sockets as items, legendary-effect crafting and the four other workshops
+  are documented as not built (CRAFTING.md §4); the selected item is not highlighted in the inventory grid
+- **Technical risks:** none new
+- **Architecture changes:** `DB.recipes`; `InventoryPanel.item_selected` signal; `ServicePanel` resizes per mode
+- **Performance:** no runtime cost outside the menu
+- **Balance (seeded):** warden 9/27.3, warrior 9/20.1, ranger 10/25.0, sorcerer 12/38.6, witch 9/19.2
+  (1 death), monk 9/20.1, mercenary 17/38.9 – material drops replace some equipment drops
+- **Next day block:** Day 15 – Meshy asset integration
+- **Acceptance status:** ACCEPTED – items are changed through the smithy (Awaken/Ennoble/Exalt, Temper,
+  Grind, Hone, Recall, Reforge, Improve) with validation and no material loss on failure
+
+### Day 15 plan (Meshy asset integration)
+Master Plan §68 and §45–46, ADR-0003. Acceptance: the first production-grade 3D assets are correctly
+integrated in Godot.
+1. Asset standards (`documentation/asset_pipeline/ASSET_STANDARDS.md`): scale (1 unit = 1 m, character
+   height 1.8 m), forward axis, tri and material budgets (PERFORMANCE_BUDGETS), texture sizes, naming,
+   the 8-clip character contract, collision and LOD rules; registry `assets/asset_registry.json` (§46
+   metadata + `credits_spent`, `meshy_task_ids`).
+2. Import tooling before spending credits (ADR-0003): a Godot-side validator (`tools/asset_check.gd`
+   + test) that loads a GLB and reports height, tris, materials, texture sizes, skeleton, clip names and
+   LOD availability against the standards; a Blender step only where needed (clip renaming, LOD).
+3. Meshy chain on three assets within the ADR budget (drafts first, ≥ 500 credits reserve):
+   - one weapon (static, smart topology);
+   - one enemy (skeleton replacement: rig + walk/attack/death);
+   - the Warden character (rig + animation set mapped to the 8 clips).
+   Each is validated, registered and integrated behind the existing model paths with the procedural
+   asset as fallback.
+4. Collisions stay code-built (capsules) and are checked against the new bounds; Godot mesh LODs are
+   enabled on import and verified in the validator.
+5. Tests: validator unit test on the procedural and new assets, smoke and input runs with the new
+   models, perf comparison (draw calls, tris) recorded in PERFORMANCE_BUDGETS.
+

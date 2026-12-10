@@ -32,6 +32,7 @@ func _ready() -> void:
 	service = ServicePanel.new()
 	_place(service, Vector2(150, 170))
 	EventBus.service_opened.connect(open_service)
+	inventory.item_selected.connect(service.select)
 	pause_menu = _build_pause()
 	death = _build_death()
 	var p := get_tree().get_first_node_in_group("player") as Player

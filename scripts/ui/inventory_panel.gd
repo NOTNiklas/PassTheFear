@@ -16,7 +16,10 @@ const SLOT_RECTS := {
 const RARITY_BG := [Color(0.09, 0.08, 0.07), Color(0.1, 0.1, 0.14), Color(0.14, 0.12, 0.05),
 	Color(0.12, 0.07, 0.16), Color(0.15, 0.08, 0.03), Color(0.17, 0.04, 0.05)]
 
-## "" | "stash" | "trader" (set by GameUI.open_service): right click in the grid stores / sells.
+## Smithy mode: right click picks the item to craft on (GameUI → ServicePanel.select).
+signal item_selected(it: ItemInstance)
+
+## "" | "stash" | "trader" | "smithy" (set by GameUI.open_service): right click in the grid stores / sells / selects.
 var service_mode := ""
 var held: ItemInstance = null
 var held_from_slot := ""
@@ -154,6 +157,9 @@ func _right_click(p: Vector2) -> void:
 	var under := _item_under(p)
 	if under == null:
 		return
+	if service_mode == "smithy":
+		item_selected.emit(under)
+		return
 	var slot := _slot_at(p)
 	if slot != "":
 		if not inv.unequip(slot):
@@ -288,6 +294,7 @@ func _draw() -> void:
 	if currency_mode != null:
 		draw_string(f, Vector2(GRID_POS.x, 360), "Using %s — left click an item (Shift: keep using)." %
 			currency_mode.base().display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UIKit.GOLD)
-	var right: String = {"stash": "store in stash", "trader": "sell"}.get(service_mode, "equip, unequip, use")
+	var right: String = {"stash": "store in stash", "trader": "sell", "smithy": "select for the smithy"}.get(service_mode,
+		"equip, unequip, use")
 	draw_string(f, Vector2(GRID_POS.x, 410), "Left: pick up / place   Right: %s   Alt: show loot labels" % right,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIKit.GOLD if service_mode != "" else UIKit.DIM)

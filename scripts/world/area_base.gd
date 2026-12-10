@@ -330,11 +330,11 @@ func chest(pos: Vector3, rot_y: float = 0.0) -> Interactable:
 	return it
 
 
-## Hub service point (Day 13): "stash" (chest) or "trader" (crates and a banner).
+## Hub service point: "stash" (chest), "trader" (crate and banner), "smithy" (forge brazier and barrel).
 func service_point(kind: String, pos: Vector3, rot_y: float = 0.0) -> Interactable:
 	var it := Interactable.new()
 	it.kind = kind
-	it.prompt_text = "Open stash" if kind == "stash" else "Trade"
+	it.prompt_text = {"stash": "Open stash", "trader": "Trade", "smithy": "Use the smithy"}.get(kind, kind)
 	props.add_child(it)
 	it.position = pos
 	it.rotation.y = rot_y
@@ -342,6 +342,19 @@ func service_point(kind: String, pos: Vector3, rot_y: float = 0.0) -> Interactab
 		var m := model("Chest")
 		m.scale = Vector3.ONE * 1.3
 		it.add_child(m)
+	elif kind == "smithy":
+		var forge := model("Brazier")
+		forge.scale = Vector3.ONE * 1.4
+		it.add_child(forge)
+		var barrel := model("Barrel")
+		barrel.position = Vector3(1.0, 0, 0.3)
+		it.add_child(barrel)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.55, 0.2)
+		glow.light_energy = 1.4
+		glow.omni_range = 4.0
+		glow.position.y = 1.6
+		it.add_child(glow)
 	else:
 		it.add_child(model("Crate"))
 		var b := model("Banner")

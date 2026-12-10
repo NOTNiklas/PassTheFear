@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_recipe_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+recipe_id = "smith_exalt"
+display_name = "Exalt"
+sort_order = 3
+operation = "upgrade_rarity"
+description = "Rare → Epic: adds properties up to five."
+inputs = {"soul_essence": 2, "elemental_core": 1}
+min_rarity = 2
+max_rarity = 2
+min_item_level = 10

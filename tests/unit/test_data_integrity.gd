@@ -280,3 +280,25 @@ func test_itemization_definitions() -> void:
 	for id in DB.affixes:
 		any_artifact_affix = any_artifact_affix or DB.affixes[id].allowed_tags.has("artifact")
 	runner.check(any_artifact_affix, "artifacts can roll affixes")
+
+
+func test_crafting_definitions() -> void:
+	runner.check(DB.recipes.size() >= 6, "at least six recipes")
+	var used := {}
+	for id in DB.recipes:
+		var r: CraftingRecipeData = DB.recipes[id]
+		runner.check(r.operation in CraftingRecipeData.OPERATIONS, "recipe %s: operation %s" % [id, r.operation])
+		runner.check(r.workshop in CraftingRecipeData.WORKSHOPS, "recipe %s: workshop" % id)
+		runner.check(r.min_rarity <= r.max_rarity and r.max_rarity <= ItemInstance.Rarity.EPIC, "recipe %s: rarity range" % id)
+		runner.check(not r.inputs.is_empty(), "recipe %s: costs something" % id)
+		for mid in r.inputs:
+			var b := DB.item(mid)
+			runner.check(b != null and b.item_class == "material", "recipe %s: input %s is a material" % [id, mid])
+			runner.check(int(r.inputs[mid]) > 0, "recipe %s: positive quantity" % id)
+			used[mid] = true
+	for row in CraftingService.SALVAGE:
+		for mid in row:
+			runner.check(DB.items.has(mid), "salvage material %s exists" % mid)
+	for mid in LootGenerator.MATERIAL_WEIGHTS:
+		runner.check(DB.items.has(mid), "material %s exists" % mid)
+		runner.check(used.has(mid), "material %s is used by a recipe" % mid)

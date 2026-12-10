@@ -116,6 +116,25 @@ func _run() -> void:
 		await _shot("31_stash")
 		if not gui.is_empty():
 			gui[0].call("_close_all")
+			# Day 14: smithy menu on an inventory item
+			_check(kinds.has("smithy"), "hub has a smithy")
+			if kinds.has("smithy"):
+				kinds["smithy"].interact(hub.get("player"))
+				var svc: ServicePanel = gui[0].service
+				var pick: ItemInstance = null
+				for e in GameState.inventory.entries:
+					if (e["item"] as ItemInstance).is_equippable():
+						pick = e["item"]
+				var ash := ItemInstance.create("ash_shard", 1)
+				ash.quantity = 10
+				GameState.inventory.add(ash)
+				if pick == null:
+					pick = ItemInstance.create("bone_amulet", 5)
+					GameState.inventory.add(pick)
+				svc.select(pick)
+				_check(svc.visible and svc.mode == "smithy" and svc.selected == pick, "smithy panel selects an item")
+				await _shot("32_smithy")
+				gui[0].call("_close_all")
 	# boss
 	GameState.new_character("warrior", "Boss")
 	GameState.level = 8
