@@ -18,3 +18,9 @@ Rules:
 - Every fixed bug gets a regression test; every new system gets unit tests before it is wired into gameplay.
 - Never disable or skip a failing test to get green (§2); fix it or document it as BLOCKED.
 - End of every day block: unit + regression, smoke, and the drivers relevant to the day.
+
+## Float assertions (Day 13)
+`runner.near(a, b, eps)` is a pure comparison for use inside `runner.check(...)`. To assert a float
+on its own, use `runner.expect_near(a, b, eps, msg)`. A bare `runner.near(...)` statement asserts
+nothing (R-24).
+

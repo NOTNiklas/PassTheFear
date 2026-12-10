@@ -29,12 +29,12 @@ func test_stacking_rule_stacks_grows_and_caps() -> void:
 func test_defaults_and_magnitudes() -> void:
 	var c := _dummy()
 	runner.check(c.apply_status("chill"), "chill applies with defaults")
-	runner.near(c.slow_factor(), 0.7, 0.001)
+	runner.expect_near(c.slow_factor(), 0.7, 0.001)
 	runner.check(c.apply_status("brittle"), "brittle applies")
-	runner.near(c.damage_taken_mult("physical"), 1.15, 0.001)
-	runner.near(c.damage_taken_mult("fire"), 1.0, 0.001)
+	runner.expect_near(c.damage_taken_mult("physical"), 1.15, 0.001)
+	runner.expect_near(c.damage_taken_mult("fire"), 1.0, 0.001)
 	c.apply_status("shock")
-	runner.near(c.damage_taken_mult("physical"), 1.35, 0.001)
+	runner.expect_near(c.damage_taken_mult("physical"), 1.35, 0.001)
 	var echo := Log.echo
 	Log.echo = false
 	runner.check(not c.apply_status("not_a_status"), "unknown status is rejected")
@@ -46,13 +46,13 @@ func test_marks_have_no_side_effects_and_expire() -> void:
 	var c := _dummy()
 	c.apply_status("mark_shadow", -1.0, 0.3)
 	runner.check(c.has_status("mark_shadow"), "mark applied")
-	runner.near(c.slow_factor(), 1.0, 0.001)
-	runner.near(c.damage_taken_mult(), 1.0, 0.001)
+	runner.expect_near(c.slow_factor(), 1.0, 0.001)
+	runner.expect_near(c.damage_taken_mult(), 1.0, 0.001)
 	runner.check(not c.is_disabled(), "mark does not disable")
 	for i in 5:
 		c.tick(0.1)
 	runner.check(not c.has_status("mark_shadow"), "mark expired")
-	runner.near(c.life, 1000.0, 0.001)
+	runner.expect_near(c.life, 1000.0, 0.001)
 	c.queue_free()
 
 

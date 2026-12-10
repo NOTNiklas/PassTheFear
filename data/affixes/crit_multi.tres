@@ -11,3 +11,4 @@ text = "+{v}% to Critical Damage Bonus"
 allowed_tags = PackedStringArray("weapon", "amulet", "gloves")
 tiers = [[5, 8.0, 15.0, 500], [16, 16.0, 28.0, 300]]
 group = "crit_multi"
+min_rarity = 1

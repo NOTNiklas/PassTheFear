@@ -11,3 +11,4 @@ text = "+{v} to maximum Life"
 allowed_tags = PackedStringArray("armour", "belt", "jewellery")
 tiers = [[1, 8.0, 15.0, 1000], [10, 16.0, 30.0, 800], [20, 31.0, 50.0, 500]]
 group = "life_flat"
+min_rarity = 1

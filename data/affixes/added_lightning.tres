@@ -11,3 +11,4 @@ text = "Adds {v} Lightning Damage to Attacks"
 allowed_tags = PackedStringArray("attack_weapon", "ring", "gloves")
 tiers = [[2, 1.0, 8.0, 600], [14, 2.0, 20.0, 400]]
 group = "added_lightning"
+min_rarity = 1

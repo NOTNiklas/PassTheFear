@@ -11,3 +11,4 @@ text = "{v}% increased Cast Speed"
 allowed_tags = PackedStringArray("caster_weapon", "focus", "amulet", "ring")
 tiers = [[1, 5.0, 9.0, 700], [14, 10.0, 16.0, 400]]
 group = "cast_speed"
+min_rarity = 1

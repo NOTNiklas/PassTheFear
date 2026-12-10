@@ -103,6 +103,19 @@ func _run() -> void:
 	await _wait(1.0)
 	await _shot("30_hub")
 	_check(hub.get("player") != null, "hub player")
+	# Day 13: hub services open the stash / trader panel
+	var kinds := {}
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n is Interactable:
+			kinds[n.kind] = n
+	_check(kinds.has("stash") and kinds.has("trader"), "hub has stash and trader")
+	if kinds.has("stash"):
+		kinds["stash"].interact(hub.get("player"))
+		var gui := hub.find_children("*", "GameUI", true, false)
+		_check(not gui.is_empty() and gui[0].service.visible and gui[0].service.mode == "stash", "stash panel opens")
+		await _shot("31_stash")
+		if not gui.is_empty():
+			gui[0].call("_close_all")
 	# boss
 	GameState.new_character("warrior", "Boss")
 	GameState.level = 8

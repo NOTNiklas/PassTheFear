@@ -11,3 +11,4 @@ text = "{v}% of Damage Leeched as Life"
 allowed_tags = PackedStringArray("attack_weapon", "ring", "amulet", "gloves")
 tiers = [[6, 1.0, 2.0, 300], [18, 2.0, 4.0, 150]]
 group = "life_leech"
+min_rarity = 1

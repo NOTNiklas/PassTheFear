@@ -20,6 +20,10 @@ const STAT_NAMES := {
 	"move_speed": "% increased Movement Speed", "crit_chance": "% increased Critical Strike Chance",
 	"crit_multi": "% Critical Strike Multiplier", "attack_speed": "% increased Attack Speed",
 	"cast_speed": "% increased Cast Speed", "damage": "% increased Damage",
+	"res_all": "% to all Elemental Resistances", "minion_life": "% increased Minion Life",
+	"status_duration": "% increased Duration of inflicted Statuses", "cooldown_recovery": "% increased Cooldown Recovery",
+	"damage_minion": "% increased Minion Damage", "damage_elemental": "% increased Elemental Damage",
+	"armor_inc": "% increased Armour", "life_leech": "% of Damage Leeched as Life",
 }
 
 
@@ -95,9 +99,10 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 		return "Unknown"
 	var col := it.color().to_html(false)
 	var s := "[center][color=#%s][font_size=20]%s[/font_size][/color]" % [col, it.display_name()]
-	if it.rarity == ItemInstance.Rarity.RARE:
+	if it.rarity in [ItemInstance.Rarity.RARE, ItemInstance.Rarity.EPIC]:
 		s += "\n[color=#%s]%s[/color]" % [col, b.display_name]
-	s += "[/center]\n[color=#8a857c]%s%s[/color]" % [b.item_class.replace("_", " ").capitalize(),
+	var rn := (it.rarity_name() + " ") if it.is_equippable() else ""
+	s += "[/center]\n[color=#8a857c]%s%s%s[/color]" % [rn, b.item_class.replace("_", " ").capitalize(),
 		("   ilvl %d" % it.item_level) if it.is_equippable() else ""]
 	if b.phys_max > 0.0:
 		var phys_inc := 0.0
@@ -107,8 +112,9 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 		s += "\nPhysical Damage: [color=#ffffff]%d-%d[/color]" % [int(b.phys_min * (1 + phys_inc / 200.0)),
 			int(b.phys_max * (1 + phys_inc / 200.0))]
 		s += "\nAttacks per Second: %.2f   Crit: %.1f%%" % [b.attack_speed, b.crit_chance]
+	var bm := ItemInstance.MYTHIC_MULT if it.rarity == ItemInstance.Rarity.MYTHIC else 1.0
 	for k in b.base_stats:
-		var v := float(b.base_stats[k])
+		var v := float(b.base_stats[k]) * (bm if not k in ["heal", "mana_restore"] else 1.0)
 		if k in ["heal", "mana_restore"]:
 			s += "\n%s: [color=#ffffff]%d%%[/color]" % [stat_name(k), int(v * 100)]
 		else:
@@ -121,10 +127,29 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 		s += "\n[color=#5a5550]────────────[/color]"
 		for l in lines:
 			s += "\n[color=#8fb0ff]%s[/color]" % l
+	for eid in b.legendary_effects:
+		s += "\n[color=#%s]%s[/color]" % [ItemInstance.RARITY_COLORS[ItemInstance.Rarity.LEGENDARY].to_html(false),
+			LegendaryEffects.describe(eid)]
 	if b.flavor != "":
 		s += "\n[color=#b08a50][i]%s[/i][/color]" % b.flavor
 	if it.quantity > 1:
 		s += "\nStack: %d/%d" % [it.quantity, b.stack_size]
 	if compare != null and compare != it:
-		s += "\n[color=#5a5550]────────────[/color]\n[color=#8a857c]Equipped: %s[/color]" % compare.display_name()
+		s += "\n[color=#5a5550]────────────[/color]\n[color=#8a857c]Compared to equipped %s:[/color]" % compare.display_name()
+		s += compare_bbcode(ItemCompare.delta(it, compare))
+	return s
+
+
+## Green/red stat delta lines for the item tooltip.
+static func compare_bbcode(d: Dictionary) -> String:
+	var s := ""
+	if d.is_empty():
+		return "\n[color=#8a857c]No stat difference[/color]"
+	var keys: Array = d.keys()
+	keys.sort()
+	for k in keys:
+		var v := float(d[k])
+		var name := "Average weapon damage" if k == "weapon_avg" else ("Attacks per second" if k == "weapon_aps" else stat_name(k))
+		var num := ("%+.2f" % v) if k == "weapon_aps" else (("%+d" % int(round(v))) if absf(v - roundf(v)) < 0.05 else "%+.1f" % v)
+		s += "\n[color=#%s]%s %s[/color]" % ["66dd66" if v > 0.0 else "ff6655", num, name]
 	return s

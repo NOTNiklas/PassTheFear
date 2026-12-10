@@ -11,3 +11,4 @@ text = "{v}% increased Elemental Damage"
 allowed_tags = PackedStringArray("jewellery", "caster_weapon")
 tiers = [[4, 8.0, 18.0, 500], [16, 19.0, 32.0, 300]]
 group = "elemental_inc"
+min_rarity = 1

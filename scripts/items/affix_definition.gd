@@ -14,3 +14,5 @@ extends Resource
 ## Only one affix per group can be on an item.
 @export var group: String = ""
 @export var is_float: bool = false
+## Lowest item rarity that can roll this affix (Day 13; 1 = Magic, 3 = Epic).
+@export var min_rarity: int = 1

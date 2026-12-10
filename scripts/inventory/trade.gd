@@ -24,8 +24,12 @@ static func sell_value(it: ItemInstance) -> Array:
 			return [["shard_renewal", 1]]
 		ItemInstance.Rarity.RARE:
 			return [["shard_ascension", 1], ["shard_renewal", 1]]
-		ItemInstance.Rarity.UNIQUE:
+		ItemInstance.Rarity.EPIC:
+			return [["shard_ascension", 2], ["shard_renewal", 1]]
+		ItemInstance.Rarity.LEGENDARY:
 			return [["shard_fortune", 1]]
+		ItemInstance.Rarity.MYTHIC:
+			return [["shard_fortune", 3]]
 	return []
 
 

@@ -7,7 +7,7 @@ extends Resource
 ## weapon_1h | weapon_2h | bow | crossbow | staff | wand | claw | shield | focus | quiver |
 ## helmet | body | gloves | boots | belt | ring | amulet | currency | potion
 @export var item_class: String = ""
-## weapon | offhand | helmet | body | gloves | boots | belt | ring | amulet | "" (not equippable)
+## weapon | offhand | helmet | body | gloves | boots | belt | ring | amulet | artifact | "" (not equippable)
 @export var slot: String = ""
 @export var footprint: Vector2i = Vector2i(1, 1)
 @export var required_level: int = 1
@@ -25,3 +25,5 @@ extends Resource
 @export var icon_color: Color = Color(0.7, 0.7, 0.7)
 @export var icon_glyph: String = "?"
 @export_multiline var flavor: String = ""
+## Legendary effect ids (Day 13, LegendaryEffects): behaviour hooks of Legendary/Mythic bases.
+@export var legendary_effects: PackedStringArray = []

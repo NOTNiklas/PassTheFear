@@ -22,3 +22,5 @@ signal area_entered(area_id: String)
 signal interact_prompt(text: String)
 signal skills_changed
 signal ui_panel_toggled(panel: String, open: bool)
+## Hub services (Day 13): "stash" | "trader"
+signal service_opened(kind: String)

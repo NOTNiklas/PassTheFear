@@ -11,3 +11,4 @@ text = "+{v}% Chance to Block"
 allowed_tags = PackedStringArray("shield")
 tiers = [[1, 2.0, 4.0, 500], [14, 5.0, 8.0, 250]]
 group = "block"
+min_rarity = 1

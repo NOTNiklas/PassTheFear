@@ -637,3 +637,76 @@ for 10 slots and 4 rarities). Extend it to the plan's item model:
 5. Item comparison: tooltip shows the stat delta against the equipped item.
 6. Tests: rarity/affix rules, save migration, artifact equip, legendary hook, loot distribution.
 
+## Day 13 – Inventory and loot (2026-12-10)
+
+### Work steps
+1. Six rarities in `ItemInstance` (Common … Mythic), with colours, names, Mythic ×1.25 base values,
+   `is_legendary` and `is_modifiable`; save schema 2 with Unique → Legendary migration.
+2. `LootGenerator`: weights for six rarities, `AFFIX_RULES` per rarity, `AffixDefinition.min_rarity`,
+   Epic best-of-two tier rolls, `roll_legendary` (Mythic + 1 affix), `reroll_affixes` shared by drops
+   and currency; candidates sorted by id for seeded rolls.
+3. Artifact slot (11th) with three artifact bases; four new affixes (all elemental resistances, minion
+   life, status duration, cooldown recovery – Epic+) so the plan's prefix/suffix list is complete;
+   new stat `status_duration`.
+4. Legendary effects as data (`ItemBase.legendary_effects`) and the `LegendaryEffects` autoload:
+   Heart of the Last King (burn spread and burning ground on kill), The Bone Pact (minion hits heal
+   the player). DoT kills now emit `enemy_killed`. The Hollow King guarantees the Heart.
+5. Item comparison (`ItemCompare`) in the tooltip; ring comparison fixed (`Inventory.compare_target`).
+6. Hub services: stash and trader service points, `ServicePanel`, inventory right click stores or
+   sells while a service is open.
+7. Tests (13 new + integrity + smoke). While writing them I found that `runner.near()` never asserted
+   (R-24) → `runner.expect_near()`.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 13 – Inventory and loot
+- **Implemented systems:** six-rarity item model, rarity-based affix rules, artifact slot, legendary
+  effect hooks, item comparison, stash and trader UI, save schema 2
+- **New files:** `scripts/items/{item_compare,legendary_effects}.gd`, `scripts/ui/service_panel.gd`,
+  `data/items/{ashen_idol,bone_reliquary,ember_sigil,unique_last_king_heart,unique_bone_pact}.tres`,
+  `data/affixes/{res_all,minion_life,status_duration,cooldown_recovery}.tres`,
+  `tests/unit/test_itemization.gd`, `tests/integration/test_loot_services.gd`,
+  `documentation/gameplay/ITEMS_AND_LOOT.md`
+- **Changed files:** `scripts/items/{item_instance,item_base,affix_definition,loot_generator}.gd`,
+  `scripts/inventory/{inventory,trade}.gd`, `scripts/ui/{inventory_panel,ui_kit,game_ui}.gd`,
+  `scripts/status/status_controller.gd`, `scripts/combat/combatant.gd`, `scripts/save/save_manager.gd`,
+  `scripts/core/event_bus.gd`, `scripts/world/{area_base,hub,interactable}.gd`, `project.godot`
+  (autoload `LegendaryEffects`), `tools/gen_data.py`, `tests/run_tests.gd`, 11 test files (`expect_near`),
+  `tests/unit/test_data_integrity.gd`, `tests/integration/smoke_driver.gd`, documentation
+- **Successful tests:** compile 109/109; 138/138; smoke (headless) 0 failures incl. hub services;
+  input 0 failures; perf `enemy_ai_ms` forest 1.11 / throne 0.39 (budget 2.0); balance complete
+- **Failed tests:** first compile errors (duplicate variable `ui` in the smoke driver, a Variant-inferred
+  hint variable) – fixed. Rendered smoke "witch: killed something" fails on this and the Day 12 commit
+  (pre-existing, frame-rate dependent, R-23)
+- **Fixed bugs:** rings were never compared in the tooltip (looked up slot `ring`); Emberheart granted
+  two stats nothing reads; DoT kills emitted no kill event; 59 float assertions were no-ops (R-24)
+- **Open problems:** Epic crafting path and legendary-effect crafting (Day 14); Blade of Remembrance and
+  Crown of the Null Point wait for echo/time skills; trader stock is fixed (no rotation)
+- **Technical risks:** R-23 (new, test), R-24 (closed); save schema bump covered by the migration test
+- **Architecture changes:** `LegendaryEffects` autoload (after ReactionManager); `enemy_killed` also
+  for DoT kills (`dot: true`); `EventBus.service_opened`; save schema 2
+- **Performance:** unchanged (AI 1.11 ms forest); legendary checks run only for minion hits and kills
+- **Balance (seeded):** warden 9/27.3, warrior 9/20.1, ranger 10/24.8, sorcerer 13/39.3, witch 9/19.3
+  (1 death), monk 9/19.7, mercenary 16/39.0 – drops changed by the new rarity weights, so packs and
+  gear differ slightly from Day 12
+- **Next day block:** Day 14 – Crafting
+- **Acceptance status:** ACCEPTED – items of all six rarities drop, are picked up, equipped (11 slots)
+  and apply their values; stash and trader work in the hub; legendary effects work in combat
+
+### Day 14 plan (crafting)
+Master Plan §67 and §36–38. Acceptance: an item can be changed through the crafting system.
+1. Data: `CraftingRecipeData` (`data/crafting/`): `recipe_id`, `workshop` (smithy first;
+   rune master / soul binder / alchemist / artifact researcher as data stubs), `inputs {material: qty}`,
+   `operation` (add_affix, remove_affix, reroll_affix_values, reroll_affixes, upgrade_rarity, improve
+   = +1 item level tier, imbue_legendary later), `valid_tags`, `rarity_range`, `min_item_level`.
+2. Materials (§37) as stackable currency bases with original names: Ash Shard, Rune Dust, Soul
+   Essence, Elemental Core, Lost Memory, Primal Fragment. Drop weights in `LootGenerator`; the existing
+   three shards stay as currency.
+3. `CraftingService` (static, atomic like Trade): `can_craft(recipe, item, inventory) -> String`
+   (empty string or the reason) and `craft(...)`. It consumes materials only on success, uses a seeded
+   rng and respects the Day 13 affix rules (Epic upgrade path Rare → Epic).
+4. Smithy menu in the hub (new service point, `ServicePanel` mode "smithy"): pick an item, list the
+   recipes with cost and the reason a recipe is disabled, show a preview of the outcome type.
+5. Validation: data integrity for recipes (known materials and operations, sane ranges); tests for
+   each operation, atomicity (no material loss on failure), Legendary/Mythic protection, save round trip.
+

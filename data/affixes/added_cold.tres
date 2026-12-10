@@ -11,3 +11,4 @@ text = "Adds {v} Cold Damage to Attacks"
 allowed_tags = PackedStringArray("attack_weapon", "ring", "gloves")
 tiers = [[2, 2.0, 5.0, 600], [14, 5.0, 12.0, 400]]
 group = "added_cold"
+min_rarity = 1

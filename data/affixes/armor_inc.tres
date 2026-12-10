@@ -11,3 +11,4 @@ text = "{v}% increased Armour"
 allowed_tags = PackedStringArray("str", "shield")
 tiers = [[3, 10.0, 25.0, 600], [15, 26.0, 50.0, 400]]
 group = "armor_inc"
+min_rarity = 1

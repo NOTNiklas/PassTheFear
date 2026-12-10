@@ -78,10 +78,10 @@ func test_support_heals_and_wards_most_hurt_ally() -> void:
 	sb._support_t = 0.0
 	await _frames(2)
 	runner.check(sb.heals_done == 1, "one heal cast")
-	runner.near(hurt.combatant.life - before, hurt.combatant.max_life() * 0.15, 0.01)
+	runner.expect_near(hurt.combatant.life - before, hurt.combatant.max_life() * 0.15, 0.01)
 	runner.check(hurt.combatant.has_status("warded"), "healed ally is warded")
 	runner.check(not fine.combatant.has_status("warded"), "unhurt ally ignored")
-	runner.near(hurt.combatant.damage_taken_mult("physical"), 0.75, 0.001)
+	runner.expect_near(hurt.combatant.damage_taken_mult("physical"), 0.75, 0.001)
 	await _frames(10)
 	runner.check(sb.heals_done == 1, "heal respects its cooldown")
 	await _cleanup()

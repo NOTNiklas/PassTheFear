@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "res_all"
+kind = "prefix"
+stat = "res_all"
+text = "+{v}% to all Elemental Resistances"
+allowed_tags = PackedStringArray("armour", "jewellery", "belt", "artifact")
+tiers = [[6, 4.0, 8.0, 500], [18, 9.0, 14.0, 300]]
+group = "res_all"
+min_rarity = 1

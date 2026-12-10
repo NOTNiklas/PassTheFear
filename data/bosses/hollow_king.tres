@@ -8,5 +8,6 @@ boss_id = "hollow_king"
 engage_range = 15.0
 immune_statuses = PackedStringArray("taunted")
 loot_rolls = 6
+guaranteed_items = PackedStringArray("unique_last_king_heart")
 loot_rarity_bonus = 300.0
 defeat_message = "The Hollow King has fallen."

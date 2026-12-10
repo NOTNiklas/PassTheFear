@@ -57,8 +57,15 @@ func check(cond: bool, msg: String = "") -> void:
 		print("FAIL ", _current, ": ", msg)
 
 
+## Pure comparison for use inside check(). A bare `runner.near(...)` statement asserts nothing;
+## use expect_near() for that (Day 13 fix: 59 bare calls had silently passed).
 func near(a: float, b: float, eps: float = 0.01) -> bool:
 	return abs(a - b) <= eps
+
+
+## Records a failure when |a - b| > eps.
+func expect_near(a: float, b: float, eps: float = 0.01, msg: String = "") -> void:
+	check(abs(a - b) <= eps, "%s expected %.4f got %.4f" % [msg, b, a])
 
 
 func _find(root: String, ext: String) -> Array:

@@ -9,17 +9,17 @@ const SLOT := 96
 
 func test_derived_formulas() -> void:
 	var d := AttributeRules.derived({"str": 22, "dex": 12, "int": 8, "vit": 14, "will": 8})
-	runner.near(float(d["life"]), 11.0 + 14.0, 0.001)
-	runner.near(float(d["damage_melee"]), 4.0, 0.001)
-	runner.near(float(d["evasion_inc"]), 4.0, 0.001)
-	runner.near(float(d["damage_projectile"]), 2.0, 0.001)
-	runner.near(float(d["mana"]), 4.0, 0.001)
-	runner.near(float(d["damage_spell"]), 1.0, 0.001)
-	runner.near(float(d["life_regen"]), 0.2, 0.001)
-	runner.near(float(d["mana_regen"]), 0.0, 0.001)
-	runner.near(float(d["status_duration_reduction"]), 4.0, 0.001)
+	runner.expect_near(float(d["life"]), 11.0 + 14.0, 0.001)
+	runner.expect_near(float(d["damage_melee"]), 4.0, 0.001)
+	runner.expect_near(float(d["evasion_inc"]), 4.0, 0.001)
+	runner.expect_near(float(d["damage_projectile"]), 2.0, 0.001)
+	runner.expect_near(float(d["mana"]), 4.0, 0.001)
+	runner.expect_near(float(d["damage_spell"]), 1.0, 0.001)
+	runner.expect_near(float(d["life_regen"]), 0.2, 0.001)
+	runner.expect_near(float(d["mana_regen"]), 0.0, 0.001)
+	runner.expect_near(float(d["status_duration_reduction"]), 4.0, 0.001)
 	var capped := AttributeRules.derived({"will": 400})
-	runner.near(float(capped["status_duration_reduction"]), AttributeRules.MAX_STATUS_REDUCTION, 0.001)
+	runner.expect_near(float(capped["status_duration_reduction"]), AttributeRules.MAX_STATUS_REDUCTION, 0.001)
 	runner.check(AttributeRules.describe("vit", 14).begins_with("Vitality 14: +14"), AttributeRules.describe("vit", 14))
 
 
@@ -29,13 +29,13 @@ func test_classes_have_five_attributes_and_unchanged_start_life() -> void:
 		runner.check(c.base_vitality > 0 and c.base_willpower > 0, "class %s has Vitality and Willpower" % cid)
 	GameState.new_character("warrior", "Attr")
 	var s := GameState.stats
-	runner.near(s.get_stat("vit"), 14.0, 0.001)
-	runner.near(s.get_stat("will"), 8.0, 0.001)
+	runner.expect_near(s.get_stat("vit"), 14.0, 0.001)
+	runner.expect_near(s.get_stat("will"), 8.0, 0.001)
 	var attr_life := float(s.sources()["attributes"]["life"])
-	runner.near(attr_life, floor(s.get_stat("str") / 2.0) + 14.0, 0.001)
+	runner.expect_near(attr_life, floor(s.get_stat("str") / 2.0) + 14.0, 0.001)
 	# Vitality life is moved out of base life: class base + attribute life = old base 90 + Str/2
 	var cdef := GameState.class_def()
-	runner.near(cdef.base_life + attr_life, 90.0 + floor(s.get_stat("str") / 2.0), 0.001)
+	runner.expect_near(cdef.base_life + attr_life, 90.0 + floor(s.get_stat("str") / 2.0), 0.001)
 
 
 func test_willpower_shortens_harmful_statuses() -> void:
@@ -45,9 +45,9 @@ func test_willpower_shortens_harmful_statuses() -> void:
 	runner.add_child(c)
 	c.reset_full()
 	c.apply_status("chill", 0.3, 2.0)
-	runner.near(c.status.remaining("chill"), 1.6, 0.001)
+	runner.expect_near(c.status.remaining("chill"), 1.6, 0.001)
 	c.apply_status("mark_soul", -1.0, 2.0)  # marks are debuffs too
-	runner.near(c.status.remaining("mark_soul"), 1.6, 0.001)
+	runner.expect_near(c.status.remaining("mark_soul"), 1.6, 0.001)
 	c.queue_free()
 
 
@@ -87,11 +87,11 @@ func test_keystone_more_stats_apply() -> void:
 	var life_before := GameState.stats.get_stat("life")
 	GameState.allocated.append("ks_centre_glass")
 	GameState.rebuild_stats()
-	runner.near(GameState.stats.more("damage"), 1.4, 0.001)
-	runner.near(GameState.stats.get_stat("life"), life_before * 0.75, 1.0)
+	runner.expect_near(GameState.stats.more("damage"), 1.4, 0.001)
+	runner.expect_near(GameState.stats.get_stat("life"), life_before * 0.75, 1.0)
 	GameState.allocated.erase("ks_centre_glass")
 	GameState.rebuild_stats()
-	runner.near(GameState.stats.more("damage"), 1.0, 0.001)
+	runner.expect_near(GameState.stats.more("damage"), 1.0, 0.001)
 
 
 func test_attribute_passives_survive_save() -> void:
@@ -99,11 +99,11 @@ func test_attribute_passives_survive_save() -> void:
 	GameState.allocated.append("warrior_bridge")  # Vitality +10
 	GameState.rebuild_stats()
 	var vit := GameState.stats.get_stat("vit")
-	runner.near(vit, 24.0, 0.001)
+	runner.expect_near(vit, 24.0, 0.001)
 	runner.check(SaveManager.save_game(SLOT), "save")
 	GameState.new_character("ranger", "Other")
 	runner.check(SaveManager.load_game(SLOT), "load")
-	runner.near(GameState.stats.get_stat("vit"), vit, 0.001)
+	runner.expect_near(GameState.stats.get_stat("vit"), vit, 0.001)
 	for p in [SaveManager.slot_path(SLOT), SaveManager.slot_path(SLOT) + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)

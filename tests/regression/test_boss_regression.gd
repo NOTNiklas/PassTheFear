@@ -64,10 +64,10 @@ func test_engage_phases_and_defeat() -> void:
 	var c := b.combatant
 	c.apply_damage(c.max_life() * 0.36, "physical", null)  # 64 %
 	runner.check(phases == [2], "phase 2 below 66 %% (%s)" % str(phases))
-	runner.near(b.call("_speed_mult"), 1.0, 0.001)
+	runner.expect_near(b.call("_speed_mult"), 1.0, 0.001)
 	c.apply_damage(c.max_life() * 0.32, "physical", null)  # 32 %
 	runner.check(phases == [2, 3], "phase 3 below 33 %% (%s)" % str(phases))
-	runner.near(b.call("_speed_mult"), 0.72, 0.001)
+	runner.expect_near(b.call("_speed_mult"), 0.72, 0.001)
 	c.heal(c.max_life())
 	runner.check(b.get("phase") == 3, "phases never go back")
 	c.apply_damage(c.max_life() * 2.0, "physical", null)

@@ -162,6 +162,10 @@ Script `scripts/items/item_base.gd` · data `data/items/` (47 files)
 | `icon_color` | Color | `Color(0.7, 0.7, 0.7)` |
 | `icon_glyph` | String | `"?"` |
 | `flavor` | String | `""` |
+| `legendary_effects` (Day 13) | PackedStringArray (ids in `LegendaryEffects.EFFECTS`) | `[]` |
+
+Day 13: `slot` may be `artifact` (11th slot, `item_class` `artifact`, tag `artifact`). Bases tagged
+`unique` are Legendary (Mythic when rolled as such). Rarity enum and rules: `documentation/gameplay/ITEMS_AND_LOOT.md`.
 
 ### AffixDefinition (≙ AffixData)
 Script `scripts/items/affix_definition.gd` · data `data/affixes/` (33 files)
@@ -176,6 +180,7 @@ Script `scripts/items/affix_definition.gd` · data `data/affixes/` (33 files)
 | `allowed_tags` | PackedStringArray | `[]` |
 | `group` | String | `""` |
 | `is_float` | bool | `false` |
+| `min_rarity` (Day 13) | int (1 Magic … 3 Epic) | `1` |
 
 ### PassiveTreeData (nodes ≙ PassiveNodeData)
 Script `scripts/progression/passive_tree_data.gd` · data `data/passive_tree/` (1 files)

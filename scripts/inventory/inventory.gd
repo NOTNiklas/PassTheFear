@@ -7,7 +7,8 @@ signal changed
 
 const WIDTH := 12
 const HEIGHT := 5
-const SLOTS := ["weapon", "offhand", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring_l", "ring_r"]
+const SLOTS := ["weapon", "offhand", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring_l", "ring_r",
+	"artifact"]
 
 var entries: Array = []  # [{"item": ItemInstance, "pos": Vector2i}]
 var equipment: Dictionary = {}  # slot -> ItemInstance
@@ -153,6 +154,16 @@ func slot_accepts(slot: String, item: ItemInstance) -> bool:
 	if s == "ring":
 		return slot in ["ring_l", "ring_r"]
 	return s == slot
+
+
+## The equipped item `item` would be compared against (rings: the left ring, else the right one).
+func compare_target(item: ItemInstance) -> ItemInstance:
+	if item == null or not item.is_equippable():
+		return null
+	var s := item.base().slot
+	if s == "ring":
+		return equipment.get("ring_l", equipment.get("ring_r"))
+	return equipment.get(s)
 
 
 func meets_requirements(item: ItemInstance) -> bool:

@@ -42,7 +42,7 @@ func test_toxic_burn_fire_plus_poison() -> void:
 	tgt.apply_status("poison", 6.0, 3.0, src)
 	runner.check(_fired("toxic_burn") == 1, "burn + poison → toxic burn")
 	# chaos damage = 1.5 × (10 + 6) + 4 flat (level 1) = 28
-	runner.near(life_before - tgt.life, 28.0, 0.5)
+	runner.expect_near(life_before - tgt.life, 28.0, 0.5)
 	runner.check(tgt.status_stacks("poison") == 2, "toxic burn added a poison instance")
 	src.queue_free()
 	tgt.queue_free()
@@ -59,7 +59,7 @@ func test_ice_shatter_consumes_freeze() -> void:
 	runner.check(not tgt.has_status("freeze"), "shatter consumed freeze")
 	runner.check(tgt.has_status("brittle"), "shatter left the target brittle")
 	# shatter burst = 0.6 × dealt + 6
-	runner.near(before - tgt.life, dealt + 0.6 * dealt + 6.0, 1.0)
+	runner.expect_near(before - tgt.life, dealt + 0.6 * dealt + 6.0, 1.0)
 	_hit(src, tgt, "physical", 50.0)
 	runner.check(_fired("shatter") == 1, "no second shatter without a new freeze")
 	src.queue_free()

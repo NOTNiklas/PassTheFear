@@ -11,3 +11,4 @@ text = "{v}% increased Physical Damage"
 allowed_tags = PackedStringArray("attack_weapon", "amulet")
 tiers = [[1, 15.0, 30.0, 800], [12, 31.0, 60.0, 500], [22, 61.0, 90.0, 200]]
 group = "phys_inc"
+min_rarity = 1

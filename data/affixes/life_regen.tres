@@ -11,3 +11,4 @@ text = "Regenerate {v} Life per second"
 allowed_tags = PackedStringArray("armour", "jewellery", "belt")
 tiers = [[1, 1.0, 3.0, 600], [12, 3.0, 7.0, 350]]
 group = "life_regen"
+min_rarity = 1

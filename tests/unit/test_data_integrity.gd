@@ -243,3 +243,40 @@ func test_boss_and_elite_definitions() -> void:
 		runner.check(m.death_explosion_type == "" or m.death_explosion_type in DAMAGE_TYPES, "elite %s: type" % id)
 		var does := not m.stats.is_empty() or m.windup_mult != 1.0 or m.hit_status != "" or m.death_explosion_radius > 0.0
 		runner.check(does, "elite %s: does something" % id)
+
+
+## Master Plan §34 affix list (stat ids) and Day 13 item data rules.
+const PLAN_PREFIX_STATS := ["life", "damage_spell", "damage_physical", "minion_life", "armor", "res_all"]
+const PLAN_SUFFIX_STATS := ["attack_speed", "crit_chance", "move_speed", "mana_regen", "status_duration", "cooldown_recovery"]
+
+
+func test_itemization_definitions() -> void:
+	var by_kind := {"prefix": {}, "suffix": {}}
+	for id in DB.affixes:
+		var a: AffixDefinition = DB.affixes[id]
+		by_kind[a.kind][a.stat] = true
+		runner.check(a.min_rarity >= 1 and a.min_rarity <= ItemInstance.Rarity.EPIC, "affix %s: min rarity 1..3" % id)
+	for st in PLAN_PREFIX_STATS:
+		runner.check(by_kind["prefix"].has(st), "plan prefix %s exists" % st)
+	for st in PLAN_SUFFIX_STATS:
+		runner.check(by_kind["suffix"].has(st), "plan suffix %s exists" % st)
+	var artifacts := 0
+	var legendaries := 0
+	for id in DB.items:
+		var b: ItemBase = DB.items[id]
+		if b.slot == "artifact":
+			artifacts += 1
+			runner.check(b.item_class == "artifact" and b.tags.has("artifact"), "artifact %s: class and tag" % id)
+		if b.slot != "":
+			runner.check(b.slot in Inventory.SLOTS or b.slot == "ring", "item %s: slot %s exists" % [id, b.slot])
+		for eid in b.legendary_effects:
+			runner.check(LegendaryEffects.EFFECTS.has(eid), "item %s: effect %s known" % [id, eid])
+			runner.check(b.tags.has("unique"), "item %s: legendary effects only on legendary bases" % id)
+		if not b.legendary_effects.is_empty():
+			legendaries += 1
+	runner.check(artifacts >= 3, "at least three artifact bases")
+	runner.check(legendaries >= 2, "at least two legendaries with effects")
+	var any_artifact_affix := false
+	for id in DB.affixes:
+		any_artifact_affix = any_artifact_affix or DB.affixes[id].allowed_tags.has("artifact")
+	runner.check(any_artifact_affix, "artifacts can roll affixes")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "cooldown_recovery"
+kind = "suffix"
+stat = "cooldown_recovery"
+text = "{v}% increased Cooldown Recovery Rate"
+allowed_tags = PackedStringArray("amulet", "helmet", "artifact")
+tiers = [[10, 5.0, 8.0, 300], [20, 9.0, 12.0, 150]]
+group = "cooldown_recovery"
+min_rarity = 3

@@ -131,10 +131,11 @@ Last update: 2026-12-10 (Day 5)
 ### Day 13 – Inventory and loot
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D13-01 | Rarities ×6, Artifact slot, item comparison | NOT_STARTED | |
-| D13-02 | Affix config by item type/rarity/level | NOT_STARTED | existing tiers |
-| D13-03 | Stash UI + trader UI in hub | NOT_STARTED | logic done (fcae659) |
-| D13-04 | Tests | NOT_STARTED | |
+| D13-01 | Rarities ×6, Artifact slot, item comparison | COMPLETED | Common…Mythic, `artifact` slot + 3 bases, `ItemCompare` deltas in tooltip (rings fixed), save schema 2 |
+| D13-02 | Affix config by item type/rarity/level | COMPLETED | `AFFIX_RULES`, `min_rarity`, 4 new affixes (plan list complete), Epic tier bias |
+| D13-03 | Stash UI + trader UI in hub | COMPLETED | `ServicePanel`, hub stash + trader service points, right-click store/sell |
+| D13-04 | Tests | COMPLETED | `test_itemization.gd` (9), `test_loot_services.gd` (4), integrity, smoke; `runner.expect_near` fix |
+| D13-05 | Legendary effects as data | COMPLETED | Heart of the Last King (`ember_heart`), The Bone Pact (`bone_pact`); DoT kill events |
 
 ### Day 14 – Crafting
 | ID | Task | Status | Notes |

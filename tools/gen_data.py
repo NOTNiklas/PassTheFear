@@ -70,7 +70,7 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"legendary_effects", "guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
               "allowed_tags", "prerequisites", "reward_items"}
 
 
@@ -483,6 +483,7 @@ ENEMIES = [
 # ----------------------------------------------------------------------------- bosses (Day 12)
 BOSSES = [
     dict(boss_id="hollow_king", engage_range=15.0, immune_statuses=["taunted"], loot_rolls=6,
+         guaranteed_items=["unique_last_king_heart"],
          loot_rarity_bonus=300.0, defeat_message="The Hollow King has fallen."),
 ]
 BOSS_PHASES = [
@@ -587,6 +588,13 @@ ITEMS = [
     base("bone_amulet", "Bone Amulet", "amulet", "amulet", (1, 1), 1, ["jewellery", "amulet"], "v",
          C(0.85, 0.8, 0.65), base_stats={"life_regen": 1.0}),
     # consumables & currency
+    # artifacts (Day 13, 11th slot): one implicit, artifact-only affix pool
+    base("ashen_idol", "Ashen Idol", "artifact", "artifact", (1, 1), 1, ["artifact"], "i", C(0.6, 0.55, 0.5),
+         base_stats={"cooldown_recovery": 6.0}, flavor="A small god, burnt smooth."),
+    base("bone_reliquary", "Bone Reliquary", "artifact", "artifact", (1, 1), 4, ["artifact"], "r", C(0.85, 0.8, 0.7),
+         base_stats={"minion_life": 15.0}),
+    base("ember_sigil", "Ember Sigil", "artifact", "artifact", (1, 1), 8, ["artifact"], "*", C(1.0, 0.5, 0.2),
+         base_stats={"status_duration": 12.0}),
     base("life_flask", "Life Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.85, 0.1, 0.1),
          base_stats={"heal": 0.45}, stack_size=10),
     base("mana_flask", "Mana Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.15, 0.3, 0.9),
@@ -603,12 +611,20 @@ for sp in SUPPORTS:
                       ["support"], "s", C(0.4, 0.8, 0.5), flavor=sp["description"]))
 
 UNIQUES = [
+    # Day 13 legendaries with effects (Master Plan §35; behaviour in scripts/items/legendary_effects.gd)
+    base("unique_last_king_heart", "Heart of the Last King", "amulet", "amulet", (1, 1), 8,
+         ["jewellery", "amulet", "unique"], "v", C(1.0, 0.35, 0.1),
+         base_stats={"damage_spell": 30.0, "damage_elemental": 20.0, "res_fire": 20.0},
+         legendary_effects=["ember_heart"], flavor="The last king's fire did not die with him."),
+    base("unique_bone_pact", "The Bone Pact", "focus", "offhand", (2, 2), 6, ["armour", "focus", "int", "unique"],
+         "@", C(0.85, 0.8, 0.65), base_stats={"damage_minion": 40.0, "minion_life": 25.0, "mana": 30.0},
+         legendary_effects=["bone_pact"], flavor="Signed in marrow. Paid in kind."),
     base("unique_hollow_crown", "The Hollow Crown", "helmet", "helmet", (2, 2), 10, ["armour", "helmet", "unique"],
          "n", C(0.9, 0.6, 0.2), base_stats={"armor": 50.0, "life": 40.0, "res_chaos": 30.0, "damage": 20.0,
                                             "life_leech": 2.0},
          flavor="The king was empty long before he died."),
     base("unique_ember_heart", "Emberheart", "amulet", "amulet", (1, 1), 5, ["jewellery", "amulet", "unique"],
-         "v", C(1, 0.4, 0.1), base_stats={"damage_fire": 40.0, "res_fire": 25.0, "life": 20.0, "burn_chance": 15.0},
+         "v", C(1, 0.4, 0.1), base_stats={"damage_elemental": 30.0, "res_fire": 25.0, "life": 20.0, "status_duration": 15.0},
          flavor="It still beats, slow and hot."),
     base("unique_mistwalker", "Mistwalker Treads", "boots", "boots", (2, 2), 4, ["armour", "boots", "unique"],
          "b", C(0.6, 0.8, 0.7), base_stats={"evasion": 60.0, "move_speed": 25.0, "res_cold": 20.0},
@@ -640,7 +656,15 @@ AFFIXES = [
      [[4, 8, 18, 500], [16, 19, 32, 300]]),
     ("minion_inc", "prefix", "damage_minion", "Minions deal {v}% increased Damage", ["caster_weapon", "focus", "amulet"],
      [[1, 15, 30, 400], [12, 31, 50, 250]]),
+    ("res_all", "prefix", "res_all", "+{v}% to all Elemental Resistances", ["armour", "jewellery", "belt", "artifact"],
+     [[6, 4, 8, 500], [18, 9, 14, 300]]),
+    ("minion_life", "prefix", "minion_life", "Minions have {v}% increased maximum Life",
+     ["caster_weapon", "focus", "amulet", "helmet", "artifact"], [[1, 10, 20, 400], [14, 21, 35, 250]]),
     # suffixes
+    ("status_duration", "suffix", "status_duration", "{v}% increased Duration of Statuses you inflict",
+     ["weapon", "amulet", "gloves", "artifact"], [[4, 8, 15, 400], [16, 16, 25, 250]]),
+    ("cooldown_recovery", "suffix", "cooldown_recovery", "{v}% increased Cooldown Recovery Rate",
+     ["amulet", "helmet", "artifact"], [[10, 5, 8, 300], [20, 9, 12, 150]], 3),
     ("res_fire", "suffix", "res_fire", "+{v}% to Fire Resistance", ["armour", "jewellery", "belt"],
      [[1, 6, 12, 1000], [10, 13, 24, 700], [20, 25, 35, 400]]),
     ("res_cold", "suffix", "res_cold", "+{v}% to Cold Resistance", ["armour", "jewellery", "belt"],
@@ -842,10 +866,13 @@ def main():
         write_res("enemies", e["enemy_id"], "ai/enemy_definition.gd", "EnemyDefinition", e)
     for it in ITEMS + UNIQUES:
         write_res("items", it["base_id"], "items/item_base.gd", "ItemBase", it)
-    for (aid, kind, stat, text, tags, tiers) in AFFIXES:
+    for row in AFFIXES:
+        (aid, kind, stat, text, tags, tiers) = row[:6]
+        min_rarity = row[6] if len(row) > 6 else 1  # 1 magic … 3 epic (Day 13)
         write_res("affixes", aid, "items/affix_definition.gd", "AffixDefinition",
                   dict(affix_id=aid, kind=kind, stat=stat, text=text, allowed_tags=tags,
-                       tiers=[[int(a), float(b), float(c), int(d)] for a, b, c, d in tiers], group=aid))
+                       tiers=[[int(a), float(b), float(c), int(d)] for a, b, c, d in tiers], group=aid,
+                       min_rarity=min_rarity))
     write_res("passive_tree", "passive_tree", "progression/passive_tree_data.gd", "PassiveTreeData",
               dict(nodes=build_tree()))
     for q in QUESTS:

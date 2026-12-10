@@ -2,11 +2,15 @@ class_name ItemInstance
 extends RefCounted
 ## Runtime item: a base id plus rolled properties. Serialisable with to_dict()/from_dict().
 
-enum Rarity { NORMAL, MAGIC, RARE, UNIQUE }
+## Day 13: six rarities (Master Plan §33). NORMAL is shown as "Common". Legendary items are fixed
+## data bases (tag "unique") with legendary effects; Mythic is a rarer Legendary with +25 % base
+## values and one extra random affix. Saves before schema 2 stored the old UNIQUE (3) → migrated to 4.
+enum Rarity { NORMAL, MAGIC, RARE, EPIC, LEGENDARY, MYTHIC }
 
 const RARITY_COLORS := [Color(0.85, 0.85, 0.85), Color(0.45, 0.6, 1.0), Color(1.0, 0.9, 0.35),
-	Color(0.95, 0.55, 0.15)]
-const RARITY_NAMES := ["Normal", "Magic", "Rare", "Unique"]
+	Color(0.72, 0.42, 1.0), Color(0.95, 0.55, 0.15), Color(1.0, 0.28, 0.32)]
+const RARITY_NAMES := ["Common", "Magic", "Rare", "Epic", "Legendary", "Mythic"]
+const MYTHIC_MULT := 1.25
 
 static var _counter: int = 0
 
@@ -27,9 +31,22 @@ static func create(base_id_: String, ilvl: int = 1, rarity_: int = Rarity.NORMAL
 	it.item_level = ilvl
 	it.rarity = rarity_
 	var b := it.base()
-	if b != null and b.tags.has("unique"):
-		it.rarity = Rarity.UNIQUE
+	if b != null and b.tags.has("unique") and it.rarity < Rarity.LEGENDARY:
+		it.rarity = Rarity.LEGENDARY
 	return it
+
+
+func is_legendary() -> bool:
+	return rarity >= Rarity.LEGENDARY
+
+
+## Rarities whose affixes can be changed by currency/crafting.
+func is_modifiable() -> bool:
+	return is_equippable() and rarity < Rarity.LEGENDARY
+
+
+func rarity_name() -> String:
+	return RARITY_NAMES[clampi(rarity, 0, RARITY_NAMES.size() - 1)]
 
 
 static func new_uid() -> String:
@@ -73,13 +90,13 @@ func display_name() -> String:
 				elif def.kind == "suffix" and suf == "":
 					suf = " of " + _suffix_word(def.stat)
 			return pre + b.display_name + suf
-		Rarity.RARE:
+		Rarity.RARE, Rarity.EPIC:
 			return rare_name if rare_name != "" else b.display_name
 	return b.display_name
 
 
 func color() -> Color:
-	return RARITY_COLORS[clamp(rarity, 0, 3)]
+	return RARITY_COLORS[clampi(rarity, 0, RARITY_COLORS.size() - 1)]
 
 
 ## Every stat this item grants when equipped.
@@ -88,8 +105,9 @@ func stats() -> Dictionary:
 	var b := base()
 	if b == null:
 		return out
+	var bm := MYTHIC_MULT if rarity == Rarity.MYTHIC else 1.0
 	for k in b.base_stats:
-		out[k] = out.get(k, 0.0) + float(b.base_stats[k])
+		out[k] = out.get(k, 0.0) + float(b.base_stats[k]) * bm
 	for a in affixes:
 		var v = a["v"]
 		var stat: String = a["stat"]

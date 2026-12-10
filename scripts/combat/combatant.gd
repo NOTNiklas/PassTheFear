@@ -221,8 +221,17 @@ func tick(dt: float) -> void:
 	if dot > 0.0:
 		_dot_accum += dot
 		if _dot_accum >= 1.0 or life - _dot_accum <= 0.0:
-			apply_damage(_dot_accum, dot_type, null)
+			var killer: Combatant = null
+			if life - _dot_accum <= 0.0:
+				for sid in status.ids():
+					killer = status.source_of(sid)
+					if killer != null:
+						break
+			apply_damage(_dot_accum, dot_type, killer)
 			_dot_accum = 0.0
+			if dead and team != "player":
+				# Day 13: DoT kills are kill events too (legendary effects, quests via EventBus are unchanged)
+				CombatEvents.emit_event("enemy_killed", {"source": killer, "target": self, "dot": true})
 	if status.ids().size() != before:
 		status_changed.emit()
 

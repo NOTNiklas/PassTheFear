@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_last_king_heart"
+display_name = "Heart of the Last King"
+item_class = "amulet"
+slot = "amulet"
+footprint = Vector2i(1, 1)
+required_level = 8
+drop_level = 8
+tags = PackedStringArray("jewellery", "amulet", "unique")
+icon_glyph = "v"
+icon_color = Color(1.0, 0.35, 0.1, 1.0)
+base_stats = {"damage_spell": 30.0, "damage_elemental": 20.0, "res_fire": 20.0}
+legendary_effects = PackedStringArray("ember_heart")
+flavor = "The last king's fire did not die with him."

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "ashen_idol"
+display_name = "Ashen Idol"
+item_class = "artifact"
+slot = "artifact"
+footprint = Vector2i(1, 1)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("artifact")
+icon_glyph = "i"
+icon_color = Color(0.6, 0.55, 0.5, 1.0)
+base_stats = {"cooldown_recovery": 6.0}
+flavor = "A small god, burnt smooth."

@@ -66,7 +66,7 @@ func test_stat_and_windup_modifiers() -> void:
 	var p := _arena()
 	var plain := _enemy("skeleton", Vector3(3, 0, 0), Enemy.Rarity.MAGIC, ["fortified"])
 	var hasted := _enemy("skeleton", Vector3(-3, 0, 0), Enemy.Rarity.MAGIC, ["hasted"])
-	runner.near(hasted.combatant.stats.get_stat("move_speed") - plain.combatant.stats.get_stat("move_speed"), 35.0, 0.01)
+	runner.expect_near(hasted.combatant.stats.get_stat("move_speed") - plain.combatant.stats.get_stat("move_speed"), 35.0, 0.01)
 	runner.check(plain.combatant.stats.get_stat("res_fire") >= hasted.combatant.stats.get_stat("res_fire") + 19.9,
 		"fortified adds resistances")
 	runner.check(plain.combatant.stats.get_stat("armor") > hasted.combatant.stats.get_stat("armor") * 1.5,
@@ -74,7 +74,7 @@ func test_stat_and_windup_modifiers() -> void:
 	for e in [plain, hasted]:
 		e.target = p
 		e.call("_begin_attack")
-	runner.near(hasted._state_t, plain._state_t * 0.8, 0.001)
+	runner.expect_near(hasted._state_t, plain._state_t * 0.8, 0.001)
 	await _cleanup()
 
 
@@ -134,7 +134,7 @@ func test_phases_come_from_data() -> void:
 	b.global_position = Vector3(40, 0, 0)
 	b.combatant.apply_damage(b.combatant.max_life() * 0.12, "physical", null)  # 88 %
 	runner.check(b.phase == 2, "edited threshold 0.9 → phase 2 at 88 %")
-	runner.near(b.call("_speed_mult"), 0.5, 0.001)
+	runner.expect_near(b.call("_speed_mult"), 0.5, 0.001)
 	b.combatant.apply_damage(b.combatant.max_life() * 0.6, "physical", null)  # 28 %: skips to 3
 	runner.check(b.phase == 3, "phase 3 below 33 %")
 	DB.boss_phases["hollow_king_p2"] = orig

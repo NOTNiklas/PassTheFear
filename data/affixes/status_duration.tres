@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "status_duration"
+kind = "suffix"
+stat = "status_duration"
+text = "{v}% increased Duration of Statuses you inflict"
+allowed_tags = PackedStringArray("weapon", "amulet", "gloves", "artifact")
+tiers = [[4, 8.0, 15.0, 400], [16, 16.0, 25.0, 250]]
+group = "status_duration"
+min_rarity = 1

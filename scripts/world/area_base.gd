@@ -330,6 +330,26 @@ func chest(pos: Vector3, rot_y: float = 0.0) -> Interactable:
 	return it
 
 
+## Hub service point (Day 13): "stash" (chest) or "trader" (crates and a banner).
+func service_point(kind: String, pos: Vector3, rot_y: float = 0.0) -> Interactable:
+	var it := Interactable.new()
+	it.kind = kind
+	it.prompt_text = "Open stash" if kind == "stash" else "Trade"
+	props.add_child(it)
+	it.position = pos
+	it.rotation.y = rot_y
+	if kind == "stash":
+		var m := model("Chest")
+		m.scale = Vector3.ONE * 1.3
+		it.add_child(m)
+	else:
+		it.add_child(model("Crate"))
+		var b := model("Banner")
+		b.position = Vector3(0.9, 0, -0.4)
+		it.add_child(b)
+	return it
+
+
 func shrine(pos: Vector3) -> Interactable:
 	var it := Interactable.new()
 	it.kind = "shrine"

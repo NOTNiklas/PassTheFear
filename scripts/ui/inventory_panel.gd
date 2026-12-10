@@ -10,8 +10,14 @@ const SLOT_RECTS := {
 	"weapon": Rect2(20, 100, 84, 168), "body": Rect2(118, 144, 84, 126), "offhand": Rect2(216, 120, 84, 168),
 	"ring_l": Rect2(64, 280, 40, 40), "belt": Rect2(118, 280, 84, 42), "ring_r": Rect2(216, 296, 40, 40),
 	"gloves": Rect2(20, 332, 84, 84), "boots": Rect2(216, 344, 84, 84),
+	"artifact": Rect2(40, 44, 48, 48),
 }
 
+const RARITY_BG := [Color(0.09, 0.08, 0.07), Color(0.1, 0.1, 0.14), Color(0.14, 0.12, 0.05),
+	Color(0.12, 0.07, 0.16), Color(0.15, 0.08, 0.03), Color(0.17, 0.04, 0.05)]
+
+## "" | "stash" | "trader" (set by GameUI.open_service): right click in the grid stores / sells.
+var service_mode := ""
 var held: ItemInstance = null
 var held_from_slot := ""
 var currency_mode: ItemInstance = null
@@ -153,6 +159,9 @@ func _right_click(p: Vector2) -> void:
 		if not inv.unequip(slot):
 			EventBus.message.emit("Inventory full", Color(1, 0.4, 0.3))
 		return
+	if service_mode != "":
+		service_action(under)
+		return
 	var b := under.base()
 	if b.item_class == "currency":
 		currency_mode = under
@@ -166,6 +175,23 @@ func _right_click(p: Vector2) -> void:
 			pl.call("_use_flask", "life" if under.base_id == "life_flask" else "mana")
 	elif under.base_id.begins_with("support_"):
 		EventBus.message.emit("Open the Skills panel (K) to socket support gems.", UIKit.GOLD)
+
+
+## Store (stash open) or sell (trader open) an inventory item. Returns true on success.
+func service_action(it: ItemInstance) -> bool:
+	if service_mode == "stash":
+		if Trade.transfer(inv, GameState.stash, it):
+			Sfx.play("ui", null, -8.0)
+			EventBus.inventory_changed.emit()
+			return true
+		EventBus.message.emit("Stash full", Color(1, 0.4, 0.3))
+	elif service_mode == "trader":
+		if Trade.sell(inv, it):
+			Sfx.play("pickup", null, -6.0)
+			EventBus.inventory_changed.emit()
+			return true
+		EventBus.message.emit("The trader does not want that.", UIKit.DIM)
+	return false
 
 
 func _discard() -> void:
@@ -189,8 +215,14 @@ func _update_tooltip(p: Vector2) -> void:
 		return
 	var cmp: ItemInstance = null
 	if it.is_equippable() and _slot_at(p) == "":
-		cmp = inv.equipment.get(it.base().slot)
+		cmp = GameState.inventory.compare_target(it)
 	tip_text.text = UIKit.item_bbcode(it, cmp)
+	if service_mode == "trader" and _slot_at(p) == "":
+		var pay := Trade.sell_value(it)
+		var parts: PackedStringArray = []
+		for pp in pay:
+			parts.append("%d × %s" % [int(pp[1]), DB.item(pp[0]).display_name])
+		tip_text.text += "\n[color=#dcb36b]Sells for: %s[/color]" % (", ".join(parts) if not parts.is_empty() else "nothing")
 	tooltip.visible = true
 	tooltip.reset_size()
 	var gp := get_global_mouse_position() + Vector2(18, 12)
@@ -204,11 +236,7 @@ func _update_tooltip(p: Vector2) -> void:
 
 func _draw_item(it: ItemInstance, r: Rect2, alpha: float = 1.0) -> void:
 	var b := it.base()
-	var bg := Color(0.1, 0.1, 0.14) if it.rarity == ItemInstance.Rarity.MAGIC else Color(0.09, 0.08, 0.07)
-	if it.rarity == ItemInstance.Rarity.RARE:
-		bg = Color(0.14, 0.12, 0.05)
-	elif it.rarity == ItemInstance.Rarity.UNIQUE:
-		bg = Color(0.15, 0.08, 0.03)
+	var bg: Color = RARITY_BG[clampi(it.rarity, 0, RARITY_BG.size() - 1)]
 	draw_rect(r.grow(-2), Color(bg, 0.95 * alpha))
 	var ic := b.icon_color if b != null else Color.GRAY
 	draw_rect(Rect2(r.position + r.size * 0.2, r.size * 0.6), Color(ic.darkened(0.3), 0.8 * alpha))
@@ -260,5 +288,6 @@ func _draw() -> void:
 	if currency_mode != null:
 		draw_string(f, Vector2(GRID_POS.x, 360), "Using %s — left click an item (Shift: keep using)." %
 			currency_mode.base().display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UIKit.GOLD)
-	draw_string(f, Vector2(GRID_POS.x, 410), "Left: pick up / place   Right: equip, unequip, use   Alt: show loot labels",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIKit.DIM)
+	var right: String = {"stash": "store in stash", "trader": "sell"}.get(service_mode, "equip, unequip, use")
+	draw_string(f, Vector2(GRID_POS.x, 410), "Left: pick up / place   Right: %s   Alt: show loot labels" % right,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIKit.GOLD if service_mode != "" else UIKit.DIM)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_bone_pact"
+display_name = "The Bone Pact"
+item_class = "focus"
+slot = "offhand"
+footprint = Vector2i(2, 2)
+required_level = 6
+drop_level = 6
+tags = PackedStringArray("armour", "focus", "int", "unique")
+icon_glyph = "@"
+icon_color = Color(0.85, 0.8, 0.65, 1.0)
+base_stats = {"damage_minion": 40.0, "minion_life": 25.0, "mana": 30.0}
+legendary_effects = PackedStringArray("bone_pact")
+flavor = "Signed in marrow. Paid in kind."

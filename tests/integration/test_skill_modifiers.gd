@@ -88,7 +88,7 @@ func test_element_conversion_and_wet() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var hit := DamageService.roll_skill_hit(c, GameState.skill_in_slot(LANCE), GameState.activation_mods(LANCE), rng)
-	runner.near(float(hit.damage.get("fire", 0.0)), float(hit.damage.get("lightning", 0.0)), 0.001)
+	runner.expect_near(float(hit.damage.get("fire", 0.0)), float(hit.damage.get("lightning", 0.0)), 0.001)
 	runner.check(hit.extra_status == "shock" and hit.extra_status_chance == 20.0, "storm infusion adds shock")
 	GameState.supports[LANCE] = []
 	c.queue_free()
@@ -111,7 +111,7 @@ func test_ember_lance_variants_morph_and_sacrifice() -> void:
 	var before := p.combatant.life
 	var t := p.runner.activate(LANCE, Vector3(0, 0, 10))
 	runner.check(t > 0.0, "Blood Tithe cast accepted")
-	runner.near(before - p.combatant.life, p.combatant.max_life() * 0.06, 0.01)
+	runner.expect_near(before - p.combatant.life, p.combatant.max_life() * 0.06, 0.01)
 	runner.check(GameState.activation_mods(LANCE).get("damage_more", 0.0) == 40.0, "Blood Tithe adds 40% more damage")
 	p.runner.cancel_action()
 	p.runner.cooldowns.clear()

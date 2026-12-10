@@ -11,3 +11,4 @@ text = "+{v}% to Chaos Resistance"
 allowed_tags = PackedStringArray("armour", "jewellery")
 tiers = [[8, 5.0, 10.0, 400], [18, 11.0, 20.0, 250]]
 group = "res_chaos"
+min_rarity = 1

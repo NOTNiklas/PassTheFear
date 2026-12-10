@@ -76,27 +76,27 @@ func test_focus_gain_decay_and_spend() -> void:
 	var f: CombatFocus = p.class_resource
 	runner.check(f != null, "Warden player has Combat Focus")
 	_cast(p, STRIKE, e.global_position)
-	runner.near(f.value, CombatFocus.GAIN_MELEE_HIT, 0.001)
+	runner.expect_near(f.value, CombatFocus.GAIN_MELEE_HIT, 0.001)
 	var h := HitData.new()
 	h.source = e.combatant
 	h.damage = {"physical": 1.0}
 	h.can_be_evaded = false
 	p.combatant.take_hit(h)
-	runner.near(f.value, CombatFocus.GAIN_MELEE_HIT + CombatFocus.GAIN_TAKEN, 0.001)
+	runner.expect_near(f.value, CombatFocus.GAIN_MELEE_HIT + CombatFocus.GAIN_TAKEN, 0.001)
 	f.gain(50.0)
 	var before := f.value
 	f._process(CombatFocus.IDLE_DELAY - 0.1)
-	runner.near(f.value, before, 0.001)
+	runner.expect_near(f.value, before, 0.001)
 	f._process(1.0)  # now idle > delay: decays for this frame
-	runner.near(f.value, before - CombatFocus.DECAY_PER_SEC, 0.001)
+	runner.expect_near(f.value, before - CombatFocus.DECAY_PER_SEC, 0.001)
 	# spending scales the skill's spend_bonus
 	f.value = 20.0
 	var mods := {}
 	p.runner._spend_class_resource(DB.skill("shattering_blow"), mods)
-	runner.near(float(mods["resource_ratio"]), 0.5, 0.001)
-	runner.near(float(mods["damage_more"]), 50.0, 0.001)
-	runner.near(float(mods["status_chance_add"]), 37.5, 0.001)
-	runner.near(f.value, 0.0, 0.001)
+	runner.expect_near(float(mods["resource_ratio"]), 0.5, 0.001)
+	runner.expect_near(float(mods["damage_more"]), 50.0, 0.001)
+	runner.expect_near(float(mods["status_chance_add"]), 37.5, 0.001)
+	runner.expect_near(f.value, 0.0, 0.001)
 	await _cleanup()
 
 
@@ -118,9 +118,9 @@ func test_ironskin_scales_with_focus() -> void:
 	var p := _arena()
 	await _frames(2)
 	_cast(p, IRONSKIN, p.global_position)
-	runner.near(float(p.combatant.stats.sources()["buff:ironskin"]["armor_inc"]), 60.0, 0.001)
+	runner.expect_near(float(p.combatant.stats.sources()["buff:ironskin"]["armor_inc"]), 60.0, 0.001)
 	_cast(p, IRONSKIN, p.global_position, {"buff_scale": 1.0})
-	runner.near(float(p.combatant.stats.sources()["buff:ironskin"]["armor_inc"]), 120.0, 0.001)
+	runner.expect_near(float(p.combatant.stats.sources()["buff:ironskin"]["armor_inc"]), 120.0, 0.001)
 	await _cleanup()
 
 
@@ -134,8 +134,8 @@ func test_challenging_shout_taunts_and_builds_focus() -> void:
 	runner.check(a.combatant.has_status("taunted") and b.combatant.has_status("taunted"), "enemies in 6 m taunted")
 	runner.check(not far.combatant.has_status("taunted"), "distant enemy not taunted")
 	runner.check(a.target == p and b.target == p, "taunted enemies target the Warden")
-	runner.near(p.class_resource.value, CombatFocus.GAIN_TAUNT * 2.0, 0.001)
-	runner.near(a.combatant.life, a.combatant.max_life(), 0.001)
+	runner.expect_near(p.class_resource.value, CombatFocus.GAIN_TAUNT * 2.0, 0.001)
+	runner.expect_near(a.combatant.life, a.combatant.max_life(), 0.001)
 	# a taunted enemy ignores a different attacker
 	var decoy := Node3D.new()
 	_root.add_child(decoy)

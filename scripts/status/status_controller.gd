@@ -24,6 +24,9 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 		return false
 	var mag := magnitude if magnitude >= 0.0 else def.default_magnitude
 	var t := duration if duration >= 0.0 else def.default_duration
+	if def.is_debuff and source != null and is_instance_valid(source) and source != owner:
+		# Day 13 affix "status_duration": longer statuses inflicted by the source
+		t *= 1.0 + maxf(-90.0, source.stats.get_stat("status_duration")) / 100.0
 	if def.is_debuff:
 		# Willpower (AttributeRules): shorter harmful statuses
 		t *= 1.0 - clampf(owner.stats.get_stat("status_duration_reduction"), 0.0, AttributeRules.MAX_STATUS_REDUCTION) / 100.0
@@ -125,6 +128,15 @@ func remove(status_id: String) -> void:
 
 func clear() -> void:
 	_active.clear()
+
+
+## First living source of an active status (DoT kill attribution), or null.
+func source_of(status_id: String) -> Combatant:
+	for inst in _active.get(status_id, []):
+		var src = inst.get("source")
+		if src != null and is_instance_valid(src):
+			return src
+	return null
 
 
 func ids() -> Array:

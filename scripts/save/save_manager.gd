@@ -2,7 +2,7 @@ extends Node
 ## Versioned JSON saves in user://saves. Writes go to a temp file first and are then
 ## renamed, so a crash mid-write never corrupts the previous save.
 
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 const DIR := "user://saves"
 ## Project names whose user:// folders may still hold saves (the user:// folder follows
 ## application/config/name). Saves found there are copied once into DIR.
@@ -96,7 +96,23 @@ func migrate(data: Dictionary) -> Dictionary:
 	if v < 1:
 		data["schema_version"] = 1
 		data["quests"] = data.get("quests", {})
+	if v < 2:
+		# Day 13: six rarities. The old UNIQUE (3) is now LEGENDARY (4); 3 means EPIC.
+		var ch: Dictionary = data.get("character", {})
+		for key in ["inventory", "stash"]:
+			var inv: Dictionary = ch.get(key, {})
+			for g in inv.get("grid", []):
+				_migrate_item_v2(g.get("item", {}))
+			var eq: Dictionary = inv.get("equipment", {})
+			for slot in eq:
+				_migrate_item_v2(eq[slot])
+		data["schema_version"] = 2
 	return data
+
+
+static func _migrate_item_v2(item: Dictionary) -> void:
+	if int(item.get("rarity", 0)) == 3:
+		item["rarity"] = 4
 
 
 func load_game(slot: int = 0) -> bool:
