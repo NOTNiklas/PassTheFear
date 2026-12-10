@@ -14,6 +14,7 @@ var combatant: Combatant
 var visual: CharacterVisual
 var runner: AbilityRunner
 var rig: IsoCameraRig
+var hurtbox: Hurtbox
 var input := PlayerInput.new()
 var motor := PlayerMotor.new()
 var body_radius := 0.45
@@ -41,6 +42,7 @@ func _ready() -> void:
 	shape.shape = cap
 	shape.position.y = 0.9
 	add_child(shape)
+	hurtbox = Hurtbox.attach(self, "player_team", body_radius)
 
 	combatant = Combatant.new()
 	combatant.name = "Combatant"
@@ -225,14 +227,17 @@ func _on_skill_used(_slot: int, skill: SkillDefinition, use_time: float) -> void
 		Sfx.play("cast", global_position, -6.0)
 
 
-## Dodge cancels the recovery of a skill action (cancel rule) but not a dash.
+## Cancel rules: a dodge cancels the running skill action – in STARTUP the skill's effect is
+## dropped, in ACTIVE/RECOVERY only the remaining lock ends. A dash cannot be cancelled.
 func _try_dodge() -> void:
 	if combatant.is_disabled():
 		return
 	var mv := _move_input()
 	if not motor.start_dodge(mv if mv.length() > 0.1 else facing()):
 		return
+	runner.cancel_action()
 	_busy = 0.0
+	_queued_slot = -1
 	visual.face(motor.dodge_direction(), true)
 	visual.play_state(AnimStateMachine.State.DODGE, "Dodge", PlayerMotor.DODGE_TIME)
 	Sfx.play("dodge", global_position)

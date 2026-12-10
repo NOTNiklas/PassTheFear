@@ -4,7 +4,7 @@ Statuses: NOT_STARTED · IN_PROGRESS · BLOCKED · REVIEW · COMPLETED.
 Rule (§81): no task is skipped without a written reason; BLOCKED tasks name cause and proposed fix.
 "Existing" marks work already present from the prototype that must be verified/aligned, not rewritten.
 
-Last update: 2026-12-10 (Day 3)
+Last update: 2026-12-10 (Day 4)
 
 ## Technical Spike (Days 1–20)
 
@@ -51,12 +51,12 @@ Last update: 2026-12-10 (Day 3)
 ### Day 4 – Combat foundation
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D04-01 | Basic attack (existing) – verify | NOT_STARTED | existing |
-| D04-02 | Hitbox / Hurtbox components | NOT_STARTED | R-11 |
-| D04-03 | Action phases (startup/active/recovery, hit window, cancel rules) | NOT_STARTED | §30 |
-| D04-04 | Damage calculation (existing `DamageService`) – unit tests extended | NOT_STARTED | existing |
-| D04-05 | Hit reactions (stagger, flash, knockback) | NOT_STARTED | partly existing |
-| D04-06 | Enemy life, death, loot trigger (existing) – tests | NOT_STARTED | existing |
+| D04-01 | Basic attack (existing) – verify | COMPLETED | basic attack verified through new hit path (test_combat) |
+| D04-02 | Hitbox / Hurtbox components | COMPLETED | Hurtbox/HitQuery/Hitbox; all hit paths migrated off group scans |
+| D04-03 | Action phases (startup/active/recovery, hit window, cancel rules) | COMPLETED | AbilityRunner phases STARTUP/ACTIVE/RECOVERY; dodge cancel rules |
+| D04-04 | Damage calculation (existing `DamageService`) – unit tests extended | COMPLETED | DamageService unchanged; existing unit tests + integration tests |
+| D04-05 | Hit reactions (stagger, flash, knockback) | COMPLETED | knockback, crit hit-stop (local), flash, stagger |
+| D04-06 | Enemy life, death, loot trigger (existing) – tests | COMPLETED | death event, hurtbox disabled, no corpse hits (test) |
 | D04-07 | Combat integration tests | NOT_STARTED | |
 
 ### Day 5 – Skill engine

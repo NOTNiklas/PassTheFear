@@ -161,3 +161,55 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 4. Hit reactions: stagger/knockback impulse on enemies, hit-stop of 40 ms on crits (scaled by time
    scale guard), flash already exists.
 5. Combat tests: damage calculation edge cases (armour, resist caps, crit, block), death + loot trigger.
+
+---
+
+## Day 4 – Combat foundation (2026-12-10)
+
+### Work steps
+1. Wrote `tests/integration/test_combat.gd` against the **old** group-scan hit path first (melee front/
+   back/out of reach, nova radius, projectile travel, death event) – all green as the baseline.
+2. Added physics layers 8/9 and `Hurtbox` (actor cylinder), `HitQuery` (broadphase queries) and `Hitbox`
+   (active-window attack volume). Attached hurtboxes to Player and Enemy (minions on the player layer);
+   disabled on death.
+3. Migrated every hit path: melee arc → Hitbox; nova, ground-target ticks, lingering ground, slam,
+   dash path, chain search → HitQuery; projectiles and telegraphs → HitQuery. Baseline tests stayed green.
+4. Action phases in `AbilityRunner` (`impact_fraction`/`active_fraction` on SkillDefinition, defaults keep
+   the old 55 % impact); `cancel_action()`; dodge now cancels a skill in STARTUP (the hit no longer lands
+   after a dodge – previously the effect still fired) and ends live hitboxes.
+5. Hit reactions: enemy knockback (scaled by damage share, crit bonus, bosses immune) and a local 60 ms
+   animation hit-stop on crits.
+6. Verified with smoke, synthetic input, balance probe (3 runs) and perf probe.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 4 – Combat foundation
+- **Implemented systems:** Hurtbox, HitQuery, Hitbox, action phases + cancel rules, knockback, hit-stop
+- **New files:** `scripts/combat/{hurtbox,hit_query,hitbox}.gd`, `tests/integration/test_combat.gd`,
+  `documentation/gameplay/COMBAT_FOUNDATION.md`
+- **Changed files:** `project.godot` (layers 8/9), `scripts/abilities/{ability_runner,skill_executor,skill_definition}.gd`,
+  `scripts/combat/{projectile,telegraph}.gd`, `scripts/ai/enemy.gd`, `scripts/player/{player,character_visual}.gd`
+- **Successful tests:** compile 75/75; 54/54 unit/integration/regression; smoke 0 failures; input 0 failures
+- **Failed tests:** none
+- **Fixed bugs:** a dodge during a skill's wind-up no longer lets the cancelled skill hit afterwards
+- **Open problems:** balance probe variance is high (sorcerer 12–17 kills across identical runs); probe
+  needs fixed seeds before Day 10 balancing (added to Day 10 tasks)
+- **Technical risks:** R-11 closed
+- **Architecture changes:** hit detection through physics broadphase; actions have explicit phases
+- **Performance:** headless forest physics 6.9 ms (Day 2: 10.8 ms; the group scans per projectile/
+  hit are gone, part of the drop is run-to-run noise); forest process 6.2 ms (budget 6.0 → WARN)
+- **Next day block:** Day 5 – Skill engine
+- **Acceptance status:** ACCEPTED – player and enemies fight each other; hits and damage are processed
+  reliably and covered by tests
+
+### Day 5 plan
+1. SkillData per §17: add `skill_level`/level scaling table, `scaling_attributes` (str/dex/int weights),
+   `modifier_slots`, `area`/`projectile` grouping documented; keep `.tres` compatible (new fields defaulted).
+2. Skill levels: `GameState.skill_levels` (per skill id), level-up from gems/xp rule (simple: player
+   level unlocks, points per level), save/load + migration.
+3. Resource cost/cooldown/cast time already exist → unit tests for cost with supports, cooldown recovery,
+   cast/attack speed.
+4. Tag queries (`has_tag`) used by supports and passives: tests.
+5. "First three skills": verify three skills are fully defined by data (no skill-specific code):
+   remove the `skill_id == "meteor"/"arrow_rain"/ends_with("grenade")` special cases in the executor by a
+   `delivery` field (`sky_fall`, `lob`, `none`).

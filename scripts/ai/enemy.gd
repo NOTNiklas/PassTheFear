@@ -11,6 +11,7 @@ var def: EnemyDefinition
 var combatant: Combatant
 var visual: CharacterVisual
 var agent: NavigationAgent3D
+var hurtbox: Hurtbox
 var body_radius := 0.45
 var rarity: int = Rarity.NORMAL
 var is_minion := false
@@ -32,6 +33,12 @@ var _bar_bg: MeshInstance3D
 var _bar_timer := 0.0
 var _strafe := 1.0
 var _aggro_shared := false
+var _knock := Vector3.ZERO  # knockback velocity, decays quickly
+
+## Knockback tuning (m/s): base, cap, decay (m/s²). Bosses and staggered-immune targets ignore it.
+const KNOCK_MIN := 1.5
+const KNOCK_MAX := 6.0
+const KNOCK_DECAY := 40.0
 
 
 static func create(p_def: EnemyDefinition, p_level: int, p_rarity: int = 0) -> Enemy:
@@ -54,6 +61,7 @@ func _ready() -> void:
 	shape.shape = cap
 	shape.position.y = cap.height * 0.5
 	add_child(shape)
+	hurtbox = Hurtbox.attach(self, "player_team" if is_minion else "enemy", body_radius, cap.height)
 
 	combatant = Combatant.new()
 	combatant.name = "Combatant"
@@ -172,10 +180,26 @@ func _update_bar(delta: float) -> void:
 
 # ----------------------------------------------------------------- feedback
 func on_hit_feedback(_hit: HitData, dealt: float) -> void:
+	if dealt > 0.0 and not combatant.is_boss and not combatant.dead:
+		apply_knockback(_hit.origin, dealt, _hit.is_crit)
+		if _hit.is_crit:
+			visual.hit_pause(0.06)
 	if dealt > 0.0:
 		_bar_timer = 4.0
 		if target == null and not is_minion:
 			_aggro(_hit.source.actor() if _hit.source != null else null)
+
+
+## Pushes the enemy away from `origin`; strength grows with the share of life lost.
+func apply_knockback(origin: Vector3, dealt: float, crit: bool) -> void:
+	var away := global_position - origin
+	away.y = 0.0
+	if away.length() < 0.01:
+		return
+	var k := clampf(dealt / maxf(1.0, combatant.max_life()) * 20.0, KNOCK_MIN, KNOCK_MAX)
+	if crit:
+		k = minf(KNOCK_MAX, k * 1.5)
+	_knock = away.normalized() * k
 
 
 func _on_damaged(_amount: float, _type: String, _crit: bool) -> void:
@@ -203,6 +227,7 @@ func _on_died(_killer: Combatant) -> void:
 	state = "dead"
 	collision_layer = 0
 	collision_mask = 1
+	hurtbox.disable()
 	remove_from_group("enemy")
 	remove_from_group("player_team")
 	visual.play("Death", 1.0, 0.08, true)
@@ -363,7 +388,12 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
 		if state in ["chase", "idle"]:
 			visual.play("Idle")
+	velocity.x += _knock.x
+	velocity.z += _knock.z
 	move_and_slide()
+	velocity.x -= _knock.x
+	velocity.z -= _knock.z
+	_knock = _knock.move_toward(Vector3.ZERO, KNOCK_DECAY * delta)
 
 
 func _wants_attack(dist: float, reach: float) -> bool:

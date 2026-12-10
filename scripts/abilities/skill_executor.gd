@@ -4,7 +4,7 @@ extends RefCounted
 ## decides WHO is hit and WHEN, and draws the feedback.
 
 static func hostile_group(caster: Node) -> String:
-	return "enemy" if caster.is_in_group("player_team") else "player_team"
+	return HitQuery.hostile_group(caster)
 
 
 static func area_mult(skill: SkillDefinition, mods: Dictionary, c: Combatant) -> float:
@@ -13,15 +13,6 @@ static func area_mult(skill: SkillDefinition, mods: Dictionary, c: Combatant) ->
 
 static func range_mult(mods: Dictionary) -> float:
 	return 1.0 + float(mods.get("range_inc", 0.0)) / 100.0
-
-
-static func alive_targets(caster: Node) -> Array:
-	var out := []
-	for n in caster.get_tree().get_nodes_in_group(hostile_group(caster)):
-		var c = n.get("combatant")
-		if c != null and not c.dead:
-			out.append(n)
-	return out
 
 
 static func body_r(a: Node) -> float:
@@ -44,7 +35,10 @@ static func hit(caster: Node3D, target: Node3D, skill: SkillDefinition, mods: Di
 	return dealt
 
 
-static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, point: Vector3) -> void:
+## `active_time` is the length of the action's ACTIVE window (seconds) for skills that use a
+## Hitbox (melee arcs); 0 resolves them on the impact frame only.
+static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, point: Vector3,
+		active_time: float = 0.0) -> void:
 	var c: Combatant = caster.get("combatant")
 	var origin := caster.global_position
 	var fwd := point - origin
@@ -55,7 +49,7 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 	var col := skill.vfx_color
 	match skill.behavior:
 		"melee_arc":
-			_melee_arc(skill, mods, caster, c, fwd)
+			_melee_arc(skill, mods, caster, c, fwd, active_time)
 		"projectile":
 			var count := skill.projectile_count + int(mods.get("projectile_add", 0))
 			var spread := skill.arc_degrees if count > 1 and skill.arc_degrees < 180.0 else 0.0
@@ -74,9 +68,8 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 			Sfx.play("arrow" if skill.is_attack() else Sfx.element_sound(skill.damage_type), origin)
 		"nova":
 			var r := skill.area_radius * area_mult(skill, mods, c)
-			for t in alive_targets(caster):
-				if (t.global_position - origin).length() <= r + body_r(t):
-					hit(caster, t, skill, mods)
+			for t in HitQuery.actors_in_radius(caster, origin, r):
+				hit(caster, t, skill, mods)
 			Vfx.ring(caster, origin, r, col, 0.4, 0.35)
 			Vfx.flash(caster, origin + Vector3(0, 0.5, 0), r * 0.5, Color(col, 0.5), 0.3)
 			Sfx.play(Sfx.element_sound(skill.damage_type), origin)
@@ -111,7 +104,8 @@ static func _shake(caster: Node, amount: float) -> void:
 		rig.add_shake(amount)
 
 
-static func _melee_arc(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: Combatant, fwd: Vector3) -> void:
+static func _melee_arc(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: Combatant, fwd: Vector3,
+		active_time: float) -> void:
 	var reach := skill.skill_range * range_mult(mods)
 	if skill.is_attack():
 		reach += float(c.weapon.get("range", 2.4)) - 2.4
@@ -119,16 +113,10 @@ static func _melee_arc(skill: SkillDefinition, mods: Dictionary, caster: Node3D,
 		reach *= area_mult(skill, mods, c)
 	var arc_deg: float = min(360.0, skill.arc_degrees * (1.0 + float(mods.get("area_inc", 0.0)) / 200.0))
 	var origin := caster.global_position
-	var any := false
-	for t in alive_targets(caster):
-		var to: Vector3 = t.global_position - origin
-		to.y = 0.0
-		if to.length() > reach + body_r(t):
-			continue
-		if arc_deg < 360.0 and to.length() > 0.3 and rad_to_deg(fwd.angle_to(to.normalized())) > arc_deg * 0.5:
-			continue
-		hit(caster, t, skill, mods)
-		any = true
+	# impact frame + rest of the active window; each target is hit at most once
+	var first := Hitbox.spawn_arc(caster, fwd, reach, arc_deg, active_time,
+		func(t: Node3D): hit(caster, t, skill, mods))
+	var any := not first.is_empty()
 	Vfx.arc(caster, origin, fwd, reach, arc_deg, Color(skill.vfx_color, 0.3))
 	Sfx.play("hit" if any else "swing", origin)
 	if any:
@@ -162,11 +150,8 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 	if persistent:
 		Vfx.ground_decal(caster, p, r, Color(col, 0.3), skill.duration)
 	for i in ticks:
-		for t in alive_targets(caster):
-			var d: Vector3 = t.global_position - p
-			d.y = 0.0
-			if d.length() <= r + body_r(t):
-				hit(caster, t, skill, mods, mult)
+		for t in HitQuery.actors_in_radius(caster, p, r):
+			hit(caster, t, skill, mods, mult)
 		if i == 0:
 			Vfx.ring(caster, p, r, col, 0.35, 0.4)
 			Vfx.flash(caster, p + Vector3(0, 0.4, 0), r * 0.6, Color(col, 0.6), 0.3)
@@ -180,11 +165,8 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 	if bool(mods.get("lingering_ground", false)):
 		Vfx.ground_decal(caster, p, r, Color(1.0, 0.35, 0.05, 0.35), 3.0)
 		for i in 6:
-			for t in alive_targets(caster):
-				var d2: Vector3 = t.global_position - p
-				d2.y = 0.0
-				if d2.length() <= r:
-					hit(caster, t, skill, mods, 0.2)
+			for t in HitQuery.actors_in_radius(caster, p, r):
+				hit(caster, t, skill, mods, 0.2)
 			await tree.create_timer(0.5).timeout
 			if not is_instance_valid(caster):
 				return
@@ -234,10 +216,8 @@ static func _chain(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: 
 	var rng_max := skill.skill_range * range_mult(mods)
 	var first: Node3D = null
 	var best := INF
-	for t in alive_targets(caster):
+	for t in HitQuery.actors_in_radius(caster, origin, rng_max):
 		var d: float = t.global_position.distance_to(origin)
-		if d > rng_max:
-			continue
 		var score: float = t.global_position.distance_to(point) + d * 0.2
 		if score < best:
 			best = score
@@ -261,7 +241,7 @@ static func _chain(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: 
 		prev = to
 		var nxt: Node3D = null
 		var nd := 7.0
-		for t in alive_targets(caster):
+		for t in HitQuery.actors_in_radius(caster, cur.global_position, nd):
 			if hits.has(t.get_instance_id()):
 				continue
 			var d2: float = t.global_position.distance_to(cur.global_position)
@@ -288,7 +268,8 @@ static func _dash(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: C
 	Sfx.play("dodge", origin)
 	if skill.base_damage_max > 0.0 or skill.weapon_damage_mult > 0.0:
 		var r := skill.area_radius * area_mult(skill, mods, c)
-		for t in alive_targets(caster):
+		var mid := origin.lerp(dest, 0.5)
+		for t in HitQuery.actors_in_radius(caster, mid, dist * 0.5 + r):
 			var p: Vector3 = t.global_position
 			var seg := Geometry3D.get_closest_point_to_segment(p, origin, dest)
 			if p.distance_to(seg) <= r + body_r(t):
@@ -305,14 +286,11 @@ static func _slam(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: C
 	for i in 3:
 		var p := origin + fwd * reach * (0.3 + 0.32 * i)
 		var rr := r * (0.75 + 0.15 * i)
-		for t in alive_targets(caster):
+		for t in HitQuery.actors_in_radius(caster, p, rr):
 			if done.has(t.get_instance_id()):
 				continue
-			var d: Vector3 = t.global_position - p
-			d.y = 0.0
-			if d.length() <= rr + body_r(t):
-				done[t.get_instance_id()] = true
-				hit(caster, t, skill, mods)
+			done[t.get_instance_id()] = true
+			hit(caster, t, skill, mods)
 		Vfx.ring(caster, p, rr, skill.vfx_color, 0.3, 0.5)
 		Vfx.sparks(caster, p, Color(0.6, 0.5, 0.4), 14, 5.0, 0.5)
 		if i == 0:

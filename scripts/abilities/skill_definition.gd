@@ -20,6 +20,10 @@ extends Resource
 @export var cooldown: float = 0.0
 ## Time from activation until the effect happens (scaled by attack/cast speed).
 @export var cast_time: float = 0.5
+## Action phases as fractions of the use time: STARTUP until `impact_fraction`, then ACTIVE for
+## `active_fraction` (hitbox window for melee arcs), then RECOVERY.
+@export var impact_fraction: float = 0.55
+@export var active_fraction: float = 0.2
 @export var skill_range: float = 2.5
 @export var area_radius: float = 0.0
 @export var arc_degrees: float = 120.0

@@ -83,13 +83,10 @@ func contains(p: Vector3, pad: float = 0.0) -> bool:
 
 func targets_inside() -> Array:
 	var out := []
-	for n in get_tree().get_nodes_in_group(target_group):
-		var a := n as Node3D
-		if a == null or not is_instance_valid(a):
-			continue
-		var pad: float = a.get("body_radius") if a.get("body_radius") != null else 0.4
-		if contains(a.global_position, pad):
-			out.append(a)
+	var extent := radius if shape != "line" else Vector2(length, width * 0.5).length()
+	for hb in HitQuery.hurtboxes_in_radius(self, global_position, extent, Hurtbox.layer_for(target_group)):
+		if contains(hb.actor.global_position, hb.radius):
+			out.append(hb.actor)
 	return out
 
 

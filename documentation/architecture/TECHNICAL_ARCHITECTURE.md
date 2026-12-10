@@ -48,9 +48,9 @@ may depend on later autoloads.
 
 | Master Plan system | Owner in code (existing → planned) | Files |
 |---|---|---|
-| Player Controller | `Player` (+ `IsoCameraRig`, `CharacterVisual`) → split input / movement / action-phase components (Day 3) | `scripts/player/` |
+| Player Controller | `Player` + `PlayerInput` + `PlayerMotor` + `AnimStateMachine` (Day 3), `IsoCameraRig`, `CharacterVisual` | `scripts/player/` |
 | Character Attributes | `Stats` + `GameState.rebuild_stats()` → `AttributeSet` with Str/Dex/Int/Vit/Will (Day 9) | `scripts/combat/stats.gd`, `scripts/core/game_state.gd` |
-| Combat Manager | `DamageService` (static) + `Combatant` + `HitData` → add `Hitbox`/`Hurtbox` components and `ActionPhase` (Day 4) | `scripts/combat/` |
+| Combat Manager | `DamageService` (static) + `Combatant` + `HitData`; `Hurtbox`/`HitQuery`/`Hitbox` (Day 4); action phases in `AbilityRunner` | `scripts/combat/` |
 | Skill Manager | `AbilityRunner` (per actor) + `SkillExecutor` (behaviours) + `SkillDefinition` | `scripts/abilities/` |
 | Effect Manager / VFX Manager | `Vfx` static helpers, `Telegraph` → `VfxPool` + quality tiers (Day 16) | `scripts/combat/vfx.gd` |
 | Status Manager | `StatusService` (10 Hz tick) + ailments in `Combatant`/`DamageService` → `StatusEffectData` + `StatusController` per combatant (Day 6) | `scripts/combat/` → `scripts/status/` |

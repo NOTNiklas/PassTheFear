@@ -16,6 +16,7 @@ var _meshes: Array[MeshInstance3D] = []
 var _target_yaw := 0.0
 var turn_speed := 14.0
 var machine := AnimStateMachine.new()
+var _paused := false
 
 
 func load_model(path: String, scale_factor: float = 1.0) -> void:
@@ -110,6 +111,20 @@ func locomote(moving: bool, speed: float = 1.0) -> void:
 func reset_state() -> void:
 	machine.reset()
 	play("Idle", 1.0, 0.1, true)
+
+
+## Freezes the current animation briefly (hit-stop feel on heavy/critical hits). Local to this
+## model – the game clock is never changed.
+func hit_pause(duration: float = 0.06) -> void:
+	if anim == null or _paused:
+		return
+	_paused = true
+	var prev := anim.speed_scale
+	anim.speed_scale = 0.0
+	await get_tree().create_timer(duration).timeout
+	_paused = false
+	if is_instance_valid(anim) and anim.speed_scale == 0.0:
+		anim.speed_scale = prev
 
 
 func anim_length(anim_name: String) -> float:
