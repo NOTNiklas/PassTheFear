@@ -48,7 +48,7 @@ func populate() -> void:
 		[Vector3(-3, 0, 4), ["ghoul", "skeleton"], 5],
 		[Vector3(0, 0, -20), ["cultist", "skeleton"], 4],
 		[Vector3(4, 0, -30), ["skeleton_archer", "ghoul"], 5],
-		[Vector3(-3, 0, -42), ["cultist", "ghoul", "skeleton"], 6],
+		[Vector3(-3, 0, -42), ["cultist", "ghoul", "skeleton", "ashen_chanter"], 6],
 		[Vector3(0, 0, -50), ["skeleton", "skeleton_archer"], 5],
 	]
 	for pk in packs:

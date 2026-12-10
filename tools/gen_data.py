@@ -70,8 +70,83 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"valid_tags", "legendary_effects", "guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
               "allowed_tags", "prerequisites", "reward_items"}
+
+
+# ----------------------------------------------------------------------------- status effects
+def status(sid, name, desc, tags, rule, max_stacks, dur, kind, glyph, col, **kw):
+    d = dict(status_id=sid, display_name=name, description=desc, tags=tags, stack_rule=rule,
+             max_stacks=max_stacks, default_duration=float(dur), magnitude_kind=kind, icon_glyph=glyph,
+             color=col)
+    d.update(kw)
+    return d
+
+
+STATUSES = [
+    status("burn", "Burning", "Takes fire damage over time.", ["fire"], "strongest", 1, 4.0, "dps", "B",
+           Color(1, 0.45, 0.1), dot_type="fire"),
+    status("poison", "Poisoned", "Takes chaos damage over time. Stacks independently.", ["chaos", "poison"],
+           "independent", 20, 3.0, "dps", "P", Color(0.4, 1, 0.3), dot_type="chaos"),
+    status("bleed", "Bleeding", "Takes physical damage over time, ignoring armour.", ["physical", "blood"],
+           "strongest", 1, 5.0, "dps", "b", Color(0.8, 0.05, 0.05), dot_type="physical"),
+    status("chill", "Chilled", "Moves and acts slower.", ["cold"], "strongest", 1, 2.0, "slow", "C",
+           Color(0.5, 0.85, 1), default_magnitude=0.3),
+    status("freeze", "Frozen", "Cannot move or act.", ["cold", "control"], "strongest", 1, 1.0, "none", "F",
+           Color(0.6, 0.95, 1), disables_actions=True, boss_duration_mult=0.3),
+    status("stun", "Stunned", "Cannot move or act.", ["physical", "control"], "strongest", 1, 0.5, "none", "S",
+           Color(1, 0.9, 0.4), disables_actions=True, boss_duration_mult=0.3),
+    status("shock", "Shocked", "Takes increased damage.", ["lightning"], "strongest", 1, 4.0, "damage_taken",
+           "Z", Color(0.85, 0.75, 1), default_magnitude=0.2),
+    status("brittle", "Brittle", "Takes increased physical damage.", ["cold"], "strongest", 1, 4.0,
+           "damage_taken", "R", Color(0.75, 0.9, 1), default_magnitude=0.15, damage_taken_types=["physical"]),
+    status("wet", "Wet", "Soaked: conducts lightning, resists ignition.", ["water"], "strongest", 1, 6.0, "none",
+           "W", Color(0.3, 0.5, 1)),
+    status("warded", "Warded", "Shielded by an ally: takes 25% less damage.", ["aura"], "strongest", 1, 5.0,
+           "damage_taken", "+", Color(0.5, 1.0, 0.6), default_magnitude=-0.25, is_debuff=False),
+    status("taunted", "Taunted", "Forced to fight the one who taunted it.", ["control", "warcry"], "strongest", 1,
+           4.0, "none", "T", Color(1, 0.55, 0.2)),
+    status("mark_shadow", "Shadow Mark", "Marked by shadow.", ["mark", "shadow"], "strongest", 1, 8.0, "none",
+           "M", Color(0.5, 0.3, 0.8)),
+    status("mark_blood", "Blood Mark", "Marked by blood.", ["mark", "blood"], "strongest", 1, 8.0, "none",
+           "M", Color(0.9, 0.1, 0.2)),
+    status("mark_soul", "Soul Mark", "Marked for the soul harvest.", ["mark", "soul"], "strongest", 1, 8.0,
+           "none", "M", Color(0.4, 0.9, 0.9)),
+]
+
+
+# ----------------------------------------------------------------------------- reactions
+def reaction(rid, name, desc, trigger, col, **kw):
+    d = dict(reaction_id=rid, display_name=name, description=desc, trigger=trigger, color=col)
+    d.update(kw)
+    return d
+
+
+REACTIONS = [
+    reaction("toxic_burn", "Toxic Burn", "Burning poison erupts: chaos damage around the target and poison "
+             "spreads to nearby foes.", "status_applied", Color(0.7, 0.9, 0.2),
+             trigger_statuses=["burn", "poison"], required_statuses=["burn", "poison"], priority=20,
+             effect="burst", damage_type="chaos", damage_mult=1.5, flat_damage=4.0, radius=3.0,
+             apply_status="poison", apply_magnitude_mult=0.5, apply_duration=3.0, cooldown=2.0),
+    reaction("shatter", "Shatter", "A physical blow shatters a frozen target, hurting foes around it and "
+             "leaving them brittle.", "hit", Color(0.75, 0.95, 1.0),
+             trigger_damage_types=["physical"], required_statuses=["freeze"], priority=30, consumes=["freeze"],
+             effect="burst", damage_type="physical", damage_mult=0.6, flat_damage=6.0, radius=2.5,
+             apply_status="brittle", cooldown=1.0),
+    reaction("electrified_ground", "Electrified Ground", "Lightning through a soaked target electrifies the ground, "
+             "shocking everything that stands in it.", "hit", Color(0.55, 0.7, 1.0),
+             trigger_damage_types=["lightning"], required_statuses=["wet"], priority=30, consumes=["wet"],
+             effect="zone", damage_type="lightning", damage_mult=0.12, flat_damage=2.0, radius=3.0,
+             apply_status="shock", zone_duration=4.0, zone_tick=0.5, cooldown=3.0),
+    reaction("steam_burst", "Steam Burst", "Fire boils the water off a soaked target in a scalding cloud.",
+             "hit", Color(0.9, 0.9, 0.9), trigger_damage_types=["fire"], required_statuses=["wet"], priority=20,
+             consumes=["wet", "burn"], effect="burst", damage_type="fire", damage_mult=0.4, flat_damage=3.0,
+             radius=2.5, cooldown=1.5),
+    reaction("overload", "Overload", "Shock meets flame: the target discharges a lightning burst.",
+             "status_applied", Color(1.0, 0.85, 0.3), trigger_statuses=["shock", "burn"],
+             required_statuses=["shock", "burn"], priority=10, consumes=["shock"], effect="burst",
+             damage_type="lightning", damage_mult=1.0, flat_damage=8.0, radius=2.0, cooldown=2.5),
+]
 
 
 # ----------------------------------------------------------------------------- skills
@@ -84,6 +159,30 @@ def skill(sid, name, desc, tags, behavior, dtype, dmin, dmax, **kw):
 
 C = Color
 SKILLS = [
+    # Warden (new roster, ADR-0002) – spends Combat Focus
+    skill("shattering_blow", "Shattering Blow", "A crushing overhead blow. Spends up to 40 Combat Focus: up to "
+          "100% more damage and a much higher stun chance.", ["attack", "melee", "physical"], "melee_arc",
+          "physical", 6, 10, weapon_damage_mult=1.6, mana_cost=6.0, cast_time=0.6, skill_range=2.8,
+          arc_degrees=100.0, status_effect="stun", status_chance=25.0, animation="Attack2",
+          vfx_color=C(1, 0.8, 0.55), icon_glyph="X", class_resource_spend=40.0,
+          spend_bonus={"damage_more": 100.0, "status_chance_add": 75.0}),
+    skill("ironskin", "Ironskin", "Harden yourself for 6 seconds: +60% armour, +10% to all elemental "
+          "resistances and life regeneration. Spends up to 50 Combat Focus to double the effect.",
+          ["spell", "buff", "duration"], "buff", "physical", 0, 0, mana_cost=10.0, cooldown=12.0, cast_time=0.35,
+          duration=6.0, animation="Cast", vfx_color=C(0.75, 0.75, 0.85), icon_glyph="I",
+          buff_stats={"armor_inc": 60.0, "res_all": 10.0, "life_regen": 4.0}, class_resource_spend=50.0,
+          spend_bonus={"buff_scale": 1.0}),
+    skill("challenging_shout", "Challenging Shout", "A booming challenge: enemies within 6 m are taunted for "
+          "4 seconds and must fight you. Each taunted enemy grants Combat Focus.", ["warcry", "area", "duration"],
+          "nova", "physical", 0, 0, mana_cost=8.0, cooldown=8.0, cast_time=0.4, area_radius=6.0,
+          status_effect="taunted", status_chance=100.0, animation="Cast", vfx_color=C(1, 0.55, 0.2),
+          icon_glyph="!"),
+    skill("ground_breaker", "Ground Breaker", "Leap and break the ground: area damage that leaves enemies "
+          "brittle. Spends up to 30 Combat Focus for a larger, stronger impact.",
+          ["attack", "melee", "area", "physical"], "leap_slam", "physical", 10, 16, weapon_damage_mult=1.6,
+          mana_cost=12.0, cooldown=4.0, cast_time=0.75, skill_range=6.0, area_radius=3.0,
+          status_effect="brittle", status_chance=100.0, animation="Attack2", vfx_color=C(0.85, 0.65, 0.4),
+          icon_glyph="B", class_resource_spend=30.0, spend_bonus={"area_inc": 60.0, "damage_more": 30.0}),
     # Warrior
     skill("heavy_strike", "Heavy Strike", "A forceful weapon blow. Chance to stun.",
           ["attack", "melee", "physical"], "melee_arc", "physical", 2, 4, weapon_damage_mult=1.3,
@@ -124,7 +223,8 @@ SKILLS = [
     skill("arrow_rain", "Arrow Rain", "Call down a hail of arrows on the target area.",
           ["attack", "area", "physical"], "ground_target", "physical", 6, 10, weapon_damage_mult=1.2,
           mana_cost=12.0, cooldown=4.0, cast_time=0.6, skill_range=16.0, area_radius=3.4,
-          duration=0.6, animation="Attack", vfx_color=C(1, 0.95, 0.8), icon_glyph="R"),
+          duration=0.6, animation="Attack", vfx_color=C(1, 0.95, 0.8), icon_glyph="R",
+          delivery="sky_fall_many"),
     skill("rift_step", "Rift Step", "Blink a short distance toward the cursor.",
           ["spell", "movement"], "dash", "physical", 0, 0, mana_cost=6.0, cooldown=2.0, cast_time=0.05,
           skill_range=7.0, duration=0.12, animation="Cast", vfx_color=C(0.6, 0.4, 1), icon_glyph="T"),
@@ -144,7 +244,8 @@ SKILLS = [
     skill("meteor", "Meteor", "Call a burning rock from the sky onto the target area.",
           ["spell", "area", "fire"], "ground_target", "fire", 30, 45, mana_cost=22.0, cooldown=5.0,
           cast_time=0.8, skill_range=16.0, area_radius=3.0, duration=1.0, status_effect="burn",
-          status_chance=60.0, animation="Cast", vfx_color=C(1, 0.35, 0.05), icon_glyph="M"),
+          status_chance=60.0, animation="Cast", vfx_color=C(1, 0.35, 0.05), icon_glyph="M",
+          delivery="sky_fall"),
     # Witch
     skill("chaos_bolt", "Chaos Bolt", "A bolt of corruption that poisons.",
           ["spell", "projectile", "chaos"], "projectile", "chaos", 6, 11, mana_cost=4.0, cast_time=0.5,
@@ -198,12 +299,12 @@ SKILLS = [
           ["attack", "area", "fire"], "ground_target", "fire", 14, 22, weapon_damage_mult=0.6,
           mana_cost=10.0, cooldown=2.5, cast_time=0.5, skill_range=14.0, area_radius=3.0,
           duration=0.7, status_effect="burn", status_chance=50.0, animation="Cast",
-          vfx_color=C(1, 0.5, 0.15), icon_glyph="8"),
+          vfx_color=C(1, 0.5, 0.15), icon_glyph="8", delivery="lob"),
     skill("frost_grenade", "Frost Grenade", "Lob a grenade that bursts into freezing shards.",
           ["attack", "area", "cold"], "ground_target", "cold", 10, 16, weapon_damage_mult=0.5,
           mana_cost=10.0, cooldown=4.0, cast_time=0.5, skill_range=14.0, area_radius=3.4,
           duration=0.7, status_effect="freeze", status_chance=50.0, animation="Cast",
-          vfx_color=C(0.6, 0.9, 1), icon_glyph="*"),
+          vfx_color=C(0.6, 0.9, 1), icon_glyph="*", delivery="lob"),
     skill("smoke_dash", "Smoke Dash", "Dash backwards out of danger in a cloud of smoke.",
           ["spell", "movement"], "dash", "physical", 0, 0, mana_cost=5.0, cooldown=3.0, cast_time=0.05,
           skill_range=-6.0, duration=0.2, animation="Dodge", vfx_color=C(0.6, 0.6, 0.6),
@@ -214,6 +315,7 @@ SKILLS = [
           animation="Attack", icon_glyph="."),
 ]
 
+HIT = ['melee_arc', 'projectile', 'nova', 'ground_target', 'chain', 'leap_slam']  # behaviours that deal hits
 SUPPORTS = [
     dict(support_id="greater_impact", display_name="Greater Impact",
          description="30% more damage, 30% more mana cost.", modifiers={"damage_more": 30.0, "mana_mult": 1.3}),
@@ -238,15 +340,62 @@ SUPPORTS = [
     dict(support_id="festering", display_name="Festering",
          description="+30% chance to apply the skill's ailment, ailments deal more damage.",
          excluded_tags=["movement", "minion"], modifiers={"status_chance_add": 30.0, "dot_more": 25.0}),
+    # ---- Day 8: modifier families (morph / element / trigger / echo / sacrifice)
+    dict(support_id="nova_conversion", display_name="Nova Conversion", family="morph",
+         description="The skill bursts around you instead of flying: a 4 m nova, 20% less damage.",
+         allowed_behaviors=["projectile", "chain"], excluded_tags=["minion"], behavior_override="nova",
+         morph_radius=4.0, modifiers={"damage_more": -20.0}),
+    dict(support_id="focused_bolt", display_name="Focused Bolt", family="morph",
+         description="The burst is focused into a fast bolt (16 m), 10% more damage.",
+         allowed_behaviors=["nova"], excluded_tags=["minion"], behavior_override="projectile", morph_speed=22.0,
+         morph_range=16.0, modifiers={"damage_more": 10.0}),
+    dict(support_id="tidal_infusion", display_name="Tidal Infusion", family="element",
+         description="Hits soak enemies (Wet), enabling Electrified Ground and Steam Burst. 10% less damage.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], adds_status="wet", adds_status_chance=100.0,
+         modifiers={"damage_more": -10.0}),
+    dict(support_id="cinder_infusion", display_name="Cinder Infusion", family="element",
+         description="Converts 50% of the damage to fire; hits have a 25% chance to ignite.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], damage_type_override="fire", convert_fraction=0.5,
+         adds_status="burn", adds_status_chance=25.0),
+    dict(support_id="storm_infusion", display_name="Storm Infusion", family="element",
+         description="Converts 50% of the damage to lightning; hits have a 20% chance to shock.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], damage_type_override="lightning", convert_fraction=0.5,
+         adds_status="shock", adds_status_chance=20.0),
+    dict(support_id="twin_echo", display_name="Twin Echo", family="echo",
+         description="The skill repeats once after 0.35 s at 60% damage. 40% more mana cost.",
+         allowed_behaviors=HIT, excluded_tags=["minion"], echo_count=1, echo_delay=0.35, echo_mult=0.6,
+         modifiers={"mana_mult": 1.4}),
+    dict(support_id="opportunist", display_name="Opportunist", family="trigger",
+         description="Also casts the skill at the target when you land a critical hit (1.5 s cooldown). "
+                     "25% less damage.",
+         allowed_behaviors=["nova", "projectile", "chain", "ground_target"], excluded_tags=["minion"],
+         trigger_event="critical_hit", trigger_cooldown=1.5, modifiers={"damage_more": -25.0}),
+    dict(support_id="reapers_call", display_name="Reaper's Call", family="trigger",
+         description="Also casts the skill where an enemy you killed fell (2 s cooldown).",
+         allowed_behaviors=["nova", "ground_target"], excluded_tags=["minion"], trigger_event="enemy_killed",
+         trigger_cooldown=2.0),
+    dict(support_id="blood_tithe", display_name="Blood Tithe", family="sacrifice",
+         description="Each use costs 6% of your maximum life; 40% more damage.",
+         excluded_tags=["minion"], allowed_behaviors=HIT, sacrifice_life_pct=6.0, modifiers={"damage_more": 40.0}),
 ]
 
 # ----------------------------------------------------------------------------- classes
 CLASSES = [
+    dict(class_id="warden", display_name="Warden", role="Steadfast frontline guardian", roster="core",
+         description="A sworn keeper of the last bastions. Plate, shield and discipline: every blow struck "
+                     "and taken sharpens Combat Focus, which the Warden spends on crushing strikes and an "
+                     "unbreakable guard.",
+         model_path="res://assets/characters/CHR_Warrior.glb", color=C(0.75, 0.55, 0.3),
+         base_strength=24, base_dexterity=10, base_intelligence=8, base_vitality=16, base_willpower=12,
+         base_life=78.0, base_mana=35.0, life_per_level=13.0, mana_per_level=3.0, base_armor=70.0,
+         base_evasion=5.0, class_mechanic="combat_focus",
+         starting_skills=["heavy_strike", "shattering_blow", "ground_breaker", "challenging_shout", "ironskin"],
+         starting_items=["knight_sword", "round_shield", "life_flask", "life_flask"], move_speed=4.7),
     dict(class_id="warrior", display_name="Warrior", role="Resilient melee bruiser",
          description="An oath-breaker knight who survived the fall of the old kingdom. Heavy armour, "
                      "sword and shield, crushing blows that stun.",
          model_path="res://assets/characters/CHR_Warrior.glb", color=C(0.8, 0.25, 0.2),
-         base_strength=22, base_dexterity=12, base_intelligence=8, base_life=90.0, base_mana=35.0,
+         base_strength=22, base_dexterity=12, base_intelligence=8, base_vitality=14, base_willpower=8, base_life=76.0, base_mana=35.0,
          life_per_level=12.0, mana_per_level=3.0, base_armor=60.0, base_evasion=10.0,
          starting_skills=["heavy_strike", "cleave", "ground_slam", "war_cry", "shield_charge"],
          starting_items=["knight_sword", "round_shield", "life_flask", "life_flask"], move_speed=4.8),
@@ -254,7 +403,7 @@ CLASSES = [
          description="A forest warden who hunts what crawls out of the mist. Fast arrows, poison and "
                      "evasion.",
          model_path="res://assets/characters/CHR_Ranger.glb", color=C(0.3, 0.7, 0.3),
-         base_strength=10, base_dexterity=24, base_intelligence=10, base_life=65.0, base_mana=45.0,
+         base_strength=10, base_dexterity=24, base_intelligence=10, base_vitality=10, base_willpower=10, base_life=55.0, base_mana=45.0,
          life_per_level=9.0, mana_per_level=4.0, base_armor=10.0, base_evasion=70.0,
          starting_skills=["quick_shot", "split_arrow", "venom_arrow", "arrow_rain", "rift_step"],
          starting_items=["hunting_bow", "life_flask", "mana_flask"], move_speed=5.4),
@@ -262,7 +411,7 @@ CLASSES = [
          description="A scholar of the three storms – fire, frost and lightning. Fragile, but "
                      "devastating at range.",
          model_path="res://assets/characters/CHR_Sorcerer.glb", color=C(0.3, 0.5, 1.0),
-         base_strength=8, base_dexterity=10, base_intelligence=26, base_life=55.0, base_mana=80.0,
+         base_strength=8, base_dexterity=10, base_intelligence=26, base_vitality=8, base_willpower=14, base_life=47.0, base_mana=80.0,
          life_per_level=8.0, mana_per_level=7.0, base_armor=5.0, base_evasion=15.0,
          starting_skills=["ember_lance", "storm_arc", "glacial_burst", "meteor", "rift_step"],
          starting_items=["ash_staff", "mana_flask", "life_flask"], move_speed=4.9),
@@ -270,7 +419,7 @@ CLASSES = [
          description="She bargained with the bone-dead for power. Commands sentinels and corrodes "
                      "enemies with chaos.",
          model_path="res://assets/characters/CHR_Witch.glb", color=C(0.6, 0.25, 0.8),
-         base_strength=8, base_dexterity=12, base_intelligence=24, base_life=66.0, base_mana=75.0,
+         base_strength=8, base_dexterity=12, base_intelligence=24, base_vitality=8, base_willpower=14, base_life=58.0, base_mana=75.0,
          life_per_level=8.0, mana_per_level=6.5, base_armor=5.0, base_evasion=20.0,
          starting_skills=["chaos_bolt", "blight_field", "bone_sentinel", "hex_nova", "rift_step"],
          starting_items=["bone_wand", "skull_focus", "mana_flask"], move_speed=4.9),
@@ -278,7 +427,7 @@ CLASSES = [
          description="A wanderer of the storm temples. Chains blows together, shocks enemies and "
                      "dances out of reach.",
          model_path="res://assets/characters/CHR_Monk.glb", color=C(0.95, 0.65, 0.15),
-         base_strength=14, base_dexterity=20, base_intelligence=14, base_life=72.0, base_mana=45.0,
+         base_strength=14, base_dexterity=20, base_intelligence=14, base_vitality=12, base_willpower=12, base_life=60.0, base_mana=45.0,
          life_per_level=10.0, mana_per_level=4.0, base_armor=10.0, base_evasion=60.0,
          starting_skills=["palm_strike", "tempest_flurry", "quake_stomp", "flicker_strike", "inner_focus"],
          starting_items=["iron_knuckles", "life_flask", "life_flask"], move_speed=5.6),
@@ -286,7 +435,7 @@ CLASSES = [
          description="A sellsword with a heavy crossbow and a bag of alchemical grenades. Bursts down "
                      "groups from a distance.",
          model_path="res://assets/characters/CHR_Mercenary.glb", color=C(0.7, 0.55, 0.35),
-         base_strength=16, base_dexterity=18, base_intelligence=10, base_life=72.0, base_mana=45.0,
+         base_strength=16, base_dexterity=18, base_intelligence=10, base_vitality=12, base_willpower=8, base_life=60.0, base_mana=45.0,
          life_per_level=10.0, mana_per_level=4.0, base_armor=30.0, base_evasion=35.0,
          starting_skills=["bolt_shot", "scatter_shot", "frag_grenade", "frost_grenade", "smoke_dash"],
          starting_items=["crude_crossbow", "life_flask", "mana_flask"], move_speed=5.0),
@@ -313,6 +462,12 @@ ENEMIES = [
          move_speed=3.0, attack_range=12.0, attack_windup=1.0, attack_recover=0.8, attack_cooldown=2.6,
          attack_shape="circle", attack_radius=2.4, xp=12.0, armor=5.0, resistances={"fire": 40.0},
          status_effect="burn", status_chance=40.0, loot_chance=0.45),
+    dict(enemy_id="ashen_chanter", display_name="Ashen Chanter", model_path="res://assets/enemies/ENM_Cultist.glb",
+         model_scale=0.95, archetype="support", base_life=28.0, life_per_level=9.0, base_damage=4.0,
+         damage_type="fire", move_speed=3.2, attack_range=10.0, attack_shape="projectile", projectile_speed=13.0,
+         projectile_color=C(1.0, 0.6, 0.3), attack_windup=0.8, attack_cooldown=2.4, xp=14.0, armor=5.0,
+         resistances={"fire": 30.0}, loot_chance=0.45, support_cooldown=5.0, support_heal_pct=15.0,
+         support_radius=9.0, support_status="warded"),
     dict(enemy_id="bone_sentinel", display_name="Bone Sentinel", model_path="res://assets/enemies/ENM_Skeleton.glb",
          model_scale=1.05, archetype="melee", base_life=60.0, life_per_level=14.0, base_damage=7.0,
          damage_per_level=2.2, move_speed=5.0, attack_range=1.9, attack_shape="cone", attack_radius=2.2,
@@ -323,6 +478,66 @@ ENEMIES = [
          attack_shape="cone", attack_radius=5.0, xp=400.0, armor=120.0,
          resistances={"fire": 25.0, "cold": 25.0, "lightning": 25.0, "chaos": 40.0}, body_radius=1.0,
          stagger_threshold=0.5, loot_chance=1.0),
+]
+
+# ----------------------------------------------------------------------------- bosses (Day 12)
+BOSSES = [
+    dict(boss_id="hollow_king", engage_range=15.0, immune_statuses=["taunted"], loot_rolls=6,
+         guaranteed_items=["unique_last_king_heart"],
+         loot_rarity_bonus=300.0, defeat_message="The Hollow King has fallen."),
+]
+BOSS_PHASES = [
+    dict(phase_id="hollow_king_p1", boss_id="hollow_king", phase_index=1, life_threshold=1.0,
+         patterns=["cleave", "slam"], ranged_pattern="rifts", speed_mult=1.0, rift_count=5),
+    dict(phase_id="hollow_king_p2", boss_id="hollow_king", phase_index=2, life_threshold=0.66,
+         patterns=["cleave", "slam", "rifts"], ranged_pattern="rifts", speed_mult=1.0, gap_close_chance=0.02,
+         rift_count=3, cracks_on_slam=True, summon_enemy_id="skeleton", summon_count=3, summon_radius=4.0,
+         message="The Hollow King calls the dead!"),
+    dict(phase_id="hollow_king_p3", boss_id="hollow_king", phase_index=3, life_threshold=0.33,
+         patterns=["cleave", "slam", "rifts"], ranged_pattern="rifts", speed_mult=0.72, gap_close_chance=0.02,
+         rift_count=5, cracks_on_slam=True, followup_slam=True, message="The Hollow King rages!"),
+]
+
+# ----------------------------------------------------------------------------- elite modifiers (Day 12)
+ELITE_MODIFIERS = [
+    dict(modifier_id="hasted", display_name="Hasted", description="Moves 35% faster and telegraphs 20% faster.",
+         stats={"move_speed": 35.0}, windup_mult=0.8, color=C(1.0, 0.9, 0.4)),
+    dict(modifier_id="fortified", display_name="Fortified", description="+60% armour and +20% to all resistances.",
+         stats={"armor_inc": 60.0, "res_all": 20.0}, color=C(0.7, 0.7, 0.8)),
+    dict(modifier_id="volatile", display_name="Volatile", description="Explodes in flames shortly after death.",
+         death_explosion_radius=2.6, death_explosion_delay=0.8, death_explosion_mult=1.5,
+         death_explosion_type="fire", color=C(1.0, 0.45, 0.15)),
+    dict(modifier_id="frostbound", display_name="Frostbound", description="Hits chill.",
+         hit_status="chill", hit_status_chance=100.0, color=C(0.55, 0.85, 1.0)),
+    dict(modifier_id="vampiric", display_name="Vampiric", description="Heals for 15% of damage dealt.",
+         stats={"life_leech": 15.0}, color=C(0.8, 0.1, 0.2)),
+]
+
+# ----------------------------------------------------------------------------- crafting (Day 14)
+RECIPES = [
+    dict(recipe_id="smith_awaken", display_name="Awaken", sort_order=1, operation="upgrade_rarity",
+         description="Common → Magic: adds a property.", inputs={"ash_shard": 2}, min_rarity=0, max_rarity=0),
+    dict(recipe_id="smith_ennoble", display_name="Ennoble", sort_order=2, operation="upgrade_rarity",
+         description="Magic → Rare: adds properties up to three.", inputs={"ash_shard": 4, "rune_dust": 2},
+         min_rarity=1, max_rarity=1),
+    dict(recipe_id="smith_exalt", display_name="Exalt", sort_order=3, operation="upgrade_rarity",
+         description="Rare → Epic: adds properties up to five.", inputs={"soul_essence": 2, "elemental_core": 1},
+         min_rarity=2, max_rarity=2, min_item_level=10),
+    dict(recipe_id="smith_temper", display_name="Temper", sort_order=4, operation="add_affix",
+         description="Adds a random property.", inputs={"ash_shard": 3}, min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_grind", display_name="Grind", sort_order=5, operation="remove_affix",
+         description="Removes a random property.", inputs={"rune_dust": 2}, min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_hone", display_name="Hone", sort_order=6, operation="reroll_values",
+         description="Rerolls the values of all properties.", inputs={"ash_shard": 2, "rune_dust": 1},
+         min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_recall", display_name="Recall", sort_order=7, operation="reroll_one_affix",
+         description="Replaces one random property with a new one.", inputs={"lost_memory": 1},
+         min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_reforge", display_name="Reforge", sort_order=8, operation="reroll_affixes",
+         description="Replaces all properties.", inputs={"rune_dust": 3}, min_rarity=1, max_rarity=3),
+    dict(recipe_id="smith_improve", display_name="Improve", sort_order=9, operation="improve",
+         description="+3 item level, then rerolls values (higher tiers become possible).",
+         inputs={"primal_fragment": 1, "ash_shard": 2}, min_rarity=0, max_rarity=3, level_step=3),
 ]
 
 # ----------------------------------------------------------------------------- items
@@ -400,6 +615,26 @@ ITEMS = [
     base("bone_amulet", "Bone Amulet", "amulet", "amulet", (1, 1), 1, ["jewellery", "amulet"], "v",
          C(0.85, 0.8, 0.65), base_stats={"life_regen": 1.0}),
     # consumables & currency
+    # artifacts (Day 13, 11th slot): one implicit, artifact-only affix pool
+    base("ashen_idol", "Ashen Idol", "artifact", "artifact", (1, 1), 1, ["artifact"], "i", C(0.6, 0.55, 0.5),
+         base_stats={"cooldown_recovery": 6.0}, flavor="A small god, burnt smooth."),
+    base("bone_reliquary", "Bone Reliquary", "artifact", "artifact", (1, 1), 4, ["artifact"], "r", C(0.85, 0.8, 0.7),
+         base_stats={"minion_life": 15.0}),
+    base("ember_sigil", "Ember Sigil", "artifact", "artifact", (1, 1), 8, ["artifact"], "*", C(1.0, 0.5, 0.2),
+         base_stats={"status_duration": 12.0}),
+    # crafting materials (Day 14, Master Plan §37) – stackable, dropped and salvaged
+    base("ash_shard", "Ash Shard", "material", "", (1, 1), 1, ["material"], "a", C(0.75, 0.7, 0.65),
+         stack_size=50, flavor="Smithing material. Tempers and awakens items."),
+    base("rune_dust", "Rune Dust", "material", "", (1, 1), 1, ["material"], "r", C(0.5, 0.7, 1.0),
+         stack_size=50, flavor="Smithing material. Grinds away and reforges properties."),
+    base("soul_essence", "Soul Essence", "material", "", (1, 1), 3, ["material"], "e", C(0.7, 0.5, 1.0),
+         stack_size=30, flavor="Raises a rare item to epic."),
+    base("elemental_core", "Elemental Core", "material", "", (1, 1), 5, ["material"], "c", C(1.0, 0.55, 0.3),
+         stack_size=30, flavor="A knot of raw element. Needed for epic smithing."),
+    base("lost_memory", "Lost Memory", "material", "", (1, 1), 6, ["material"], "m", C(0.85, 0.85, 0.95),
+         stack_size=20, flavor="Recalls one property and replaces it."),
+    base("primal_fragment", "Primal Fragment", "material", "", (1, 1), 8, ["material"], "p", C(0.95, 0.3, 0.35),
+         stack_size=20, flavor="Improves an item beyond its origin."),
     base("life_flask", "Life Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.85, 0.1, 0.1),
          base_stats={"heal": 0.45}, stack_size=10),
     base("mana_flask", "Mana Flask", "potion", "", (1, 2), 1, ["flask"], "u", C(0.15, 0.3, 0.9),
@@ -416,12 +651,20 @@ for sp in SUPPORTS:
                       ["support"], "s", C(0.4, 0.8, 0.5), flavor=sp["description"]))
 
 UNIQUES = [
+    # Day 13 legendaries with effects (Master Plan §35; behaviour in scripts/items/legendary_effects.gd)
+    base("unique_last_king_heart", "Heart of the Last King", "amulet", "amulet", (1, 1), 8,
+         ["jewellery", "amulet", "unique"], "v", C(1.0, 0.35, 0.1),
+         base_stats={"damage_spell": 30.0, "damage_elemental": 20.0, "res_fire": 20.0},
+         legendary_effects=["ember_heart"], flavor="The last king's fire did not die with him."),
+    base("unique_bone_pact", "The Bone Pact", "focus", "offhand", (2, 2), 6, ["armour", "focus", "int", "unique"],
+         "@", C(0.85, 0.8, 0.65), base_stats={"damage_minion": 40.0, "minion_life": 25.0, "mana": 30.0},
+         legendary_effects=["bone_pact"], flavor="Signed in marrow. Paid in kind."),
     base("unique_hollow_crown", "The Hollow Crown", "helmet", "helmet", (2, 2), 10, ["armour", "helmet", "unique"],
          "n", C(0.9, 0.6, 0.2), base_stats={"armor": 50.0, "life": 40.0, "res_chaos": 30.0, "damage": 20.0,
                                             "life_leech": 2.0},
          flavor="The king was empty long before he died."),
     base("unique_ember_heart", "Emberheart", "amulet", "amulet", (1, 1), 5, ["jewellery", "amulet", "unique"],
-         "v", C(1, 0.4, 0.1), base_stats={"damage_fire": 40.0, "res_fire": 25.0, "life": 20.0, "burn_chance": 15.0},
+         "v", C(1, 0.4, 0.1), base_stats={"damage_elemental": 30.0, "res_fire": 25.0, "life": 20.0, "status_duration": 15.0},
          flavor="It still beats, slow and hot."),
     base("unique_mistwalker", "Mistwalker Treads", "boots", "boots", (2, 2), 4, ["armour", "boots", "unique"],
          "b", C(0.6, 0.8, 0.7), base_stats={"evasion": 60.0, "move_speed": 25.0, "res_cold": 20.0},
@@ -453,7 +696,15 @@ AFFIXES = [
      [[4, 8, 18, 500], [16, 19, 32, 300]]),
     ("minion_inc", "prefix", "damage_minion", "Minions deal {v}% increased Damage", ["caster_weapon", "focus", "amulet"],
      [[1, 15, 30, 400], [12, 31, 50, 250]]),
+    ("res_all", "prefix", "res_all", "+{v}% to all Elemental Resistances", ["armour", "jewellery", "belt", "artifact"],
+     [[6, 4, 8, 500], [18, 9, 14, 300]]),
+    ("minion_life", "prefix", "minion_life", "Minions have {v}% increased maximum Life",
+     ["caster_weapon", "focus", "amulet", "helmet", "artifact"], [[1, 10, 20, 400], [14, 21, 35, 250]]),
     # suffixes
+    ("status_duration", "suffix", "status_duration", "{v}% increased Duration of Statuses you inflict",
+     ["weapon", "amulet", "gloves", "artifact"], [[4, 8, 15, 400], [16, 16, 25, 250]]),
+    ("cooldown_recovery", "suffix", "cooldown_recovery", "{v}% increased Cooldown Recovery Rate",
+     ["amulet", "helmet", "artifact"], [[10, 5, 8, 300], [20, 9, 12, 150]], 3),
     ("res_fire", "suffix", "res_fire", "+{v}% to Fire Resistance", ["armour", "jewellery", "belt"],
      [[1, 6, 12, 1000], [10, 13, 24, 700], [20, 25, 35, 400]]),
     ("res_cold", "suffix", "res_cold", "+{v}% to Cold Resistance", ["armour", "jewellery", "belt"],
@@ -537,7 +788,7 @@ NOTABLES2 = {
 KEYSTONES = [
     ("ks_blood_magic", "Blood Pact", {"blood_magic": 1.0, "life_inc": 20.0},
      "Skills cost Life instead of Mana. 20% increased maximum Life."),
-    ("ks_glass", "Glass Resolve", {"damage": 40.0, "life_inc": -25.0},
+    ("ks_glass", "Glass Resolve", {},
      "40% more damage, 25% less maximum Life."),
     ("ks_iron_will", "Iron Will", {"armor_inc": 60.0, "move_speed": -10.0, "stun_immune": 1.0},
      "60% increased Armour, cannot be stunned, 10% reduced Movement Speed."),
@@ -550,10 +801,12 @@ def build_tree():
     order = ["warrior", "mercenary", "ranger", "monk", "sorcerer", "witch"]  # around the circle
     nodes = []
 
-    def add(nid, name, ntype, x, y, stats, links, desc="", class_id=""):
+    def add(nid, name, ntype, x, y, stats, links, desc="", class_id="", more_stats=None):
         n = dict(id=nid, name=name, type=ntype, pos=V2(x, y), stats=stats, links=list(links), desc=desc)
         if class_id:
             n["class_id"] = class_id
+        if more_stats:
+            n["more_stats"] = more_stats
         nodes.append(n)
         return nid
 
@@ -570,12 +823,16 @@ def build_tree():
     for i in range(6):
         nodes[i]["links"].append(hub[(i + 1) % 6])
     centre = add("ks_centre_glass", KEYSTONES[1][1], "keystone", 0, 0, KEYSTONES[1][2], [hub[0], hub[3]],
-                 KEYSTONES[1][3])
+                 KEYSTONES[1][3], more_stats={"damage": 40.0, "life": -25.0})
     for ci, cid in enumerate(order):
         a = math.radians(ci * 60)
         theme = CLASS_THEME[cid]
         sx, sy = pol(230, a)
         start = add(f"start_{cid}", cid.title(), "start", sx, sy, {}, [], class_id=cid)
+        if cid == "warrior":
+            # Warden (new roster) starts beside the Warrior and shares its neighbourhood
+            wx, wy = pol(215, a - math.radians(9))
+            add("start_warden", "Warden", "start", wx, wy, {}, [f"{cid}_in", f"{cid}_s0"], class_id="warden")
         # inward link to the hub
         ix, iy = pol(160, a)
         inner = add(f"{cid}_in", GENERIC[ci % 4][2], "small", ix, iy, {GENERIC[ci % 4][0]: GENERIC[ci % 4][1]},
@@ -599,8 +856,8 @@ def build_tree():
         # bridge to the next class' side branch end
         nxt = order[(ci + 1) % 6]
         bx, by = pol(470, a + math.radians(30))
-        add(f"{cid}_bridge", "Wanderer's Path", "small", bx, by, {"life": 6.0, "mana": 4.0},
-            [n2, f"{nxt}_s2"])
+        bridge = ("Vitality", {"vit": 10.0}) if ci % 2 == 0 else ("Willpower", {"will": 10.0})
+        add(f"{cid}_bridge", bridge[0], "small", bx, by, bridge[1], [n2, f"{nxt}_s2"])
         # keystone at the end of the spine (cycle through the list)
         ks = KEYSTONES[[0, 2, 0, 2, 2, 0][ci]]
         kx, ky = pol(660, a)
@@ -627,6 +884,18 @@ QUESTS = [
 
 
 def main():
+    for r in RECIPES:
+        write_res("crafting", r["recipe_id"], "crafting/crafting_recipe_data.gd", "CraftingRecipeData", r)
+    for b in BOSSES:
+        write_res("bosses", b["boss_id"], "ai/boss_data.gd", "BossData", b)
+    for ph in BOSS_PHASES:
+        write_res("boss_phases", ph["phase_id"], "ai/boss_phase_data.gd", "BossPhaseData", ph)
+    for em in ELITE_MODIFIERS:
+        write_res("elite_modifiers", em["modifier_id"], "ai/elite_modifier_data.gd", "EliteModifierData", em)
+    for r in REACTIONS:
+        write_res("reactions", r["reaction_id"], "reactions/reaction_data.gd", "ReactionData", r)
+    for st in STATUSES:
+        write_res("status_effects", st["status_id"], "status/status_effect_data.gd", "StatusEffectData", st)
     for s in SKILLS:
         write_res("skills", s["skill_id"], "abilities/skill_definition.gd", "SkillDefinition", s)
     for i, s in enumerate(SUPPORTS):
@@ -639,10 +908,13 @@ def main():
         write_res("enemies", e["enemy_id"], "ai/enemy_definition.gd", "EnemyDefinition", e)
     for it in ITEMS + UNIQUES:
         write_res("items", it["base_id"], "items/item_base.gd", "ItemBase", it)
-    for (aid, kind, stat, text, tags, tiers) in AFFIXES:
+    for row in AFFIXES:
+        (aid, kind, stat, text, tags, tiers) = row[:6]
+        min_rarity = row[6] if len(row) > 6 else 1  # 1 magic … 3 epic (Day 13)
         write_res("affixes", aid, "items/affix_definition.gd", "AffixDefinition",
                   dict(affix_id=aid, kind=kind, stat=stat, text=text, allowed_tags=tags,
-                       tiers=[[int(a), float(b), float(c), int(d)] for a, b, c, d in tiers], group=aid))
+                       tiers=[[int(a), float(b), float(c), int(d)] for a, b, c, d in tiers], group=aid,
+                       min_rarity=min_rarity))
     write_res("passive_tree", "passive_tree", "progression/passive_tree_data.gd", "PassiveTreeData",
               dict(nodes=build_tree()))
     for q in QUESTS:

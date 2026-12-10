@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "ember_sigil"
+display_name = "Ember Sigil"
+item_class = "artifact"
+slot = "artifact"
+footprint = Vector2i(1, 1)
+required_level = 8
+drop_level = 8
+tags = PackedStringArray("artifact")
+icon_glyph = "*"
+icon_color = Color(1.0, 0.5, 0.2, 1.0)
+base_stats = {"status_duration": 12.0}

@@ -77,23 +77,16 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = to
 	_travelled += step
-	for n in get_tree().get_nodes_in_group(target_group):
-		var a := n as Node3D
-		if a == null or _hit.has(a.get_instance_id()):
+	for hb in HitQuery.hurtboxes_in_radius(self, global_position, radius, Hurtbox.layer_for(target_group)):
+		var a := hb.actor
+		if _hit.has(a.get_instance_id()):
 			continue
-		var c = a.get("combatant")
-		if c == null or c.dead:
-			continue
-		var r: float = radius + (a.get("body_radius") if a.get("body_radius") != null else 0.4)
-		var flat := a.global_position - global_position
-		flat.y = 0.0
-		if flat.length() <= r:
-			_hit[a.get_instance_id()] = true
-			if on_hit.is_valid():
-				on_hit.call(a)
-			Vfx.sparks(self, global_position, color, 10, 4.0, 0.35)
-			if _after_hit(a):
-				return
+		_hit[a.get_instance_id()] = true
+		if on_hit.is_valid():
+			on_hit.call(a)
+		Vfx.sparks(self, global_position, color, 10, 4.0, 0.35)
+		if _after_hit(a):
+			return
 	if _travelled >= max_range:
 		queue_free()
 
@@ -113,12 +106,9 @@ func _after_hit(hit_actor: Node3D) -> bool:
 		chain -= 1
 		var best: Node3D = null
 		var bd := 9.0
-		for n in get_tree().get_nodes_in_group(target_group):
-			var a := n as Node3D
-			if a == null or a == hit_actor or _hit.has(a.get_instance_id()):
-				continue
-			var c = a.get("combatant")
-			if c == null or c.dead:
+		for hb in HitQuery.hurtboxes_in_radius(self, global_position, bd, Hurtbox.layer_for(target_group)):
+			var a := hb.actor
+			if a == hit_actor or _hit.has(a.get_instance_id()):
 				continue
 			var d2 := a.global_position.distance_to(global_position)
 			if d2 < bd:

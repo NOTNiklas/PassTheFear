@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "twin_echo"
+display_name = "Twin Echo"
+family = "echo"
+description = "The skill repeats once after 0.35 s at 60% damage. 40% more mana cost."
+allowed_behaviors = PackedStringArray("melee_arc", "projectile", "nova", "ground_target", "chain", "leap_slam")
+excluded_tags = PackedStringArray("minion")
+echo_count = 1
+echo_delay = 0.35
+echo_mult = 0.6
+modifiers = {"mana_mult": 1.4}
+order = 13

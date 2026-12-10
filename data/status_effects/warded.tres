@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "warded"
+display_name = "Warded"
+description = "Shielded by an ally: takes 25% less damage."
+tags = PackedStringArray("aura")
+stack_rule = "strongest"
+max_stacks = 1
+default_duration = 5.0
+magnitude_kind = "damage_taken"
+icon_glyph = "+"
+color = Color(0.5, 1.0, 0.6, 1.0)
+default_magnitude = -0.25
+is_debuff = false

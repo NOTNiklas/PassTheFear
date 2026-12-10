@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ReactionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reactions/reaction_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+reaction_id = "overload"
+display_name = "Overload"
+description = "Shock meets flame: the target discharges a lightning burst."
+trigger = "status_applied"
+color = Color(1.0, 0.85, 0.3, 1.0)
+trigger_statuses = PackedStringArray("shock", "burn")
+required_statuses = PackedStringArray("shock", "burn")
+priority = 10
+consumes = PackedStringArray("shock")
+effect = "burst"
+damage_type = "lightning"
+damage_mult = 1.0
+flat_damage = 8.0
+radius = 2.0
+cooldown = 2.5

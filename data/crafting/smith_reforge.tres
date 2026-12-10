@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_recipe_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+recipe_id = "smith_reforge"
+display_name = "Reforge"
+sort_order = 8
+operation = "reroll_affixes"
+description = "Replaces all properties."
+inputs = {"rune_dust": 3}
+min_rarity = 1
+max_rarity = 3

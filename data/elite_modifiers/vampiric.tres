@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EliteModifierData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/elite_modifier_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+modifier_id = "vampiric"
+display_name = "Vampiric"
+description = "Heals for 15% of damage dealt."
+stats = {"life_leech": 15.0}
+color = Color(0.8, 0.1, 0.2, 1.0)

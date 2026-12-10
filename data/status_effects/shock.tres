@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "shock"
+display_name = "Shocked"
+description = "Takes increased damage."
+tags = PackedStringArray("lightning")
+stack_rule = "strongest"
+max_stacks = 1
+default_duration = 4.0
+magnitude_kind = "damage_taken"
+icon_glyph = "Z"
+color = Color(0.85, 0.75, 1, 1.0)
+default_magnitude = 0.2

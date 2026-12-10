@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "tidal_infusion"
+display_name = "Tidal Infusion"
+family = "element"
+description = "Hits soak enemies (Wet), enabling Electrified Ground and Steam Burst. 10% less damage."
+allowed_behaviors = PackedStringArray("melee_arc", "projectile", "nova", "ground_target", "chain", "leap_slam")
+excluded_tags = PackedStringArray("minion")
+adds_status = "wet"
+adds_status_chance = 100.0
+modifiers = {"damage_more": -10.0}
+order = 10

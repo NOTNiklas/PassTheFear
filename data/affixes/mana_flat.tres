@@ -11,3 +11,4 @@ text = "+{v} to maximum Mana"
 allowed_tags = PackedStringArray("jewellery", "caster_weapon", "focus", "helmet", "gloves")
 tiers = [[1, 8.0, 15.0, 900], [12, 16.0, 30.0, 600]]
 group = "mana_flat"
+min_rarity = 1

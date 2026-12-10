@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "warden"
+display_name = "Warden"
+role = "Steadfast frontline guardian"
+roster = "core"
+description = "A sworn keeper of the last bastions. Plate, shield and discipline: every blow struck and taken sharpens Combat Focus, which the Warden spends on crushing strikes and an unbreakable guard."
+model_path = "res://assets/characters/CHR_Warrior.glb"
+color = Color(0.75, 0.55, 0.3, 1.0)
+base_strength = 24
+base_dexterity = 10
+base_intelligence = 8
+base_vitality = 16
+base_willpower = 12
+base_life = 78.0
+base_mana = 35.0
+life_per_level = 13.0
+mana_per_level = 3.0
+base_armor = 70.0
+base_evasion = 5.0
+class_mechanic = "combat_focus"
+starting_skills = PackedStringArray("heavy_strike", "shattering_blow", "ground_breaker", "challenging_shout", "ironskin")
+starting_items = PackedStringArray("knight_sword", "round_shield", "life_flask", "life_flask")
+move_speed = 4.7
+passive_start = "start_warden"

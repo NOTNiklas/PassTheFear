@@ -10,6 +10,8 @@ extends Resource
 @export var base_strength: int = 10
 @export var base_dexterity: int = 10
 @export var base_intelligence: int = 10
+@export var base_vitality: int = 10
+@export var base_willpower: int = 10
 @export var base_life: float = 60.0
 @export var base_mana: float = 40.0
 @export var life_per_level: float = 8.0
@@ -20,4 +22,8 @@ extends Resource
 @export var starting_skills: PackedStringArray = []
 @export var starting_items: PackedStringArray = []
 @export var passive_start: String = ""
+## Class mechanic node created on the player: "" | "combat_focus"
+@export var class_mechanic: String = ""
+## Shown in the class select screen; "legacy" classes are kept for old saves and testing.
+@export var roster: String = "legacy"
 @export var move_speed: float = 5.0

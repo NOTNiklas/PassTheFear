@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "stun"
+display_name = "Stunned"
+description = "Cannot move or act."
+tags = PackedStringArray("physical", "control")
+stack_rule = "strongest"
+max_stacks = 1
+default_duration = 0.5
+magnitude_kind = "none"
+icon_glyph = "S"
+color = Color(1, 0.9, 0.4, 1.0)
+disables_actions = true
+boss_duration_mult = 0.3

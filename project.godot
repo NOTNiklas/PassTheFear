@@ -5,17 +5,20 @@ config_version=5
 
 [application]
 
-config/name="Dark Ascension"
-config/description="Isometric dark-fantasy action RPG. See docs/PLAN.md."
+config/name="Ashen Covenant"
+config/description="Dark-fantasy action RPG. See documentation/README.md."
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 EventBus="*res://scripts/core/event_bus.gd"
+CombatEvents="*res://scripts/core/combat_events.gd"
 DB="*res://scripts/core/db.gd"
 GameState="*res://scripts/core/game_state.gd"
 StatusService="*res://scripts/combat/status_service.gd"
+ReactionManager="*res://scripts/reactions/reaction_manager.gd"
+LegendaryEffects="*res://scripts/items/legendary_effects.gd"
 SaveManager="*res://scripts/save/save_manager.gd"
 QuestManager="*res://scripts/quests/quest_manager.gd"
 SceneRouter="*res://scripts/core/scene_router.gd"
@@ -110,6 +113,22 @@ pause={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194305,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
 }
+aim_forward={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":3,"axis_value":-1.0,"script":null)]
+}
+aim_back={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":3,"axis_value":1.0,"script":null)]
+}
+aim_left={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":2,"axis_value":-1.0,"script":null)]
+}
+aim_right={
+"deadzone": 0.3,
+"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":2,"axis_value":1.0,"script":null)]
+}
 debug_overlay={
 "deadzone": 0.25,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194343,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
@@ -124,6 +143,8 @@ debug_overlay={
 3d_physics/layer_5="item"
 3d_physics/layer_6="interactable"
 3d_physics/layer_7="ground"
+3d_physics/layer_8="hurtbox_player_team"
+3d_physics/layer_9="hurtbox_enemy"
 
 [physics]
 

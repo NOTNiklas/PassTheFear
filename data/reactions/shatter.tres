@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ReactionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reactions/reaction_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+reaction_id = "shatter"
+display_name = "Shatter"
+description = "A physical blow shatters a frozen target, hurting foes around it and leaving them brittle."
+trigger = "hit"
+color = Color(0.75, 0.95, 1.0, 1.0)
+trigger_damage_types = PackedStringArray("physical")
+required_statuses = PackedStringArray("freeze")
+priority = 30
+consumes = PackedStringArray("freeze")
+effect = "burst"
+damage_type = "physical"
+damage_mult = 0.6
+flat_damage = 6.0
+radius = 2.5
+apply_status = "brittle"
+cooldown = 1.0

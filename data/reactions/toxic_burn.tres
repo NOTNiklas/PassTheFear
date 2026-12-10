@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ReactionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reactions/reaction_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+reaction_id = "toxic_burn"
+display_name = "Toxic Burn"
+description = "Burning poison erupts: chaos damage around the target and poison spreads to nearby foes."
+trigger = "status_applied"
+color = Color(0.7, 0.9, 0.2, 1.0)
+trigger_statuses = PackedStringArray("burn", "poison")
+required_statuses = PackedStringArray("burn", "poison")
+priority = 20
+effect = "burst"
+damage_type = "chaos"
+damage_mult = 1.5
+flat_damage = 4.0
+radius = 3.0
+apply_status = "poison"
+apply_magnitude_mult = 0.5
+apply_duration = 3.0
+cooldown = 2.0

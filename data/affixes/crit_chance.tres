@@ -11,3 +11,4 @@ text = "{v}% increased Critical Hit Chance"
 allowed_tags = PackedStringArray("weapon", "amulet", "helmet")
 tiers = [[1, 10.0, 20.0, 600], [14, 21.0, 40.0, 350]]
 group = "crit_chance"
+min_rarity = 1

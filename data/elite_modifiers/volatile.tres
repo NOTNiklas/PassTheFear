@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EliteModifierData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/elite_modifier_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+modifier_id = "volatile"
+display_name = "Volatile"
+description = "Explodes in flames shortly after death."
+death_explosion_radius = 2.6
+death_explosion_delay = 0.8
+death_explosion_mult = 1.5
+death_explosion_type = "fire"
+color = Color(1.0, 0.45, 0.15, 1.0)

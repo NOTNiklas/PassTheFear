@@ -35,7 +35,7 @@ func _ready() -> void:
 	gem.material_override = m
 	gem.position.y = 0.08
 	add_child(gem)
-	if item.rarity >= ItemInstance.Rarity.RARE or item.base() != null and item.base().item_class == "currency":
+	if item.rarity >= ItemInstance.Rarity.RARE or item.base() != null and item.base().item_class in ["currency", "material"]:
 		_beam = MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = 0.04
@@ -62,7 +62,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_label.visible = Input.is_action_pressed("show_loot") or item.rarity >= ItemInstance.Rarity.MAGIC or \
-		_near_player()
+		(item.base() != null and item.base().item_class == "material") or _near_player()
 
 
 func _near_player() -> bool:

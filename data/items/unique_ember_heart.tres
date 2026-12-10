@@ -14,5 +14,5 @@ drop_level = 5
 tags = PackedStringArray("jewellery", "amulet", "unique")
 icon_glyph = "v"
 icon_color = Color(1, 0.4, 0.1, 1.0)
-base_stats = {"damage_fire": 40.0, "res_fire": 25.0, "life": 20.0, "burn_chance": 15.0}
+base_stats = {"damage_elemental": 30.0, "res_fire": 25.0, "life": 20.0, "status_duration": 15.0}
 flavor = "It still beats, slow and hot."

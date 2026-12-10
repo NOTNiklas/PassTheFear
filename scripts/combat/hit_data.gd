@@ -11,6 +11,9 @@ var is_spell: bool = false
 var tags: PackedStringArray = []
 var status_effect: String = ""
 var status_chance: float = 0.0
+## Second status from an element modifier (applied independently of status_effect).
+var extra_status: String = ""
+var extra_status_chance: float = 0.0
 var dot_more: float = 1.0
 var stun_bonus: float = 0.0
 var attacker_level: int = 1
@@ -47,6 +50,8 @@ func scaled(mult: float) -> HitData:
 	h.tags = tags
 	h.status_effect = status_effect
 	h.status_chance = status_chance
+	h.extra_status = extra_status
+	h.extra_status_chance = extra_status_chance
 	h.dot_more = dot_more
 	h.attacker_level = attacker_level
 	h.origin = origin

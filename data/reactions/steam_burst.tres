@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ReactionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reactions/reaction_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+reaction_id = "steam_burst"
+display_name = "Steam Burst"
+description = "Fire boils the water off a soaked target in a scalding cloud."
+trigger = "hit"
+color = Color(0.9, 0.9, 0.9, 1.0)
+trigger_damage_types = PackedStringArray("fire")
+required_statuses = PackedStringArray("wet")
+priority = 20
+consumes = PackedStringArray("wet", "burn")
+effect = "burst"
+damage_type = "fire"
+damage_mult = 0.4
+flat_damage = 3.0
+radius = 2.5
+cooldown = 1.5

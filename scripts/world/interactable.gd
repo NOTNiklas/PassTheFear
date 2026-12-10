@@ -1,6 +1,6 @@
 class_name Interactable
 extends Node3D
-## Generic interactable: portal, chest, shrine, stash. Behaviour picked by `kind`.
+## Generic interactable: portal, chest, shrine, stash, trader, smithy. Behaviour picked by `kind`.
 
 signal used(by: Node)
 
@@ -53,6 +53,8 @@ func interact(by: Node) -> void:
 			EventBus.message.emit("You feel renewed.", Color(0.6, 0.9, 1.0))
 			if p != null:
 				SaveManager.save_game()
+		"stash", "trader", "smithy":
+			EventBus.service_opened.emit(kind)
 	used.emit(by)
 
 

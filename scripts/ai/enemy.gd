@@ -1,6 +1,10 @@
 class_name Enemy
 extends CharacterBody3D
-## Generic monster: chase via NavigationAgent3D, telegraphed attacks, stagger, death, loot.
+## Generic monster (composition root): shared state machine idle → chase → windup → recover,
+## stagger, dead; telegraphed attacks, death, loot. Components (Day 11):
+##   EnemyBrain (scripts/ai/brains/) – archetype decisions in "chase" (+ support actions)
+##   EnemyMotor – navigation, separation, knockback, body movement
+##   EnemyLifeBar – life bar and status pips
 ## Minions (summoned by the player) reuse this with team "player_team".
 
 signal defeated(enemy: Enemy)
@@ -11,6 +15,7 @@ var def: EnemyDefinition
 var combatant: Combatant
 var visual: CharacterVisual
 var agent: NavigationAgent3D
+var hurtbox: Hurtbox
 var body_radius := 0.45
 var rarity: int = Rarity.NORMAL
 var is_minion := false
@@ -26,12 +31,16 @@ var _cooldown := 0.0
 var _repath := 0.0
 var _telegraph: Telegraph = null
 var _attack_dir := Vector3.FORWARD
-var _bar_root: Node3D
-var _bar_fill: MeshInstance3D
-var _bar_bg: MeshInstance3D
-var _bar_timer := 0.0
 var _strafe := 1.0
 var _aggro_shared := false
+var brain: EnemyBrain
+var motor: EnemyMotor
+var life_bar: EnemyLifeBar
+## Elite modifiers (Day 12): rolled for magic (1) / rare (2) monsters from data/elite_modifiers.
+## `forced_modifiers` (set before _ready) overrides the roll – used by tests and scripted encounters.
+var elite_mods: Array[EliteModifierData] = []
+var forced_modifiers: PackedStringArray = []
+const ELITE_MOD_COUNT := {1: 1, 2: 2}
 
 
 static func create(p_def: EnemyDefinition, p_level: int, p_rarity: int = 0) -> Enemy:
@@ -54,6 +63,7 @@ func _ready() -> void:
 	shape.shape = cap
 	shape.position.y = cap.height * 0.5
 	add_child(shape)
+	hurtbox = Hurtbox.attach(self, "player_team" if is_minion else "enemy", body_radius, cap.height)
 
 	combatant = Combatant.new()
 	combatant.name = "Combatant"
@@ -65,16 +75,18 @@ func _ready() -> void:
 	combatant.stun_immune = combatant.is_boss
 	add_child(combatant)
 	_setup_stats()
+	_roll_elite_mods()
 	combatant.reset_full()
 	combatant.died.connect(_on_died)
 	combatant.damaged.connect(_on_damaged)
 	combatant.stunned.connect(_on_stunned)
+	combatant.status_applied.connect(_on_status_applied)
 
 	visual = CharacterVisual.new()
 	visual.name = "Visual"
 	add_child(visual)
 	var sc := def.model_scale * (1.12 if rarity == Rarity.RARE else 1.0)
-	visual.load_model(def.model_path, sc)
+	visual.load_model(def.model_path, sc, "enemy:" + def.enemy_id)
 	if rarity == Rarity.MAGIC:
 		visual.set_tint(Color(0.35, 0.5, 1.0))
 	elif rarity == Rarity.RARE:
@@ -92,8 +104,63 @@ func _ready() -> void:
 	home = global_position
 	_cooldown = randf_range(0.2, def.attack_cooldown)
 	_strafe = 1.0 if randf() < 0.5 else -1.0
+	brain = EnemyBrain.for_archetype(def.archetype).attach(self)
+	motor = EnemyMotor.new(self)
 	if not combatant.is_boss:
-		_build_bar()
+		life_bar = EnemyLifeBar.new()
+		add_child(life_bar)
+		life_bar.build(self)
+
+
+## Picks distinct elite modifiers (seeded combatant rng) and applies their stats as source "elite".
+func _roll_elite_mods() -> void:
+	elite_mods.clear()
+	if is_minion or combatant.is_boss:
+		return
+	if not forced_modifiers.is_empty():
+		for mid in forced_modifiers:
+			var fm := DB.elite_modifier(mid)
+			if fm != null:
+				elite_mods.append(fm)
+	else:
+		var want: int = ELITE_MOD_COUNT.get(rarity, 0)
+		var pool: Array = DB.elite_modifiers.keys()
+		pool.sort()
+		while elite_mods.size() < want and not pool.is_empty():
+			var i := combatant.rng.randi_range(0, pool.size() - 1)
+			elite_mods.append(DB.elite_modifiers[pool[i]])
+			pool.remove_at(i)
+	if elite_mods.is_empty():
+		combatant.stats.remove_source("elite")
+		return
+	var total := {}
+	for m in elite_mods:
+		for k in m.stats:
+			total[k] = float(total.get(k, 0.0)) + float(m.stats[k])
+	combatant.stats.set_source("elite", total)
+
+
+func has_elite_mod(mid: String) -> bool:
+	for m in elite_mods:
+		if m.modifier_id == mid:
+			return true
+	return false
+
+
+func elite_windup_mult() -> float:
+	var w := 1.0
+	for m in elite_mods:
+		w *= m.windup_mult
+	return w
+
+
+## "Hasted Volatile Ghoul" – shown above magic/rare monsters.
+func elite_name() -> String:
+	var parts: PackedStringArray = []
+	for m in elite_mods:
+		parts.append(m.display_name)
+	parts.append(def.display_name)
+	return " ".join(parts)
 
 
 func _setup_stats() -> void:
@@ -119,68 +186,24 @@ func _setup_stats() -> void:
 
 
 # ----------------------------------------------------------------- health bar
-func _build_bar() -> void:
-	_bar_root = Node3D.new()
-	add_child(_bar_root)
-	_bar_root.position.y = max(2.2, body_radius * 4.4) * def.model_scale
-	var w := 1.0 if rarity == Rarity.NORMAL else 1.4
-	_bar_bg = _bar_quad(Vector2(w + 0.06, 0.14), Color(0, 0, 0, 0.75), 0)
-	var col := Color(0.85, 0.15, 0.1)
-	if is_minion:
-		col = Color(0.3, 0.85, 0.4)
-	elif rarity == Rarity.MAGIC:
-		col = Color(0.35, 0.5, 1.0)
-	elif rarity == Rarity.RARE:
-		col = Color(1.0, 0.75, 0.15)
-	_bar_fill = _bar_quad(Vector2(w, 0.09), col, 1)
-	_bar_root.visible = false
-
-
-func _bar_quad(size: Vector2, col: Color, prio: int) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = size
-	mi.mesh = q
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.no_depth_test = true
-	m.render_priority = prio
-	m.albedo_color = col
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_bar_root.add_child(mi)
-	return mi
-
-
-func _update_bar(delta: float) -> void:
-	if _bar_root == null:
-		return
-	_bar_timer = max(0.0, _bar_timer - delta)
-	_bar_root.visible = (_bar_timer > 0.0 or rarity != Rarity.NORMAL or is_minion) and not combatant.dead
-	if not _bar_root.visible:
-		return
-	var cam := get_viewport().get_camera_3d()
-	if cam != null:
-		# face the camera manually so the fill can be left-aligned in local space
-		_bar_root.global_basis = cam.global_basis
-	var r := clampf(combatant.life_ratio(), 0.0, 1.0)
-	var full := (_bar_fill.mesh as QuadMesh).size.x
-	_bar_fill.scale.x = max(0.001, r)
-	_bar_fill.position = Vector3(-full * 0.5 * (1.0 - r), 0.0, 0.005)
-
-
 # ----------------------------------------------------------------- feedback
 func on_hit_feedback(_hit: HitData, dealt: float) -> void:
+	if dealt > 0.0 and not combatant.is_boss and not combatant.dead:
+		apply_knockback(_hit.origin, dealt, _hit.is_crit)
+		if _hit.is_crit:
+			visual.hit_pause(0.06)
 	if dealt > 0.0:
-		_bar_timer = 4.0
 		if target == null and not is_minion:
 			_aggro(_hit.source.actor() if _hit.source != null else null)
 
 
+## Pushes the enemy away from `origin` (EnemyMotor).
+func apply_knockback(origin: Vector3, dealt: float, crit: bool) -> void:
+	motor.apply_knockback(origin, dealt, crit)
+
+
 func _on_damaged(_amount: float, _type: String, _crit: bool) -> void:
 	visual.flash(Color(1, 1, 1), 0.55)
-	_bar_timer = 4.0
 
 
 func _on_stunned(duration: float) -> void:
@@ -203,12 +226,16 @@ func _on_died(_killer: Combatant) -> void:
 	state = "dead"
 	collision_layer = 0
 	collision_mask = 1
+	hurtbox.disable()
 	remove_from_group("enemy")
 	remove_from_group("player_team")
 	visual.play("Death", 1.0, 0.08, true)
 	Sfx.play("death", global_position, -3.0)
-	if _bar_root != null:
-		_bar_root.visible = false
+	if life_bar != null:
+		life_bar.visible = false
+	for m in elite_mods:
+		if m.death_explosion_radius > 0.0:
+			_death_explosion(m)
 	if not is_minion:
 		var xp := def.xp * (1.0 + 0.12 * (area_level - 1))
 		if rarity == Rarity.MAGIC:
@@ -222,6 +249,21 @@ func _on_died(_killer: Combatant) -> void:
 	tw.tween_interval(4.0)
 	tw.tween_property(self, "position:y", position.y - 1.5, 1.5)
 	tw.tween_callback(queue_free)
+
+
+## Volatile & co: a telegraphed circle that detonates `death_explosion_delay` s after death.
+func _death_explosion(m: EliteModifierData) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var at := global_position
+	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", m.death_explosion_delay,
+		{"radius": m.death_explosion_radius, "target_group": "player_team", "color": Color(m.color, 0.5)})
+	t.resolved.connect(func(ts: Array):
+		Vfx.flash(scene, at + Vector3(0, 0.5, 0), m.death_explosion_radius, Color(m.color, 0.8), 0.3)
+		Sfx.play("fire", at, -2.0)
+		for tg in ts:
+			_deal(tg, m.death_explosion_mult, m.death_explosion_type))
 
 
 func _drop_loot() -> void:
@@ -238,8 +280,14 @@ func _drop_loot() -> void:
 		rolls = 3
 		bonus = 120.0
 	if combatant.is_boss:
-		rolls = 6
-		bonus = 300.0
+		var bd := DB.boss(def.enemy_id)
+		rolls = bd.loot_rolls if bd != null else 6
+		bonus = bd.loot_rarity_bonus if bd != null else 300.0
+		if bd != null:
+			for bid in bd.guaranteed_items:
+				var gi := ItemInstance.create(bid, area_level)
+				if gi != null:
+					scene.drop_item(gi, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
 	for i in rolls:
 		if rng.randf() < def.loot_chance or i > 0:
 			var item := LootGenerator.roll_drop(area_level, rng, bonus + GameState.stats.get_stat("item_rarity"))
@@ -248,8 +296,24 @@ func _drop_loot() -> void:
 
 
 # ----------------------------------------------------------------- AI
+## Taunt (status "taunted"): forced onto the taunter.
+func _on_status_applied(status_id: String, source: Combatant) -> void:
+	if status_id != "taunted" or source == null or not is_instance_valid(source) or is_minion:
+		return
+	var a := source.actor()
+	if a != null and a.is_inside_tree():
+		target = a
+		if state == "idle":
+			state = "chase"
+
+
+## While taunted, other attackers cannot pull this enemy away.
+func is_taunted() -> bool:
+	return combatant.has_status("taunted")
+
+
 func _aggro(t: Node3D) -> void:
-	if t == null or not is_instance_valid(t):
+	if t == null or not is_instance_valid(t) or (is_taunted() and _valid_target() and t != target):
 		return
 	target = t
 	if state == "idle":
@@ -277,12 +341,27 @@ func _find_target() -> Node3D:
 	return best
 
 
+## AI cost probe (perf driver): total microseconds spent in enemy physics steps while enabled.
+static var profiling := false
+static var profile_usec := 0
+
+
 func _physics_process(delta: float) -> void:
+	if not profiling:
+		_physics_step(delta)
+		return
+	var t0 := Time.get_ticks_usec()
+	_physics_step(delta)
+	profile_usec += Time.get_ticks_usec() - t0
+
+
+func _physics_step(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= 20.0 * delta
 	else:
 		velocity.y = -0.5
-	_update_bar(delta)
+	if life_bar != null:
+		life_bar.step(delta)
 	if state == "dead":
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -311,9 +390,9 @@ func _physics_process(delta: float) -> void:
 					_aggro(t)
 				elif is_minion and summoner != null:
 					if summoner.global_position.distance_to(global_position) > 3.5:
-						desired = _nav_dir(summoner.global_position)
+						desired = motor.nav_dir(summoner.global_position)
 			if is_minion and summoner != null and summoner.global_position.distance_to(global_position) > 3.0:
-				desired = _nav_dir(summoner.global_position)
+				desired = motor.nav_dir(summoner.global_position)
 		"chase":
 			if not _valid_target():
 				target = null
@@ -321,17 +400,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				var to := target.global_position - global_position
 				to.y = 0.0
-				var dist := to.length()
-				var reach := def.attack_range + body_r(target)
-				if _wants_attack(dist, reach) and _cooldown <= 0.0 and _has_los(target):
-					_begin_attack()
-				elif def.archetype in ["ranged", "caster"] and dist < def.attack_range * 0.45:
-					desired = -to.normalized()  # kite away
-				elif dist > reach * 0.85 or not _has_los(target):
-					desired = _nav_dir(target.global_position)
-				else:
-					desired = to.normalized().cross(Vector3.UP) * _strafe * 0.35
-					visual.face(to)
+				desired = brain.chase(to, to.length(), def.attack_range + body_r(target))
 				if is_minion and summoner != null and summoner.global_position.distance_to(global_position) > 16.0:
 					target = null
 					state = "idle"
@@ -351,26 +420,17 @@ func _physics_process(delta: float) -> void:
 		"stagger":
 			if _state_t <= 0.0 and not combatant.is_disabled():
 				state = "chase" if _valid_target() else "idle"
-	_separate(desired)
-	if desired.length() > 0.01 and state in ["chase", "idle"]:
-		desired = desired.normalized()
-		velocity.x = desired.x * spd
-		velocity.z = desired.z * spd
-		visual.face(desired)
-		visual.play("Run", spd / 4.0)
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
-		if state in ["chase", "idle"]:
-			visual.play("Idle")
-	move_and_slide()
+	if state not in ["dead", "stagger"]:
+		brain.think(delta)
+	motor.separate()
+	motor.move(desired, spd, delta)
 
 
 func _wants_attack(dist: float, reach: float) -> bool:
 	return dist <= reach
 
 
-func body_r(n: Node) -> float:
+static func body_r(n: Node) -> float:
 	var r = n.get("body_radius")
 	return r if r != null else 0.4
 
@@ -389,38 +449,9 @@ func _has_los(t: Node3D) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## Navigation direction toward `goal` (EnemyMotor; kept for subclasses).
 func _nav_dir(goal: Vector3) -> Vector3:
-	_repath -= get_physics_process_delta_time()
-	if _repath <= 0.0:
-		_repath = 0.25
-		agent.target_position = goal
-	var nxt := agent.get_next_path_position()
-	var d := nxt - global_position
-	d.y = 0.0
-	if d.length() < 0.05 or NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) == 0:
-		d = goal - global_position
-		d.y = 0.0
-	return d.normalized()
-
-
-func _separate(desired: Vector3) -> void:
-	# light crowd separation so packs don't stack on one point
-	if state == "dead":
-		return
-	var push := Vector3.ZERO
-	for e in get_tree().get_nodes_in_group("enemy" if not is_minion else "player_team"):
-		if e == self or not (e is Node3D):
-			continue
-		var d: Vector3 = global_position - (e as Node3D).global_position
-		d.y = 0.0
-		var l := d.length()
-		var min_d := body_radius + body_r(e)
-		if l > 0.01 and l < min_d:
-			push += d / l * (min_d - l)
-	if push.length() > 0.0:
-		global_position += push * 0.3
-	if desired == Vector3.ZERO:
-		return
+	return motor.nav_dir(goal)
 
 
 func _begin_attack() -> void:
@@ -429,7 +460,7 @@ func _begin_attack() -> void:
 	_attack_dir = to.normalized() if to.length() > 0.01 else visual.forward()
 	visual.face(_attack_dir, true)
 	state = "windup"
-	var wind := def.attack_windup * (0.85 if rarity == Rarity.RARE else 1.0)
+	var wind := def.attack_windup * (0.85 if rarity == Rarity.RARE else 1.0) * elite_windup_mult()
 	_state_t = wind
 	_cooldown = def.attack_cooldown + randf_range(0.0, 0.4)
 	var anim_name := "Cast" if def.archetype == "caster" else "Attack"
@@ -481,7 +512,7 @@ func _resolve_attack() -> void:
 		Sfx.play("arrow", global_position, -6.0)
 
 
-func _deal(t: Node3D, mult: float) -> void:
+func _deal(t: Node3D, mult: float, type_override: String = "") -> void:
 	if t == null or not is_instance_valid(t):
 		return
 	var tc = t.get("combatant")
@@ -489,6 +520,16 @@ func _deal(t: Node3D, mult: float) -> void:
 		return
 	var h := DamageService.roll_enemy_hit(combatant, def, mult, combatant.rng)
 	h.origin = global_position
+	if type_override != "":
+		var sum := 0.0
+		for k in h.damage:
+			sum += float(h.damage[k])
+		h.damage = {type_override: sum}
+		h.can_be_evaded = false
+	for m in elite_mods:
+		if m.hit_status != "" and h.extra_status == "":
+			h.extra_status = m.hit_status
+			h.extra_status_chance = m.hit_status_chance
 	var dealt: float = tc.take_hit(h)
 	if t.has_method("on_hit_feedback"):
 		t.on_hit_feedback(h, dealt)

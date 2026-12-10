@@ -39,12 +39,21 @@ func snap() -> void:
 	_apply()
 
 
+## Zoom step per mouse-wheel notch.
+const ZOOM_STEP := 1.2
+
+
+## Sets the camera distance (clamped); used by mouse wheel and the settings menu (Day 17).
+func set_distance(d: float) -> void:
+	distance = clampf(d, min_distance, max_distance)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			distance = max(min_distance, distance - 1.2)
+			set_distance(distance - ZOOM_STEP)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			distance = min(max_distance, distance + 1.2)
+			set_distance(distance + ZOOM_STEP)
 
 
 func _process(delta: float) -> void:

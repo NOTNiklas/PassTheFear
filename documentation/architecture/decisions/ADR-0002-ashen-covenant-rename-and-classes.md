@@ -1,0 +1,43 @@
+# ADR-0002: Rename to ASHEN COVENANT and migrate the class roster
+
+Date: 2026-12-10 · Status: ACCEPTED (provisional) – awaiting owner review
+
+## Context
+The prototype is titled "Dark Ascension" and ships six classes: Warrior, Ranger, Sorcerer, Witch,
+Monk, Mercenary. The Master Plan specifies ASHEN COVENANT with seven classes: Wächter, Schatten-
+klingenmeister, Arkanist, Beschwörer, Waldläufer, Runenritter, Blutpaktist, plus Vitality and Will
+attributes, six rarities and an Artifact slot.
+
+## Decision
+- Project name becomes **Ashen Covenant** (window title, menu, README) on Day 2. Save files move to a
+  new folder name only through `SaveManager.migrate`, so existing saves keep loading.
+- English in-game names (ADR-0004), German names stay as design names in the glossary:
+
+| Master Plan | In-game (EN) | id | Existing class reused |
+|---|---|---|---|
+| Wächter | Warden | `warden` | Warrior (`warrior`) – kit and model reused |
+| Schattenklingenmeister | Shadowblade | `shadowblade` | new (Monk's dash/strike kit is the closest base) |
+| Arkanist | Arcanist | `arcanist` | Sorcerer (`sorcerer`) |
+| Beschwörer | Summoner | `summoner` | Witch (`witch`) |
+| Waldläufer | Ranger | `ranger` | Ranger (`ranger`) |
+| Runenritter | Runeknight | `runeknight` | new |
+| Blutpaktist | Bloodbinder | `bloodbinder` | new |
+
+- Monk and Mercenary stay playable as **legacy classes** until the Vertical Slice gate, then are
+  removed or folded into Shadowblade / Ranger. They receive no new content.
+- Ids are migrated with an alias table (`warrior → warden`, …) in `DB` and `SaveManager`, so data,
+  saves and tests keep working during the transition.
+- Rarities extend to Normal, Magic, Rare, Epic, Legendary, Mythic (Day 13); Artifact slot added (Day 13).
+- No names, texts, icons, tree layouts or art from any existing commercial game are used.
+
+## Consequences
++ The playable prototype stays intact while the roster converges.
+− Temporary roster of up to 9 classes during transition; balance tests must cover all of them.
+− Owner may prefer different English names; changing them later is a data/alias edit only.
+
+## Amendment – Day 10 (2026-12-10)
+The Warden was implemented as its **own class** (`warden`, `roster = core`) next to the legacy Warrior
+instead of renaming `warrior`: old saves keep loading unchanged and the legacy class remains a balance
+reference. The id alias table is introduced only when a legacy class is removed (Vertical Slice gate).
+`ClassDefinition.roster` (`core` / `legacy`) drives the class-select labels; `DB.class_order()` lists the
+core roster first.

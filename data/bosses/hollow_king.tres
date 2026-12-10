@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "hollow_king"
+engage_range = 15.0
+immune_statuses = PackedStringArray("taunted")
+loot_rolls = 6
+guaranteed_items = PackedStringArray("unique_last_king_heart")
+loot_rarity_bonus = 300.0
+defeat_message = "The Hollow King has fallen."

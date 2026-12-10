@@ -7,7 +7,8 @@ signal changed
 
 const WIDTH := 12
 const HEIGHT := 5
-const SLOTS := ["weapon", "offhand", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring_l", "ring_r"]
+const SLOTS := ["weapon", "offhand", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring_l", "ring_r",
+	"artifact"]
 
 var entries: Array = []  # [{"item": ItemInstance, "pos": Vector2i}]
 var equipment: Dictionary = {}  # slot -> ItemInstance
@@ -155,6 +156,16 @@ func slot_accepts(slot: String, item: ItemInstance) -> bool:
 	return s == slot
 
 
+## The equipped item `item` would be compared against (rings: the left ring, else the right one).
+func compare_target(item: ItemInstance) -> ItemInstance:
+	if item == null or not item.is_equippable():
+		return null
+	var s := item.base().slot
+	if s == "ring":
+		return equipment.get("ring_l", equipment.get("ring_r"))
+	return equipment.get(s)
+
+
 func meets_requirements(item: ItemInstance) -> bool:
 	return item.base().required_level <= character_level
 
@@ -239,13 +250,26 @@ func _remove_silent(item: ItemInstance) -> void:
 func _snapshot() -> Dictionary:
 	var e := []
 	for x in entries:
-		e.append({"item": x["item"], "pos": x["pos"]})
+		e.append({"item": x["item"], "pos": x["pos"], "qty": x["item"].quantity})
 	return {"entries": e, "equipment": equipment.duplicate()}
 
 
 func _restore(s: Dictionary) -> void:
-	entries = s["entries"]
+	entries = []
+	for x in s["entries"]:
+		x["item"].quantity = int(x["qty"])
+		entries.append({"item": x["item"], "pos": x["pos"]})
 	equipment = s["equipment"]
+
+
+## Public transaction helpers (object identity and stack sizes are preserved).
+func snapshot() -> Dictionary:
+	return _snapshot()
+
+
+func restore(s: Dictionary) -> void:
+	_restore(s)
+	changed.emit()
 
 
 func to_dict() -> Dictionary:

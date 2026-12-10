@@ -11,3 +11,4 @@ text = "Regenerate {v} Mana per second"
 allowed_tags = PackedStringArray("jewellery", "caster_weapon", "focus")
 tiers = [[1, 1.0, 3.0, 600], [12, 3.0, 6.0, 350]]
 group = "mana_regen"
+min_rarity = 1

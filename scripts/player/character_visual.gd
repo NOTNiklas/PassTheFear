@@ -2,6 +2,9 @@ class_name CharacterVisual
 extends Node3D
 ## Wraps an imported character GLB: animation playback, facing, hit flash.
 ## Imported models face +Z; facing uses atan2(dir.x, dir.z).
+## Two playback APIs: the state API (play_state / locomote, priority + lock rules from
+## AnimStateMachine, used by the player) and the direct API (play / play_timed, used by enemies
+## until their Day 11 refactor).
 
 const LOOPING := ["Idle", "Run"]
 
@@ -12,13 +15,27 @@ var _flash_mat: StandardMaterial3D
 var _meshes: Array[MeshInstance3D] = []
 var _target_yaw := 0.0
 var turn_speed := 14.0
+var machine := AnimStateMachine.new()
+var _paused := false
 
 
-func load_model(path: String, scale_factor: float = 1.0) -> void:
-	var packed := load(path) as PackedScene
+## Path of the model actually loaded (a registered generated asset or the procedural one).
+var model_path := ""
+
+
+## Loads `path`, or the generated asset registered for `target` ("class:warden",
+## "enemy:skeleton") in AssetRegistry, falling back to `path` if that one fails to load.
+func load_model(path: String, scale_factor: float = 1.0, target: String = "") -> void:
+	var chosen := AssetRegistry.resolve(target, path)
+	var packed := load(chosen) as PackedScene
+	if packed == null and chosen != path:
+		push_warning("CharacterVisual: generated asset %s failed, using %s" % [chosen, path])
+		chosen = path
+		packed = load(path) as PackedScene
 	if packed == null:
 		push_error("CharacterVisual: cannot load %s" % path)
 		return
+	model_path = chosen
 	model = packed.instantiate() as Node3D
 	model.scale = Vector3.ONE * scale_factor
 	add_child(model)
@@ -28,6 +45,8 @@ func load_model(path: String, scale_factor: float = 1.0) -> void:
 		for n in LOOPING:
 			if anim.has_animation(n):
 				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	if chosen != path:
+		_attach(AssetRegistry.attachments(target))
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		_meshes.append(m as MeshInstance3D)
 	_flash_mat = StandardMaterial3D.new()
@@ -38,7 +57,34 @@ func load_model(path: String, scale_factor: float = 1.0) -> void:
 	play("Idle")
 
 
+## Mounts registry attachments (e.g. a weapon GLB on the right-hand bone).
+func _attach(list: Array) -> void:
+	var skels := model.find_children("*", "Skeleton3D", true, false)
+	if skels.is_empty():
+		return
+	var skel := skels[0] as Skeleton3D
+	for a in list:
+		var spec := a as Dictionary
+		var bone := str(spec.get("bone", ""))
+		var scene := load(str(spec.get("path", ""))) as PackedScene
+		if scene == null or skel.find_bone(bone) < 0:
+			push_warning("CharacterVisual: bad attachment %s" % spec)
+			continue
+		var holder := BoneAttachment3D.new()
+		holder.name = "Attach_" + bone
+		holder.bone_name = bone
+		skel.add_child(holder)
+		var item := scene.instantiate() as Node3D
+		var p: Array = spec.get("position", [0, 0, 0])
+		var r: Array = spec.get("rotation_degrees", [0, 0, 0])
+		item.position = Vector3(p[0], p[1], p[2])
+		item.rotation_degrees = Vector3(r[0], r[1], r[2])
+		item.scale = Vector3.ONE * float(spec.get("scale", 1.0))
+		holder.add_child(item)
+
+
 func _process(delta: float) -> void:
+	machine.tick(delta)
 	rotation.y = lerp_angle(rotation.y, _target_yaw, clamp(turn_speed * delta, 0.0, 1.0))
 
 
@@ -80,6 +126,45 @@ func play_timed(anim_name: String, duration: float, blend: float = 0.08) -> void
 	anim.play(anim_name, blend)
 	anim.seek(0.0, true)
 	anim.speed_scale = length / max(duration, 0.05)
+
+
+## Enters a timed state (ACTION/DODGE/HIT/DEAD) if its priority allows; plays the clip
+## stretched to `duration`. Returns false if a higher-priority state is still locked.
+func play_state(state: int, clip_name: String, duration: float) -> bool:
+	if not machine.request(state, clip_name, duration):
+		return false
+	if state == AnimStateMachine.State.DEAD:
+		play(clip_name, 1.0, 0.1, true)
+	else:
+		play_timed(clip_name, duration)
+	return true
+
+
+## Idle/Run while no timed state is locked. `speed` scales the run cycle.
+func locomote(moving: bool, speed: float = 1.0) -> void:
+	machine.locomotion(moving)
+	if machine.is_locked():
+		return
+	play("Run" if moving else "Idle", speed if moving else 1.0)
+
+
+func reset_state() -> void:
+	machine.reset()
+	play("Idle", 1.0, 0.1, true)
+
+
+## Freezes the current animation briefly (hit-stop feel on heavy/critical hits). Local to this
+## model – the game clock is never changed.
+func hit_pause(duration: float = 0.06) -> void:
+	if anim == null or _paused:
+		return
+	_paused = true
+	var prev := anim.speed_scale
+	anim.speed_scale = 0.0
+	await get_tree().create_timer(duration).timeout
+	_paused = false
+	if is_instance_valid(anim) and anim.speed_scale == 0.0:
+		anim.speed_scale = prev
 
 
 func anim_length(anim_name: String) -> float:

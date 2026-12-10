@@ -1,0 +1,32 @@
+class_name StatusEffectData
+extends Resource
+## Definition of one status effect (≙ Master Plan StatusEffectData). Runtime state lives in
+## StatusController; this resource is never modified at runtime.
+
+@export var status_id: String = ""
+@export var display_name: String = ""
+@export_multiline var description: String = ""
+## Element/category tags used by reactions and modifiers (fire, cold, lightning, chaos, poison,
+## physical, blood, shadow, soul, water, mark, control).
+@export var tags: PackedStringArray = []
+## strongest   – one instance; a stronger application replaces it, a weaker one only extends time
+## independent – every application is its own instance (up to max_stacks, oldest dropped)
+## stacks      – one instance whose stack count grows (up to max_stacks); duration refreshes
+@export var stack_rule: String = "strongest"
+@export var max_stacks: int = 1
+@export var default_duration: float = 2.0
+## Used when an application gives no magnitude.
+@export var default_magnitude: float = 0.0
+## What the magnitude means: none | dps | slow | damage_taken
+@export var magnitude_kind: String = "none"
+## Damage type of the damage over time ("" = no DoT). Elemental/chaos DoT is reduced by the
+## matching resistance; physical DoT ignores armour.
+@export var dot_type: String = ""
+## damage_taken only applies to these damage types (empty = all).
+@export var damage_taken_types: PackedStringArray = []
+@export var disables_actions: bool = false
+## Duration multiplier against bosses for disabling effects.
+@export var boss_duration_mult: float = 1.0
+@export var is_debuff: bool = true
+@export var color: Color = Color(1, 1, 1)
+@export var icon_glyph: String = "?"

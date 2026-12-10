@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "minion_life"
+kind = "prefix"
+stat = "minion_life"
+text = "Minions have {v}% increased maximum Life"
+allowed_tags = PackedStringArray("caster_weapon", "focus", "amulet", "helmet", "artifact")
+tiers = [[1, 10.0, 20.0, 400], [14, 21.0, 35.0, 250]]
+group = "minion_life"
+min_rarity = 1

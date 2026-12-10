@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_recipe_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+recipe_id = "smith_awaken"
+display_name = "Awaken"
+sort_order = 1
+operation = "upgrade_rarity"
+description = "Common → Magic: adds a property."
+inputs = {"ash_shard": 2}
+min_rarity = 0
+max_rarity = 0

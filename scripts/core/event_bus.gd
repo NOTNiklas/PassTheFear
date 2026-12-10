@@ -6,6 +6,7 @@ signal player_died
 signal enemy_killed(enemy_id: String, position: Vector3, xp: float, is_boss: bool)
 signal damage_number(position: Vector3, amount: float, is_crit: bool, damage_type: String, to_player: bool)
 signal hit_feedback(position: Vector3, damage_type: String)
+signal reaction_triggered(position: Vector3, text: String, color: Color)
 signal item_picked(item: ItemInstance)
 signal inventory_changed
 signal equipment_changed
@@ -21,3 +22,5 @@ signal area_entered(area_id: String)
 signal interact_prompt(text: String)
 signal skills_changed
 signal ui_panel_toggled(panel: String, open: bool)
+## Hub services (Day 13): "stash" | "trader"
+signal service_opened(kind: String)

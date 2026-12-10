@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "hollow_king_p2"
+boss_id = "hollow_king"
+phase_index = 2
+life_threshold = 0.66
+patterns = PackedStringArray("cleave", "slam", "rifts")
+ranged_pattern = "rifts"
+speed_mult = 1.0
+gap_close_chance = 0.02
+rift_count = 3
+cracks_on_slam = true
+summon_enemy_id = "skeleton"
+summon_count = 3
+summon_radius = 4.0
+message = "The Hollow King calls the dead!"

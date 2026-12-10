@@ -1,12 +1,36 @@
 class_name PassiveTreeData
 extends Resource
 ## Graph data for the passive tree. Pure data; PassiveTreeUI draws it.
-## node: {id, name, type (small|notable|keystone|start), pos: Vector2, stats: {}, links: [ids],
-##        class_id (start nodes only), desc}
+## node: {id, name, type (small|notable|keystone|start), pos: Vector2, stats: {}, more_stats: {} (keystones),
+##        links: [ids], class_id (start nodes only), desc}. Typed access: node(id) → PassiveNodeData.
 
 @export var nodes: Array = []
 
 var _index: Dictionary = {}
+var _typed: Dictionary = {}
+
+
+## Typed node (cached). Null for unknown ids.
+func node(id: String) -> PassiveNodeData:
+	if not _typed.has(id):
+		var d := get_node_data(id)
+		if d.is_empty():
+			return null
+		_typed[id] = PassiveNodeData.from_dict(d)
+	return _typed[id]
+
+
+## Node ids reachable from `from_id` through links (both directions).
+func reachable_from(from_id: String) -> Dictionary:
+	var seen := {from_id: true}
+	var stack := [from_id]
+	while not stack.is_empty():
+		var cur: String = stack.pop_back()
+		for nb in neighbours(cur):
+			if not seen.has(nb):
+				seen[nb] = true
+				stack.append(nb)
+	return seen
 
 
 func get_node_data(id: String) -> Dictionary:

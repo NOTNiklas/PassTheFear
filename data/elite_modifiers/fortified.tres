@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EliteModifierData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/elite_modifier_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+modifier_id = "fortified"
+display_name = "Fortified"
+description = "+60% armour and +20% to all resistances."
+stats = {"armor_inc": 60.0, "res_all": 20.0}
+color = Color(0.7, 0.7, 0.8, 1.0)

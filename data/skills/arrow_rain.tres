@@ -22,3 +22,4 @@ duration = 0.6
 animation = "Attack"
 vfx_color = Color(1, 0.95, 0.8, 1.0)
 icon_glyph = "R"
+delivery = "sky_fall_many"

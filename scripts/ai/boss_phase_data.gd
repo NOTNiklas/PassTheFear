@@ -1,0 +1,27 @@
+class_name BossPhaseData
+extends Resource
+## One boss phase. A phase starts when the boss's life ratio drops below `life_threshold`
+## (phase 1 uses 1.0); phases never revert.
+
+@export var phase_id: String = ""
+@export var boss_id: String = ""
+@export var phase_index: int = 1
+@export var life_threshold: float = 1.0
+## Melee patterns cycled in order when the target is in reach (Boss pattern library:
+## cleave, slam, rifts). Out of reach the boss uses `ranged_pattern` if set.
+@export var patterns: PackedStringArray = ["cleave", "slam"]
+@export var ranged_pattern: String = "rifts"
+## Multiplies windup and cooldown (< 1 = faster).
+@export var speed_mult: float = 1.0
+## Chance per physics frame to start an attack from up to `gap_close_range` (closes distance with rifts).
+@export var gap_close_chance: float = 0.0
+@export var gap_close_range: float = 16.0
+@export var rift_count: int = 3
+## Slams leave damaging cracks; cleaves chain into a slam.
+@export var cracks_on_slam: bool = false
+@export var followup_slam: bool = false
+## Spawned once when the phase starts.
+@export var summon_enemy_id: String = ""
+@export var summon_count: int = 0
+@export var summon_radius: float = 4.0
+@export var message: String = ""

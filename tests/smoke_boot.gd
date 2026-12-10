@@ -4,11 +4,13 @@ extends Node
 
 func _ready() -> void:
 	var d := Node.new()
-	var which := "res://tests/smoke_driver.gd"
+	var which := "res://tests/integration/smoke_driver.gd"
 	if OS.get_environment("INPUT_TEST") != "":
-		which = "res://tests/input_driver.gd"
+		which = "res://tests/integration/input_driver.gd"
+	elif OS.get_environment("PERF") != "":
+		which = "res://tests/performance/perf_driver.gd"
 	elif OS.get_environment("BALANCE") != "":
-		which = "res://tests/balance_driver.gd"
+		which = "res://tests/integration/balance_driver.gd"
 	var sc := load(which) as GDScript
 	if sc == null or not sc.can_instantiate():
 		push_error("driver failed to compile: " + which)

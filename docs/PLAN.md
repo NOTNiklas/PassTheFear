@@ -1,9 +1,10 @@
 # DARK ASCENSION – Production Plan & Status
 
 Source: `DARK_ASCENSION_Godot_Webeditor_Blender_Claude_Code.docx` (GDD + Claude Code spec).
-This file is the single source of truth for "what is done / what is next".
-**Next session: read this file first, then continue at the first unchecked item of the
-current phase.**
+> **Superseded (2026-12-10):** the project now follows the ASHEN COVENANT Master Plan.
+> The single source of truth for "what is done / what is next" is
+> `documentation/production/MASTER_TASK_LIST.md`; the work history is in
+> `documentation/production/DEVELOPMENT_LOG.md`. This file is kept as the prototype record.
 
 Original isometric dark-fantasy ARPG (genre-inspired; no names, assets, texts or UI
 from any existing game).

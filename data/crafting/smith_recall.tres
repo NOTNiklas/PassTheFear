@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_recipe_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+recipe_id = "smith_recall"
+display_name = "Recall"
+sort_order = 7
+operation = "reroll_one_affix"
+description = "Replaces one random property with a new one."
+inputs = {"lost_memory": 1}
+min_rarity = 1
+max_rarity = 3

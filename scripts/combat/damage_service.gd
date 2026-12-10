@@ -60,7 +60,8 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 	hit.is_spell = skill.has_tag("spell")
 	hit.attacker_level = src.level
 	var stats := src.stats
-	var lvl := skill_level_mult(src.level)
+	# skill level comes from the activation (GameState.skill_level); fallback: character level
+	var lvl := skill.level_damage_mult(int(mods.get("skill_level", src.level)))
 	var base := {}
 	if skill.base_damage_max > 0.0:
 		base[skill.damage_type] = rng.randf_range(skill.base_damage_min, skill.base_damage_max) * lvl
@@ -76,10 +77,12 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 				var hi := stats.get_stat("added_%s_max" % e)
 				if hi > 0.0:
 					base[e] = base.get(e, 0.0) + rng.randf_range(lo, hi) * share
+	_convert(base, str(mods.get("convert_to", "")), float(mods.get("convert_fraction", 0.0)))
 	var more := 1.0 + float(mods.get("damage_more", 0.0)) / 100.0
+	more *= float(mods.get("hit_mult", 1.0))
 	more *= stats.more("damage")
 	for dtype in base:
-		var inc := increased_pct(stats, dtype, skill.tags, hit.is_attack, src.is_minion)
+		var inc := increased_pct(stats, dtype, skill.tags, hit.is_attack, src.is_minion) + skill.attribute_bonus(stats)
 		hit.damage[dtype] = max(base[dtype] * (1.0 + inc / 100.0) * more, 0.0)
 	var crit_base: float = src.weapon.get("crit", 5.0) if hit.is_attack else skill.base_crit
 	var crit_chance: float = clamp(crit_base * (1.0 + stats.get_stat("crit_chance") / 100.0), 0.0, 95.0)
@@ -92,11 +95,27 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 	hit.status_chance = skill.status_chance + float(mods.get("status_chance_add", 0.0))
 	if skill.status_effect != "":
 		hit.status_chance += stats.get_stat(skill.status_effect + "_chance")
+	hit.extra_status = str(mods.get("extra_status", ""))
+	hit.extra_status_chance = float(mods.get("extra_status_chance", 0.0))
 	hit.dot_more = (1.0 + float(mods.get("dot_more", 0.0)) / 100.0) * (1.0 + stats.get_stat("dot_damage") / 100.0)
 	hit.can_be_evaded = hit.is_attack
 	debug_last = {"skill": skill.skill_id, "base": base, "more": more, "crit": hit.is_crit,
 		"result": hit.damage.duplicate()}
 	return hit
+
+
+## Element modifier: moves `fraction` of every other damage type into `to_type` (in place).
+static func _convert(base: Dictionary, to_type: String, fraction: float) -> void:
+	if to_type == "" or fraction <= 0.0:
+		return
+	var moved := 0.0
+	for dtype in base.keys():
+		if dtype == to_type:
+			continue
+		var part: float = base[dtype] * clampf(fraction, 0.0, 1.0)
+		base[dtype] -= part
+		moved += part
+	base[to_type] = float(base.get(to_type, 0.0)) + moved
 
 
 ## Hit from a monster definition (no skill resource): base * level growth * multiplier.
@@ -138,11 +157,17 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 			amount *= 1.0 - armor_reduction(ts.get_stat("armor"), amount)
 		else:
 			amount *= resist_mult(ts.get_stat("res_" + dtype))
-		amount *= target.damage_taken_mult()
+		amount *= target.damage_taken_mult(dtype)
 		dealt[dtype] = amount
 		total += amount
 	target.apply_damage(total, hit.dominant_type(), hit.source, hit.is_crit)
+	var ev := {"source": hit.source, "target": target, "hit": hit, "dealt": dealt}
+	CombatEvents.emit_event("hit", ev)
+	if hit.is_crit:
+		CombatEvents.emit_event("critical_hit", ev)
 	if target.dead:
+		if target.team != "player":
+			CombatEvents.emit_event("enemy_killed", {"source": hit.source, "target": target})
 		return total
 	_apply_ailments(hit, target, dealt)
 	if hit.source != null and is_instance_valid(hit.source):
@@ -154,34 +179,38 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 
 static func _apply_ailments(hit: HitData, target: Combatant, dealt: Dictionary) -> void:
 	var rng := target.rng
-	var roll := rng.randf() * 100.0
-	var chance_ok := roll < hit.status_chance
-	var max_life: float = target.max_life()
+	var roll := rng.randf() * 100.0  # always drawn: keeps the RNG sequence of earlier versions
 	if dealt.get("cold", 0.0) > 0.0:
-		target.add_status("chill", {"slow": 0.3, "time": 2.0})
-	match hit.status_effect:
-		"burn":
-			if chance_ok:
-				var dps: float = (dealt.get("fire", 0.0) + dealt.get("physical", 0.0) * 0.3) * 0.25 * hit.dot_more
-				target.add_status("burn", {"dps": dps, "time": 4.0})
-		"poison":
-			if chance_ok:
-				var dps2: float = (dealt.get("chaos", 0.0) + dealt.get("physical", 0.0)) * 0.2 * hit.dot_more
-				target.add_status("poison", {"dps": dps2, "time": 3.0})
-		"bleed":
-			if chance_ok:
-				target.add_status("bleed", {"dps": dealt.get("physical", 0.0) * 0.2 * hit.dot_more, "time": 5.0})
-		"shock":
-			if chance_ok:
-				target.add_status("shock", {"inc": 0.2, "time": 4.0})
-		"freeze":
-			if chance_ok:
-				target.add_status("freeze", {"time": 1.0})
-		"chill":
-			if chance_ok:
-				target.add_status("chill", {"slow": 0.4, "time": 3.0})
-		"stun":
-			if chance_ok:
-				target.add_stagger(max_life * 0.5)
+		target.add_status("chill", {"slow": 0.3, "time": 2.0}, hit.source)
+	if hit.status_effect != "":
+		_apply_one(hit, target, dealt, hit.status_effect, roll < hit.status_chance)
+	if hit.extra_status != "" and not target.dead:
+		_apply_one(hit, target, dealt, hit.extra_status, rng.randf() * 100.0 < hit.extra_status_chance)
 	# heavy hits stagger anything
 	target.add_stagger(hit.total() * (1.0 + hit.stun_bonus))
+
+
+## One ailment roll. Built-in ailments keep their original magnitude formulas; any other
+## data-defined status (marks, wet, brittle …) uses its StatusEffectData defaults.
+static func _apply_one(hit: HitData, target: Combatant, dealt: Dictionary, status_id: String, chance_ok: bool) -> void:
+	if not chance_ok:
+		return
+	match status_id:
+		"burn":
+			var dps: float = (dealt.get("fire", 0.0) + dealt.get("physical", 0.0) * 0.3) * 0.25 * hit.dot_more
+			target.add_status("burn", {"dps": dps, "time": 4.0}, hit.source)
+		"poison":
+			var dps2: float = (dealt.get("chaos", 0.0) + dealt.get("physical", 0.0)) * 0.2 * hit.dot_more
+			target.add_status("poison", {"dps": dps2, "time": 3.0}, hit.source)
+		"bleed":
+			target.add_status("bleed", {"dps": dealt.get("physical", 0.0) * 0.2 * hit.dot_more, "time": 5.0}, hit.source)
+		"shock":
+			target.add_status("shock", {"inc": 0.2, "time": 4.0}, hit.source)
+		"freeze":
+			target.add_status("freeze", {"time": 1.0}, hit.source)
+		"chill":
+			target.add_status("chill", {"slow": 0.4, "time": 3.0}, hit.source)
+		"stun":
+			target.add_stagger(target.max_life() * 0.5)
+		_:
+			target.apply_status(status_id, -1.0, -1.0, hit.source)

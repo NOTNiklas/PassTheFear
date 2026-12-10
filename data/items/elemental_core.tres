@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "elemental_core"
+display_name = "Elemental Core"
+item_class = "material"
+slot = ""
+footprint = Vector2i(1, 1)
+required_level = 5
+drop_level = 5
+tags = PackedStringArray("material")
+icon_glyph = "c"
+icon_color = Color(1.0, 0.55, 0.3, 1.0)
+stack_size = 30
+flavor = "A knot of raw element. Needed for epic smithing."

@@ -8,6 +8,7 @@ var character: CharacterPanel
 var passives: PassiveTreeUI
 var skills: SkillsPanel
 var quests: PanelContainer
+var service: ServicePanel
 var pause_menu: Control
 var death: Control
 
@@ -28,6 +29,10 @@ func _ready() -> void:
 	passives.visible = false
 	quests = _build_quests()
 	_place(quests, Vector2(20, 170))
+	service = ServicePanel.new()
+	_place(service, Vector2(150, 170))
+	EventBus.service_opened.connect(open_service)
+	inventory.item_selected.connect(service.select)
 	pause_menu = _build_pause()
 	death = _build_death()
 	var p := get_tree().get_first_node_in_group("player") as Player
@@ -74,8 +79,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
+## Opens the stash or trader next to the inventory (hub interactables).
+func open_service(kind: String) -> void:
+	for o in [character, skills, quests, passives]:
+		o.visible = false
+	service.open(kind)
+	inventory.service_mode = kind
+	inventory.visible = true
+	Sfx.play("ui", null, -8.0)
+	EventBus.ui_panel_toggled.emit(kind, true)
+
+
 func _close_all() -> bool:
 	var any := false
+	if service.visible:
+		service.visible = false
+		inventory.service_mode = ""
+		any = true
 	for c in [inventory, character, passives, skills, quests]:
 		if c.visible:
 			c.visible = false

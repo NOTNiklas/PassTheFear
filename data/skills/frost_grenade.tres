@@ -24,3 +24,4 @@ status_chance = 50.0
 animation = "Cast"
 vfx_color = Color(0.6, 0.9, 1, 1.0)
 icon_glyph = "*"
+delivery = "lob"

@@ -19,6 +19,7 @@ var allocated: Array = []
 var skill_bar: Array = []
 var supports: Array = []
 var inventory := Inventory.new()
+var stash := Inventory.new()  # hub storage, never equipped from
 var unlocked_areas: Array = ["hub"]
 var current_area: String = "hub"
 var spawn_point: String = "default"
@@ -65,6 +66,7 @@ func new_character(cid: String, cname: String) -> void:
 		else:
 			inventory.add(it)
 	inventory.add(ItemInstance.create("support_greater_impact", 1))
+	stash = Inventory.new()
 	unlocked_areas = ["hub"]
 	current_area = "hub"
 	spawn_point = "default"
@@ -111,22 +113,25 @@ func rebuild_stats() -> void:
 		"str": float(cdef.base_strength),
 		"dex": float(cdef.base_dexterity),
 		"int": float(cdef.base_intelligence),
+		"vit": float(cdef.base_vitality),
+		"will": float(cdef.base_willpower),
 		"crit_multi": 0.0,
 	})
 	var passive := {}
 	var more := {}
 	for id in allocated:
-		var n := DB.passive_tree.get_node_data(id)
-		for k in n.get("stats", {}):
-			if id.begins_with("ks_centre_glass") or n.get("name", "") == "Glass Resolve":
-				more[k] = float(n["stats"][k])
-				continue
-			passive[k] = passive.get(k, 0.0) + float(n["stats"][k])
+		var n := DB.passive_tree.node(id)
+		if n == null:
+			continue
+		for k in n.stats:
+			passive[k] = passive.get(k, 0.0) + float(n.stats[k])
+		for k in n.more_stats:
+			more[k] = more.get(k, 0.0) + float(n.more_stats[k])
 	stats.set_source("passives", passive)
 	if more.is_empty():
 		stats.remove_source("keystone_more")
 	else:
-		stats.set_more("keystone_more", {"damage": more.get("damage", 0.0), "life": more.get("life_inc", 0.0)})
+		stats.set_more("keystone_more", more)
 	for slot in Inventory.SLOTS:
 		if inventory.equipment.has(slot):
 			stats.set_source("equip:" + slot, inventory.equipment[slot].stats())
@@ -134,14 +139,10 @@ func rebuild_stats() -> void:
 			stats.remove_source("equip:" + slot)
 	# attributes (read after the other sources so gear/passive attributes count)
 	stats.set_source("attributes", {})
-	var s := stats.get_stat("str")
-	var d := stats.get_stat("dex")
-	var i := stats.get_stat("int")
-	stats.set_source("attributes", {
-		"life": floor(s / 2.0), "damage_melee": floor(s / 5.0),
-		"evasion_inc": floor(d / 5.0) * 2.0, "damage_projectile": floor(d / 5.0),
-		"mana": floor(i / 2.0), "damage_spell": floor(i / 5.0),
-	})
+	var attrs := {}
+	for a in AttributeRules.ATTRIBUTES:
+		attrs[a] = stats.get_stat(a)
+	stats.set_source("attributes", AttributeRules.derived(attrs))
 	EventBus.player_stats_changed.emit()
 
 
@@ -196,6 +197,30 @@ func skill_in_slot(slot: int) -> SkillDefinition:
 	return DB.skill(skill_bar[slot])
 
 
+## Skill level = character level + "+level" bonuses (all skills, or per tag:
+## "skill_level_<tag>"), clamped to 1..max_level.
+func skill_level(skill: SkillDefinition) -> int:
+	if skill == null:
+		return 1
+	var lv := level + int(stats.get_stat("skill_level_all"))
+	for t in skill.tags:
+		lv += int(stats.get_stat("skill_level_" + t))
+	return clampi(lv, 1, skill.max_level)
+
+
+## Support sockets available on a bar slot (skill's modifier_slots, capped by MAX_SUPPORTS).
+func modifier_capacity(slot: int) -> int:
+	var sk := skill_in_slot(slot)
+	return mini(MAX_SUPPORTS, sk.modifier_slots) if sk != null else 0
+
+
+## Everything an activation needs besides the skill: support modifiers + skill level.
+func activation_mods(slot: int) -> Dictionary:
+	var mods := support_mods(slot)
+	mods["skill_level"] = skill_level(skill_in_slot(slot))
+	return mods
+
+
 func support_mods(slot: int) -> Dictionary:
 	## Combined modifiers of the supports linked to a bar slot (ordered by `order`).
 	var mods := {}
@@ -217,17 +242,38 @@ func support_mods(slot: int) -> Dictionary:
 				mods[k] = float(mods.get(k, 1.0)) * float(v)
 			else:
 				mods[k] = mods.get(k, 0.0) + v
+		var fm: Dictionary = sp.family_mods()
+		for k in fm:
+			mods[k] = fm[k]
 	return mods
+
+
+## "" if support `sid` may be socketed into bar slot `slot`, else the reason (UI shows it).
+func socket_problem(slot: int, sid: String) -> String:
+	var sp: SupportDefinition = DB.supports.get(sid)
+	var skill := skill_in_slot(slot)
+	if sp == null:
+		return "unknown modifier"
+	var why := sp.incompatibility(skill)
+	if why != "":
+		return why
+	if supports[slot].has(sid):
+		return "already socketed"
+	if supports[slot].size() >= modifier_capacity(slot):
+		return "no free modifier slot"
+	if sp.family != "amplify":
+		for other in supports[slot]:
+			var o: SupportDefinition = DB.supports.get(other)
+			if o != null and o.family == sp.family:
+				return "only one %s modifier per skill" % sp.family
+	return ""
 
 
 func socket_support(slot: int, item: ItemInstance) -> bool:
 	if item == null or not item.base_id.begins_with("support_"):
 		return false
 	var sid := item.base_id.trim_prefix("support_")
-	var sp: SupportDefinition = DB.supports.get(sid)
-	if sp == null or not sp.is_compatible(skill_in_slot(slot)):
-		return false
-	if supports[slot].size() >= MAX_SUPPORTS or supports[slot].has(sid):
+	if socket_problem(slot, sid) != "":
 		return false
 	if not inventory.remove(item):
 		return false
@@ -265,7 +311,7 @@ func swap_bar(slot: int, skill_id: String) -> void:
 # ------------------------------------------------------------------ save data
 func to_dict() -> Dictionary:
 	return {"class_id": class_id, "name": char_name, "level": level, "xp": xp, "passive_points": passive_points,
-		"allocated": allocated, "skill_bar": skill_bar, "supports": supports, "inventory": inventory.to_dict(),
+		"allocated": allocated, "skill_bar": skill_bar, "supports": supports, "inventory": inventory.to_dict(), "stash": stash.to_dict(),
 		"unlocked_areas": unlocked_areas, "area": current_area, "playtime": playtime}
 
 
@@ -284,6 +330,8 @@ func load_dict(d: Dictionary) -> void:
 	inventory.changed.connect(_on_inventory_changed)
 	inventory.character_level = level
 	inventory.load_dict(d.get("inventory", {}))
+	stash = Inventory.new()
+	stash.load_dict(d.get("stash", {}))
 	unlocked_areas = d.get("unlocked_areas", ["hub"])
 	current_area = str(d.get("area", "hub"))
 	playtime = float(d.get("playtime", 0.0))

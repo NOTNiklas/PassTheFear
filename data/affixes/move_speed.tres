@@ -11,3 +11,4 @@ text = "{v}% increased Movement Speed"
 allowed_tags = PackedStringArray("boots")
 tiers = [[1, 8.0, 12.0, 700], [15, 13.0, 20.0, 350]]
 group = "move_speed"
+min_rarity = 1

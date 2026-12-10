@@ -20,10 +20,10 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	_build_preview()
-	var title := UIKit.label("DARK ASCENSION", 72, UIKit.GOLD)
+	var title := UIKit.label("ASHEN COVENANT", 72, UIKit.GOLD)
 	title.position = Vector2(80, 70)
 	add_child(title)
-	var sub := UIKit.label("An isometric dark-fantasy action RPG", 20, UIKit.DIM)
+	var sub := UIKit.label("A dark-fantasy action RPG", 20, UIKit.DIM)
 	sub.position = Vector2(86, 160)
 	add_child(sub)
 	menu = VBoxContainer.new()
@@ -117,7 +117,7 @@ func preview(cid: String) -> void:
 		preview_vis.queue_free()
 	preview_vis = CharacterVisual.new()
 	preview_pivot.add_child(preview_vis)
-	preview_vis.load_model(cdef.model_path)
+	preview_vis.load_model(cdef.model_path, 1.0, "class:" + cdef.class_id)
 	preview_vis.turn_speed = 0.0
 	if info != null:
 		var s := "[font_size=28][color=#%s]%s[/color][/font_size]\n[color=#a09a90]%s[/color]\n\n%s\n\n" % [
@@ -127,8 +127,12 @@ func preview(cid: String) -> void:
 			var sk := DB.skill(sid)
 			if sk != null:
 				s += "• %s — [color=#a09a90]%s[/color]\n" % [sk.display_name, sk.description]
-		s += "\nStr %d · Dex %d · Int %d · Life %d · Mana %d" % [cdef.base_strength, cdef.base_dexterity,
-			cdef.base_intelligence, int(cdef.base_life), int(cdef.base_mana)]
+		s += "\nStr %d · Dex %d · Int %d · Vit %d · Will %d" % [cdef.base_strength, cdef.base_dexterity,
+			cdef.base_intelligence, cdef.base_vitality, cdef.base_willpower]
+		if cdef.class_mechanic == "combat_focus":
+			s += "\n[color=#dcb36b]Class mechanic:[/color] Combat Focus – built by melee hits, hits taken and taunts; spent by Shattering Blow, Ironskin and Ground Breaker."
+		if cdef.roster == "legacy":
+			s += "\n[color=#7a746c](legacy class)[/color]"
 		info.text = s
 
 

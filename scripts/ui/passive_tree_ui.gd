@@ -99,14 +99,16 @@ func _update_tip(p: Vector2) -> void:
 	if _hover == "":
 		tip.visible = false
 		return
-	var n := DB.passive_tree.get_node_data(_hover)
-	var lines: Array = [str(n.get("name", ""))]
-	var st: Dictionary = n.get("stats", {})
-	for k in st:
-		var v := float(st[k])
+	var pn := DB.passive_tree.node(_hover)
+	var lines: Array = ["%s   [%s]" % [pn.display_name, pn.kind.capitalize()]]
+	for k in pn.stats:
+		var v := float(pn.stats[k])
 		lines.append("%s%s %s" % ["+" if v > 0 else "", str(int(v)) if v == floor(v) else "%.1f" % v, UIKit.stat_name(k)])
-	if str(n.get("desc", "")) != "":
-		lines.append(str(n["desc"]))
+	for k in pn.more_stats:
+		var m := float(pn.more_stats[k])
+		lines.append("%d%% %s %s" % [int(absf(m)), "more" if m > 0 else "less", UIKit.stat_name(k).trim_prefix("Maximum ")])
+	if pn.description != "":
+		lines.append(pn.description)
 	if GameState.allocated.has(_hover):
 		lines.append("(allocated — right click to refund)")
 	elif GameState.can_allocate(_hover):

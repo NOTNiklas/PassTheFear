@@ -11,3 +11,4 @@ text = "{v}% increased Area of Effect"
 allowed_tags = PackedStringArray("amulet", "caster_weapon", "two_hand")
 tiers = [[6, 6.0, 12.0, 400], [18, 13.0, 20.0, 200]]
 group = "area_inc"
+min_rarity = 1

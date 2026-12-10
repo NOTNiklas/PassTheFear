@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "opportunist"
+display_name = "Opportunist"
+family = "trigger"
+description = "Also casts the skill at the target when you land a critical hit (1.5 s cooldown). 25% less damage."
+allowed_behaviors = PackedStringArray("nova", "projectile", "chain", "ground_target")
+excluded_tags = PackedStringArray("minion")
+trigger_event = "critical_hit"
+trigger_cooldown = 1.5
+modifiers = {"damage_more": -25.0}
+order = 14
