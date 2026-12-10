@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "notes": "Generated assets that replace procedural Blender assets. See documentation/asset_pipeline/ASSET_STANDARDS.md. The procedural asset named in 'fallback' stays in the repository and is used whenever an entry is not approved, its GLB is missing or PROCEDURAL_ASSETS=1.",
+  "budget": {
+    "balance_before_day15": 3100,
+    "reserve": 500
+  },
+  "assets": [
+    {
+      "id": "chr_warden_hq",
+      "name": "Ashen Warden (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Warden_HQ.glb",
+      "targets": [
+        "class:warden"
+      ],
+      "fallback": "res://assets/characters/CHR_Warrior.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (meshy-6-lite texture, 2k) -> check_rigging -> rig_model (biped, 1.85 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py",
+      "prompt": "Ashen Warden: broad-shouldered knight in soot-blackened plate over a worn grey tabard, tattered ash-grey cloak, open-faced helm, T-pose.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Dodge": "Roll Dodge (158)",
+        "Attack": "Left Slash (97)",
+        "Attack2": "Heavy Hammer Swing (128)",
+        "Cast": "Sword Shout (101)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dead (8)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a261c6-7150-73e0-85cf-1f62b144695d",
+        "refine": "01a261c8-152f-7364-91a4-7813723f6632",
+        "rig_check": "01a261c9-b751-70e6-b7c6-08d7b6f06da1",
+        "rig": "01a261c9-fcfc-76e4-bfc4-18c902033d9c",
+        "Idle": "01a261ca-5e1f-7725-9cad-1bc5675bc46b",
+        "Dodge": "01a261ca-64c7-7399-995c-e0b800c670a5",
+        "Attack": "01a261ca-7004-71d4-bd56-19e21b5b9ddd",
+        "Attack2": "01a261ca-7d92-7780-b988-c5f415510585",
+        "Cast": "01a261ca-b15b-72b7-8e1a-9d8ca2b14720",
+        "Hit": "01a261ca-c588-705d-b7bf-f9a3d7c45a06",
+        "Death": "01a261cb-439b-77c1-8039-41deb5d3cbef"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.85,
+        "tris": 15843,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "attachments": [
+        {
+          "path": "res://assets/weapons/meshy/WPN_Ashblade_HQ.glb",
+          "bone": "mixamorig_RightHand",
+          "position": [
+            0.0,
+            0.08,
+            0.02
+          ],
+          "rotation_degrees": [
+            -90.0,
+            0.0,
+            0.0
+          ],
+          "scale": 0.9
+        }
+      ],
+      "textures": "1 base-colour 2048 px (meshy-6-lite)",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "enm_skeleton_hq",
+      "name": "Risen Skeleton (HQ)",
+      "kind": "enemy",
+      "region": "act1 (Ashen Forest, Hollow Throne summons)",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_Skeleton_HQ.glb",
+      "targets": [
+        "enemy:skeleton"
+      ],
+      "fallback": "res://assets/enemies/ENM_Skeleton.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 9k faces) -> text_to_3d_refine (meshy-6-lite texture, 2k) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x5 -> blender/meshy/merge_meshy_clips.py --texture 1024",
+      "prompt": "Undead skeleton warrior: yellowed cracked bones, rusted iron pauldron, torn loincloth, ember-lit eye sockets, T-pose.",
+      "clips": {
+        "Idle": "Idle 1 (11)",
+        "Run": "Frankenstein Walk (112)",
+        "Attack": "Attack (4)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Knock Down (187)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a261c6-95e5-77b9-bca6-f2e94b2d3141",
+        "refine": "01a261c8-276c-721d-925f-d247577ed726",
+        "rig_check": "01a261c9-c737-774e-80bc-17f26620ec19",
+        "rig": "01a261ca-3708-75b9-83a7-5570dced76f8",
+        "Idle": "01a261cc-01d5-7257-b1cb-63f65bbea1de",
+        "Run": "01a261cc-7040-7680-a566-c0bda6887d1c",
+        "Attack": "01a261cc-7812-7447-ac72-328b3c08031f",
+        "Hit": "01a261cc-81d0-7077-bc79-c8fb0a29d636",
+        "Death": "01a261cc-89dc-743b-bc5c-7101c57551f9"
+      },
+      "credits_spent": 36,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 9440,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 5,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 5/5 enemy clips",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "wpn_ashblade_hq",
+      "name": "Ashblade (HQ)",
+      "kind": "weapon",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/weapons/meshy/WPN_Ashblade_HQ.glb",
+      "targets": [],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology, 3k faces) -> text_to_3d_refine (meshy-6-lite texture; rejected: leather painted on the blade tip) -> texture_model (meshy-6-lite, PBR, clearer prompt) -> blender/meshy/prepare_meshy_weapon.py (grip at origin, blade +Y, texture 1024)",
+      "prompt": "Blackened iron longsword with ember cracks along the fuller, ash-branch cross-guard, leather grip.",
+      "meshy_task_ids": {
+        "preview": "01a261c5-2b11-770d-acff-5ce0d67c88b9",
+        "refine": "01a261c8-492c-7563-839f-8ac4148801ab",
+        "retexture": "01a261d4-0fb8-77cd-8932-fdcd2364fe51"
+      },
+      "credits_spent": 25,
+      "validated": {
+        "height_m": 1.0,
+        "tris": 3143,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true,
+        "textures": 3
+      },
+      "textures": "PBR base colour + metallic-roughness + normal, 1024 px each",
+      "poly_budget": 5000,
+      "lod": "Godot generated",
+      "rigging": "static (bone attachment on mixamorig_RightHand)",
+      "animation": "none",
+      "import_status": "imported, validated"
+    }
+  ]
+}

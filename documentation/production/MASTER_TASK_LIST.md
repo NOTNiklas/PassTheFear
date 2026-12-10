@@ -148,9 +148,9 @@ Last update: 2026-12-10 (Day 5)
 ### Day 15 – Meshy asset integration
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D15-01 | Asset standards + registry + validator | NOT_STARTED | ADR-0003 |
-| D15-02 | Character, enemy, weapon from Meshy | NOT_STARTED | credits |
-| D15-03 | Materials, scale, collisions, rig, animations, LODs | NOT_STARTED | |
+| D15-01 | Asset standards + registry + validator | COMPLETED | `ASSET_STANDARDS.md`, `AssetCheck` + `tools/asset_check.gd`, `assets/asset_registry.json` (§46 metadata), `AssetRegistry` with procedural fallback |
+| D15-02 | Character, enemy, weapon from Meshy | COMPLETED | Warden HQ (8 clips), Skeleton HQ (5 clips), Ashblade (PBR) – 103 credits, 2 997 left |
+| D15-03 | Materials, scale, collisions, rig, animations, LODs | COMPLETED | 1 material each, 1.85/1.80/1.0 m, capsules unchanged, 28-bone rig, clips merged in Blender (root motion stripped), Godot LODs; perf compared |
 
 ### Day 16 – VFX and audio
 | ID | Task | Status | Notes |

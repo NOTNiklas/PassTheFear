@@ -117,7 +117,7 @@ func preview(cid: String) -> void:
 		preview_vis.queue_free()
 	preview_vis = CharacterVisual.new()
 	preview_pivot.add_child(preview_vis)
-	preview_vis.load_model(cdef.model_path)
+	preview_vis.load_model(cdef.model_path, 1.0, "class:" + cdef.class_id)
 	preview_vis.turn_speed = 0.0
 	if info != null:
 		var s := "[font_size=28][color=#%s]%s[/color][/font_size]\n[color=#a09a90]%s[/color]\n\n%s\n\n" % [

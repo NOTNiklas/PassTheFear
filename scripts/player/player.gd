@@ -64,7 +64,7 @@ func _ready() -> void:
 	add_child(visual)
 	var cdef := GameState.class_def()
 	if cdef != null:
-		visual.load_model(cdef.model_path)
+		visual.load_model(cdef.model_path, 1.0, "class:" + cdef.class_id)
 		move_speed = cdef.move_speed
 
 	runner = AbilityRunner.new()

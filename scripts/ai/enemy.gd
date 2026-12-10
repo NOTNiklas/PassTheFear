@@ -86,7 +86,7 @@ func _ready() -> void:
 	visual.name = "Visual"
 	add_child(visual)
 	var sc := def.model_scale * (1.12 if rarity == Rarity.RARE else 1.0)
-	visual.load_model(def.model_path, sc)
+	visual.load_model(def.model_path, sc, "enemy:" + def.enemy_id)
 	if rarity == Rarity.MAGIC:
 		visual.set_tint(Color(0.35, 0.5, 1.0))
 	elif rarity == Rarity.RARE:

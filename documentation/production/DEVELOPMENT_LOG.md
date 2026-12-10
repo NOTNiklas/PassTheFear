@@ -771,3 +771,89 @@ integrated in Godot.
 5. Tests: validator unit test on the procedural and new assets, smoke and input runs with the new
    models, perf comparison (draw calls, tris) recorded in PERFORMANCE_BUDGETS.
 
+
+---
+
+## Day 15 – Meshy asset integration
+
+### Work steps
+1. Validator before any credit was spent: `AssetCheck` (per-kind standards: tris, materials, texture
+   size, height, skeleton, contract clips, LOD flag) + `tools/asset_check.gd` CLI + unit test. It
+   measured the procedural set first (warrior/ranger/sorcerer/mercenary exceed the material budget,
+   cultist is 56 tris over the enemy budget – R-07 baseline).
+2. Network: Meshy's download hosts were blocked by the Default cloud environment; a personal
+   environment "PassTheFear" allowing `assets.meshy.ai` and `api.meshy.ai` was created (R-25).
+3. Meshy chain, drafts first (ADR-0003): three 5-credit smart-topology drafts (sword `meshy-t2`,
+   Warden and skeleton `meshy-t2.5` T-pose) judged from thumbnails → `meshy-6-lite` textures →
+   rig check → `rig_model` (1.85 m / 1.8 m) → one `animate_model` per contract clip. The first sword
+   texture painted leather on the blade tip and was rejected; a re-texture with a stricter prompt
+   (PBR) was approved.
+4. Blender tooling: `blender/meshy/merge_meshy_clips.py` builds one GLB from the rig and per-clip GLBs
+   (contract clip names, horizontal hips root motion stripped, Meshy's helper Icosphere removed,
+   optional texture downsize); `blender/meshy/prepare_meshy_weapon.py` puts the grip at the origin
+   with the blade along +Y.
+5. Integration: `assets/asset_registry.json` (§46 metadata, task ids, credits, validated numbers,
+   attachments) and `AssetRegistry` (targets such as `class:warden`, approved + file exists +
+   enabled, else the procedural fallback; `PROCEDURAL_ASSETS=1` turns all off). `CharacterVisual.
+   load_model(path, scale, target)` resolves through the registry, falls back on load failure and
+   mounts attachments on bones (Ashblade on `mixamorig_RightHand`). Player, enemies and the class
+   menu pass their target.
+6. Checks: rendered previews (`tools/asset_preview.gd`) for orientation (+Z), scale against the
+   procedural model and the sword grip; in-game screenshots; perf comparison generated vs procedural.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 15 – Meshy asset integration
+- **Implemented systems:** asset standards and validator, asset registry with procedural fallback,
+  bone attachments, Meshy→Blender→Godot pipeline, three generated assets in the game
+- **New files:** `scripts/assets/{asset_check,asset_registry}.gd`, `tools/{asset_check,asset_preview}.gd`,
+  `blender/meshy/{merge_meshy_clips,prepare_meshy_weapon}.py`, `assets/asset_registry.json`,
+  `assets/characters/meshy/CHR_Warden_HQ.glb`, `assets/enemies/meshy/ENM_Skeleton_HQ.glb`,
+  `assets/weapons/meshy/WPN_Ashblade_HQ.glb` (+ extracted textures), `tests/unit/test_asset_check.gd`,
+  `tests/integration/test_asset_registry.gd`, `documentation/asset_pipeline/ASSET_STANDARDS.md` (+ 2 images),
+  `.claude/settings.json` (tool permissions)
+- **Changed files:** `scripts/player/{character_visual,player}.gd`, `scripts/ai/enemy.gd`,
+  `scripts/ui/main_menu.gd`, documentation (DATA_RESOURCES, PERFORMANCE_BUDGETS, RISK_REGISTER, MASTER_TASK_LIST)
+- **Successful tests:** compile 118/118; 151/151 (5 new asset tests); headless smoke 0 failures;
+  input driver 0 failures; perf run both modes; balance complete
+- **Failed tests:** rendered smoke shows only the known R-23 witch item
+- **Fixed bugs:** none in game code. Pipeline issues found and fixed on the way: Meshy hosts blocked
+  (environment), stale extracted texture after re-import (re-import from clean), sword texture on the
+  wrong part (re-texture)
+- **Open problems:** only the Warden and the melee skeleton are replaced; `skeleton_archer` keeps the
+  procedural model (needs a ranged clip set); the Warden HQ has no shield (the procedural one had
+  one); clip choice is library-based (Left Slash / Heavy Hammer Swing), not bespoke
+- **Technical risks:** R-07 closed; new R-25 (network hosts, mitigated), R-26 (repository size), R-27
+  (mixed art fidelity)
+- **Architecture changes:** `AssetRegistry` static service; `CharacterVisual.load_model` gains a
+  `target` parameter and `model_path`; registry keyed by gameplay target, not file path
+- **Performance:** forest draw calls 922 → 842, throne 3 000 → 2 972, AI time unchanged
+  (PERFORMANCE_BUDGETS "Generated vs procedural")
+- **Balance (seeded):** warden 9/27.3, warrior 9/20.8, ranger 12/26.0, sorcerer 13/39.1, witch 9/20.9
+  (1 death), monk 9/19.8, mercenary 17/39.4 – unchanged within noise (clips are time-stretched to
+  the same action durations)
+- **Meshy credits:** 103 spent (3 100 → 2 997, matches `get_balance`), reserve 500 kept
+- **Next day block:** Day 16 – VFX and audio
+- **Acceptance status:** ACCEPTED – a production-grade character, enemy and weapon are integrated:
+  standards-checked, correctly scaled (+Z forward, 1.85/1.80/1.0 m), rigged with all contract clips,
+  LODs on, collisions unchanged, procedural fallback tested
+
+### Day 16 plan (VFX and audio)
+Master Plan §69. Acceptance: every core action has clear audiovisual feedback.
+1. Inventory of what exists: `Vfx` static helpers (ring, flash, sparks, arc, beam, lightning,
+   ground decal) and the `Sfx` autoload (procedural WAVs, SFX/Music/Ambience buses). List every core
+   action (hit, crit, dodge, each damage type, status apply/expire, reactions, skill cast, level up,
+   loot drop by rarity, boss phase/engage/defeat, death) with its current feedback; gaps become tasks.
+2. `VfxLibrary` data (`VfxData` resources: shape, colour, size, lifetime, particle count per quality
+   tier) so skills, statuses and reactions name an effect id instead of calling helpers directly;
+   element sets for fire, ice, lightning, physical, chaos; dodge trail; boss telegraphs and phase burst.
+3. Pooling: a `VfxPool` reusing particle/mesh nodes (cap per type, R-05) and counters for active
+   particles; budget lines in the perf driver (active particles, active one-shots).
+4. Audio events: `AudioEvent` ids mapped to sounds with pitch/volume variation and per-event voice
+   limits; hooks on CombatEvents (hit, crit, kill, boss_*), EventBus (level up, loot, UI) and statuses;
+   a looping ambience per area and a music state (explore/combat/boss) on the Music bus.
+5. Quality tiers (Low/Medium/High) in a settings resource, applied to particle amounts, lights and
+   decals; default chosen from the renderer.
+6. Tests: data integrity for every VFX/audio id referenced by skills, statuses, reactions and bosses;
+   pool reuse and cap tests; audio event voice limit test; smoke run counting VFX/audio events per
+   action; perf comparison per tier.

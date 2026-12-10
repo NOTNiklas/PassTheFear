@@ -19,11 +19,23 @@ var machine := AnimStateMachine.new()
 var _paused := false
 
 
-func load_model(path: String, scale_factor: float = 1.0) -> void:
-	var packed := load(path) as PackedScene
+## Path of the model actually loaded (a registered generated asset or the procedural one).
+var model_path := ""
+
+
+## Loads `path`, or the generated asset registered for `target` ("class:warden",
+## "enemy:skeleton") in AssetRegistry, falling back to `path` if that one fails to load.
+func load_model(path: String, scale_factor: float = 1.0, target: String = "") -> void:
+	var chosen := AssetRegistry.resolve(target, path)
+	var packed := load(chosen) as PackedScene
+	if packed == null and chosen != path:
+		push_warning("CharacterVisual: generated asset %s failed, using %s" % [chosen, path])
+		chosen = path
+		packed = load(path) as PackedScene
 	if packed == null:
 		push_error("CharacterVisual: cannot load %s" % path)
 		return
+	model_path = chosen
 	model = packed.instantiate() as Node3D
 	model.scale = Vector3.ONE * scale_factor
 	add_child(model)
@@ -33,6 +45,8 @@ func load_model(path: String, scale_factor: float = 1.0) -> void:
 		for n in LOOPING:
 			if anim.has_animation(n):
 				anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	if chosen != path:
+		_attach(AssetRegistry.attachments(target))
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		_meshes.append(m as MeshInstance3D)
 	_flash_mat = StandardMaterial3D.new()
@@ -41,6 +55,32 @@ func load_model(path: String, scale_factor: float = 1.0) -> void:
 	_flash_mat.albedo_color = Color(1, 1, 1, 0)
 	_flash_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	play("Idle")
+
+
+## Mounts registry attachments (e.g. a weapon GLB on the right-hand bone).
+func _attach(list: Array) -> void:
+	var skels := model.find_children("*", "Skeleton3D", true, false)
+	if skels.is_empty():
+		return
+	var skel := skels[0] as Skeleton3D
+	for a in list:
+		var spec := a as Dictionary
+		var bone := str(spec.get("bone", ""))
+		var scene := load(str(spec.get("path", ""))) as PackedScene
+		if scene == null or skel.find_bone(bone) < 0:
+			push_warning("CharacterVisual: bad attachment %s" % spec)
+			continue
+		var holder := BoneAttachment3D.new()
+		holder.name = "Attach_" + bone
+		holder.bone_name = bone
+		skel.add_child(holder)
+		var item := scene.instantiate() as Node3D
+		var p: Array = spec.get("position", [0, 0, 0])
+		var r: Array = spec.get("rotation_degrees", [0, 0, 0])
+		item.position = Vector3(p[0], p[1], p[2])
+		item.rotation_degrees = Vector3(r[0], r[1], r[2])
+		item.scale = Vector3.ONE * float(spec.get("scale", 1.0))
+		holder.add_child(item)
 
 
 func _process(delta: float) -> void:

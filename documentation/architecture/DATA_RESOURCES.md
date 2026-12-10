@@ -329,6 +329,27 @@ Script `scripts/crafting/crafting_recipe_data.gd` · data `data/crafting/` (9 sm
 | `level_step` | int | `3` |
 | `sort_order` | int | `0` |
 
+### Asset registry (new, Day 15)
+`assets/asset_registry.json` – JSON, not a Resource, because it is written by the asset pipeline
+(Blender/Meshy tooling) as well as read by the game. Loaded once by `AssetRegistry` (static cache,
+`reload()` for tests).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id`, `name` | String | unique id (`chr_warden_hq`), display name |
+| `kind` | String | `character` / `enemy` / `boss` / `weapon` / `environment` (AssetCheck standard) |
+| `region`, `quality_tier` | String | where it is used; `draft` → `production_candidate` → `final` |
+| `status` | String | only `approved` entries are used |
+| `source` | String | `meshy` (procedural assets are not registered) |
+| `path` | String | `res://` GLB |
+| `targets` | Array[String] | gameplay keys replaced: `class:<id>`, `enemy:<id>` |
+| `fallback` | String | procedural GLB used when the entry is unusable |
+| `textures`, `poly_budget`, `lod`, `rigging`, `animation`, `import_status` | String/int | §46 metadata |
+| `pipeline`, `prompt`, `clips` | String/Dict | how it was made, clip → library action |
+| `meshy_task_ids`, `credits_spent` | Dict/int | traceability and budget (ADR-0003) |
+| `validated` | Dict | AssetCheck numbers at registration |
+| `attachments` | Array[Dict] | `path`, `bone`, `position`, `rotation_degrees`, `scale` (BoneAttachment3D) |
+
 ## Planned resources (schemas fixed when their day starts)
 
 | Resource | Day | Folder | Core fields |
