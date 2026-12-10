@@ -213,3 +213,52 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 5. "First three skills": verify three skills are fully defined by data (no skill-specific code):
    remove the `skill_id == "meteor"/"arrow_rain"/ends_with("grenade")` special cases in the executor by a
    `delivery` field (`sky_fall`, `lob`, `none`).
+
+---
+
+## Day 5 – Skill engine (2026-12-10)
+
+### Work steps
+1. Extended `SkillDefinition` with §17 fields: `max_level`, `level_damage_growth`, `mana_cost_growth`,
+   `scaling_attributes`, `modifier_slots`, `delivery`, tag vocabulary `KNOWN_TAGS`. Defaults reproduce the
+   old numbers exactly (12 %/level = old LEVEL_SCALING, no cost growth, 2 sockets = old MAX_SUPPORTS).
+2. Skill levels: `GameState.skill_level()` + `activation_mods()`; `DamageService` uses the skill level
+   (fallback: character level, so callers without mods behave as before); attribute scaling adds to
+   "increased" damage.
+3. Removed id-based special cases from `SkillExecutor` (`meteor`, `arrow_rain`, `*grenade`) → `delivery`
+   field in data (`tools/gen_data.py`, 4 `.tres` regenerated).
+4. Skills panel shows skill level and level-scaled cost; socket capacity per skill.
+5. Tests: `tests/unit/test_skill_engine.gd` (4), acceptance test with three skills created purely from
+   data, data integrity checks for tags/delivery/phases/slots.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 5 – Skill engine
+- **Implemented systems:** skill levels, attribute scaling, per-skill modifier slots, data-driven delivery
+- **New files:** `tests/unit/test_skill_engine.gd`, `documentation/gameplay/SKILL_ENGINE.md`
+- **Changed files:** `scripts/abilities/{skill_definition,ability_runner,skill_executor}.gd`,
+  `scripts/combat/damage_service.gd`, `scripts/core/game_state.gd`, `scripts/ui/skills_panel.gd`,
+  `tools/gen_data.py`, `data/skills/{arrow_rain,meteor,frag_grenade,frost_grenade}.tres`,
+  `tests/unit/test_data_integrity.gd`, `tests/integration/test_combat.gd`
+- **Successful tests:** compile 76/76; 59/59; smoke 0 failures; input 0 failures
+- **Failed tests:** one compile error in the new test (Variant inference) fixed before commit
+- **Fixed bugs:** none
+- **Open problems:** no skill rolls/grants "+skill level" yet (Day 13 affixes); icons are glyphs (Day 17)
+- **Technical risks:** unchanged
+- **Architecture changes:** activation carries a mods dictionary with `skill_level`; executor free of skill ids
+- **Performance:** unchanged
+- **Next day block:** Day 6 – Status effect system
+- **Acceptance status:** ACCEPTED – new abilities can be created from data resources and activated (test)
+
+### Day 6 plan (status refactor protected by regression tests)
+1. Regression tests for today's ailments first: burn dps/duration, poison stacking (max 20,
+   independent), bleed, chill slow, freeze/stun disable, shock damage taken.
+2. `StatusEffectData` resources (`data/status_effects/*.tres`): burn, poison, bleed, chill(slow), freeze,
+   stun, shock, + new: brittle, wet, mark_shadow, mark_blood, mark_soul.
+   Fields: id, tags (element), stack_rule (refresh/strongest/independent/add_stacks), max_stacks, duration,
+   tick_interval, dot_type, stat_mods (slow, damage_taken), disables_actions, color.
+3. `StatusController` per Combatant (replaces `statuses` dict + `poison` array logic) driven by the
+   existing 10 Hz StatusService tick; API `apply(id, source_data)`, `has(id)`, `stacks(id)`, `remove(id)`.
+4. `CombatEvents` dispatcher (status_applied, status_expired, hit, crit, kill, resource_consumed) with
+   depth guard – groundwork for Day 7 reactions.
+5. Status icons above enemies (small coloured pips) and in the HUD for the player.

@@ -198,6 +198,30 @@ func skill_in_slot(slot: int) -> SkillDefinition:
 	return DB.skill(skill_bar[slot])
 
 
+## Skill level = character level + "+level" bonuses (all skills, or per tag:
+## "skill_level_<tag>"), clamped to 1..max_level.
+func skill_level(skill: SkillDefinition) -> int:
+	if skill == null:
+		return 1
+	var lv := level + int(stats.get_stat("skill_level_all"))
+	for t in skill.tags:
+		lv += int(stats.get_stat("skill_level_" + t))
+	return clampi(lv, 1, skill.max_level)
+
+
+## Support sockets available on a bar slot (skill's modifier_slots, capped by MAX_SUPPORTS).
+func modifier_capacity(slot: int) -> int:
+	var sk := skill_in_slot(slot)
+	return mini(MAX_SUPPORTS, sk.modifier_slots) if sk != null else 0
+
+
+## Everything an activation needs besides the skill: support modifiers + skill level.
+func activation_mods(slot: int) -> Dictionary:
+	var mods := support_mods(slot)
+	mods["skill_level"] = skill_level(skill_in_slot(slot))
+	return mods
+
+
 func support_mods(slot: int) -> Dictionary:
 	## Combined modifiers of the supports linked to a bar slot (ordered by `order`).
 	var mods := {}
@@ -229,7 +253,7 @@ func socket_support(slot: int, item: ItemInstance) -> bool:
 	var sp: SupportDefinition = DB.supports.get(sid)
 	if sp == null or not sp.is_compatible(skill_in_slot(slot)):
 		return false
-	if supports[slot].size() >= MAX_SUPPORTS or supports[slot].has(sid):
+	if supports[slot].size() >= modifier_capacity(slot) or supports[slot].has(sid):
 		return false
 	if not inventory.remove(item):
 		return false

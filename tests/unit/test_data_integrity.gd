@@ -61,6 +61,11 @@ func test_skill_references() -> void:
 		runner.check(s.behavior in BEHAVIORS, "skill %s: behaviour %s known" % [sid, s.behavior])
 		runner.check(s.status_effect in STATUSES, "skill %s: status %s known" % [sid, s.status_effect])
 		runner.check(s.damage_type in DAMAGE_TYPES, "skill %s: damage type %s known" % [sid, s.damage_type])
+		for t in s.tags:
+			runner.check(t in SkillDefinition.KNOWN_TAGS, "skill %s: tag %s known" % [sid, t])
+		runner.check(s.delivery in ["", "sky_fall", "sky_fall_many", "lob"], "skill %s: delivery known" % sid)
+		runner.check(s.impact_fraction > 0.0 and s.impact_fraction + s.active_fraction <= 1.0, "skill %s: phases fit" % sid)
+		runner.check(s.modifier_slots >= 0 and s.max_level >= 1, "skill %s: slots/levels valid" % sid)
 		if s.summon_enemy_id != "":
 			runner.check(DB.enemies.has(s.summon_enemy_id), "skill %s: summon %s exists" % [sid, s.summon_enemy_id])
 		runner.check(s.display_name != "", "skill %s has a name" % sid)

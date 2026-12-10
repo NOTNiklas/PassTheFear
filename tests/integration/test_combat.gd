@@ -172,3 +172,46 @@ func test_knockback_pushes_enemy_away() -> void:
 	await _frames(10)
 	runner.check(e.global_position.z > before.z + 0.1, "pushed away from the attacker (%.2f m)" % (e.global_position.z - before.z))
 	await _cleanup()
+
+
+func _data_skill(id: String, behavior: String, tags: Array) -> SkillDefinition:
+	var s := SkillDefinition.new()
+	s.skill_id = id
+	s.display_name = id.capitalize()
+	s.tags = PackedStringArray(tags)
+	s.behavior = behavior
+	s.damage_type = "fire"
+	s.base_damage_min = 20.0
+	s.base_damage_max = 25.0
+	s.cast_time = 0.3
+	s.skill_range = 12.0
+	s.area_radius = 3.0
+	s.arc_degrees = 120.0
+	s.projectile_speed = 30.0
+	return s
+
+
+func test_new_skills_from_data_only() -> void:
+	# Acceptance (Day 5): new abilities are created from data and activated – no code per skill.
+	var p := _arena()
+	var defs := [_data_skill("test_flame_cut", "melee_arc", ["attack", "melee", "fire"]),
+		_data_skill("test_fire_dart", "projectile", ["spell", "projectile", "fire"]),
+		_data_skill("test_fire_ring", "nova", ["spell", "area", "fire"])]
+	defs[0].weapon_damage_mult = 1.0
+	defs[0].skill_range = 2.5
+	for d in defs:
+		DB.skills[d.skill_id] = d
+	for i in defs.size():
+		var e := _enemy(Vector3(0, 0, 1.6 if i != 1 else 6.0))
+		await _frames(3)
+		GameState.skill_bar[1] = defs[i].skill_id
+		p.runner.cooldowns.clear()
+		var t := p.runner.activate(1, e.global_position)
+		runner.check(t > 0.0, "%s activates" % defs[i].skill_id)
+		await runner.get_tree().create_timer(t + 0.5).timeout
+		runner.check(e.combatant.life < e.combatant.max_life(), "%s damages the enemy" % defs[i].skill_id)
+		e.queue_free()
+		await _frames(2)
+	for d in defs:
+		DB.skills.erase(d.skill_id)
+	await _cleanup()

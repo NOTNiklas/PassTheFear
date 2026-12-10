@@ -138,10 +138,11 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 	var col := skill.vfx_color
 	var tree := caster.get_tree()
 	var decal := Vfx.ground_decal(caster, p, r, Color(col, 0.25), delay + 0.2)
-	if skill.skill_id == "meteor" or skill.skill_id == "arrow_rain":
-		_sky_fall(caster, p, delay, col, skill.skill_id == "arrow_rain")
-	elif skill.skill_id.ends_with("grenade"):
-		_lob(caster, origin + Vector3(0, 1.4, 0), p, delay, col)
+	match skill.delivery:
+		"sky_fall", "sky_fall_many":
+			_sky_fall(caster, p, delay, col, skill.delivery == "sky_fall_many")
+		"lob":
+			_lob(caster, origin + Vector3(0, 1.4, 0), p, delay, col)
 	await tree.create_timer(delay).timeout
 	if not is_instance_valid(caster):
 		return

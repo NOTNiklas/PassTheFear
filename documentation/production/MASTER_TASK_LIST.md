@@ -4,7 +4,7 @@ Statuses: NOT_STARTED · IN_PROGRESS · BLOCKED · REVIEW · COMPLETED.
 Rule (§81): no task is skipped without a written reason; BLOCKED tasks name cause and proposed fix.
 "Existing" marks work already present from the prototype that must be verified/aligned, not rewritten.
 
-Last update: 2026-12-10 (Day 4)
+Last update: 2026-12-10 (Day 5)
 
 ## Technical Spike (Days 1–20)
 
@@ -62,8 +62,8 @@ Last update: 2026-12-10 (Day 4)
 ### Day 5 – Skill engine
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D05-01 | SkillData fields per §17 (level, scaling attributes, modifier slots, cast time) | NOT_STARTED | extend SkillDefinition |
-| D05-02 | SkillManager (AbilityRunner) – resource cost, cooldown, cast time, tags | NOT_STARTED | existing |
+| D05-01 | SkillData fields per §17 (level, scaling attributes, modifier slots, cast time) | COMPLETED | fields per §17 (levels, scaling attributes, modifier slots, delivery); KNOWN_TAGS |
+| D05-02 | SkillManager (AbilityRunner) – resource cost, cooldown, cast time, tags | COMPLETED | AbilityRunner cost/cooldown/cast speed/phases; activation_mods |
 | D05-03 | Skill level progression | NOT_STARTED | |
 | D05-04 | First three skills fully data-driven + tests | NOT_STARTED | |
 
@@ -198,7 +198,7 @@ production plan.
 |---|---|---|
 | L-01 | Human play-test tuning | after D03/D04, needs owner |
 | L-02 | Stash/vendor UI | D13-03 |
-| L-03 | Skill unlocks by level | D05-03 |
+| L-03 | Skill unlocks by level | D05-03 (superseded: skills are class-granted; `unlock_level` kept for future skill acquisition, Day 10) |
 | L-04 | Settings menu, controller UI | D17-02 |
 | L-05 | Further biomes | Full production |
 | L-06 | Area modifiers / boss re-runs | Endgame |

@@ -60,7 +60,8 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 	hit.is_spell = skill.has_tag("spell")
 	hit.attacker_level = src.level
 	var stats := src.stats
-	var lvl := skill_level_mult(src.level)
+	# skill level comes from the activation (GameState.skill_level); fallback: character level
+	var lvl := skill.level_damage_mult(int(mods.get("skill_level", src.level)))
 	var base := {}
 	if skill.base_damage_max > 0.0:
 		base[skill.damage_type] = rng.randf_range(skill.base_damage_min, skill.base_damage_max) * lvl
@@ -79,7 +80,7 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 	var more := 1.0 + float(mods.get("damage_more", 0.0)) / 100.0
 	more *= stats.more("damage")
 	for dtype in base:
-		var inc := increased_pct(stats, dtype, skill.tags, hit.is_attack, src.is_minion)
+		var inc := increased_pct(stats, dtype, skill.tags, hit.is_attack, src.is_minion) + skill.attribute_bonus(stats)
 		hit.damage[dtype] = max(base[dtype] * (1.0 + inc / 100.0) * more, 0.0)
 	var crit_base: float = src.weapon.get("crit", 5.0) if hit.is_attack else skill.base_crit
 	var crit_chance: float = clamp(crit_base * (1.0 + stats.get_stat("crit_chance") / 100.0), 0.0, 95.0)

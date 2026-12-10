@@ -5,9 +5,8 @@ extends Resource
 @export var skill_id: String = ""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
-## Tags drive support compatibility and damage scaling:
-## attack, spell, melee, projectile, area, chain, movement, minion, duration,
-## physical, fire, cold, lightning, chaos.
+## Tags drive support compatibility, passives, equipment and damage scaling. Must be from
+## KNOWN_TAGS (checked by tests/unit/test_data_integrity.gd).
 @export var tags: PackedStringArray = []
 ## melee_arc | projectile | nova | ground_target | chain | dash | summon | buff | leap_slam
 @export var behavior: String = "melee_arc"
@@ -20,6 +19,18 @@ extends Resource
 @export var cooldown: float = 0.0
 ## Time from activation until the effect happens (scaled by attack/cast speed).
 @export var cast_time: float = 0.5
+## Optional presentation of the travel before a ground effect: "" | sky_fall | sky_fall_many | lob
+@export var delivery: String = ""
+## Skill level = character level + "+skill level" stats, clamped to 1..max_level.
+@export var max_level: int = 30
+## Base damage grows by this fraction per skill level above 1 (0.12 = +12 % per level).
+@export var level_damage_growth: float = 0.12
+## Mana cost grows by this fraction per skill level above 1.
+@export var mana_cost_growth: float = 0.0
+## Increased damage (%) per attribute point, e.g. {"str": 0.2} = +0.2 % per Strength.
+@export var scaling_attributes: Dictionary = {}
+## Number of modifier (support) sockets of this skill.
+@export var modifier_slots: int = 2
 ## Action phases as fractions of the use time: STARTUP until `impact_fraction`, then ACTIVE for
 ## `active_fraction` (hitbox window for melee arcs), then RECOVERY.
 @export var impact_fraction: float = 0.55
@@ -41,6 +52,27 @@ extends Resource
 @export var icon_glyph: String = "?"
 @export var summon_enemy_id: String = ""
 @export var buff_stats: Dictionary = {}
+
+
+const KNOWN_TAGS := ["attack", "spell", "melee", "projectile", "area", "chain", "movement", "minion",
+	"duration", "physical", "fire", "cold", "lightning", "chaos", "poison", "blood", "shadow", "summon",
+	"channeling", "dot", "ground", "trap", "mark", "aura", "curse", "warcry", "buff"]
+
+
+func level_damage_mult(skill_level: int) -> float:
+	return 1.0 + level_damage_growth * float(maxi(skill_level, 1) - 1)
+
+
+func mana_cost_at(skill_level: int) -> float:
+	return mana_cost * (1.0 + mana_cost_growth * float(maxi(skill_level, 1) - 1))
+
+
+## Increased damage (%) granted by attributes in `stats` according to scaling_attributes.
+func attribute_bonus(stats: Stats) -> float:
+	var inc := 0.0
+	for attr in scaling_attributes:
+		inc += stats.get_stat(str(attr)) * float(scaling_attributes[attr])
+	return inc
 
 
 func has_tag(tag: String) -> bool:

@@ -71,7 +71,7 @@ func cooldown_left(skill_id: String) -> float:
 
 
 func cost_of(skill: SkillDefinition, mods: Dictionary) -> float:
-	return skill.mana_cost * float(mods.get("mana_mult", 1.0))
+	return skill.mana_cost_at(int(mods.get("skill_level", 1))) * float(mods.get("mana_mult", 1.0))
 
 
 func use_time(skill: SkillDefinition, mods: Dictionary) -> float:
@@ -89,7 +89,7 @@ func activate(slot: int, point: Vector3) -> float:
 	var skill := GameState.skill_in_slot(slot)
 	if skill == null:
 		return -1.0
-	var mods := GameState.support_mods(slot)
+	var mods := GameState.activation_mods(slot)
 	if cooldown_left(skill.skill_id) > 0.0:
 		activation_failed.emit("cooldown")
 		return -1.0

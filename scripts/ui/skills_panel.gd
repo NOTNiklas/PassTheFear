@@ -14,7 +14,7 @@ func _ready() -> void:
 	var t := UIKit.label("Skills & Support Gems", 22, UIKit.GOLD)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	v.add_child(UIKit.label("Each skill can hold %d support gems. Supports only link to skills with matching tags." %
+	v.add_child(UIKit.label("Each skill holds up to %d support gems. Supports only link to skills with matching tags." %
 		GameState.MAX_SUPPORTS, 14, UIKit.DIM))
 	box = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -50,13 +50,14 @@ func _row(i: int) -> Control:
 	if sk == null:
 		info.add_child(UIKit.label("(empty)", 16, UIKit.DIM))
 		return p
-	var mods := GameState.support_mods(i)
-	info.add_child(UIKit.label(sk.display_name, 17, sk.vfx_color.lightened(0.3)))
+	var mods := GameState.activation_mods(i)
+	var lv := int(mods["skill_level"])
+	info.add_child(UIKit.label("%s   Lv %d" % [sk.display_name, lv], 17, sk.vfx_color.lightened(0.3)))
 	var desc := UIKit.label(sk.description, 13, UIKit.DIM)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size = Vector2(320, 0)
 	info.add_child(desc)
-	var cost := sk.mana_cost * float(mods.get("mana_mult", 1.0))
+	var cost := sk.mana_cost_at(lv) * float(mods.get("mana_mult", 1.0))
 	info.add_child(UIKit.label("Cost %d mana   Cooldown %.1fs   Tags: %s" % [int(cost), sk.cooldown,
 		", ".join(Array(sk.tags))], 12, UIKit.DIM))
 	var socks := VBoxContainer.new()
@@ -67,7 +68,7 @@ func _row(i: int) -> Control:
 		var b := UIKit.button("◆ " + nm + "  ✕", func(): GameState.unsocket_support(i, sid), 13)
 		b.tooltip_text = (sp.description if sp != null else "") + "\nClick to remove."
 		socks.add_child(b)
-	if GameState.supports[i].size() < GameState.MAX_SUPPORTS:
+	if GameState.supports[i].size() < GameState.modifier_capacity(i):
 		var mb := MenuButton.new()
 		mb.text = "+ Socket support"
 		mb.add_theme_font_size_override("font_size", 13)
