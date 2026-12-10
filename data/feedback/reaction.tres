@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FeedbackCue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/feedback_cue.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_id = "reaction"
+description = "Elemental reaction (shapes drawn by ReactionManager): accent sound."
+vfx = "none"
+color = Color(1, 1, 1, 1.0)
+use_source_color = false
+size = 1.0
+lifetime = 0.3
+amount = 12
+height = 0.0
+sound = "slam"
+volume_db = -8.0
+pitch_variance = 0.08
+max_voices = 2
+cooldown = 0.1
+min_quality = 0
+shake = 0.0

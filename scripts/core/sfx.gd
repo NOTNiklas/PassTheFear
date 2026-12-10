@@ -10,6 +10,9 @@ var _pool2d: Array[AudioStreamPlayer] = []
 var _next3d := 0
 var _next2d := 0
 var _rng := RandomNumberGenerator.new()
+## Plays per sound id (Day 16, for tests and the smoke run) and plays refused by a voice limit.
+var counts: Dictionary = {}
+var limited := 0
 
 
 func _ready() -> void:
@@ -22,9 +25,10 @@ func _ready() -> void:
 			AudioServer.set_bus_send(i, "Master")
 	_rng.seed = 1234
 	for n in ["swing", "hit", "cast", "fire", "cold", "lightning", "chaos", "death", "pickup", "levelup", "ui",
-			"dodge", "slam", "arrow", "telegraph", "potion", "boss_roar"]:
+			"dodge", "slam", "arrow", "telegraph", "potion", "boss_roar",
+			"crit", "kill", "status", "impact", "loot_rare", "loot_unique", "boss_down"]:
 		_streams[n] = _make(n)
-	for i in 12:
+	for i in 16:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = "SFX"
 		p.unit_size = 12.0
@@ -38,24 +42,51 @@ func _ready() -> void:
 		_pool2d.append(q)
 
 
-func play(sound: String, at = null, volume_db: float = 0.0) -> void:
+## Plays a sound at `at` (Vector3, positional) or as UI/2D sound (null). `max_voices` > 0 refuses
+## the play while that many copies of the sound are already playing (Day 16 voice limit), so an
+## AoE that hits 20 enemies does not stack 20 identical impacts. Returns false if not played.
+func play(sound: String, at = null, volume_db: float = 0.0, pitch_variance: float = 0.08,
+		max_voices: int = 0) -> bool:
 	var s: AudioStream = _streams.get(sound)
 	if s == null:
-		return
+		return false
+	if max_voices > 0 and voices(sound) >= max_voices:
+		limited += 1
+		return false
+	counts[sound] = int(counts.get(sound, 0)) + 1
 	if at is Vector3:
 		var p := _pool3d[_next3d]
 		_next3d = (_next3d + 1) % _pool3d.size()
 		p.stream = s
 		p.global_position = at
 		p.volume_db = volume_db
-		p.pitch_scale = randf_range(0.92, 1.08)
+		p.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance)
 		p.play()
 	else:
 		var q := _pool2d[_next2d]
 		_next2d = (_next2d + 1) % _pool2d.size()
 		q.stream = s
 		q.volume_db = volume_db
+		q.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance) * 0.5
 		q.play()
+	return true
+
+
+## Copies of `sound` currently playing (positional and 2D pools).
+func voices(sound: String) -> int:
+	var s: AudioStream = _streams.get(sound)
+	var n := 0
+	for p in _pool3d:
+		if p.playing and p.stream == s:
+			n += 1
+	for q in _pool2d:
+		if q.playing and q.stream == s:
+			n += 1
+	return n
+
+
+func has_sound(sound: String) -> bool:
+	return _streams.has(sound)
 
 
 func element_sound(dtype: String) -> String:
@@ -68,7 +99,9 @@ func element_sound(dtype: String) -> String:
 func _make(n: String) -> AudioStreamWAV:
 	var durations: Dictionary = {"swing": 0.2, "hit": 0.18, "cast": 0.35, "fire": 0.45, "cold": 0.4, "lightning": 0.3,
 		"chaos": 0.45, "death": 0.7, "pickup": 0.25, "levelup": 0.9, "ui": 0.05, "dodge": 0.28, "slam": 0.8,
-		"arrow": 0.14, "telegraph": 0.5, "potion": 0.4, "boss_roar": 1.4}
+		"arrow": 0.14, "telegraph": 0.5, "potion": 0.4, "boss_roar": 1.4,
+		"crit": 0.32, "kill": 0.45, "status": 0.3, "impact": 0.16, "loot_rare": 0.6, "loot_unique": 1.1,
+		"boss_down": 2.2}
 	var dur: float = durations[n]
 	var count := int(RATE * dur)
 	var data := PackedByteArray()
@@ -124,6 +157,31 @@ func _make(n: String) -> AudioStreamWAV:
 				v = sin(phase) * 0.35 * sin(PI * k)
 			"potion":
 				v = sin(TAU * (500.0 + 300.0 * sin(t * 30.0)) * t) * env * 0.4
+			"crit":  # bright metallic ping over a short crack
+				v = (sin(TAU * 1760.0 * t) * 0.5 + sin(TAU * 2637.0 * t) * 0.3) * pow(1.0 - k, 3.0) \
+					+ noise * pow(1.0 - k, 8.0) * 0.8
+			"kill":  # low thump with a bony crunch
+				phase += TAU * lerpf(120.0, 40.0, k) / RATE
+				lp += 0.3 * (noise - lp)
+				v = sin(phase) * env * 0.9 + lp * pow(1.0 - k, 4.0) * 0.9
+			"status":  # soft rising whoosh
+				lp += lerpf(0.02, 0.2, k) * (noise - lp)
+				v = lp * sin(PI * k) * 1.8
+			"impact":  # short meaty hit
+				phase += TAU * lerpf(180.0, 70.0, k) / RATE
+				v = sin(phase) * pow(1.0 - k, 3.0) + noise * pow(1.0 - k, 6.0) * 0.6
+			"loot_rare":  # two-note chime
+				var f2 := 988.0 if k < 0.35 else 1319.0
+				v = (sin(TAU * f2 * t) + sin(TAU * f2 * 2.0 * t) * 0.25) * pow(1.0 - fmod(k, 0.35) / 0.35, 2.0) * 0.45
+			"loot_unique":  # rising arpeggio with shimmer
+				var arp: Array = [659.0, 784.0, 988.0, 1319.0, 1568.0]
+				var ai: int = mini(int(k * 5.0), 4)
+				v = (sin(TAU * float(arp[ai]) * t) + sin(TAU * float(arp[ai]) * 1.5 * t) * 0.2) \
+					* (1.0 - fmod(k * 5.0, 1.0)) * 0.42 * (1.0 - k * 0.5)
+			"boss_down":  # long descending boom with rumble
+				phase += TAU * lerpf(90.0, 25.0, k) / RATE
+				lp += 0.03 * (noise - lp)
+				v = (sin(phase) * 0.7 + lp * 2.5) * pow(1.0 - k, 1.5)
 			"boss_roar":
 				phase += TAU * lerpf(110.0, 55.0, k) / RATE
 				lp += 0.05 * (noise - lp)

@@ -12,7 +12,9 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 | 5 | `SaveManager` | file IO, schema versioning, migration, legacy import, atomic writes | know gameplay rules beyond `to_dict`/`load_dict` |
 | 6 | `QuestManager` | quest state, objective progress from events, rewards | spawn enemies or change scenes |
 | 7 | `SceneRouter` | area changes, spawn points, area level, autosave on transition | build area content |
-| 8 | `Sfx` | procedural sound synthesis and pooled playback | gameplay decisions |
+| 8 | `Sfx` | procedural sound synthesis, pooled playback, per-sound voice limits | gameplay decisions |
+| 9 | `Feedback` (Day 16) | turning gameplay events into data-driven audiovisual cues (impact, crit, status, kill, dodge, loot, boss), cue cooldowns; frees the Vfx pool on exit | change gameplay state; decide outcomes |
+| 10 | `Music` (Day 16) | ambience bed per area, music state explore/combat/boss with cross-fades, procedural loops | anything outside audio |
 
 ## Non-autoload services and components
 | System | Type | Responsible for |

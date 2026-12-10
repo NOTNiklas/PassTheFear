@@ -155,9 +155,9 @@ Last update: 2026-12-10 (Day 5)
 ### Day 16 – VFX and audio
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D16-01 | Fire/ice/lightning/hit/dodge/skill/boss VFX + pooling | NOT_STARTED | R-05 |
-| D16-02 | Audio events, buses, music | NOT_STARTED | |
-| D16-03 | Quality tiers, performance check | NOT_STARTED | |
+| D16-01 | Fire/ice/lightning/hit/dodge/skill/boss VFX + pooling | COMPLETED | `FeedbackCue` data (24 cues), `Feedback` autoload, `Vfx` pool (≈ 90 % reuse), streak/pillar shapes; audit in VFX_AND_AUDIO.md |
+| D16-02 | Audio events, buses, music | COMPLETED | 7 new sounds, voice limits, `Music` autoload: ambience per area + explore/combat/boss music |
+| D16-03 | Quality tiers, performance check | COMPLETED | Low/Medium/High caps (live 32/64/128, particles 250/500/1 000), `fx_<tier>` perf stress all PASS |
 
 ### Day 17 – UI and character menus
 | ID | Task | Status | Notes |

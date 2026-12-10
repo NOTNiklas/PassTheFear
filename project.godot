@@ -23,6 +23,8 @@ SaveManager="*res://scripts/save/save_manager.gd"
 QuestManager="*res://scripts/quests/quest_manager.gd"
 SceneRouter="*res://scripts/core/scene_router.gd"
 Sfx="*res://scripts/core/sfx.gd"
+Feedback="*res://scripts/fx/feedback.gd"
+Music="*res://scripts/fx/music_director.gd"
 
 [display]
 

@@ -56,7 +56,13 @@ func _ready() -> void:
 	_label.no_depth_test = true
 	_label.position.y = 0.55
 	add_child(_label)
-	Sfx.play("pickup", global_position, -14.0)
+	var cls := item.base().item_class if item.base() != null else ""
+	if item.rarity >= ItemInstance.Rarity.RARE and cls not in ["currency", "material"]:
+		Feedback.play("loot_" + item.rarity_name().to_lower(), global_position)
+	elif cls == "material":
+		Feedback.play("loot_material", global_position)
+	else:
+		Sfx.play("pickup", global_position, -14.0)
 
 
 func _process(delta: float) -> void:

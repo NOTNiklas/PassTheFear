@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FeedbackCue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/feedback_cue.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_id = "kill_elite"
+description = "A magic or rare enemy dies: golden shockwave."
+vfx = "shockwave"
+color = Color(1.0, 0.8, 0.3, 1.0)
+use_source_color = false
+size = 2.6
+lifetime = 0.6
+amount = 0
+height = 0.1
+sound = "kill"
+volume_db = -2.0
+pitch_variance = 0.08
+max_voices = 2
+cooldown = 0.0
+min_quality = 0
+shake = 0.2

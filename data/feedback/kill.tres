@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FeedbackCue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/feedback_cue.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_id = "kill"
+description = "An enemy dies: bone dust burst."
+vfx = "burst"
+color = Color(0.85, 0.8, 0.7, 0.8)
+use_source_color = false
+size = 1.0
+lifetime = 0.5
+amount = 14
+height = 0.8
+sound = "kill"
+volume_db = -6.0
+pitch_variance = 0.08
+max_voices = 3
+cooldown = 0.03
+min_quality = 0
+shake = 0.0

@@ -12,7 +12,8 @@ Target (§51): 60 FPS on a PC baseline (frame budget 16.6 ms). Checked by `PERF=
 | Active enemies per area | ≤ 60 | 37 | PASS | R-03 |
 | Enemy AI per physics frame (`enemy_ai_ms`, measured inside `Enemy._physics_process`) | ≤ 2 ms | Day 11: 2.9 ms before / 1.7 ms after resting-body sleep (forest, 37); Day 12: 1.25 ms forest / 0.35 ms throne with elites | PASS | R-03 |
 | Active projectiles | ≤ 150 | not measured | – | R-05 |
-| Active particles (GPU/CPU) | ≤ 4 000 / 1 000 | not measured | – | R-05 |
+| Active particles (GPU/CPU) | ≤ 4 000 / 1 000 | Day 16 stress (8 cues/frame, 3 s): Low 98, Medium 358, High 986 CPU particles (capped per tier: 250/500/1 000) | PASS | R-05 |
+| Live pooled VFX nodes | ≤ 128 | Day 16 stress: peak 32 / 64 / 128 (cap per tier), ~80 % of nodes reused | PASS | R-05 |
 | Dynamic lights visible | ≤ 8 | not measured (fire_light per brazier) | – | ADR-0005 |
 | Character GLB | ≤ 25 k tris, ≤ 8 materials, textures ≤ 2 k | 21 k / 11 materials / 256 px (procedural); Warden HQ 15.8 k / 1 / 2048 | procedural materials WARN, HQ PASS | R-07 |
 | Enemy GLB | ≤ 15 k tris (boss ≤ 40 k) | 17 k (Hollow King); Skeleton HQ 9.4 k / 1 / 1024 | PASS | |
@@ -44,3 +45,17 @@ can only lower its draw calls):
 Process time is dominated by software rasterisation (347–666 ms here, the known WARN) and differs by
 < 5 % between the runs. The HQ skeleton is a single skinned mesh with one material (the procedural
 one has several parts/materials), so more detail costs no draw calls.
+
+## VFX quality tiers (Day 16)
+`FX_QUALITY=0|1|2` (Low/Medium/High, default High) with `PERF=1` adds a `fx_<tier>` stress block in the
+forest: 8 feedback cues per frame for 3 s around the player, cooldowns bypassed (far beyond real combat).
+
+| Tier | Live cap | Particle cap | Particle amount | Peak live | Peak particles | Process ms (headless) |
+|---|---|---|---|---|---|---|
+| Low | 32 | 250 | × 0.35 | 32 | 98 | 3.7–5.3 |
+| Medium | 64 | 500 | × 0.65 | 64 | 358 | 4.0 |
+| High | 128 | 1 000 | × 1.0 | 128 | 986 | 5.0–6.0 |
+
+Excess effects are dropped (counted in `Vfx.dropped`), never queued. In the real smoke combat run
+(7 classes, 9 s each) the pool created 48 nodes and reused 549, peak 37 live, nothing dropped;
+the sound voice limit refused 22 duplicate plays.

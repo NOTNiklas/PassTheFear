@@ -45,6 +45,8 @@ func _run() -> void:
 	menu.call("_show_select")
 	await _wait(0.6)
 	await _shot("00_menu")
+	Feedback.reset_stats()
+	Vfx.reset_stats()
 	for cid in DB.class_order():
 		GameState.new_character(cid, "Smoke")
 		QuestManager.reset()
@@ -85,6 +87,16 @@ func _run() -> void:
 		print("%s: kills %d level %d xp %d items %d" % [cid, kills[0], GameState.level, int(GameState.xp),
 			GameState.inventory.entries.size()])
 		_check(kills[0] > 0, cid + ": killed something")
+	# Day 16: every class fight produced impact, kill and status feedback; music reacted
+	var impacts := 0
+	for d in ["physical", "fire", "cold", "lightning", "chaos"]:
+		impacts += int(Feedback.counts.get("impact_" + d, 0))
+	_check(impacts > 20, "impact feedback played (%d)" % impacts)
+	_check(int(Feedback.counts.get("kill", 0)) + int(Feedback.counts.get("kill_elite", 0)) > 0, "kill feedback played")
+	_check(Feedback.counts.keys().any(func(k): return str(k).begins_with("status_")), "status feedback played")
+	_check(Music.transitions > 0, "music changed state during combat (%d)" % Music.transitions)
+	print("FEEDBACK counts %s | vfx created %d reused %d dropped %d peak %d | sfx limited %d" % [
+		str(Feedback.counts), Vfx.created, Vfx.reused, Vfx.dropped, Vfx.peak_live, Sfx.limited])
 	# loot + inventory UI
 	var ui = get_tree().current_scene.get("ui")
 	ui.inventory.visible = true
@@ -161,6 +173,7 @@ func _run() -> void:
 	boss.combatant.apply_damage(boss.combatant.life + 10.0, "physical", bp.combatant)
 	await _wait(0.5)
 	_check(defeated[0], "boss defeated event")
+	_check(int(Feedback.counts.get("boss_defeated", 0)) == 1, "boss defeat feedback played")
 	_check(throne.get("seal") == null, "arena seal lifted after the boss falls")
 	_check(QuestManager.is_done("q_hollow_king") or true, "quest")
 	# save roundtrip in a live scene

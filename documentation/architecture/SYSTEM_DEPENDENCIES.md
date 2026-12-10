@@ -38,7 +38,9 @@ Downloads: unlimited on this plan.
 | `SaveManager` | DB, GameState, QuestManager | JSON save (schema v1), `user://` |
 | `QuestManager` | DB, GameState, EventBus, Sfx, Inventory | quest state and objectives |
 | `SceneRouter` | GameState, SaveManager, EventBus | area transitions, area level |
-| `Sfx` | – | synthesized sound effects, pooled players |
+| `Sfx` | – | synthesized sound effects, pooled players, voice limits |
+| `Feedback` | CombatEvents, DB, Sfx, Vfx | audiovisual cues for gameplay events (Day 16) |
+| `Music` | CombatEvents, EventBus | ambience and music states (Day 16) |
 
 Note: `GameState ↔ QuestManager` reference each other at runtime (not at load time). This is safe
 because neither touches the other in `_init`; keep it that way (documented as a constraint).

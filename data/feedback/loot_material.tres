@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FeedbackCue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/feedback_cue.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_id = "loot_material"
+description = "A crafting material drops: small teal pillar."
+vfx = "pillar"
+color = Color(0.35, 0.9, 0.85, 0.6)
+use_source_color = false
+size = 2.0
+lifetime = 0.7
+amount = 0
+height = 0.0
+sound = "pickup"
+volume_db = -10.0
+pitch_variance = 0.08
+max_voices = 2
+cooldown = 0.05
+min_quality = 1
+shake = 0.0

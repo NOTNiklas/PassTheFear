@@ -6,7 +6,7 @@ extends Node
 
 const BUDGETS := {
 	"process_ms": 6.0, "physics_ms": 8.0, "draw_calls": 2000.0, "nodes": 5000.0, "enemies": 60.0,
-	"enemy_ai_ms": 2.0,
+	"enemy_ai_ms": 2.0, "vfx_live": 128.0, "particles": 1000.0,
 }
 
 var warnings := 0
@@ -58,7 +58,35 @@ func _ready() -> void:
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 			get_tree().get_nodes_in_group("enemy").size()])
+		if area == "forest":
+			await _vfx_stress(p)
 	print("PERF RESULT: %d budget warnings" % warnings)
+
+
+## Day 16: heavy-combat VFX load (8 impact/crit/kill/status cues per frame for 3 s around the
+## player) at the current quality tier; reports live effects, particles, pool reuse and frame cost.
+func _vfx_stress(p: Node3D) -> void:
+	Vfx.reset_stats()
+	var ids := ["impact_physical", "impact_fire", "impact_cold", "crit", "kill", "status_freeze", "kill_elite", "status_generic"]
+	var frames := 0
+	var proc := 0.0
+	var peak_particles := 0
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 3000:
+		for i in ids.size():
+			Feedback._last.clear()  # bypass cue cooldowns: this measures the renderer side
+			var off := Vector3(randf_range(-6, 6), 0, randf_range(-6, 6))
+			Feedback.play(ids[i], p.global_position + off, Vector3.FORWARD, Color(0.8, 0.5, 1.0))
+		await get_tree().process_frame
+		frames += 1
+		proc += Performance.get_monitor(Performance.TIME_PROCESS)
+		peak_particles = maxi(peak_particles, Vfx.live_particles(p))
+	var tier: String = Vfx.QUALITY_NAMES[Vfx.quality]
+	_budget("fx_" + tier.to_lower(), "vfx_live", Vfx.peak_live)
+	_budget("fx_" + tier.to_lower(), "particles", peak_particles)
+	_budget("fx_" + tier.to_lower(), "process_ms", proc / maxf(1.0, frames) * 1000.0)
+	print("PERF fx %-6s frames %d  peak_live %d  peak_particles %d  created %d reused %d dropped %d  process %.2f ms" % [
+		tier, frames, Vfx.peak_live, peak_particles, Vfx.created, Vfx.reused, Vfx.dropped, proc / maxf(1.0, frames) * 1000.0])
 	get_tree().quit(0)
 
 

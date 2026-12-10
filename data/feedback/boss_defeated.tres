@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FeedbackCue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/feedback_cue.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_id = "boss_defeated"
+description = "A boss falls: huge shockwave, boom and a heavy shake."
+vfx = "shockwave"
+color = Color(0.7, 0.3, 1.0, 1.0)
+use_source_color = false
+size = 8.0
+lifetime = 1.4
+amount = 0
+height = 0.1
+sound = "boss_down"
+volume_db = 0.0
+pitch_variance = 0.08
+max_voices = 1
+cooldown = 0.0
+min_quality = 0
+shake = 0.9

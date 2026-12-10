@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FeedbackCue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/feedback_cue.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+cue_id = "status_generic"
+description = "A status takes hold: ring in the status colour."
+vfx = "ring"
+color = Color(1, 1, 1, 1.0)
+use_source_color = true
+size = 1.0
+lifetime = 0.4
+amount = 0
+height = 0.2
+sound = "status"
+volume_db = -12.0
+pitch_variance = 0.08
+max_voices = 2
+cooldown = 0.08
+min_quality = 0
+shake = 0.0
