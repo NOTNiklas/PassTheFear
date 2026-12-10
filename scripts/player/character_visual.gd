@@ -2,6 +2,9 @@ class_name CharacterVisual
 extends Node3D
 ## Wraps an imported character GLB: animation playback, facing, hit flash.
 ## Imported models face +Z; facing uses atan2(dir.x, dir.z).
+## Two playback APIs: the state API (play_state / locomote, priority + lock rules from
+## AnimStateMachine, used by the player) and the direct API (play / play_timed, used by enemies
+## until their Day 11 refactor).
 
 const LOOPING := ["Idle", "Run"]
 
@@ -12,6 +15,7 @@ var _flash_mat: StandardMaterial3D
 var _meshes: Array[MeshInstance3D] = []
 var _target_yaw := 0.0
 var turn_speed := 14.0
+var machine := AnimStateMachine.new()
 
 
 func load_model(path: String, scale_factor: float = 1.0) -> void:
@@ -39,6 +43,7 @@ func load_model(path: String, scale_factor: float = 1.0) -> void:
 
 
 func _process(delta: float) -> void:
+	machine.tick(delta)
 	rotation.y = lerp_angle(rotation.y, _target_yaw, clamp(turn_speed * delta, 0.0, 1.0))
 
 
@@ -80,6 +85,31 @@ func play_timed(anim_name: String, duration: float, blend: float = 0.08) -> void
 	anim.play(anim_name, blend)
 	anim.seek(0.0, true)
 	anim.speed_scale = length / max(duration, 0.05)
+
+
+## Enters a timed state (ACTION/DODGE/HIT/DEAD) if its priority allows; plays the clip
+## stretched to `duration`. Returns false if a higher-priority state is still locked.
+func play_state(state: int, clip_name: String, duration: float) -> bool:
+	if not machine.request(state, clip_name, duration):
+		return false
+	if state == AnimStateMachine.State.DEAD:
+		play(clip_name, 1.0, 0.1, true)
+	else:
+		play_timed(clip_name, duration)
+	return true
+
+
+## Idle/Run while no timed state is locked. `speed` scales the run cycle.
+func locomote(moving: bool, speed: float = 1.0) -> void:
+	machine.locomotion(moving)
+	if machine.is_locked():
+		return
+	play("Run" if moving else "Idle", speed if moving else 1.0)
+
+
+func reset_state() -> void:
+	machine.reset()
+	play("Idle", 1.0, 0.1, true)
 
 
 func anim_length(anim_name: String) -> float:

@@ -4,7 +4,7 @@ Statuses: NOT_STARTED · IN_PROGRESS · BLOCKED · REVIEW · COMPLETED.
 Rule (§81): no task is skipped without a written reason; BLOCKED tasks name cause and proposed fix.
 "Existing" marks work already present from the prototype that must be verified/aligned, not rewritten.
 
-Last update: 2026-12-10 (Day 2)
+Last update: 2026-12-10 (Day 3)
 
 ## Technical Spike (Days 1–20)
 
@@ -40,11 +40,11 @@ Last update: 2026-12-10 (Day 2)
 ### Day 3 – Character controller
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D03-01 | CharacterBody3D movement (existing) – verify, extract `PlayerMovement` component | NOT_STARTED | existing |
-| D03-02 | Camera (existing `IsoCameraRig`) – verify, settings for distance | NOT_STARTED | existing |
-| D03-03 | Mouse aim (existing) | NOT_STARTED | existing |
+| D03-01 | CharacterBody3D movement (existing) – verify, extract `PlayerMovement` component | COMPLETED | PlayerMotor extracted; regression test_movement_speed_and_direction |
+| D03-02 | Camera (existing `IsoCameraRig`) – verify, settings for distance | COMPLETED | IsoCameraRig.set_distance (clamped) + test |
+| D03-03 | Mouse aim (existing) | COMPLETED | cursor snap via PlayerInput.snap_to_cursor |
 | D03-04 | Controller input: right-stick aim, skill buttons, auto-target | NOT_STARTED | |
-| D03-05 | Dodge (existing) – verify i-frames, distance, cancel rules | NOT_STARTED | existing |
+| D03-05 | Dodge (existing) – verify i-frames, distance, cancel rules | COMPLETED | distance/i-frames/cooldown regression + unit tests; dodge cancels skill recovery |
 | D03-06 | Animation state machine (explicit states instead of ad-hoc play calls) | NOT_STARTED | |
 | D03-07 | Movement regression tests | NOT_STARTED | |
 

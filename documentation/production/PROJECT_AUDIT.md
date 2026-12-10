@@ -88,7 +88,8 @@ Per §52 the existing working structure has priority; the mapping is documented 
 - MSAA 3D 2×. Default clear colour dark.
 - Input map: movement (WASD, arrows, left stick), dodge, attack, skill_1..4, interact, potion_life/mana,
   inventory, character, passives, skills_menu, quest_log, show_loot, pause, debug_overlay.
-  **Gamepad:** left stick bound for movement; skills/aim/menus have no complete gamepad mapping yet.
+  **Gamepad (corrected Day 3):** movement, attack, skills, dodge, interact, flasks and three panels were
+  already mapped; right-stick aim was added on Day 3; pause, skills menu and quest log remain unmapped (Day 17).
 - `config/name` is still "Dark Ascension" → rename planned (ADR-0002).
 
 ---

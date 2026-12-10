@@ -87,12 +87,16 @@ func _run() -> void:
 	_check(p != null and GameState.class_id == "ranger", "ranger spawned")
 	# movement
 	var start := p.global_position
+	var f0 := Engine.get_physics_frames()
 	_key(KEY_W, true)
 	await _wait(0.8)
 	_key(KEY_W, false)
+	# expected distance from the physics steps that actually ran (software GL can run at ~2 fps)
+	var expected := p.move_speed * float(Engine.get_physics_frames() - f0) / Engine.physics_ticks_per_second
 	await _wait(0.1)
 	var moved := p.global_position - start
-	_check(moved.length() > 2.0, "W moves the player (%.2f m)" % moved.length())
+	_check(moved.length() > 0.5 and moved.length() > expected * 0.7,
+		"W moves the player (%.2f m, expected ~%.2f m)" % [moved.length(), expected])
 	_check(moved.x < 0.0 and moved.z < 0.0, "W moves up-screen (camera relative) %s" % str(moved))
 	_check(p.visual.current == "Idle", "back to Idle after release (%s)" % p.visual.current)
 	# dodge

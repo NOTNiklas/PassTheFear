@@ -1,31 +1,26 @@
 class_name Player
 extends CharacterBody3D
-## Player controller: camera-relative WASD movement, mouse aim, dodge roll with
-## i-frames, skill use through AbilityRunner, flasks, interaction, death.
+## Player composition root: wires Combatant, AbilityRunner, CharacterVisual and the
+## controller components PlayerInput (devices, aim) and PlayerMotor (dodge, dash).
+## Handles skill requests (input buffer, hold-to-repeat), flasks, interaction and death.
 
-const DODGE_TIME := 0.5
-const DODGE_DIST := 5.2
-const DODGE_COOLDOWN := 0.85
-const IFRAME_START := 0.04
-const IFRAME_END := 0.38
 const FLASK_COOLDOWN := 1.0
+## A skill press is buffered when it arrives with less than this much action time left.
+const BUFFER_WINDOW := 0.35
+## Skills can start while this little of the previous action remains (animation tail).
+const ACTION_TAIL := 0.08
 
 var combatant: Combatant
 var visual: CharacterVisual
 var runner: AbilityRunner
 var rig: IsoCameraRig
+var input := PlayerInput.new()
+var motor := PlayerMotor.new()
 var body_radius := 0.45
 var move_speed := 5.0
 
-var _busy := 0.0  # seconds the current action locks movement
+var _busy := 0.0  # seconds the current action (skill use) locks movement
 var _busy_slow := 0.0  # movement multiplier while busy (0 = rooted)
-var _dodge_t := -1.0
-var _dodge_dir := Vector3.ZERO
-var _dodge_cd := 0.0
-var _dash_from := Vector3.ZERO
-var _dash_to := Vector3.ZERO
-var _dash_t := -1.0
-var _dash_time := 0.2
 var _flask_cd := {"life": 0.0, "mana": 0.0}
 var _held_slot := -1
 var _queued_slot := -1
@@ -86,6 +81,15 @@ func facing() -> Vector3:
 	return visual.forward()
 
 
+## Seconds until the current skill action releases movement (0 when free).
+func action_time_left() -> float:
+	return _busy
+
+
+func _can_act() -> bool:
+	return _busy <= ACTION_TAIL and motor.is_free()
+
+
 func _on_stats_changed() -> void:
 	combatant.weapon = GameState.weapon_profile()
 	combatant.level = GameState.level
@@ -113,6 +117,8 @@ func _on_enemy_killed(_id: String, _pos: Vector3, xp: float, _boss: bool) -> voi
 
 func _on_damaged(amount: float, _type: String, _crit: bool) -> void:
 	visual.flash(Color(1, 0.15, 0.1), 0.5)
+	if amount >= combatant.max_life() * 0.08 and _can_act():
+		visual.play_state(AnimStateMachine.State.HIT, "Hit", 0.3)
 	if rig != null:
 		rig.add_shake(clamp(amount / combatant.max_life(), 0.05, 0.4))
 
@@ -124,7 +130,7 @@ func on_hit_feedback(_hit: HitData, _dealt: float) -> void:
 func _on_died(_killer: Combatant) -> void:
 	_dead = true
 	velocity = Vector3.ZERO
-	visual.play("Death", 1.0, 0.1, true)
+	visual.play_state(AnimStateMachine.State.DEAD, "Death", 1.0)
 	Sfx.play("death", global_position)
 	EventBus.player_died.emit()
 
@@ -132,7 +138,7 @@ func _on_died(_killer: Combatant) -> void:
 func revive() -> void:
 	_dead = false
 	combatant.reset_full()
-	visual.play("Idle", 1.0, 0.1, true)
+	visual.reset_state()
 
 
 func is_dead() -> bool:
@@ -140,6 +146,10 @@ func is_dead() -> bool:
 
 
 # ----------------------------------------------------------------- input
+func _input(event: InputEvent) -> void:
+	input.note_event(event)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _dead or get_tree().paused:
 		return
@@ -161,9 +171,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _request_skill(slot: int) -> void:
-	if _busy > 0.08 or _dodge_t >= 0.0 or _dash_t >= 0.0:
+	if not _can_act():
 		_queued_slot = slot  # input buffer
-		_queued_t = 0.35
+		_queued_t = BUFFER_WINDOW
 		return
 	_use_skill(slot)
 
@@ -180,25 +190,33 @@ func _use_skill(slot: int) -> void:
 
 
 func _aim_point() -> Vector3:
-	if rig == null:
-		return global_position + facing() * 3.0
-	var p := rig.mouse_ground_point(global_position.y)
-	# snap aim to the enemy under the cursor for comfort
-	var best: Node3D = null
-	var bd := 1.2
+	var targets: Array = []
 	for e in get_tree().get_nodes_in_group("enemy"):
-		var d: float = Vector2(e.global_position.x - p.x, e.global_position.z - p.z).length()
-		if d < bd:
-			bd = d
-			best = e
-	return best.global_position if best != null else p
+		targets.append((e as Node3D).global_position)
+	if rig == null or input.device == PlayerInput.Device.GAMEPAD:
+		# stick direction (or facing) + auto-target the best enemy in front
+		var stick := PlayerInput.to_world(input.aim_stick(), _ground_basis())
+		var dir := stick if stick != Vector3.ZERO else facing()
+		var idx := PlayerInput.pick_target(global_position, dir, targets)
+		if idx >= 0:
+			return targets[idx]
+		return global_position + dir.normalized() * (6.0 if stick != Vector3.ZERO else 3.0)
+	var p := rig.mouse_ground_point(global_position.y)
+	var snap := PlayerInput.snap_to_cursor(p, targets)  # aim at the enemy under the cursor
+	return targets[snap] if snap >= 0 else p
+
+
+func _ground_basis() -> Array:
+	if rig != null and rig.camera != null:
+		return rig.ground_basis()
+	return []
 
 
 func _on_skill_used(_slot: int, skill: SkillDefinition, use_time: float) -> void:
 	var anim_name := skill.animation if skill.animation != "" else ("Attack" if skill.is_attack() else "Cast")
 	if not visual.has(anim_name):
 		anim_name = "Attack"
-	visual.play_timed(anim_name, use_time)
+	visual.play_state(AnimStateMachine.State.ACTION, anim_name, use_time)
 	_busy = use_time
 	_busy_slow = 0.0 if skill.behavior != "projectile" else 0.25
 	if skill.is_attack():
@@ -207,29 +225,25 @@ func _on_skill_used(_slot: int, skill: SkillDefinition, use_time: float) -> void
 		Sfx.play("cast", global_position, -6.0)
 
 
+## Dodge cancels the recovery of a skill action (cancel rule) but not a dash.
 func _try_dodge() -> void:
-	if _dodge_cd > 0.0 or _dodge_t >= 0.0 or combatant.is_disabled():
+	if combatant.is_disabled():
 		return
 	var mv := _move_input()
-	_dodge_dir = mv if mv.length() > 0.1 else facing()
-	_dodge_dir = _dodge_dir.normalized()
-	_dodge_t = 0.0
-	_dodge_cd = DODGE_COOLDOWN
+	if not motor.start_dodge(mv if mv.length() > 0.1 else facing()):
+		return
 	_busy = 0.0
-	visual.face(_dodge_dir, true)
-	visual.play_timed("Dodge", DODGE_TIME)
+	visual.face(motor.dodge_direction(), true)
+	visual.play_state(AnimStateMachine.State.DODGE, "Dodge", PlayerMotor.DODGE_TIME)
 	Sfx.play("dodge", global_position)
 
 
 func start_dash(dest: Vector3, duration: float, anim_name: String) -> void:
-	_dash_from = global_position
-	_dash_to = dest
-	_dash_time = max(0.08, duration)
-	_dash_t = 0.0
+	motor.start_dash(global_position, dest, duration)
 	combatant.invulnerable = true
 	visual.face(dest - global_position, true)
 	if anim_name != "" and visual.has(anim_name):
-		visual.play_timed(anim_name, _dash_time)
+		visual.play_state(AnimStateMachine.State.ACTION, anim_name, maxf(PlayerMotor.MIN_DASH_TIME, duration))
 
 
 func apply_buff(id: String, stats: Dictionary, duration: float) -> void:
@@ -294,30 +308,20 @@ func _update_interact() -> void:
 
 # ----------------------------------------------------------------- motion
 func _move_input() -> Vector3:
-	var v := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
-	if v.length() < 0.1:
-		return Vector3.ZERO
-	var fwd := Vector3(-1, 0, -1).normalized()
-	var right := Vector3(1, 0, -1).normalized()
-	if rig != null and rig.camera != null:
-		var b := rig.ground_basis()
-		fwd = b[0]
-		right = b[1]
-	return (fwd * v.y + right * v.x)
+	return PlayerInput.to_world(input.move_vector(), _ground_basis())
 
 
 func _physics_process(delta: float) -> void:
-	_dodge_cd = max(0.0, _dodge_cd - delta)
 	for k in _flask_cd:
-		_flask_cd[k] = max(0.0, float(_flask_cd[k]) - delta)
-	_busy = max(0.0, _busy - delta)
+		_flask_cd[k] = maxf(0.0, float(_flask_cd[k]) - delta)
+	_busy = maxf(0.0, _busy - delta)
 	if _queued_t > 0.0:
 		_queued_t -= delta
-		if _busy <= 0.08 and _dodge_t < 0.0 and _dash_t < 0.0 and _queued_slot >= 0:
+		if _can_act() and _queued_slot >= 0:
 			var s := _queued_slot
 			_queued_slot = -1
 			_use_skill(s)
-	elif _held_slot >= 0 and _busy <= 0.0 and _dodge_t < 0.0 and _dash_t < 0.0 and not _dead:
+	elif _held_slot >= 0 and _busy <= 0.0 and motor.is_free() and not _dead:
 		_use_skill(_held_slot)  # hold to repeat
 
 	if not is_on_floor():
@@ -330,43 +334,22 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	if _dash_t >= 0.0:
-		_dash_t += delta
-		var k: float = clamp(_dash_t / _dash_time, 0.0, 1.0)
-		var p := _dash_from.lerp(_dash_to, k)
-		velocity = Vector3((p.x - global_position.x) / delta, velocity.y, (p.z - global_position.z) / delta)
-		move_and_slide()
-		if k >= 1.0:
-			_dash_t = -1.0
-			combatant.invulnerable = false
-		return
-
-	if _dodge_t >= 0.0:
-		_dodge_t += delta
-		combatant.invulnerable = _dodge_t >= IFRAME_START and _dodge_t <= IFRAME_END
-		var k2 := _dodge_t / DODGE_TIME
-		var spd := DODGE_DIST / DODGE_TIME * (1.6 - 1.2 * k2)
-		velocity.x = _dodge_dir.x * spd
-		velocity.z = _dodge_dir.z * spd
-		move_and_slide()
-		if _dodge_t >= DODGE_TIME:
-			_dodge_t = -1.0
-			combatant.invulnerable = false
-		return
-
 	var mv := _move_input()
 	var speed := move_speed * (1.0 + combatant.stats.get_stat("move_speed") / 100.0) * combatant.slow_factor()
 	if combatant.is_disabled():
 		speed = 0.0
 	if _busy > 0.0:
 		speed *= _busy_slow
-	velocity.x = mv.x * speed
-	velocity.z = mv.z * speed
+	var was_special := not motor.is_free()
+	var h := motor.step(delta, global_position, mv * speed)
+	velocity.x = h.x
+	velocity.z = h.z
+	if was_special or not motor.is_free():
+		# i-frames come from the motor while rolling/dashing
+		combatant.invulnerable = motor.is_invulnerable()
 	move_and_slide()
-	if _busy <= 0.0 and not combatant.is_disabled():
-		if mv.length() > 0.1:
+	if motor.is_free() and not combatant.is_disabled():
+		if mv.length() > 0.1 and _busy <= 0.0:
 			visual.face(mv)
-			visual.play("Run", speed / 5.0 * 1.1)
-		else:
-			visual.play("Idle")
+		visual.locomote(mv.length() > 0.1 and speed > 0.0, speed / 5.0 * 1.1)
 	_update_interact()

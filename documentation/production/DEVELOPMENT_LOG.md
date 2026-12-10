@@ -103,3 +103,61 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 5. Action phases groundwork (startup/active/recovery timing in `AbilityRunner`) only as data – full
    use on Day 4.
 6. Camera: distance setting hook (used by the Day 17 settings menu).
+
+---
+
+## Day 3 – Character controller (2026-12-10)
+
+### Work steps
+1. Wrote regression tests **before** refactoring (`tests/integration/test_player_controller.gd`): spawns a
+   real Player on a floor and injects input – movement speed/direction/stop, dodge distance, i-frame
+   window relative to the roll start, cooldown, input buffer, hold-to-repeat. Baseline run exposed two
+   test-design issues (event delivery jitter; the 0.35 s buffer only applies near the end of a swing), fixed
+   in the test, not in the game.
+2. Extracted `PlayerMotor` (FREE/DODGE/DASH, i-frames, cooldown) and `PlayerInput` (device tracking,
+   move vector, right-stick aim, auto-target cone, cursor snap) from `Player`; added `AnimStateMachine`
+   and the state API in `CharacterVisual` (`play_state`, `locomote`, `reset_state`). Player now plays a
+   HIT flinch on heavy hits (≥ 8 % life) when not attacking/rolling.
+3. Added right-stick `aim_*` actions to the input map; gamepad aim auto-targets the best enemy in a 70°
+   cone within 14 m; keyboard/mouse unchanged (cursor + 1.2 m snap).
+4. Camera: `IsoCameraRig.set_distance()` (clamped) for the settings menu.
+5. Input test robustness: the rendered input test failed "W moves the player" (1.44 m < 2 m). Diagnosis:
+   only 16 physics frames ran in 0.8 s because software GL renders the hub at ~2 fps; the **old** player
+   code failed identically, so it was not a regression. The check now derives the expected distance from
+   the physics frames that actually ran.
+6. Documentation: `gameplay/CHARACTER_CONTROLLER.md` (parameters, cancel rules, device mapping);
+   corrected PROJECT_AUDIT's gamepad statement (most actions were already mapped).
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 3 – Character controller
+- **Implemented systems:** PlayerMotor, PlayerInput (gamepad aim + auto-target), AnimStateMachine,
+  camera distance hook
+- **New files:** `scripts/player/{player_motor,player_input,anim_state_machine}.gd`,
+  `tests/integration/test_player_controller.gd`, `tests/unit/test_player_components.gd`,
+  `documentation/gameplay/CHARACTER_CONTROLLER.md`
+- **Changed files:** `scripts/player/{player,character_visual,iso_camera_rig}.gd`, `project.godot` (aim actions),
+  `tests/integration/input_driver.gd`, PROJECT_AUDIT
+- **Successful tests:** compile 71/71; unit+integration+regression 46/46; smoke 0 failures; input 0 failures
+- **Failed tests:** none at close (see step 5 for the diagnosed environment-dependent check)
+- **Fixed bugs:** none in gameplay; dodge during a dash is now refused (previously it was accepted but
+  silently deferred until the dash ended)
+- **Open problems:** `player.gd` still 355 lines (flasks + interaction could become components on Day 17);
+  pause / skills menu / quest log have no gamepad binding (Day 17)
+- **Technical risks:** R-10 reduced for the player; R-14 partially mitigated (gamepad combat complete)
+- **Architecture changes:** player split into components; animation state priority rules
+- **Performance:** no change (motor/input are allocation-free per frame)
+- **Next day block:** Day 4 – Combat foundation
+- **Acceptance status:** ACCEPTED – precise movement and reliable dodge are covered by automated tests
+
+### Day 4 plan
+1. Regression tests for the current hit path first (melee arc hits in front only, projectile hit,
+   enemy death → loot/xp event).
+2. `Hurtbox` (Area3D on actors, layer per team) and `Hitbox` (short-lived Area3D shape with owner,
+   HitData factory, one hit per target per activation) components; melee arc and enemy melee use them,
+   large AoEs keep the query path.
+3. `ActionPhase` timing in skills: startup / active window / recovery derived from use time
+   (0–45 %, 45–65 %, 65–100 %) with an `active_window` override; cancel rules (dodge in recovery).
+4. Hit reactions: stagger/knockback impulse on enemies, hit-stop of 40 ms on crits (scaled by time
+   scale guard), flash already exists.
+5. Combat tests: damage calculation edge cases (armour, resist caps, crit, block), death + loot trigger.
