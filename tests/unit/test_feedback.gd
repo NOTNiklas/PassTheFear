@@ -128,3 +128,14 @@ func test_music_states() -> void:
 		"music loops are seamless 8 s loops")
 	player.get_parent().queue_free()
 	enemy.get_parent().queue_free()
+
+
+func test_music_loop_synthesis_cost() -> void:
+	# Loops are synthesised once per id on first use (cached); keep each under a frame-hitch budget.
+	for id in ["music_explore", "music_combat", "music_boss", "amb_wind", "amb_embers", "amb_crypt"]:
+		var t := Time.get_ticks_usec()
+		var w: AudioStreamWAV = Music._make(id)
+		var ms := (Time.get_ticks_usec() - t) / 1000.0
+		print("  loop %s: %.0f ms" % [id, ms])
+		runner.check(w.loop_end == int(Music.RATE * Music.LOOP_SECONDS), id + ": full loop length")
+		runner.check(ms < 1500.0, "%s synthesised in %.0f ms" % [id, ms])

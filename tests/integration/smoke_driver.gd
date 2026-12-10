@@ -13,7 +13,7 @@ func _ready() -> void:
 
 
 func _wait(sec: float) -> void:
-	await get_tree().create_timer(sec, true, false, true).timeout
+	await get_tree().create_timer(sec, true, true, false).timeout  # physics time: low-FPS rendered runs get the same game time (R-23)
 
 
 func _shot(name: String) -> void:
@@ -47,7 +47,10 @@ func _run() -> void:
 	await _shot("00_menu")
 	Feedback.reset_stats()
 	Vfx.reset_stats()
+	var only := OS.get_environment("SMOKE_CLASSES")
 	for cid in DB.class_order():
+		if only != "" and not (cid in only.split(",")):
+			continue
 		GameState.new_character(cid, "Smoke")
 		QuestManager.reset()
 		GameState.spawn_point = "default"
@@ -84,8 +87,8 @@ func _run() -> void:
 			if t > 1.0 and t < 1.5:
 				await _shot("10_%s_combat" % cid)
 		EventBus.enemy_killed.disconnect(cb)
-		print("%s: kills %d level %d xp %d items %d" % [cid, kills[0], GameState.level, int(GameState.xp),
-			GameState.inventory.entries.size()])
+		print("%s: kills %d level %d xp %d items %d fps %d" % [cid, kills[0], GameState.level, int(GameState.xp),
+			GameState.inventory.entries.size(), Engine.get_frames_per_second()])
 		_check(kills[0] > 0, cid + ": killed something")
 	# Day 16: every class fight produced impact, kill and status feedback; music reacted
 	var impacts := 0

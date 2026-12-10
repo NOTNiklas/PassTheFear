@@ -890,14 +890,18 @@ Master Plan §69. Acceptance: every core action has clear audiovisual feedback.
 - **New files:** `scripts/fx/{feedback_cue,feedback,music_director}.gd`, `data/feedback/*.tres` (24),
   `tests/unit/test_feedback.gd`, `documentation/gameplay/VFX_AND_AUDIO.md`
 - **Changed files:** `scripts/combat/vfx.gd`, `scripts/core/sfx.gd`, `scripts/player/player.gd`,
+  `tests/integration/smoke_driver.gd` (`SMOKE_CLASSES=a,b` filter, fps in the kill line, physics-time waits),
   `scripts/world/world_item.gd`, `tools/gen_data.py`, `project.godot` (autoloads),
   `tests/integration/smoke_driver.gd`, `tests/performance/perf_driver.gd`, documentation
   (SYSTEM_RESPONSIBILITIES, TECHNICAL_ARCHITECTURE, SYSTEM_DEPENDENCIES, DATA_RESOURCES,
   PERFORMANCE_BUDGETS, RISK_REGISTER, MASTER_TASK_LIST)
-- **Successful tests:** compile 122/122; 156/156 (5 new feedback tests); headless smoke 0 failures
-- **Failed tests:** rendered smoke: `sorcerer: killed something` (new, under investigation – timing in
-  the slow software-GL run or a Day 16 side effect) besides the known R-23 witch item
-- **Fixed bugs:** High tier exceeded the particle budget in the stress test (1 072) → particle cap
+- **Successful tests:** compile 122/122; 157/157 (6 new feedback tests incl. loop synthesis cost
+  42–67 ms per loop); headless smoke 0 failures (all 7 classes kill, boss defeat cue counted);
+  rendered smoke (sorcerer + witch, after the R-23 fix) 0 failures; input driver 0 failures
+- **Failed tests:** the first rendered smoke failed `sorcerer: killed something` next to the known
+  R-23 witch item. Cause: the run reaches only 2–3 FPS and the smoke loop waited in wall time; the
+  music synthesis was measured and ruled out. Fixed by waiting in physics time → R-23 CLOSED
+- **Fixed bugs:** R-23 (smoke loop in wall time); High tier exceeded the particle budget in the stress test (1 072) → particle cap
   in `Vfx.sparks` (986)
 - **Open problems:** projectiles, damage numbers and telegraphs are not pooled (R-05 partly open);
   all sounds and music are synthesised placeholders (R-28); the FX quality setting is not yet stored
@@ -909,7 +913,7 @@ Master Plan §69. Acceptance: every core action has clear audiovisual feedback.
   Medium 64 / 358 / 4.0 ms, High 128 / 986 / 5.0 ms – all inside budget. Smoke run: 48 VFX nodes
   created, 549 reused, 0 dropped, peak 37 live
 - **Next day block:** Day 17 – UI and character menus
-- **Acceptance status:** PENDING the rendered-smoke sorcerer check – every core action in the audit has a visual and an audio cue
+- **Acceptance status:** ACCEPTED – every core action in the audit has a visual and an audio cue
   (smoke run: impacts of all five damage types, statuses, crits, kills, loot, boss defeat and the
   music state change were all counted)
 
