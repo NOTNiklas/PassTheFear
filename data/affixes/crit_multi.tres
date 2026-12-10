@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "crit_multi"
+kind = "suffix"
+stat = "crit_multi"
+text = "+{v}% to Critical Damage Bonus"
+allowed_tags = PackedStringArray("weapon", "amulet", "gloves")
+tiers = [[5, 8.0, 15.0, 500], [16, 16.0, 28.0, 300]]
+group = "crit_multi"

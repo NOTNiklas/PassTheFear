@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "tempest_flurry"
+display_name = "Tempest Flurry"
+description = "A spinning kick that releases lightning around you."
+tags = PackedStringArray("attack", "melee", "area", "lightning")
+behavior = "melee_arc"
+damage_type = "lightning"
+base_damage_min = 5.0
+base_damage_max = 10.0
+weapon_damage_mult = 0.9
+mana_cost = 6.0
+cast_time = 0.5
+skill_range = 3.0
+arc_degrees = 360.0
+animation = "Attack2"
+vfx_color = Color(0.6, 0.75, 1, 1.0)
+icon_glyph = "K"

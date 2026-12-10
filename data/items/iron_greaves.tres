@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "iron_greaves"
+display_name = "Iron Greaves"
+item_class = "boots"
+slot = "boots"
+footprint = Vector2i(2, 2)
+required_level = 6
+drop_level = 6
+tags = PackedStringArray("armour", "boots", "str")
+icon_glyph = "b"
+icon_color = Color(0.6, 0.6, 0.62, 1.0)
+base_stats = {"armor": 20.0}

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "greater_impact"
+display_name = "Greater Impact"
+description = "30% more damage, 30% more mana cost."
+modifiers = {"damage_more": 30.0, "mana_mult": 1.3}
+order = 0

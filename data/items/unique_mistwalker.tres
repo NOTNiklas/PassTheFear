@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_mistwalker"
+display_name = "Mistwalker Treads"
+item_class = "boots"
+slot = "boots"
+footprint = Vector2i(2, 2)
+required_level = 4
+drop_level = 4
+tags = PackedStringArray("armour", "boots", "unique")
+icon_glyph = "b"
+icon_color = Color(0.6, 0.8, 0.7, 1.0)
+base_stats = {"evasion": 60.0, "move_speed": 25.0, "res_cold": 20.0}
+flavor = "They leave no prints in the cursed soil."

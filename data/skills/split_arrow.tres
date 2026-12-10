@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "split_arrow"
+display_name = "Split Arrow"
+description = "Fire a fan of five arrows."
+tags = PackedStringArray("attack", "projectile", "physical")
+behavior = "projectile"
+damage_type = "physical"
+base_damage_min = 1.0
+base_damage_max = 3.0
+weapon_damage_mult = 0.75
+mana_cost = 6.0
+cast_time = 0.55
+skill_range = 20.0
+projectile_count = 5
+projectile_speed = 26.0
+arc_degrees = 40.0
+animation = "Attack"
+vfx_color = Color(0.8, 0.9, 1, 1.0)
+icon_glyph = "V"

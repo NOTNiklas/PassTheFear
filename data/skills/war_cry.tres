@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "war_cry"
+display_name = "War Cry"
+description = "Let out a cry: +40% armour and +25% damage for 6 seconds."
+tags = PackedStringArray("spell", "duration")
+behavior = "buff"
+damage_type = "physical"
+base_damage_min = 0.0
+base_damage_max = 0.0
+mana_cost = 12.0
+cooldown = 10.0
+cast_time = 0.4
+duration = 6.0
+animation = "Cast"
+vfx_color = Color(1, 0.4, 0.2, 1.0)
+buff_stats = {"armor_inc": 40.0, "damage": 25.0}
+icon_glyph = "W"

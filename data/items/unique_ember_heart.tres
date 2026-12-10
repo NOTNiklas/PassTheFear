@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_ember_heart"
+display_name = "Emberheart"
+item_class = "amulet"
+slot = "amulet"
+footprint = Vector2i(1, 1)
+required_level = 5
+drop_level = 5
+tags = PackedStringArray("jewellery", "amulet", "unique")
+icon_glyph = "v"
+icon_color = Color(1, 0.4, 0.1, 1.0)
+base_stats = {"damage_fire": 40.0, "res_fire": 25.0, "life": 20.0, "burn_chance": 15.0}
+flavor = "It still beats, slow and hot."

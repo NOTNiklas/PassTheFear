@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "added_fire"
+kind = "prefix"
+stat = "added_fire"
+text = "Adds {v} Fire Damage to Attacks"
+allowed_tags = PackedStringArray("attack_weapon", "ring", "gloves")
+tiers = [[2, 2.0, 6.0, 600], [14, 6.0, 14.0, 400]]
+group = "added_fire"

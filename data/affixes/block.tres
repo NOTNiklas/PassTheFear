@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "block"
+kind = "suffix"
+stat = "block"
+text = "+{v}% Chance to Block"
+allowed_tags = PackedStringArray("shield")
+tiers = [[1, 2.0, 4.0, 500], [14, 5.0, 8.0, 250]]
+group = "block"

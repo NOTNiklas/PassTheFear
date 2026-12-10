@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "flicker_strike"
+display_name = "Flicker Strike"
+description = "Dash to the cursor and strike everything you pass."
+tags = PackedStringArray("attack", "melee", "movement", "lightning")
+behavior = "dash"
+damage_type = "lightning"
+base_damage_min = 6.0
+base_damage_max = 10.0
+weapon_damage_mult = 1.1
+mana_cost = 8.0
+cooldown = 1.5
+cast_time = 0.05
+skill_range = 8.0
+area_radius = 1.6
+duration = 0.18
+animation = "Attack"
+vfx_color = Color(0.7, 0.85, 1, 1.0)
+icon_glyph = "Y"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "storm_staff"
+display_name = "Storm Staff"
+item_class = "staff"
+slot = "weapon"
+footprint = Vector2i(1, 4)
+required_level = 12
+drop_level = 12
+tags = PackedStringArray("weapon", "caster_weapon", "staff", "two_hand")
+icon_glyph = "|"
+icon_color = Color(0.4, 0.5, 0.8, 1.0)
+phys_min = 9.0
+phys_max = 18.0
+attack_speed = 1.2
+base_stats = {"damage_spell": 35.0}

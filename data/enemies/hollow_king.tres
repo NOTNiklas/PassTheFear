@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "hollow_king"
+display_name = "The Hollow King"
+model_path = "res://assets/enemies/BOS_HollowKing.glb"
+archetype = "boss"
+base_life = 900.0
+life_per_level = 120.0
+base_damage = 16.0
+damage_per_level = 3.0
+move_speed = 3.2
+attack_range = 4.0
+attack_windup = 0.9
+attack_recover = 0.9
+attack_cooldown = 1.4
+attack_shape = "cone"
+attack_radius = 5.0
+xp = 400.0
+armor = 120.0
+resistances = {"fire": 25.0, "cold": 25.0, "lightning": 25.0, "chaos": 40.0}
+body_radius = 1.0
+stagger_threshold = 0.5
+loot_chance = 1.0

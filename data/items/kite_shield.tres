@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "kite_shield"
+display_name = "Kite Shield"
+item_class = "shield"
+slot = "offhand"
+footprint = Vector2i(2, 3)
+required_level = 10
+drop_level = 10
+tags = PackedStringArray("armour", "shield", "str")
+icon_glyph = "O"
+icon_color = Color(0.6, 0.6, 0.65, 1.0)
+base_stats = {"armor": 55.0, "block": 24.0}

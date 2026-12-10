@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "added_cold"
+kind = "prefix"
+stat = "added_cold"
+text = "Adds {v} Cold Damage to Attacks"
+allowed_tags = PackedStringArray("attack_weapon", "ring", "gloves")
+tiers = [[2, 2.0, 5.0, 600], [14, 5.0, 12.0, 400]]
+group = "added_cold"

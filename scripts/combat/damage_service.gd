@@ -1,0 +1,187 @@
+class_name DamageService
+extends RefCounted
+## The single place where damage is calculated. Order (see docs/Combat.md):
+## 1 base (skill base scaled by level + weapon share for attacks + added flats)
+## 2 increased (sum of matching % stats)  3 more (product)  4 crit
+## 5 defender: evade -> block -> armour / resistances -> shock  6 apply + ailments + leech
+
+const ELEMENTS := ["fire", "cold", "lightning"]
+const TYPES := ["physical", "fire", "cold", "lightning", "chaos"]
+const RES_CAP := 75.0
+const ARMOR_FACTOR := 8.0
+const ARMOR_CAP := 0.8
+const LEVEL_SCALING := 0.12
+
+static var debug_last: Dictionary = {}
+
+
+static func skill_level_mult(level: int) -> float:
+	return 1.0 + LEVEL_SCALING * float(max(level, 1) - 1)
+
+
+static func armor_reduction(armor: float, amount: float) -> float:
+	if armor <= 0.0 or amount <= 0.0:
+		return 0.0
+	return min(armor / (armor + ARMOR_FACTOR * amount), ARMOR_CAP)
+
+
+static func resist_mult(res: float) -> float:
+	return 1.0 - clamp(res, -100.0, RES_CAP) / 100.0
+
+
+static func evade_chance(evasion: float, attacker_level: int) -> float:
+	if evasion <= 0.0:
+		return 0.0
+	return clamp(evasion / (evasion + 150.0 + 12.0 * attacker_level), 0.0, 0.6)
+
+
+## Sum of "increased" percentages that apply to one damage type of one skill.
+static func increased_pct(stats: Stats, dtype: String, tags: PackedStringArray, is_attack: bool,
+		is_minion: bool) -> float:
+	var inc := stats.get_stat("damage") + stats.get_stat("damage_" + dtype)
+	if dtype in ELEMENTS:
+		inc += stats.get_stat("damage_elemental")
+	inc += stats.get_stat("damage_attack") if is_attack else stats.get_stat("damage_spell")
+	for t in ["projectile", "area", "melee"]:
+		if tags.has(t):
+			inc += stats.get_stat("damage_" + t)
+	if is_minion:
+		inc += stats.get_stat("damage_minion")
+	return inc
+
+
+static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Dictionary,
+		rng: RandomNumberGenerator) -> HitData:
+	var hit := HitData.new()
+	hit.source = src
+	hit.skill_id = skill.skill_id
+	hit.tags = skill.tags
+	hit.is_attack = skill.is_attack()
+	hit.is_spell = skill.has_tag("spell")
+	hit.attacker_level = src.level
+	var stats := src.stats
+	var lvl := skill_level_mult(src.level)
+	var base := {}
+	if skill.base_damage_max > 0.0:
+		base[skill.damage_type] = rng.randf_range(skill.base_damage_min, skill.base_damage_max) * lvl
+	if hit.is_attack:
+		var w: Dictionary = src.weapon
+		var share := skill.weapon_damage_mult
+		if share > 0.0:
+			var phys: float = rng.randf_range(w.get("phys_min", 1.0), w.get("phys_max", 2.0))
+			phys += rng.randf_range(stats.get_stat("added_phys_min"), stats.get_stat("added_phys_max"))
+			base["physical"] = base.get("physical", 0.0) + phys * share
+			for e in ELEMENTS:
+				var lo := stats.get_stat("added_%s_min" % e)
+				var hi := stats.get_stat("added_%s_max" % e)
+				if hi > 0.0:
+					base[e] = base.get(e, 0.0) + rng.randf_range(lo, hi) * share
+	var more := 1.0 + float(mods.get("damage_more", 0.0)) / 100.0
+	more *= stats.more("damage")
+	for dtype in base:
+		var inc := increased_pct(stats, dtype, skill.tags, hit.is_attack, src.is_minion)
+		hit.damage[dtype] = max(base[dtype] * (1.0 + inc / 100.0) * more, 0.0)
+	var crit_base: float = src.weapon.get("crit", 5.0) if hit.is_attack else skill.base_crit
+	var crit_chance: float = clamp(crit_base * (1.0 + stats.get_stat("crit_chance") / 100.0), 0.0, 95.0)
+	if rng.randf() * 100.0 < crit_chance:
+		hit.is_crit = true
+		var multi := 1.5 + stats.get_stat("crit_multi") / 100.0
+		for dtype in hit.damage:
+			hit.damage[dtype] *= multi
+	hit.status_effect = skill.status_effect
+	hit.status_chance = skill.status_chance + float(mods.get("status_chance_add", 0.0))
+	if skill.status_effect != "":
+		hit.status_chance += stats.get_stat(skill.status_effect + "_chance")
+	hit.dot_more = (1.0 + float(mods.get("dot_more", 0.0)) / 100.0) * (1.0 + stats.get_stat("dot_damage") / 100.0)
+	hit.can_be_evaded = hit.is_attack
+	debug_last = {"skill": skill.skill_id, "base": base, "more": more, "crit": hit.is_crit,
+		"result": hit.damage.duplicate()}
+	return hit
+
+
+## Hit from a monster definition (no skill resource): base * level growth * multiplier.
+static func roll_enemy_hit(src: Combatant, def: EnemyDefinition, mult: float,
+		rng: RandomNumberGenerator) -> HitData:
+	var hit := HitData.new()
+	hit.source = src
+	hit.skill_id = def.enemy_id
+	hit.is_attack = def.attack_shape != "circle"
+	hit.is_spell = not hit.is_attack
+	hit.attacker_level = src.level
+	var dmg := (def.base_damage + def.damage_per_level * (src.level - 1)) * mult
+	dmg *= rng.randf_range(0.85, 1.15) * (1.0 + src.stats.get_stat("damage") / 100.0)
+	hit.damage[def.damage_type] = dmg
+	hit.status_effect = def.status_effect
+	hit.status_chance = def.status_chance
+	hit.can_be_evaded = hit.is_attack
+	return hit
+
+
+## Mitigates and applies a hit. Returns damage actually dealt (0 when evaded/blocked).
+static func apply_hit(hit: HitData, target: Combatant) -> float:
+	if target == null or target.dead or target.invulnerable:
+		return 0.0
+	var rng := target.rng
+	var ts := target.stats
+	if hit.can_be_evaded and rng.randf() < evade_chance(ts.get_stat("evasion"), hit.attacker_level):
+		target.notify_avoided("Evaded")
+		return 0.0
+	var block: float = min(ts.get_stat("block"), 60.0)
+	if block > 0.0 and (hit.is_attack or hit.tags.has("projectile")) and rng.randf() * 100.0 < block:
+		target.notify_avoided("Blocked")
+		return 0.0
+	var dealt := {}
+	var total := 0.0
+	for dtype in hit.damage:
+		var amount: float = hit.damage[dtype]
+		if dtype == "physical":
+			amount *= 1.0 - armor_reduction(ts.get_stat("armor"), amount)
+		else:
+			amount *= resist_mult(ts.get_stat("res_" + dtype))
+		amount *= target.damage_taken_mult()
+		dealt[dtype] = amount
+		total += amount
+	target.apply_damage(total, hit.dominant_type(), hit.source, hit.is_crit)
+	if target.dead:
+		return total
+	_apply_ailments(hit, target, dealt)
+	if hit.source != null and is_instance_valid(hit.source):
+		var leech := hit.source.stats.get_stat("life_leech")
+		if leech > 0.0:
+			hit.source.heal(total * leech / 100.0)
+	return total
+
+
+static func _apply_ailments(hit: HitData, target: Combatant, dealt: Dictionary) -> void:
+	var rng := target.rng
+	var roll := rng.randf() * 100.0
+	var chance_ok := roll < hit.status_chance
+	var max_life: float = target.max_life()
+	if dealt.get("cold", 0.0) > 0.0:
+		target.add_status("chill", {"slow": 0.3, "time": 2.0})
+	match hit.status_effect:
+		"burn":
+			if chance_ok:
+				var dps: float = (dealt.get("fire", 0.0) + dealt.get("physical", 0.0) * 0.3) * 0.25 * hit.dot_more
+				target.add_status("burn", {"dps": dps, "time": 4.0})
+		"poison":
+			if chance_ok:
+				var dps2: float = (dealt.get("chaos", 0.0) + dealt.get("physical", 0.0)) * 0.2 * hit.dot_more
+				target.add_status("poison", {"dps": dps2, "time": 3.0})
+		"bleed":
+			if chance_ok:
+				target.add_status("bleed", {"dps": dealt.get("physical", 0.0) * 0.2 * hit.dot_more, "time": 5.0})
+		"shock":
+			if chance_ok:
+				target.add_status("shock", {"inc": 0.2, "time": 4.0})
+		"freeze":
+			if chance_ok:
+				target.add_status("freeze", {"time": 1.0})
+		"chill":
+			if chance_ok:
+				target.add_status("chill", {"slow": 0.4, "time": 3.0})
+		"stun":
+			if chance_ok:
+				target.add_stagger(max_life * 0.5)
+	# heavy hits stagger anything
+	target.add_stagger(hit.total() * (1.0 + hit.stun_bonus))

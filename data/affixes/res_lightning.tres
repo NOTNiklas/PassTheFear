@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "res_lightning"
+kind = "suffix"
+stat = "res_lightning"
+text = "+{v}% to Lightning Resistance"
+allowed_tags = PackedStringArray("armour", "jewellery", "belt")
+tiers = [[1, 6.0, 12.0, 1000], [10, 13.0, 24.0, 700], [20, 25.0, 35.0, 400]]
+group = "res_lightning"

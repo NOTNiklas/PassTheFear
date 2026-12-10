@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "mercenary"
+display_name = "Mercenary"
+role = "Tactical gunner"
+description = "A sellsword with a heavy crossbow and a bag of alchemical grenades. Bursts down groups from a distance."
+model_path = "res://assets/characters/CHR_Mercenary.glb"
+color = Color(0.7, 0.55, 0.35, 1.0)
+base_strength = 16
+base_dexterity = 18
+base_intelligence = 10
+base_life = 72.0
+base_mana = 45.0
+life_per_level = 10.0
+mana_per_level = 4.0
+base_armor = 30.0
+base_evasion = 35.0
+starting_skills = PackedStringArray("bolt_shot", "scatter_shot", "frag_grenade", "frost_grenade", "smoke_dash")
+starting_items = PackedStringArray("crude_crossbow", "life_flask", "mana_flask")
+move_speed = 5.0
+passive_start = "start_mercenary"

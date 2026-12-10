@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "spell_inc"
+kind = "prefix"
+stat = "damage_spell"
+text = "{v}% increased Spell Damage"
+allowed_tags = PackedStringArray("caster_weapon", "focus", "amulet")
+tiers = [[1, 12.0, 25.0, 800], [12, 26.0, 50.0, 500], [22, 51.0, 75.0, 200]]
+group = "spell_inc"

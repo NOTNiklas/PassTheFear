@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AffixDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/affix_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+affix_id = "life_flat"
+kind = "prefix"
+stat = "life"
+text = "+{v} to maximum Life"
+allowed_tags = PackedStringArray("armour", "belt", "jewellery")
+tiers = [[1, 8.0, 15.0, 1000], [10, 16.0, 30.0, 800], [20, 31.0, 50.0, 500]]
+group = "life_flat"

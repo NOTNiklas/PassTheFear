@@ -1,0 +1,62 @@
+class_name PassiveTreeData
+extends Resource
+## Graph data for the passive tree. Pure data; PassiveTreeUI draws it.
+## node: {id, name, type (small|notable|keystone|start), pos: Vector2, stats: {}, links: [ids],
+##        class_id (start nodes only), desc}
+
+@export var nodes: Array = []
+
+var _index: Dictionary = {}
+
+
+func get_node_data(id: String) -> Dictionary:
+	if _index.is_empty():
+		for n in nodes:
+			_index[n["id"]] = n
+	return _index.get(id, {})
+
+
+func neighbours(id: String) -> Array:
+	var n := get_node_data(id)
+	var out: Array = n.get("links", []).duplicate()
+	for other in nodes:
+		if other["links"].has(id) and not out.has(other["id"]):
+			out.append(other["id"])
+	return out
+
+
+func start_for_class(class_id: String) -> String:
+	for n in nodes:
+		if n.get("type", "") == "start" and n.get("class_id", "") == class_id:
+			return n["id"]
+	return ""
+
+
+## A node can be allocated if it is adjacent to an allocated node.
+func can_allocate(id: String, allocated: Array) -> bool:
+	if allocated.has(id) or get_node_data(id).is_empty():
+		return false
+	for nb in neighbours(id):
+		if allocated.has(nb):
+			return true
+	return false
+
+
+## A node can be refunded only if every other allocated node stays connected to the start.
+func can_refund(id: String, allocated: Array, start_id: String) -> bool:
+	if id == start_id or not allocated.has(id):
+		return false
+	var rest: Array = allocated.duplicate()
+	rest.erase(id)
+	var seen := {start_id: true}
+	var stack := [start_id]
+	while not stack.is_empty():
+		var cur: String = stack.pop_back()
+		for nb in neighbours(cur):
+			if rest.has(nb) and not seen.has(nb):
+				seen[nb] = true
+				stack.append(nb)
+	for a in rest:
+		if not seen.has(a):
+			return false
+	return true
