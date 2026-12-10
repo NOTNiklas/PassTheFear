@@ -1,0 +1,119 @@
+class_name IsoCameraRig
+extends Node3D
+## Isometric-looking perspective camera: fixed yaw, smooth follow, clamped zoom,
+## fades occluders between camera and player (group "occluder").
+
+@export var pitch_deg := -55.0
+@export var yaw_deg := 45.0
+@export var distance := 17.0
+@export var min_distance := 10.0
+@export var max_distance := 24.0
+@export var follow_speed := 8.0
+
+var target: Node3D
+var camera: Camera3D
+var _faded: Dictionary = {}
+var _occl_timer := 0.0
+var shake := 0.0
+
+
+func _ready() -> void:
+	camera = Camera3D.new()
+	camera.fov = 42.0
+	camera.near = 0.5
+	camera.far = 200.0
+	add_child(camera)
+	camera.current = true
+	_apply()
+
+
+func _apply() -> void:
+	var dir := Vector3(0, 0, 1).rotated(Vector3.RIGHT, deg_to_rad(pitch_deg)).rotated(Vector3.UP, deg_to_rad(yaw_deg))
+	camera.position = dir * distance
+	camera.look_at(global_position, Vector3.UP)
+
+
+func snap() -> void:
+	if target != null:
+		global_position = target.global_position + Vector3(0, 1.0, 0)
+	_apply()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance = max(min_distance, distance - 1.2)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance = min(max_distance, distance + 1.2)
+
+
+func _process(delta: float) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var goal := target.global_position + Vector3(0, 1.0, 0)
+	global_position = global_position.lerp(goal, clamp(follow_speed * delta, 0.0, 1.0))
+	_apply()
+	if shake > 0.0:
+		shake = max(0.0, shake - delta * 2.5)
+		camera.position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * shake * 0.25
+	_occl_timer -= delta
+	if _occl_timer <= 0.0:
+		_occl_timer = 0.12
+		_update_occlusion()
+
+
+func add_shake(amount: float) -> void:
+	shake = min(1.5, shake + amount)
+
+
+## Movement basis projected on the ground plane.
+func ground_basis() -> Array:
+	var fwd := -camera.global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var right := camera.global_transform.basis.x
+	right.y = 0.0
+	return [fwd, right.normalized()]
+
+
+func mouse_ground_point(height: float = 0.0) -> Vector3:
+	var vp := get_viewport()
+	var mp := vp.get_mouse_position()
+	var from := camera.project_ray_origin(mp)
+	var dir := camera.project_ray_normal(mp)
+	var plane := Plane(Vector3.UP, height)
+	var hit = plane.intersects_ray(from, dir)
+	return hit if hit != null else global_position
+
+
+func _update_occlusion() -> void:
+	var space := get_world_3d().direct_space_state
+	var from := camera.global_position
+	var to := target.global_position + Vector3(0, 1.2, 0)
+	var now := {}
+	var exclude: Array[RID] = []
+	for i in 4:
+		var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+		q.exclude = exclude
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			break
+		var col: Object = hit["collider"]
+		exclude.append(hit["rid"])
+		var holder: Node = col
+		while holder != null and not holder.is_in_group("occluder"):
+			holder = holder.get_parent()
+		if holder != null:
+			now[holder] = true
+	for n in now:
+		if not _faded.has(n):
+			_set_alpha(n, 0.25)
+	for n in _faded.keys():
+		if not now.has(n) and is_instance_valid(n):
+			_set_alpha(n, 0.0)
+	_faded = now
+
+
+func _set_alpha(n: Node, transparency: float) -> void:
+	for m in n.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).transparency = 1.0 - transparency if transparency > 0.0 else 0.0
