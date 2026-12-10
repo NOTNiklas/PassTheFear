@@ -7,6 +7,8 @@ func _ready() -> void:
 	var which := "res://tests/smoke_driver.gd"
 	if OS.get_environment("INPUT_TEST") != "":
 		which = "res://tests/input_driver.gd"
+	elif OS.get_environment("PERF") != "":
+		which = "res://tests/perf_driver.gd"
 	elif OS.get_environment("BALANCE") != "":
 		which = "res://tests/balance_driver.gd"
 	var sc := load(which) as GDScript

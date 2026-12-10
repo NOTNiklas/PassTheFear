@@ -1,0 +1,206 @@
+# MASTER TASK LIST – ASHEN COVENANT
+
+Statuses: NOT_STARTED · IN_PROGRESS · BLOCKED · REVIEW · COMPLETED.
+Rule (§81): no task is skipped without a written reason; BLOCKED tasks name cause and proposed fix.
+"Existing" marks work already present from the prototype that must be verified/aligned, not rewritten.
+
+Last update: 2026-12-10 (Day 1)
+
+## Technical Spike (Days 1–20)
+
+### Day 1 – Project analysis and technical planning
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D01-01 | Inspect repository, Godot version, scenes, scripts, config, assets, tests | COMPLETED | PROJECT_AUDIT.md |
+| D01-02 | Verify MCP/asset integrations without changing the workflow | COMPLETED | Meshy: balance/account read-only |
+| D01-03 | Performance baseline probe (`PERF=1`) | COMPLETED | `tests/perf_driver.gd` |
+| D01-04 | PROJECT_AUDIT.md | COMPLETED | production/ |
+| D01-05 | TECHNICAL_ARCHITECTURE.md | COMPLETED | architecture/ |
+| D01-06 | SYSTEM_DEPENDENCIES.md | COMPLETED | architecture/ |
+| D01-07 | RISK_REGISTER.md | COMPLETED | production/ |
+| D01-08 | ADR-0001…0005 | COMPLETED | architecture/decisions/ |
+| D01-09 | MASTER_TASK_LIST.md, DEVELOPMENT_LOG.md | COMPLETED | production/ |
+| D01-10 | Concrete Day 2 plan | COMPLETED | production/DAY_02_PLAN.md |
+
+### Day 2 – Project foundation
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D02-01 | Review core directories; document folder ownership | NOT_STARTED | conventions/PROJECT_STRUCTURE.md |
+| D02-02 | Global system responsibilities (autoload contracts) | NOT_STARTED | architecture/SYSTEM_RESPONSIBILITIES.md |
+| D02-03 | Data resource definitions (existing + planned schemas) | NOT_STARTED | architecture/DATA_RESOURCES.md |
+| D02-04 | ID conventions + validator (`tools/validate_data` / test) | NOT_STARTED | conventions/NAMING.md, tests/unit/test_data_integrity.gd |
+| D02-05 | Error handling policy | NOT_STARTED | conventions/ERROR_HANDLING.md |
+| D02-06 | Logging: `Log` helper with levels/channels + tests | NOT_STARTED | scripts/core/log.gd |
+| D02-07 | Test structure: unit/integration/regression/performance + runner discovery | NOT_STARTED | tests/ |
+| D02-08 | Documentation structure + index; old docs/PLAN.md points to new docs | NOT_STARTED | documentation/README.md |
+| D02-09 | Rename project to Ashen Covenant (title, menu, README); save path migration | NOT_STARTED | ADR-0002 |
+| D02-10 | Performance budgets document | NOT_STARTED | architecture/PERFORMANCE_BUDGETS.md |
+| D02-11 | Glossary DE↔EN | NOT_STARTED | gameplay/GLOSSARY.md |
+
+### Day 3 – Character controller
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D03-01 | CharacterBody3D movement (existing) – verify, extract `PlayerMovement` component | NOT_STARTED | existing |
+| D03-02 | Camera (existing `IsoCameraRig`) – verify, settings for distance | NOT_STARTED | existing |
+| D03-03 | Mouse aim (existing) | NOT_STARTED | existing |
+| D03-04 | Controller input: right-stick aim, skill buttons, auto-target | NOT_STARTED | |
+| D03-05 | Dodge (existing) – verify i-frames, distance, cancel rules | NOT_STARTED | existing |
+| D03-06 | Animation state machine (explicit states instead of ad-hoc play calls) | NOT_STARTED | |
+| D03-07 | Movement regression tests | NOT_STARTED | |
+
+### Day 4 – Combat foundation
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D04-01 | Basic attack (existing) – verify | NOT_STARTED | existing |
+| D04-02 | Hitbox / Hurtbox components | NOT_STARTED | R-11 |
+| D04-03 | Action phases (startup/active/recovery, hit window, cancel rules) | NOT_STARTED | §30 |
+| D04-04 | Damage calculation (existing `DamageService`) – unit tests extended | NOT_STARTED | existing |
+| D04-05 | Hit reactions (stagger, flash, knockback) | NOT_STARTED | partly existing |
+| D04-06 | Enemy life, death, loot trigger (existing) – tests | NOT_STARTED | existing |
+| D04-07 | Combat integration tests | NOT_STARTED | |
+
+### Day 5 – Skill engine
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D05-01 | SkillData fields per §17 (level, scaling attributes, modifier slots, cast time) | NOT_STARTED | extend SkillDefinition |
+| D05-02 | SkillManager (AbilityRunner) – resource cost, cooldown, cast time, tags | NOT_STARTED | existing |
+| D05-03 | Skill level progression | NOT_STARTED | |
+| D05-04 | First three skills fully data-driven + tests | NOT_STARTED | |
+
+### Day 6 – Status effect system
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D06-01 | StatusEffectData resource | NOT_STARTED | R-08 |
+| D06-02 | StatusManager / per-combatant StatusController | NOT_STARTED | |
+| D06-03 | Burn, poison, slow, freeze, bleed, marks | NOT_STARTED | partly existing |
+| D06-04 | Duration and stacking rules | NOT_STARTED | |
+| D06-05 | CombatEvents dispatcher (OnStatusApplied/Expired …) | NOT_STARTED | §50 |
+| D06-06 | Tests (regression for existing ailments + new) | NOT_STARTED | |
+
+### Day 7 – Elemental reaction engine
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D07-01 | ReactionData + ReactionManager | NOT_STARTED | |
+| D07-02 | Priorities, trigger rules | NOT_STARTED | |
+| D07-03 | Fire+Poison (toxic burn), Ice shatter, Water+Lightning (electric field) | NOT_STARTED | |
+| D07-04 | Loop protection | NOT_STARTED | R-09 |
+| D07-05 | Integration tests | NOT_STARTED | |
+
+### Day 8 – Skill modifiers
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D08-01 | SkillModifierData with families (morph/element/trigger/echo/sacrifice) | NOT_STARTED | extend SupportDefinition |
+| D08-02 | Compatibility rules (tags) | NOT_STARTED | |
+| D08-03 | Modifier management (slots, UI hook) | NOT_STARTED | existing panel |
+| D08-04 | ≥ 3 skills with distinct working variants + tests | NOT_STARTED | |
+
+### Day 9 – Attributes and passives
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D09-01 | Attribute system Str/Dex/Int/Vit/Will + derived stats | NOT_STARTED | |
+| D09-02 | PassiveNodeData, tree structure, prerequisites | NOT_STARTED | existing tree |
+| D09-03 | Point allocation, respec basis, class start positions | NOT_STARTED | existing |
+| D09-04 | Tests | NOT_STARTED | |
+
+### Day 10 – First playable class (Warden)
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D10-01 | Warden data, start attributes | NOT_STARTED | from Warrior |
+| D10-02 | Class mechanic Combat Focus | NOT_STARTED | |
+| D10-03 | Four actives: Shattering Blow, Ironskin, Challenging Shout, Ground Breaker | NOT_STARTED | |
+| D10-04 | First class passives, modifiers, test equipment | NOT_STARTED | |
+| D10-05 | Integration: full small combat loop | NOT_STARTED | |
+
+### Day 11 – Enemy AI
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D11-01 | EnemyData archetypes; state machine as components | NOT_STARTED | R-10 |
+| D11-02 | Melee, ranged (existing), support (new) | NOT_STARTED | |
+| D11-03 | Aggro, target tracking, telegraphs (existing) | NOT_STARTED | |
+| D11-04 | AI update budget + spatial separation | NOT_STARTED | R-03 |
+| D11-05 | Tests | NOT_STARTED | |
+
+### Day 12 – Elite and boss
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D12-01 | Elite modifiers (existing rarity system) | NOT_STARTED | |
+| D12-02 | Generic BossController + BossPhaseData | NOT_STARTED | |
+| D12-03 | Attack patterns, telegraphs, status interactions, rewards, arena | NOT_STARTED | partly existing |
+
+### Day 13 – Inventory and loot
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D13-01 | Rarities ×6, Artifact slot, item comparison | NOT_STARTED | |
+| D13-02 | Affix config by item type/rarity/level | NOT_STARTED | existing tiers |
+| D13-03 | Stash UI + trader UI in hub | NOT_STARTED | logic done (fcae659) |
+| D13-04 | Tests | NOT_STARTED | |
+
+### Day 14 – Crafting
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D14-01 | Crafting data, materials (Ash Shards, Rune Dust, Soul Essence, …) | NOT_STARTED | |
+| D14-02 | Affix modify/add/remove, upgrade, validation | NOT_STARTED | partly existing |
+| D14-03 | Forge menu | NOT_STARTED | |
+| D14-04 | Tests | NOT_STARTED | |
+
+### Day 15 – Meshy asset integration
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D15-01 | Asset standards + registry + validator | NOT_STARTED | ADR-0003 |
+| D15-02 | Character, enemy, weapon from Meshy | NOT_STARTED | credits |
+| D15-03 | Materials, scale, collisions, rig, animations, LODs | NOT_STARTED | |
+
+### Day 16 – VFX and audio
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D16-01 | Fire/ice/lightning/hit/dodge/skill/boss VFX + pooling | NOT_STARTED | R-05 |
+| D16-02 | Audio events, buses, music | NOT_STARTED | |
+| D16-03 | Quality tiers, performance check | NOT_STARTED | |
+
+### Day 17 – UI and character menus
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D17-01 | HUD, skill bar, inventory, character, tree (existing) – align | NOT_STARTED | existing |
+| D17-02 | Attribute overview, tooltip system, UI scaling, settings menu, gamepad navigation | NOT_STARTED | |
+
+### Day 18 – Save and load
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D18-01 | Save character, inventory, skills, passives, quests (existing) + world progress | NOT_STARTED | |
+| D18-02 | Versioning/migration, error handling, tests | NOT_STARTED | |
+
+### Day 19 – Vertical arena
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D19-01 | Test area with packs, elite, boss, loot, crafting, save/load – full loop | NOT_STARTED | |
+
+### Day 20 – Technical spike close
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| D20-01 | All system tests, regression, profiling, memory | NOT_STARTED | |
+| D20-02 | Technical debt and closing documentation; web export test | NOT_STARTED | |
+
+## Vertical Slice (after Day 20)
+| ID | Task | Status |
+|---|---|---|
+| VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | NOT_STARTED |
+| VS-02 | Classes Warden, Arcanist, Shadowblade | NOT_STARTED |
+| VS-03 | Quests, NPCs, dialogues | NOT_STARTED |
+| VS-04 | Controller support complete | NOT_STARTED |
+
+## Full production (after Vertical Slice)
+Shadowblade → Arcanist → Summoner → Ranger → Runeknight → Bloodbinder full builds; tree expansion;
+regions II–VII; campaign; endgame (Fragment Web); balancing; optimisation. Each region gets its own
+production plan.
+
+## Carried over from the prototype plan (`docs/PLAN.md`)
+| ID | Task | Mapped to |
+|---|---|---|
+| L-01 | Human play-test tuning | after D03/D04, needs owner |
+| L-02 | Stash/vendor UI | D13-03 |
+| L-03 | Skill unlocks by level | D05-03 |
+| L-04 | Settings menu, controller UI | D17-02 |
+| L-05 | Further biomes | Full production |
+| L-06 | Area modifiers / boss re-runs | Endgame |
+| L-07 | Web export test | D20-02 |
+| L-08 | Music / ambience | D16-02 |
