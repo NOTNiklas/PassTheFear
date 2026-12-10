@@ -70,8 +70,45 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
               "allowed_tags", "prerequisites", "reward_items"}
+
+
+# ----------------------------------------------------------------------------- status effects
+def status(sid, name, desc, tags, rule, max_stacks, dur, kind, glyph, col, **kw):
+    d = dict(status_id=sid, display_name=name, description=desc, tags=tags, stack_rule=rule,
+             max_stacks=max_stacks, default_duration=float(dur), magnitude_kind=kind, icon_glyph=glyph,
+             color=col)
+    d.update(kw)
+    return d
+
+
+STATUSES = [
+    status("burn", "Burning", "Takes fire damage over time.", ["fire"], "strongest", 1, 4.0, "dps", "B",
+           Color(1, 0.45, 0.1), dot_type="fire"),
+    status("poison", "Poisoned", "Takes chaos damage over time. Stacks independently.", ["chaos", "poison"],
+           "independent", 20, 3.0, "dps", "P", Color(0.4, 1, 0.3), dot_type="chaos"),
+    status("bleed", "Bleeding", "Takes physical damage over time, ignoring armour.", ["physical", "blood"],
+           "strongest", 1, 5.0, "dps", "b", Color(0.8, 0.05, 0.05), dot_type="physical"),
+    status("chill", "Chilled", "Moves and acts slower.", ["cold"], "strongest", 1, 2.0, "slow", "C",
+           Color(0.5, 0.85, 1), default_magnitude=0.3),
+    status("freeze", "Frozen", "Cannot move or act.", ["cold", "control"], "strongest", 1, 1.0, "none", "F",
+           Color(0.6, 0.95, 1), disables_actions=True, boss_duration_mult=0.3),
+    status("stun", "Stunned", "Cannot move or act.", ["physical", "control"], "strongest", 1, 0.5, "none", "S",
+           Color(1, 0.9, 0.4), disables_actions=True, boss_duration_mult=0.3),
+    status("shock", "Shocked", "Takes increased damage.", ["lightning"], "strongest", 1, 4.0, "damage_taken",
+           "Z", Color(0.85, 0.75, 1), default_magnitude=0.2),
+    status("brittle", "Brittle", "Takes increased physical damage.", ["cold"], "strongest", 1, 4.0,
+           "damage_taken", "R", Color(0.75, 0.9, 1), default_magnitude=0.15, damage_taken_types=["physical"]),
+    status("wet", "Wet", "Soaked: conducts lightning, resists ignition.", ["water"], "strongest", 1, 6.0, "none",
+           "W", Color(0.3, 0.5, 1)),
+    status("mark_shadow", "Shadow Mark", "Marked by shadow.", ["mark", "shadow"], "strongest", 1, 8.0, "none",
+           "M", Color(0.5, 0.3, 0.8)),
+    status("mark_blood", "Blood Mark", "Marked by blood.", ["mark", "blood"], "strongest", 1, 8.0, "none",
+           "M", Color(0.9, 0.1, 0.2)),
+    status("mark_soul", "Soul Mark", "Marked for the soul harvest.", ["mark", "soul"], "strongest", 1, 8.0,
+           "none", "M", Color(0.4, 0.9, 0.9)),
+]
 
 
 # ----------------------------------------------------------------------------- skills
@@ -629,6 +666,8 @@ QUESTS = [
 
 
 def main():
+    for st in STATUSES:
+        write_res("status_effects", st["status_id"], "status/status_effect_data.gd", "StatusEffectData", st)
     for s in SKILLS:
         write_res("skills", s["skill_id"], "abilities/skill_definition.gd", "SkillDefinition", s)
     for i, s in enumerate(SUPPORTS):

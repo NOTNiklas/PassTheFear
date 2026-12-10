@@ -28,7 +28,7 @@ Status: Day 1 baseline (2026-12-10). Living document: update it whenever an ADR 
 ┌──────────────┴───────────── Gameplay ───────────┴──────────────────────┐
 │ Player / Enemy / BossX (actors)  ─ components: Combatant, AbilityRunner │
 │ SkillExecutor ─ Projectile ─ DamageService ─ HitData ─ StatusService    │
-│ [new] StatusEffectData/StatusManager · ReactionManager · CombatEvents   │
+│ StatusEffectData/StatusController · CombatEvents · [new] ReactionManager │
 │ LootGenerator · Inventory · Trade · [new] Crafting                      │
 │ AreaBase (Hub/Forest/Throne) · Interactable · WorldItem                 │
 └──────────────▲─────────────────────────────────────────────────────────┘
@@ -40,7 +40,7 @@ Status: Day 1 baseline (2026-12-10). Living document: update it whenever an ADR 
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-Autoload order (`project.godot`) is significant: `EventBus → DB → GameState → StatusService →
+Autoload order (`project.godot`) is significant: `EventBus → CombatEvents → DB → GameState → StatusService →
 SaveManager → QuestManager → SceneRouter → Sfx`. `GameState` uses `DB` in `_ready`; nothing earlier
 may depend on later autoloads.
 
@@ -53,7 +53,7 @@ may depend on later autoloads.
 | Combat Manager | `DamageService` (static) + `Combatant` + `HitData`; `Hurtbox`/`HitQuery`/`Hitbox` (Day 4); action phases in `AbilityRunner` | `scripts/combat/` |
 | Skill Manager | `AbilityRunner` (per actor) + `SkillExecutor` (behaviours) + `SkillDefinition` | `scripts/abilities/` |
 | Effect Manager / VFX Manager | `Vfx` static helpers, `Telegraph` → `VfxPool` + quality tiers (Day 16) | `scripts/combat/vfx.gd` |
-| Status Manager | `StatusService` (10 Hz tick) + ailments in `Combatant`/`DamageService` → `StatusEffectData` + `StatusController` per combatant (Day 6) | `scripts/combat/` → `scripts/status/` |
+| Status Manager | `StatusService` (10 Hz tick) + `StatusEffectData` + `StatusController` per combatant (Day 6, done) | `scripts/combat/` → `scripts/status/` |
 | Reaction Manager | **new** `ReactionManager` + `ReactionData` (Day 7) | `scripts/reactions/` |
 | Passive Tree Manager | `PassiveTreeData` + `GameState.allocate/refund` → `PassiveNodeData` resources (Day 9) | `scripts/progression/` |
 | Inventory Manager | `Inventory` (grid + equipment, atomic) | `scripts/inventory/` |

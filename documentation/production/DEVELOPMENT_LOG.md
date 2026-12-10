@@ -262,3 +262,62 @@ ADR-0003 Meshy primary / Blender fallback · ADR-0004 English · ADR-0005 Compat
 4. `CombatEvents` dispatcher (status_applied, status_expired, hit, crit, kill, resource_consumed) with
    depth guard – groundwork for Day 7 reactions.
 5. Status icons above enemies (small coloured pips) and in the HUD for the player.
+
+## Day 6 – Status effect system (2026-12-10)
+
+### Work steps
+1. Regression tests for the existing ailments first (`tests/regression/test_status_regression.gd`, 6 tests,
+   green on the old code): burn strongest + extension, burn vs fire resistance, poison 20 independent
+   stacks, bleed ignores resistances, freeze/stun/chill/shock incl. boss duration and stun immunity,
+   reset/death clear.
+2. `StatusEffectData` (`scripts/status/status_effect_data.gd`) and 12 generated resources
+   (`data/status_effects/`): burn, poison, bleed, chill, freeze, stun, shock, brittle, wet, three marks.
+3. `StatusController` per `Combatant` replaces the `statuses` dict and `poison` array. The Combatant keeps
+   a facade (`add_status` legacy, `apply_status`, `has_status`, `remove_status`, …); DoT is summed per
+   damage type and applied with the dominant type. `damage_taken_mult(type)` now receives the hit's
+   damage type (brittle = physical only).
+4. `CombatEvents` autoload: 10 event types, priorities, depth guard (`MAX_DEPTH` 4) with drop counter.
+   Emitted from StatusController (applied/expired), DamageService (hit, critical_hit, enemy_killed) and
+   AbilityRunner (skill_activated, resource_consumed).
+5. Any data-defined status id on a skill/enemy is now applied by hits (marks, wet, brittle).
+6. Presentation: coloured status pips above enemies; HUD shows display names with stack counts.
+7. Tests: `tests/unit/test_status_effects.gd` (8), data integrity validates status definitions and replaces
+   the hard-coded status list with a DB lookup; `test_damage.gd` uses `has_status`.
+8. Bookkeeping: D03-04/06/07, D04-07, D05-03/04 were finished on their days but still marked NOT_STARTED;
+   corrected in MASTER_TASK_LIST.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-10
+- **Day block:** Day 6 – Status effect system
+- **Implemented systems:** StatusEffectData, StatusController, CombatEvents dispatcher, status pips/HUD names
+- **New files:** `scripts/status/{status_effect_data,status_controller}.gd`, `scripts/core/combat_events.gd`,
+  `data/status_effects/*.tres` (12), `tests/regression/test_status_regression.gd`,
+  `tests/unit/test_status_effects.gd`, `documentation/gameplay/STATUS_EFFECTS.md`
+- **Changed files:** `project.godot` (autoload), `scripts/combat/{combatant,damage_service}.gd`,
+  `scripts/core/db.gd`, `scripts/abilities/ability_runner.gd`, `scripts/ai/enemy.gd`, `scripts/ui/hud.gd`,
+  `tools/gen_data.py`, `tests/unit/{test_damage,test_data_integrity}.gd`, documentation
+- **Successful tests:** compile 81/81; 74/74 (65 before + 9 new); smoke 0 failures; input 0 failures
+- **Failed tests:** first run: `test_damage.gd` still read `statuses` (removed field) → switched to `has_status`
+- **Fixed bugs:** none in gameplay; task-list status drift fixed
+- **Open problems:** no skill applies a mark yet (classes that use them arrive Day 10+); pips are colour only
+- **Technical risks:** R-08 closed. R-09 (reaction loops) mitigated in part by the event depth guard.
+  Headless forest physics is 8.4–9.9 ms against the 8 ms budget; the stashed Day 5 code measures 9.9 ms
+  on this machine too, so it is not a Day 6 regression (machine noise; watch on Day 20)
+- **Architecture changes:** new autoload `CombatEvents` (after EventBus); new folder `scripts/status/`
+- **Performance:** hub 2.3 / 2.4 ms, forest 3.3–4.7 / 8.4–9.7 ms (WARN physics), throne 5.9 / 4.6 ms;
+  nodes forest +228 (pips)
+- **Next day block:** Day 7 – Elemental reaction engine
+- **Acceptance status:** ACCEPTED – statuses apply, stack, expire and are defined purely by data (tests)
+
+### Day 7 plan (elemental reactions)
+1. `ReactionData` (`scripts/reactions/reaction_data.gd`, `data/reactions/`): id, required status (on
+   target), trigger (`status_applied` / `hit`) with trigger status or damage type, priority, consumes,
+   effect (damage burst / area damage / apply status / ground zone), damage type and multiplier, radius,
+   duration, per-target cooldown, max chain depth.
+2. `ReactionManager` autoload subscribed to CombatEvents: picks the highest-priority matching reaction,
+   per-target cooldown, chain id + depth limit, emits `elemental_reaction`.
+3. Reactions: toxic burn (burn + poison → chaos burst, area poison), shatter (frozen + heavy/physical hit
+   → physical burst, removes freeze, brittle around), electric field (wet + lightning → ground zone that
+   shocks), plus steam (wet + fire, removes wet, blinds) and conduct (shock + wet chain).
+4. Cyclic-definition unit test (two reactions feeding each other) must terminate.
+5. Reaction text popups via EventBus; integration test with a real hit pipeline.

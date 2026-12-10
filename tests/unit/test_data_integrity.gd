@@ -7,12 +7,17 @@ var runner
 const ID_PATTERN := "^[a-z][a-z0-9_]*$"
 const BEHAVIORS := ["melee_arc", "projectile", "nova", "ground_target", "chain", "dash",
 	"leap_slam", "summon", "buff"]
-const STATUSES := ["", "burn", "poison", "bleed", "shock", "freeze", "chill", "stun"]
+const STACK_RULES := ["strongest", "independent", "stacks"]
+const MAGNITUDE_KINDS := ["none", "dps", "slow", "damage_taken"]
 const DAMAGE_TYPES := ["physical", "fire", "cold", "lightning", "chaos"]
 const KINDS := {
 	"classes": "class_id", "skills": "skill_id", "supports": "support_id", "items": "base_id",
-	"affixes": "affix_id", "enemies": "enemy_id", "quests": "quest_id",
+	"affixes": "affix_id", "enemies": "enemy_id", "quests": "quest_id", "status_effects": "status_id",
 }
+
+
+func _status_ok(id: String) -> bool:
+	return id == "" or DB.status_effects.has(id)
 
 
 func _id_ok(id: String) -> bool:
@@ -59,7 +64,7 @@ func test_skill_references() -> void:
 	for sid in DB.skills:
 		var s: SkillDefinition = DB.skills[sid]
 		runner.check(s.behavior in BEHAVIORS, "skill %s: behaviour %s known" % [sid, s.behavior])
-		runner.check(s.status_effect in STATUSES, "skill %s: status %s known" % [sid, s.status_effect])
+		runner.check(_status_ok(s.status_effect), "skill %s: status %s known" % [sid, s.status_effect])
 		runner.check(s.damage_type in DAMAGE_TYPES, "skill %s: damage type %s known" % [sid, s.damage_type])
 		for t in s.tags:
 			runner.check(t in SkillDefinition.KNOWN_TAGS, "skill %s: tag %s known" % [sid, t])
@@ -96,7 +101,7 @@ func test_enemy_and_quest_references() -> void:
 	for eid in DB.enemies:
 		var e: EnemyDefinition = DB.enemies[eid]
 		runner.check(ResourceLoader.exists(e.model_path), "enemy %s: model exists" % eid)
-		runner.check(e.status_effect in STATUSES, "enemy %s: status known" % eid)
+		runner.check(_status_ok(e.status_effect), "enemy %s: status known" % eid)
 		runner.check(e.damage_type in DAMAGE_TYPES, "enemy %s: damage type known" % eid)
 	for qid in DB.quests:
 		var q: QuestDefinition = DB.quests[qid]
@@ -119,3 +124,20 @@ func test_passive_tree_links() -> void:
 	for n in DB.passive_tree.nodes:
 		for l in n.get("links", []):
 			runner.check(ids.has(str(l)), "passive %s: link %s resolves" % [n["id"], l])
+
+
+func test_status_effect_definitions() -> void:
+	runner.check(DB.status_effects.size() >= 12, "at least 12 status effects defined")
+	for id in ["burn", "poison", "bleed", "chill", "freeze", "stun", "shock", "mark_shadow", "mark_blood",
+			"mark_soul"]:
+		runner.check(DB.status_effects.has(id), "status %s defined" % id)
+	for id in DB.status_effects:
+		var sd: StatusEffectData = DB.status_effects[id]
+		runner.check(sd.stack_rule in STACK_RULES, "status %s: stack rule %s" % [id, sd.stack_rule])
+		runner.check(sd.magnitude_kind in MAGNITUDE_KINDS, "status %s: magnitude kind" % id)
+		runner.check(sd.max_stacks >= 1, "status %s: max_stacks >= 1" % id)
+		runner.check(sd.default_duration > 0.0, "status %s: positive duration" % id)
+		runner.check(sd.dot_type == "" or sd.dot_type in DAMAGE_TYPES, "status %s: dot type" % id)
+		runner.check(sd.dot_type == "" or sd.magnitude_kind == "dps", "status %s: DoT needs dps" % id)
+		runner.check(not sd.tags.is_empty(), "status %s: has tags" % id)
+		runner.check(sd.display_name != "", "status %s: display name" % id)

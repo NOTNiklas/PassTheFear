@@ -43,10 +43,10 @@ Last update: 2026-12-10 (Day 5)
 | D03-01 | CharacterBody3D movement (existing) – verify, extract `PlayerMovement` component | COMPLETED | PlayerMotor extracted; regression test_movement_speed_and_direction |
 | D03-02 | Camera (existing `IsoCameraRig`) – verify, settings for distance | COMPLETED | IsoCameraRig.set_distance (clamped) + test |
 | D03-03 | Mouse aim (existing) | COMPLETED | cursor snap via PlayerInput.snap_to_cursor |
-| D03-04 | Controller input: right-stick aim, skill buttons, auto-target | NOT_STARTED | |
+| D03-04 | Controller input: right-stick aim, skill buttons, auto-target | COMPLETED | right-stick aim actions, `PlayerInput.aim_stick`/`pick_target` (70° cone); status corrected Day 6 |
 | D03-05 | Dodge (existing) – verify i-frames, distance, cancel rules | COMPLETED | distance/i-frames/cooldown regression + unit tests; dodge cancels skill recovery |
-| D03-06 | Animation state machine (explicit states instead of ad-hoc play calls) | NOT_STARTED | |
-| D03-07 | Movement regression tests | NOT_STARTED | |
+| D03-06 | Animation state machine (explicit states instead of ad-hoc play calls) | COMPLETED | `AnimStateMachine` priorities DEAD>DODGE>ACTION>HIT>RUN/IDLE; status corrected Day 6 |
+| D03-07 | Movement regression tests | COMPLETED | `tests/integration/test_player_controller.gd`; status corrected Day 6 |
 
 ### Day 4 – Combat foundation
 | ID | Task | Status | Notes |
@@ -57,25 +57,25 @@ Last update: 2026-12-10 (Day 5)
 | D04-04 | Damage calculation (existing `DamageService`) – unit tests extended | COMPLETED | DamageService unchanged; existing unit tests + integration tests |
 | D04-05 | Hit reactions (stagger, flash, knockback) | COMPLETED | knockback, crit hit-stop (local), flash, stagger |
 | D04-06 | Enemy life, death, loot trigger (existing) – tests | COMPLETED | death event, hurtbox disabled, no corpse hits (test) |
-| D04-07 | Combat integration tests | NOT_STARTED | |
+| D04-07 | Combat integration tests | COMPLETED | `tests/integration/test_combat.gd` (8 tests); status corrected Day 6 |
 
 ### Day 5 – Skill engine
 | ID | Task | Status | Notes |
 |---|---|---|---|
 | D05-01 | SkillData fields per §17 (level, scaling attributes, modifier slots, cast time) | COMPLETED | fields per §17 (levels, scaling attributes, modifier slots, delivery); KNOWN_TAGS |
 | D05-02 | SkillManager (AbilityRunner) – resource cost, cooldown, cast time, tags | COMPLETED | AbilityRunner cost/cooldown/cast speed/phases; activation_mods |
-| D05-03 | Skill level progression | NOT_STARTED | |
-| D05-04 | First three skills fully data-driven + tests | NOT_STARTED | |
+| D05-03 | Skill level progression | COMPLETED | `GameState.skill_level()`, `level_damage_mult`, `mana_cost_at`; status corrected Day 6 |
+| D05-04 | First three skills fully data-driven + tests | COMPLETED | `test_new_skills_from_data_only` (three data-only skills); status corrected Day 6 |
 
 ### Day 6 – Status effect system
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D06-01 | StatusEffectData resource | NOT_STARTED | R-08 |
-| D06-02 | StatusManager / per-combatant StatusController | NOT_STARTED | |
-| D06-03 | Burn, poison, slow, freeze, bleed, marks | NOT_STARTED | partly existing |
-| D06-04 | Duration and stacking rules | NOT_STARTED | |
-| D06-05 | CombatEvents dispatcher (OnStatusApplied/Expired …) | NOT_STARTED | §50 |
-| D06-06 | Tests (regression for existing ailments + new) | NOT_STARTED | |
+| D06-01 | StatusEffectData resource | COMPLETED | `scripts/status/status_effect_data.gd`, 12 resources in `data/status_effects/` (gen_data.py) |
+| D06-02 | StatusManager / per-combatant StatusController | COMPLETED | `StatusController` per `Combatant` (facade kept), ticked by StatusService 10 Hz |
+| D06-03 | Burn, poison, slow, freeze, bleed, marks | COMPLETED | burn, poison, bleed, chill, freeze, stun, shock + brittle, wet, mark_shadow/blood/soul |
+| D06-04 | Duration and stacking rules | COMPLETED | stack rules strongest / independent / stacks, max_stacks, boss duration mult, immunity |
+| D06-05 | CombatEvents dispatcher (OnStatusApplied/Expired …) | COMPLETED | `CombatEvents` autoload: priorities, depth guard MAX_DEPTH 4, drop counter |
+| D06-06 | Tests (regression for existing ailments + new) | COMPLETED | `tests/regression/test_status_regression.gd` (6, written before the refactor), `tests/unit/test_status_effects.gd` (8) |
 
 ### Day 7 – Elemental reaction engine
 | ID | Task | Status | Notes |

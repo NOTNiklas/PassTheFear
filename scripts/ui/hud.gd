@@ -190,9 +190,16 @@ func _process(_d: float) -> void:
 	if boss_c != null and is_instance_valid(boss_c):
 		boss_bar.value = boss_c.life_ratio() * 100.0
 	var st: Array = player.combatant.status_list()
-	status_label.text = ", ".join(st.map(func(x): return str(x).capitalize()))
+	status_label.text = ", ".join(st.map(_status_text))
 	points_label.text = ("%d unspent passive point(s) — press P" % GameState.passive_points) \
 		if GameState.passive_points > 0 else ""
+
+
+func _status_text(id: String) -> String:
+	var sd := DB.status(id)
+	var n := player.combatant.status_stacks(id)
+	var name := sd.display_name if sd != null else id.capitalize()
+	return "%s x%d" % [name, n] if n > 1 else name
 
 
 func _refresh_xp() -> void:

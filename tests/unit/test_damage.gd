@@ -72,4 +72,4 @@ func test_dot_ticks() -> void:
 		tgt.tick(0.1)
 	runner.check(runner.near(tgt.life, 90.0, 0.6), "burn 10 dps for 1s, life %s" % tgt.life)
 	tgt.tick(0.1)
-	runner.check(not tgt.statuses.has("burn"), "burn expired")
+	runner.check(not tgt.has_status("burn"), "burn expired")

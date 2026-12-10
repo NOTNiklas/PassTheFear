@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "poison"
+display_name = "Poisoned"
+description = "Takes chaos damage over time. Stacks independently."
+tags = PackedStringArray("chaos", "poison")
+stack_rule = "independent"
+max_stacks = 20
+default_duration = 3.0
+magnitude_kind = "dps"
+icon_glyph = "P"
+color = Color(0.4, 1, 0.3, 1.0)
+dot_type = "chaos"

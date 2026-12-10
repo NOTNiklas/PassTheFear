@@ -20,8 +20,8 @@ var invulnerable: bool = false
 var is_minion: bool = false
 var is_boss: bool = false
 var weapon: Dictionary = {"phys_min": 2.0, "phys_max": 4.0, "attack_speed": 1.2, "crit": 5.0, "range": 2.4}
-var statuses: Dictionary = {}
-var poison: Array = []
+## Data-driven status effects (scripts/status/status_controller.gd). Use the facade below.
+var status: StatusController = StatusController.new(self)
 var stagger: float = 0.0
 var stagger_threshold: float = 0.15
 var stun_immune: bool = false
@@ -53,8 +53,8 @@ func max_mana() -> float:
 
 func reset_full() -> void:
 	dead = false
-	statuses.clear()
-	poison.clear()
+	status.clear()
+	_dot_accum = 0.0
 	stagger = 0.0
 	life = max_life()
 	mana = max_mana()
@@ -98,21 +98,16 @@ func pay(cost: float) -> bool:
 	return true
 
 
-func damage_taken_mult() -> float:
-	var m := 1.0
-	if statuses.has("shock"):
-		m += float(statuses["shock"]["inc"])
-	return m
+func damage_taken_mult(damage_type: String = "") -> float:
+	return status.damage_taken_mult(damage_type)
 
 
 func slow_factor() -> float:
-	if statuses.has("chill"):
-		return 1.0 - float(statuses["chill"]["slow"])
-	return 1.0
+	return status.slow_factor()
 
 
 func is_disabled() -> bool:
-	return statuses.has("freeze") or statuses.has("stun")
+	return status.disables_actions()
 
 
 func take_hit(hit: HitData) -> float:
@@ -147,29 +142,34 @@ func notify_avoided(text: String) -> void:
 			team == "player")
 
 
-func add_status(status_name: String, data: Dictionary) -> void:
-	if dead:
-		return
-	if status_name == "poison":
-		poison.append(data.duplicate())
-		if poison.size() > 20:
-			poison.pop_front()
-		status_changed.emit()
-		return
-	if status_name in ["freeze", "stun"]:
-		if stun_immune or stats.get_stat("stun_immune") > 0.0:
-			return
-		var t: float = data["time"] * (0.3 if is_boss else 1.0)
-		data = {"time": t}
-		stunned.emit(t)
-	var cur: Dictionary = statuses.get(status_name, {})
-	# keep the stronger effect, refresh duration
-	if cur.is_empty() or float(data.get("dps", data.get("slow", data.get("inc", 0.0)))) >= \
-			float(cur.get("dps", cur.get("slow", cur.get("inc", 0.0)))):
-		statuses[status_name] = data.duplicate()
-	else:
-		cur["time"] = max(float(cur["time"]), float(data["time"]))
+## Legacy facade: data keys dps / slow / inc → magnitude, time → duration.
+func add_status(status_name: String, data: Dictionary = {}, source: Combatant = null) -> bool:
+	var mag := -1.0
+	for key in ["dps", "slow", "inc", "mag"]:
+		if data.has(key):
+			mag = float(data[key])
+			break
+	return apply_status(status_name, mag, float(data.get("time", -1.0)), source)
+
+
+## Applies a status effect by id (see data/status_effects). Negative values use the defaults.
+func apply_status(status_id: String, magnitude: float = -1.0, duration: float = -1.0, source: Combatant = null) -> bool:
+	if not status.apply(status_id, magnitude, duration, source):
+		return false
+	if DB.status(status_id).disables_actions:
+		stunned.emit(status.remaining(status_id))
 	status_changed.emit()
+	return true
+
+
+func has_status(status_id: String) -> bool:
+	return status.has(status_id)
+
+
+func remove_status(status_id: String) -> void:
+	if status.has(status_id):
+		status.remove(status_id)
+		status_changed.emit()
 
 
 func add_stagger(amount: float) -> void:
@@ -193,37 +193,29 @@ func tick(dt: float) -> void:
 	if mregen > 0.0 and mana < max_mana():
 		restore_mana(mregen * dt)
 	stagger = max(0.0, stagger - max_life() * 0.05 * dt)
+	var before := status.ids().size()
+	var dots := status.tick(dt)
 	var dot := 0.0
-	var changed_any := false
-	for key in statuses.keys():
-		var s: Dictionary = statuses[key]
-		s["time"] = float(s["time"]) - dt
-		if key == "burn":
-			dot += float(s["dps"]) * dt * DamageService.resist_mult(stats.get_stat("res_fire"))
-		elif key == "bleed":
-			dot += float(s["dps"]) * dt
-		if s["time"] <= 0.0:
-			statuses.erase(key)
-			changed_any = true
-	for i in range(poison.size() - 1, -1, -1):
-		var p: Dictionary = poison[i]
-		p["time"] = float(p["time"]) - dt
-		dot += float(p["dps"]) * dt * DamageService.resist_mult(stats.get_stat("res_chaos"))
-		if p["time"] <= 0.0:
-			poison.remove_at(i)
-			changed_any = true
+	var dot_type := ""
+	var best := 0.0
+	for t in dots:
+		var v: float = dots[t]
+		dot += v
+		if v > best:
+			best = v
+			dot_type = t
 	if dot > 0.0:
 		_dot_accum += dot
 		if _dot_accum >= 1.0 or life - _dot_accum <= 0.0:
-			apply_damage(_dot_accum, "chaos" if not poison.is_empty() else "fire", null)
+			apply_damage(_dot_accum, dot_type, null)
 			_dot_accum = 0.0
-	if changed_any:
+	if status.ids().size() != before:
 		status_changed.emit()
 
 
+func status_stacks(status_id: String) -> int:
+	return status.stacks(status_id)
+
 
 func status_list() -> Array:
-	var out: Array = statuses.keys()
-	if not poison.is_empty():
-		out.append("poison")
-	return out
+	return status.ids()

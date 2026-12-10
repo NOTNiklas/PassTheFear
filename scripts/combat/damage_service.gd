@@ -139,11 +139,17 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 			amount *= 1.0 - armor_reduction(ts.get_stat("armor"), amount)
 		else:
 			amount *= resist_mult(ts.get_stat("res_" + dtype))
-		amount *= target.damage_taken_mult()
+		amount *= target.damage_taken_mult(dtype)
 		dealt[dtype] = amount
 		total += amount
 	target.apply_damage(total, hit.dominant_type(), hit.source, hit.is_crit)
+	var ev := {"source": hit.source, "target": target, "hit": hit, "dealt": dealt}
+	CombatEvents.emit_event("hit", ev)
+	if hit.is_crit:
+		CombatEvents.emit_event("critical_hit", ev)
 	if target.dead:
+		if target.team != "player":
+			CombatEvents.emit_event("enemy_killed", {"source": hit.source, "target": target})
 		return total
 	_apply_ailments(hit, target, dealt)
 	if hit.source != null and is_instance_valid(hit.source):
@@ -159,30 +165,36 @@ static func _apply_ailments(hit: HitData, target: Combatant, dealt: Dictionary) 
 	var chance_ok := roll < hit.status_chance
 	var max_life: float = target.max_life()
 	if dealt.get("cold", 0.0) > 0.0:
-		target.add_status("chill", {"slow": 0.3, "time": 2.0})
+		target.add_status("chill", {"slow": 0.3, "time": 2.0}, hit.source)
 	match hit.status_effect:
 		"burn":
 			if chance_ok:
 				var dps: float = (dealt.get("fire", 0.0) + dealt.get("physical", 0.0) * 0.3) * 0.25 * hit.dot_more
-				target.add_status("burn", {"dps": dps, "time": 4.0})
+				target.add_status("burn", {"dps": dps, "time": 4.0}, hit.source)
 		"poison":
 			if chance_ok:
 				var dps2: float = (dealt.get("chaos", 0.0) + dealt.get("physical", 0.0)) * 0.2 * hit.dot_more
-				target.add_status("poison", {"dps": dps2, "time": 3.0})
+				target.add_status("poison", {"dps": dps2, "time": 3.0}, hit.source)
 		"bleed":
 			if chance_ok:
-				target.add_status("bleed", {"dps": dealt.get("physical", 0.0) * 0.2 * hit.dot_more, "time": 5.0})
+				target.add_status("bleed", {"dps": dealt.get("physical", 0.0) * 0.2 * hit.dot_more, "time": 5.0}, hit.source)
 		"shock":
 			if chance_ok:
-				target.add_status("shock", {"inc": 0.2, "time": 4.0})
+				target.add_status("shock", {"inc": 0.2, "time": 4.0}, hit.source)
 		"freeze":
 			if chance_ok:
-				target.add_status("freeze", {"time": 1.0})
+				target.add_status("freeze", {"time": 1.0}, hit.source)
 		"chill":
 			if chance_ok:
-				target.add_status("chill", {"slow": 0.4, "time": 3.0})
+				target.add_status("chill", {"slow": 0.4, "time": 3.0}, hit.source)
 		"stun":
 			if chance_ok:
 				target.add_stagger(max_life * 0.5)
+		"":
+			pass
+		_:
+			# any other data-defined status (marks, wet, brittle …) uses its defaults
+			if chance_ok:
+				target.apply_status(hit.status_effect, -1.0, -1.0, hit.source)
 	# heavy hits stagger anything
 	target.add_stagger(hit.total() * (1.0 + hit.stun_bonus))

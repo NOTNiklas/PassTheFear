@@ -107,6 +107,9 @@ func activate(slot: int, point: Vector3) -> float:
 	_action_t = 0.0
 	_action_time = t
 	skill_used.emit(slot, skill, t)
+	CombatEvents.emit_event("skill_activated", {"source": combatant, "skill": skill, "slot": slot})
+	if cost > 0.0:
+		CombatEvents.emit_event("resource_consumed", {"source": combatant, "resource": "mana", "amount": cost})
 	_resolve_later(skill, mods, point, t * skill.impact_fraction, t * skill.active_fraction, _action_seq)
 	return t
 

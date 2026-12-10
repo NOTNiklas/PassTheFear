@@ -31,6 +31,9 @@ var _bar_root: Node3D
 var _bar_fill: MeshInstance3D
 var _bar_bg: MeshInstance3D
 var _bar_timer := 0.0
+## Status pips above the life bar (pooled quads, recoloured on status_changed).
+const MAX_PIPS := 6
+var _pips: Array[MeshInstance3D] = []
 var _strafe := 1.0
 var _aggro_shared := false
 var _knock := Vector3.ZERO  # knockback velocity, decays quickly
@@ -141,7 +144,26 @@ func _build_bar() -> void:
 	elif rarity == Rarity.RARE:
 		col = Color(1.0, 0.75, 0.15)
 	_bar_fill = _bar_quad(Vector2(w, 0.09), col, 1)
+	for i in MAX_PIPS:
+		var pip := _bar_quad(Vector2(0.1, 0.1), Color.WHITE, 2)
+		pip.position = Vector3(-w * 0.5 + 0.05 + i * 0.13, 0.15, 0.01)
+		pip.visible = false
+		_pips.append(pip)
+	combatant.status_changed.connect(_refresh_pips)
 	_bar_root.visible = false
+
+
+## Shows one coloured pip per active status (colour from StatusEffectData).
+func _refresh_pips() -> void:
+	var ids: Array = combatant.status_list()
+	for i in _pips.size():
+		var pip := _pips[i]
+		pip.visible = i < ids.size()
+		if pip.visible:
+			var sd := DB.status(ids[i])
+			(pip.material_override as StandardMaterial3D).albedo_color = sd.color if sd != null else Color.WHITE
+	if not ids.is_empty():
+		_bar_timer = maxf(_bar_timer, 1.0)
 
 
 func _bar_quad(size: Vector2, col: Color, prio: int) -> MeshInstance3D:
