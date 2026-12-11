@@ -166,21 +166,39 @@ func prop(env_name: String, pos: Vector3, rot_y: float = 0.0, scl: float = 1.0, 
 		var body := StaticBody3D.new()
 		body.collision_layer = 1
 		body.collision_mask = 0
-		var cs := CollisionShape3D.new()
-		if col.has("box"):
-			var bs := BoxShape3D.new()
-			bs.size = (col["box"] as Vector3) * scl
-			cs.shape = bs
-			cs.position.y = float(col.get("y", bs.size.y * 0.5))
-		else:
-			var cyl := CylinderShape3D.new()
-			cyl.radius = float(col.get("r", 0.5)) * scl
-			cyl.height = float(col.get("h", 2.0)) * scl
-			cs.shape = cyl
-			cs.position.y = cyl.height * 0.5
-		body.add_child(cs)
+		# VS-01k: "shapes" holds several boxes/cylinders (a gatehouse blocks at its towers only)
+		for sh: Dictionary in col.get("shapes", [col]):
+			body.add_child(_prop_shape(sh, scl))
 		holder.add_child(body)
 	return holder
+
+
+## A kit piece with its KitCatalog collider and camera fade (VS-01k), for code-built areas.
+func kit_prop(piece: String, pos: Vector3, rot_y: float = 0.0, scl: float = 1.0) -> Node3D:
+	return prop(piece, pos, rot_y, scl, KitCatalog.collider(piece), KitCatalog.occluder(piece))
+
+
+## One collision shape of a prop: {"box": size, "y": centre height} or {"r", "h"}; "at" (VS-01k)
+## places the shape's centre relative to the prop (x and z also scaled; y is the centre height);
+## "ry" turns the shape about Y (radians, VS-01c: the chapel apse).
+func _prop_shape(sh: Dictionary, scl: float) -> CollisionShape3D:
+	var cs := CollisionShape3D.new()
+	if sh.has("box"):
+		var bs := BoxShape3D.new()
+		bs.size = (sh["box"] as Vector3) * scl
+		cs.shape = bs
+		cs.position.y = float(sh.get("y", bs.size.y * 0.5))
+	else:
+		var cyl := CylinderShape3D.new()
+		cyl.radius = float(sh.get("r", 0.5)) * scl
+		cyl.height = float(sh.get("h", 2.0)) * scl
+		cs.shape = cyl
+		cs.position.y = cyl.height * 0.5
+	if sh.has("at"):
+		var at: Vector3 = sh["at"]
+		cs.position = Vector3(at.x * scl, at.y * scl, at.z * scl)
+	cs.rotation.y = float(sh.get("ry", 0.0))
+	return cs
 
 
 func ground(size: Vector2, center: Vector3 = Vector3.ZERO) -> void:
@@ -237,18 +255,28 @@ func wall_line(a: Vector3, b: Vector3, broken_every: int = 0, h: float = 1.0) ->
 		prop("Wall_Broken" if broken else "Wall", p, rot, 1.0, {"box": Vector3(4.0, 3.0 * h, 0.7)}, true)
 
 
-func pack(center: Vector3, ids: Array, count: int, spread: float = 3.0, rare_chance: float = 0.08) -> void:
-	var magic_left := 1 if rng.randf() < 0.35 else 0
+## A random pack around `center`: `count` enemies picked from `ids`. The first may be rare
+## (`rare_chance`); up to one is magic with `magic_chance` (35 %); `min_magic` guarantees that many
+## magic ones (elite areas). Returns the spawned enemies.
+func pack(center: Vector3, ids: Array, count: int, spread: float = 3.0, rare_chance: float = 0.08,
+		magic_chance: float = 0.35, min_magic: int = 0) -> Array:
+	var out: Array = []
+	var magic_left := maxi(min_magic, 1 if rng.randf() < magic_chance else 0)
+	var forced := min_magic
 	for i in count:
 		var id: String = ids[rng.randi() % ids.size()]
 		var off := Vector3(rng.randf_range(-spread, spread), 0, rng.randf_range(-spread, spread))
 		var r := 0
 		if i == 0 and rng.randf() < rare_chance:
 			r = Enemy.Rarity.RARE
-		elif magic_left > 0 and rng.randf() < 0.5:
+		elif magic_left > 0 and (forced > 0 or rng.randf() < 0.5):
 			r = Enemy.Rarity.MAGIC
 			magic_left -= 1
-		spawn_enemy(id, center + off, area_level, r)
+			forced -= 1
+		var e := spawn_enemy(id, center + off, area_level, r)
+		if e != null:
+			out.append(e)
+	return out
 
 
 func spawn_enemy(id: String, pos: Vector3, lvl: int, rarity: int = 0) -> Enemy:
@@ -313,6 +341,7 @@ func portal(pos: Vector3, target: String, label: String, spawn: String = "defaul
 	var arch := model("Arch")
 	it.add_child(arch)
 	var glow := MeshInstance3D.new()
+	glow.name = "Glow"
 	var q := QuadMesh.new()
 	q.size = Vector2(2.0, 2.8)
 	glow.mesh = q
@@ -320,6 +349,7 @@ func portal(pos: Vector3, target: String, label: String, spawn: String = "defaul
 	glow.position.y = 1.5
 	it.add_child(glow)
 	var light := OmniLight3D.new()
+	light.name = "PortalLight"
 	light.light_color = Color(0.4, 0.6, 1.0)
 	light.light_energy = 1.4
 	light.omni_range = 6.0
@@ -479,3 +509,204 @@ func set_sealed(on: bool) -> void:
 	elif not on and seal != null:
 		seal.queue_free()
 		seal = null
+
+
+# ----------------------------------------------------------------- VS-01s region helpers
+## Ground cover: one flat quad (2 triangles) of `size` metres with a ground material (GroundKit),
+## for large outdoor areas instead of many 4 m floor tiles. `layer` lifts it by 1 cm per step so
+## overlapping patches (road over ash) do not flicker. Visual only (the walkable ground is ground()).
+func ground_patch(material_id: String, rect: Rect2, layer: int = 0, rot_y: float = 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "Ground_" + material_id
+	var pm := PlaneMesh.new()
+	pm.size = rect.size
+	mi.mesh = pm
+	mi.material_override = GroundKit.material(material_id)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	props.add_child(mi)
+	mi.position = Vector3(rect.get_center().x, 0.005 + 0.01 * layer, rect.get_center().y)
+	mi.rotation.y = rot_y
+	return mi
+
+
+## The area's waypoint (travel menu). Discovered when the player comes within 7 m; the layout
+## registers the spawn point "waypoint" in front of it.
+func waypoint(pos: Vector3, rot_y: float = 0.0) -> Interactable:
+	var it := Interactable.new()
+	it.kind = "waypoint"
+	it.prompt_text = "Use the waypoint"
+	it.target_area = area_id
+	props.add_child(it)
+	it.position = pos
+	it.rotation.y = rot_y
+	var m := model("Waypoint")
+	it.add_child(m)
+	var runes := m.find_child("Runes", true, false) as Node3D
+	if runes != null:
+		runes.visible = false
+	_solid(it, {"r": 0.45, "h": 2.6})
+	if GameState.has_waypoint(area_id):
+		it.show_discovered(true)
+	Interactable.player_trigger(it, it.global_position, 7.0, it.discover)
+	return it
+
+
+## A one-shot switch: style "lever", "bell" or "beacon". Using it sets world flag `flag`; if the flag
+## is already set the switch is built in its used state.
+func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label: String = "") -> Interactable:
+	var it := Interactable.new()
+	it.kind = "switch"
+	it.style = style
+	it.flag = flag
+	it.prompt_text = label if label != "" else {"lever": "Pull the lever", "bell": "Ring the bell",
+		"beacon": "Light the beacon"}.get(style, "Use")
+	props.add_child(it)
+	it.position = pos
+	it.rotation.y = rot_y
+	var m := model({"lever": "Lever", "bell": "Bell", "beacon": "Beacon"}.get(style, "Lever"))
+	it.add_child(m)
+	match style:
+		"lever":
+			var h := m.find_child("Handle", true, false) as Node3D
+			if h != null:
+				h.rotation.x = -0.6
+			_solid(it, {"box": Vector3(0.9, 0.6, 0.6)})
+		"bell":
+			_solid(it, {"box": Vector3(2.2, 1.0, 1.4)})
+		"beacon":
+			var f := m.find_child("Fire", true, false) as Node3D
+			if f != null:
+				f.visible = false
+			_solid(it, {"r": 0.75, "h": 2.4})
+	if GameState.has_flag(flag):
+		it.show_switched(true)
+	return it
+
+
+## A talking NPC (NpcDefinition): character model, name plate, quest marker ("!" / "?").
+func npc(npc_id: String, pos: Vector3, rot_y: float = 0.0) -> Interactable:
+	var d := DB.npc(npc_id)
+	var it := Interactable.new()
+	it.kind = "npc"
+	it.npc_id = npc_id
+	it.prompt_text = "Talk to " + (d.display_name if d != null else npc_id)
+	props.add_child(it)
+	it.position = pos
+	it.rotation.y = rot_y
+	if d != null:
+		var cdef := DB.class_def(d.look_class)
+		if cdef != null:
+			var vis := CharacterVisual.new()
+			vis.name = "Visual"
+			it.add_child(vis)
+			vis.load_model(cdef.model_path, 1.0, "class:" + d.look_class)
+	var plate := Label3D.new()
+	plate.name = "NamePlate"
+	plate.text = (d.display_name if d != null else npc_id) + ("\n" + d.title if d != null and d.title != "" else "")
+	plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	plate.pixel_size = 0.006
+	plate.font_size = 30
+	plate.outline_size = 8
+	plate.modulate = d.plate_color if d != null else Color(0.95, 0.85, 0.6)
+	plate.position.y = 2.35
+	it.add_child(plate)
+	var mark := Label3D.new()
+	mark.name = "QuestMark"
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.pixel_size = 0.012
+	mark.font_size = 48
+	mark.outline_size = 12
+	mark.modulate = Color(1.0, 0.82, 0.25)
+	mark.position.y = 2.95
+	it.add_child(mark)
+	_solid(it, {"r": 0.4, "h": 1.8})
+	it.refresh_npc_marker()
+	EventBus.quest_updated.connect(it.refresh_npc_marker)
+	return it
+
+
+## A quest item lying in the world (it floats and turns). Nothing is placed if the player holds it.
+func quest_item_drop(item_id: String, pos: Vector3) -> Interactable:
+	var d := DB.quest_item(item_id)
+	if d == null or GameState.has_quest_item(item_id):
+		return null
+	var it := Interactable.new()
+	it.kind = "quest_item"
+	it.item_id = item_id
+	it.prompt_text = "Take the " + d.display_name
+	props.add_child(it)
+	it.position = pos
+	var holder := Node3D.new()
+	holder.name = "Float"
+	holder.position.y = 1.0
+	it.add_child(holder)
+	if ResourceLoader.exists(ENV % d.model):
+		holder.add_child(model(d.model))
+	var light := OmniLight3D.new()
+	light.light_color = d.color
+	light.light_energy = 1.5
+	light.omni_range = 4.0
+	holder.add_child(light)
+	var tw := holder.create_tween().set_loops()
+	tw.tween_property(holder, "position:y", 1.25, 1.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(holder, "position:y", 1.0, 1.2).set_trans(Tween.TRANS_SINE)
+	var spin := holder.create_tween().set_loops()
+	spin.tween_property(holder, "rotation:y", TAU, 4.0).from(0.0)
+	Vfx.pillar(it, it.global_position, 2.5, d.color, 1.0)
+	return it
+
+
+## A gate (Door) that blocks the passage until its flags are set and its item is held. Build it in the
+## build pass (before the navigation bake).
+func door(model_name: String, pos: Vector3, rot_y: float, flags: Array[String], required_item: String = "",
+		locked_text: String = "", open_text: String = "") -> Door:
+	var d := Door.new()
+	d.name = "Door_" + model_name
+	d.flags = flags
+	d.required_item = required_item
+	if locked_text != "":
+		d.locked_text = locked_text
+	d.open_text = open_text
+	props.add_child(d)
+	d.position = pos
+	d.rotation.y = rot_y
+	d.setup(self, model_name)
+	return d
+
+
+## Burning ground (Hazard), round (`size.x` = diameter) or rectangular; `off_flag` puts it out.
+func hazard(pos: Vector3, size: Vector2, circle: bool = true, off_flag: String = "", rot_y: float = 0.0) -> Hazard:
+	var h := Hazard.new()
+	h.name = "Hazard"
+	h.size = size
+	h.circle = circle
+	h.off_flag = off_flag
+	h.dps = Hazard.dps_for_level(area_level)
+	h.area = self
+	props.add_child(h)
+	h.position = pos
+	h.rotation.y = rot_y
+	h.build()
+	return h
+
+
+## Collider for an interactable object (same `col` format as prop()).
+func _solid(parent: Node3D, col: Dictionary) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	if col.has("box"):
+		var bs := BoxShape3D.new()
+		bs.size = col["box"]
+		cs.shape = bs
+		cs.position.y = bs.size.y * 0.5
+	else:
+		var cyl := CylinderShape3D.new()
+		cyl.radius = float(col.get("r", 0.5))
+		cyl.height = float(col.get("h", 2.0))
+		cs.shape = cyl
+		cs.position.y = cyl.height * 0.5
+	body.add_child(cs)
+	parent.add_child(body)
+	return body

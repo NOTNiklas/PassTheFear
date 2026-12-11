@@ -1,0 +1,45 @@
+{
+  "id": "chars",
+  "name": "Character Artist (region)",
+  "work": "VS-01 generated characters and hero props",
+  "role": "Produces the Ashmark's generated characters with the Meshy pipeline (draft, texture, rig, clips, merge, AssetCheck, registry) and hooks NPC models into the game.",
+  "branch": "",
+  "order": 20,
+  "status": "planned",
+  "current": "",
+  "started": "2026-12-11 09:44 UTC",
+  "tasks": [
+    {
+      "id": "CH-1",
+      "title": "Ashbound Knight (enemy, 5 clips)",
+      "state": "todo"
+    },
+    {
+      "id": "CH-2",
+      "title": "Slag Overseer (mini-boss, 7 clips)",
+      "state": "todo"
+    },
+    {
+      "id": "CH-3",
+      "title": "The Ash King (boss, 7 clips)",
+      "state": "todo"
+    },
+    {
+      "id": "CH-4",
+      "title": "NPCs Captain Marr, Hesk, Tamsin, Caddoc (idle and talk) + NPC model hook (A-10)",
+      "state": "todo"
+    },
+    {
+      "id": "CH-5",
+      "title": "Hero props: Ash King statue, funeral pyre",
+      "state": "todo"
+    }
+  ],
+  "next": [],
+  "log": [],
+  "credits": {
+    "budget": 420,
+    "spent": 0
+  },
+  "updated": "2026-12-11 09:44 UTC"
+}

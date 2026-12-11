@@ -260,7 +260,7 @@ func _refresh_xp() -> void:
 func _refresh_quests() -> void:
 	for c in quest_box.get_children():
 		c.queue_free()
-	for qid in QuestManager.active_quests():
+	for qid in QuestManager.tracked_quests():
 		var q: QuestDefinition = DB.quests.get(qid)
 		if q == null:
 			continue

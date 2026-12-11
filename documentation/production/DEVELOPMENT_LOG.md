@@ -1495,3 +1495,256 @@ REGION_ASHMARK.md §5. The new areas need these systems before they can be built
   - `LayoutNPC`.
 - UI: waypoint travel panel, dialogue panel, quest bag in the quest log.
 - Tests for every marker on a stub area, a save round trip, and docs.
+
+## VS-01s – Region systems (vertical slice, block VS-01)
+
+### Work steps
+1. **World state** (`GameState.world`, saved, validated on load; SAVE_SYSTEM.md):
+   - world flags `set_flag` / `has_flag` (an empty flag id counts as set, so optional requirements need no special case);
+   - discovered waypoints (`discover_waypoint`, only areas known to SceneRouter; the hub is always known);
+   - quest bag (`give_quest_item` / `take_quest_item`, only ids in `data/quest_items`).
+   - Loading keeps only true flags, known waypoints and known quest items. Unknown ids are dropped with a load note.
+   - New EventBus signals: `world_flag_changed`, `waypoint_discovered`, `quest_item_changed`, `dialogue_opened`.
+2. **Quests** (`QuestManager` rewritten):
+   - statuses locked → available → active → ready → done;
+   - `giver` / `turn_in` NPC ids on `QuestDefinition`;
+   - new objective types `talk`, `interact`, `event`, `item`; `interact`, `event` and `item` objectives read the world state, so they also count when the flag or item came first;
+   - `npc_topics(npc)` drives the dialogue panel;
+   - the tracker shows active and ready quests, a ready quest adds "Return to <NPC>".
+   - New data types `NpcDefinition` (4 NPCs: Captain Marr, Hesk, Tamsin, Caddoc) and `QuestItemDefinition` (Keep Sigil).
+3. **Region objects** (REGION_SYSTEMS.md):
+   - `Interactable` kinds waypoint, switch (lever, bell, beacon), sign, npc and quest item. Requirements (`required_flag`, `required_item`, `locked_text`) apply to every kind and to portals.
+   - `Door`: flag- or item-opened gate. It has a block collider and a notice sign, enables a NavigationLink3D when opened and swings its leaves.
+   - `AreaEvent`: start flag plus a radius, waves of encounters, completion flag, reward chest and a save.
+   - `Hazard`: burning ground (glow, light, embers) that applies the burn status. It is switched off by a flag.
+   - `GroundKit`: one shared material per ground id.
+   - `AreaBase.pack` returns its enemies and can guarantee magic monsters.
+4. **Layout markers** (AREA_LAYOUT.md):
+   - new `LayoutGround`, `LayoutDoor`, `LayoutEvent` (its child encounters are the waves), `LayoutHazard` and `LayoutNPC`;
+   - `LayoutEncounter` PACK mode;
+   - `LayoutPoint` kinds WAYPOINT, SWITCH, QUEST_ITEM and SIGN, plus requirements on portals;
+   - `LayoutBoss` `defeat_flag` and `drop_quest_item`.
+   - The populate pass returns npcs, events, hazards and doors.
+5. **UI**:
+   - `WaypointPanel`: travel to discovered waypoints, closes when the player walks away;
+   - `DialoguePanel`: greeting, topics marked [!] offer / [?] turn-in, accept and complete;
+   - the quest log lists available quests ("speak to …") and the quest bag.
+6. **Models** (`blender/environment/build_interactives.py`): lever (Handle), bell (Bell), beacon (Fire), waypoint (Runes), wooden and iron gates (DoorL/DoorR), and the Keep Sigil.
+   - Each moving part is a named node with its pivot at the origin.
+   - These models are never batched (`StaticBatcher.ANIMATED`; the bake tool skips them).
+   - Contact sheet: `documentation/gameplay/img/region_interactives.png`.
+7. **Sounds** (procedural, Sfx): bell, lever, gate, waypoint, beacon.
+8. **Ground textures and shader (moved forward from VS-01k):**
+   - `blender/environment/build_ground.py` generates seamless 8 m tiles: ash, scorch, dirt, cobble, embers (with an emission map), gravel, plus a 64 m macro map.
+   - `shaders/ground.gdshader` projects them in world space. A second sample rotated by 33° is blended by the macro map, and the macro map also varies the brightness, so the repeat does not show. Normals are rebuilt in world space, which keeps rotated patches lit correctly.
+   - `GroundKit` now has 9 ids (ash, scorch, embers, dirt, road, cobble, stone, gravel, forest).
+   - Checked with the new in-engine gallery `tools/preview/kit_gallery.gd` under the game's lighting and camera. A calibration shot showed the shader matches StandardMaterial3D, so the first, too-bright gallery stills were caused by the gallery lighting.
+   - The albedos were darkened and the ember seams narrowed afterwards.
+   - The import settings turn mipmaps on for these textures. A ShaderMaterial does not trigger Godot's 3D detection, so without this the ground would shimmer.
+9. **Tests:** new `tests/integration/test_region_systems.gd`, 9 tests:
+   - data;
+   - world-state round trip;
+   - quest flow giver → turn-in;
+   - panels;
+   - 14 markers on a stub area;
+   - switches, gates and portals;
+   - event waves;
+   - hazard with a real player;
+   - waypoint discovery.
+
+   `test_static_batcher` also checks that animated models have no bake.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** VS-01s – Region systems
+- **Implemented systems:** world flags, waypoints and quest bag (saved); quest givers, turn-ins and 4 new objective types; interactables with requirements; doors; area events; hazards; NPCs; ground materials with an anti-tiling shader; 5 layout markers plus 4 point kinds; waypoint and dialogue panels; 7 interactive models; 5 sounds
+- **New files:**
+  - scripts:
+    - `scripts/world/{door,area_event,hazard,ground_kit}.gd`
+    - `scripts/world/layout/layout_{ground,door,event,hazard,npc}.gd`
+    - `scripts/quests/{npc_definition,quest_item_definition}.gd`
+    - `scripts/ui/{waypoint_panel,dialogue_panel}.gd`
+  - data:
+    - `data/npcs/*.tres` (4)
+    - `data/quest_items/keep_sigil.tres`
+  - Blender scripts:
+    - `blender/environment/build_interactives.py`
+    - `blender/environment/build_ground.py`
+  - assets:
+    - `assets/environment/ENV_{Lever,Bell,Beacon,Waypoint,Gate,Gate_Iron,Sigil}.glb`
+    - `assets/environment/ground/T_Ground_*` (14 PNGs)
+  - shader and tools:
+    - `shaders/ground.gdshader`
+    - `tools/preview/kit_gallery.gd`
+  - tests: `tests/integration/test_region_systems.gd`
+  - docs:
+    - `documentation/gameplay/REGION_SYSTEMS.md`
+    - `documentation/gameplay/img/region_interactives.png`
+- **Changed files:**
+  - core: `event_bus.gd`, `game_state.gd`, `db.gd`, `sfx.gd`
+  - quests: `quest_definition.gd`, `quest_manager.gd`
+  - UI: `game_ui.gd`, `hud.gd`
+  - world: `area_base.gd`, `interactable.gd`, `static_batcher.gd`
+  - layout: `area_layout.gd`, `layout_boss.gd`, `layout_encounter.gd`, `layout_point.gd`
+  - tools: `bake_flat_meshes.gd`
+  - tests: `test_static_batcher.gd`
+  - docs: SAVE_SYSTEM, DATA_RESOURCES, AREA_LAYOUT, UI_AND_MENUS, PROJECT_STRUCTURE, REGION_ASHMARK, TECH_DEBT
+- **Successful tests:**
+  - suite 185/185;
+  - smoke: 0 failures;
+  - input driver: 0 failures;
+  - loop driver: 7/7, 0 failures (the sorcerer died once and still won).
+  - Ground gallery rendered under Xvfb; shader and StandardMaterial3D calibration match.
+- **Failed tests:** in the first run, 2 of the new region tests failed (marker count expectation 15 → 14; a freed node was looked up). Both were test faults and are fixed. A third fault: the player spawned at the origin discovered the waypoint at once; the test now places the player first.
+- **Fixed bugs:**
+  - GDScript warnings treated as errors: Variant inference in `interactable.gd`, and member names shadowing built-ins (`sign`, `round`).
+  - Gate jambs z-fought with the lintel (jambs raised to 5.1 m with caps).
+  - The beacon flame was a single cone; it is now 6 flame tongues.
+- **Open problems:**
+  - TECH_DEBT A-09: colliders added in the populate pass (doors, NPCs, switches) are not in the navigation bake. Doors use links, the other objects are small.
+  - TECH_DEBT A-10: NPCs wear class models until their own models (VS-03).
+  - Dialogue `quest_lines` text is written per quest in VS-03.
+- **Technical risks:** none new. The ground shader is the first custom shader; it uses only Compatibility features and has no per-platform code.
+- **Architecture changes:**
+  - All region state lives in `GameState.world` and changes through EventBus signals.
+  - Objects (doors, quests, markers) read the state instead of being wired to each other, so any order of events works, including after a load.
+- **Performance:**
+  - The interactive models are a handful per area and stay unbatched.
+  - A ground patch is 2 triangles. The ground shader does 6 texture reads (2 albedo, 2 normal, 1 macro, plus 2 emission only for embers).
+- **Next day block:** VS-01k – Ashmark Blender kits
+- **Acceptance status:** ACCEPTED
+
+### VS-01k plan: Ashmark kits
+REGION_ASHMARK.md §6.1. The ground is already done (step 8 above). Next, `blender/environment/build_ashmark_kit.py`, one builder per piece, metres, pivot on the ground, front −Y:
+- **Village:**
+  - timber-frame walls (plain, window, door, burned), gable, roof, chimney;
+  - whole houses (small, long, burned);
+  - palisade and watchtower, well, bell tower;
+  - broken fence, haystack, carts, woodpile, market stall, signpost.
+- **Fortress:** rampart wall (intact, breached), round tower, gatehouse (fits ENV_Gate), stairs, banner with an original emblem (the ember crown).
+- **Mine:** tunnel wall, timber support, rails, ore cart, lantern, ember crystals, ore pile, mine entrance.
+- **Nature:** two cliffs (region border, ash on the ledges), two charred trees, stump, dead shrub, fallen log, ash rocks.
+- New core texture patterns: plaster, char, ashlar, rock, straw.
+- Every piece is reviewed in Blender and in the in-engine gallery, then baked (`bake_flat_meshes.gd`). Kit tests check every piece and its bake.
+
+## VS-01k – Ashmark Blender kits (vertical slice, block VS-01)
+
+### Work steps
+1. **Core texture patterns** (`blender/lib/da_core.py::_pattern`). Five new seamless procedural patterns, each with a matching normal map from its height field:
+   - `plaster` (trowel marks, cracks);
+   - `char` (alligatored charcoal);
+   - `ashlar` (4 staggered courses, deep joints, per-block face tilt, period-safe so it tiles);
+   - `rock` (layers and fissures);
+   - `straw`.
+   `box()` takes `bevel_segments`. `export_glb(..., images=False)` exports geometry without images.
+2. **Kit script** `blender/environment/build_ashmark_kit.py`: one `@piece` builder per piece; run with name prefixes to rebuild a subset.
+   - Shared helpers:
+     - beams between two points, logs;
+     - rocks: small ones stay unsubdivided; `rock_slab` uses simple subdivision plus two-scale displacement, so slabs keep their edges;
+     - stone courses;
+     - timber-frame walls: posts, rails and braces stand proud of thin plaster panels; window, door and burned variants;
+     - shingle roofs: courses split into 2–4 runs, two tones, each shingle tilted down-slope;
+     - whole houses;
+     - ramparts: batter, walkway, merlons, breach variant;
+     - stone arches, half vaults;
+     - cloth banners with the ember-crown emblem;
+     - charred trees with ember cracks;
+     - cliffs with ash on ledges where the normal points up.
+   - **43 pieces:**
+     - Village 21: 3 houses, 4 wall modules, gable, roof, chimney, palisade, watchtower, well, bell tower, broken fence, haystack, 2 carts, woodpile, stall, signpost;
+     - Fortress 6: wall, breached wall with a walkable gap, round tower, gatehouse, stairs, banner;
+     - Mine 8: tunnel wall, support, rails, cart, lantern, crystal, ore, entrance;
+     - Nature 8: 2 cliffs, 2 charred trees, stump, shrub, log, ash rock.
+     - Total 125 112 triangles at LOD 0.
+3. **Shared material library.** The first export embedded every texture into every GLB (1–2.7 MB each, the same stone texture 20 times).
+   - The script now writes 29 library materials once: `assets/environment/materials/AM_*.tres` with `T_AM_*_{C,N}.png`. Large surfaces get 512 px, the rest 256 px.
+   - The GLBs are exported without images (10 KB–1 MB, geometry only).
+   - The new import script `tools/import/kit_post_import.gd` swaps every `AM_*` material for the library resource.
+   - The script writes partial `.import` files before the first import: mipmaps on the library textures, and the import script on the GLBs. A fresh checkout imports correctly headless.
+4. **Visual review** with `tools/preview/kit_gallery.gd`, which now frames each model by its bounding sphere and has a lighting preset `LIGHT=ashmark`.
+   - Under the default AreaBase sun (almost from the camera) the masonry looked flat and white. The Ashmark light (low warm side sun −38°/−50°, dark ambient, ash fog) gives the walls and rocks form. `AreaLayout.sun_rotation` (new export; the default keeps existing areas unchanged) carries it into areas.
+   - Fixes from the review rounds:
+     - roof shingles and the well roof tilted the wrong way and looked like louvres → sign fixed;
+     - house side walls faced inward → rotation fixed;
+     - plaster, stone and straw were too bright for the region → darkened;
+     - the timber frame barely stood out of the plaster → deeper beams, thinner panels;
+     - cliffs and rock slabs became round blobs under Catmull-Clark → simple subdivision plus displacement;
+     - cart and ore rubble had 10 k triangles → small rocks skip subdivision;
+     - crystal emission was too strong, and rust too orange (the mine cart body is now iron with rust bands);
+     - shrub leaves looked like mushrooms → flat leaves;
+     - the ashlar had low contrast → deeper joints and face variation.
+   - Contact sheets: `documentation/asset_pipeline/img/ashmark_kit_{village,fort_mine,nature}.png` and `ashmark_ground.png`.
+5. **Bake:** `bake_flat_meshes.gd` gives 65 baked (43 new, 22 unchanged), 0 skipped; 2–4 LODs per piece.
+6. **Placement** (`scripts/world/kit_catalog.gd`, `KitCatalog`):
+   - Every piece has a default collider measured from its bounds, plus a camera-fade flag.
+   - Compound colliders (`"shapes"` with `"at"` centres) keep openings walkable: the gatehouse passage, the breach gap, between the mine-support posts and the mine mouth.
+   - `AreaBase.prop` builds compound shapes (`_prop_shape`). The new `AreaBase.kit_prop(piece, …)` places a piece with its catalog settings.
+   - `LayoutProp` has a new collider mode `AUTO` (catalog collider + fade) and `box_offset`.
+7. **Tests:** new `tests/integration/test_ashmark_kit.gd`, 3 tests:
+   - **Pieces:** catalog ↔ disk; library-only materials; triangle budget (3 k props, 20 k buildings/cliffs); no extracted per-model textures; import script set; bake present.
+   - **Library:** ≥ 28 materials, textures in the library with mipmaps, normal maps on textured materials, mipmaps on the ground textures.
+   - **Colliders through `prop()` and LayoutProp AUTO:**
+     - the house blocks at its centre, not 4 m in front;
+     - the gatehouse towers block and the passage is open, also rotated;
+     - the breach gap is walkable and the wall beside it blocks.
+8. **Docs:**
+   - new `documentation/asset_pipeline/KIT_REFERENCE.md` (pipeline, library, piece table, budgets, Ashmark light, placement, how to add a piece);
+   - ASSET_STANDARDS (region-kit rules), PERFORMANCE_BUDGETS (kit row, library note), AREA_LAYOUT (sun rotation, LayoutProp AUTO, kit test), PROJECT_STRUCTURE, REGION_ASHMARK §6.1 (done; the Meshy hay cart dropped because the procedural cart covers it).
+9. **Regression drivers after the prop and layout changes:**
+   - smoke 0 failures, input 0 failures;
+   - loop driver: the first full run had 1 failure. The monk hit the 300 s boss cap with the Abbot at 37 % after 12 kills, 5 items picked and 2 equipped. This is the same numbers as the VS-01a run (R-33).
+     - It did not reproduce: the monk passed alone twice (boss 35 s and 69 s), after the witch once (58 s), and in a clean full run 7/7.
+     - That full run used new per-class seeds: the loop driver now prints `LOOP SEED <class> <n>` and accepts `LOOP_SEED`, so a failing run can be replayed (global, GameState and combatant random streams are seeded; area streams already were).
+     - A stray second copy of the driver command was found running in parallel on the same save slot 9 during these checks. It was stopped. A shared slot is a plausible cause of earlier one-off loop failures; the next parallel-work setup isolates `user://` per worktree (`XDG_DATA_HOME`).
+10. **Test runner:** `TEST_FILTER=a,b` runs only the matching test files (the compile check still covers all scripts), for targeted runs in agent worktrees.
+11. **Head start on VS-01c:** 12 hub pieces built for Ashfall Camp, catalogued (compound colliders; `"ry"` rotated shapes for the apse) and baked (77 baked):
+    - chapel ruin, shrine altar, smithy, command tent, refugee tent, trader wagon, palisade gate;
+    - campfire, barrel, crate, sacks, grave.
+    `test_ashmark_kit` checks that the chapel door and nave are open and the apse blocks, and that the smithy is open at the front with a solid hearth. Contact sheet: `documentation/asset_pipeline/img/ashmark_kit_hub.png`.
+
+### DEVELOPMENT REPORT
+- **Day / block:** VS-01k – Ashmark Blender kits
+- **Goal:** the modular region kit (village, fortress, mine, nature) with a shared material library, baked, catalogued for placement, tested and documented (REGION_ASHMARK.md §6.1).
+- **Implemented features:**
+  - 43 kit pieces plus 12 hub pieces (55 in total, 170 322 triangles at LOD 0);
+  - 29-material library with procedural 512/256 px textures and normal maps; image-less GLBs with an import script that swaps in the library;
+  - Ashmark lighting preset and `AreaLayout.sun_rotation`;
+  - `KitCatalog` with default colliders (compound, rotatable) and camera fade; `AreaBase.kit_prop`, `LayoutProp` AUTO;
+  - gallery framing and lighting modes; contact sheets;
+  - loop driver seeds; test filter.
+- **Changed / new files:**
+  - Blender: `blender/lib/da_core.py`, `blender/environment/build_ashmark_kit.py` (new)
+  - import: `tools/import/kit_post_import.gd` (new)
+  - assets: `assets/environment/materials/*` (new), `assets/environment/ENV_{Village,Fort,Mine,Nature}_*.glb` (new), 55 new bakes in `assets/environment/flat/`
+  - world: `scripts/world/kit_catalog.gd` (new), `area_base.gd`, `layout/layout_prop.gd`, `layout/area_layout.gd`
+  - tools: `tools/preview/kit_gallery.gd`
+  - tests: `tests/run_tests.gd`, `tests/integration/loop_driver.gd`, `tests/integration/test_ashmark_kit.gd` (new)
+  - docs: `documentation/asset_pipeline/KIT_REFERENCE.md` (new) + 5 contact sheets, ASSET_STANDARDS, PERFORMANCE_BUDGETS, AREA_LAYOUT, PROJECT_STRUCTURE, REGION_ASHMARK, RISK_REGISTER, MASTER_TASK_LIST
+- **Successful tests:**
+  - suite 188/188;
+  - smoke 0 failures; input 0 failures;
+  - loop 7/7 in the seeded full run (monk passed 4/4 extra runs);
+  - bake 77/77.
+- **Failed tests:** one loop run (monk boss timeout, R-33). It did not reproduce; see step 9.
+- **Fixed bugs:**
+  - shingles and the well roof tilted the wrong way;
+  - house side walls faced inward;
+  - Catmull-Clark rounded the rocks;
+  - rubble was over budget;
+  - textures were duplicated in every GLB;
+  - kit textures and ground textures had no mipmaps.
+- **Open problems:**
+  - Meshy hero props are still to come; the hay cart is dropped because the procedural cart covers it.
+  - The kit has only been reviewed in the gallery; in-area review comes with VS-01c–g.
+- **Technical risks:**
+  - The houses and the smithy have 10–14 materials, so 10–14 draw calls per batch (within budget, R-04).
+  - The camera fade on big buildings has to be checked in the hub.
+- **Architecture changes:**
+  - Kit materials are shared resources, swapped in at import, and the GLBs carry geometry only.
+  - Colliders for kit pieces live in one catalog instead of per placement.
+- **Performance:**
+  - GLBs went from 1–2.7 MB to 10 KB–1 MB.
+  - The library is 12 MB of textures, loaded once.
+  - The ground textures and the library now have mipmaps (less shimmer and bandwidth at distance).
+- **Next day block:** VS-01c – Ashfall Camp rebuilt with the kit (in parallel: agents for VS-05 art direction, VS-02 classes and the region's generated characters, DASHBOARD.md).
+- **Acceptance status:** ACCEPTED

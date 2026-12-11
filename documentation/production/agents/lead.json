@@ -1,0 +1,70 @@
+{
+  "id": "lead",
+  "name": "Lead (region and integration)",
+  "work": "VS-01c–g Region Ashmark",
+  "role": "Builds the five Ashmark areas with the kit, merges the agents' branches, runs the full suite and the drivers on the main branch, keeps DEVELOPMENT_LOG and MASTER_TASK_LIST.",
+  "branch": "claude/bold-knuth-ehkjew",
+  "order": 0,
+  "status": "running",
+  "current": "VS-01c hub: layout composer and the camp layout",
+  "started": "2026-12-11 09:44 UTC",
+  "tasks": [
+    {
+      "id": "VS-01k",
+      "title": "Ashmark Blender kits (55 pieces, material library, KitCatalog)",
+      "state": "done",
+      "note": "commit 828f6d8, 188/188, loop 7/7"
+    },
+    {
+      "id": "VS-01c",
+      "title": "Ashfall Camp hub rebuilt with the kit (composer tool, ground edge blending, service models)",
+      "state": "todo"
+    },
+    {
+      "id": "VS-01d",
+      "title": "The Cinder Fields (outdoor, Hollowbrook, bell event, waypoint, exits)",
+      "state": "todo"
+    },
+    {
+      "id": "VS-01e",
+      "title": "The Smoldering Mines (dungeon, levers, gate, hazards, Slag Overseer, Keep Sigil)",
+      "state": "todo"
+    },
+    {
+      "id": "VS-01f",
+      "title": "The Broken Ramparts (elite area, Knight-Captains, beacon)",
+      "state": "todo"
+    },
+    {
+      "id": "VS-01g",
+      "title": "The Ashen Keep (Ash King, 3 phases) and the region loop driver Q1–Q4",
+      "state": "todo"
+    },
+    {
+      "id": "MERGE",
+      "title": "Merge and verify the agents' branches (suite, smoke, input, loop)",
+      "state": "todo"
+    }
+  ],
+  "next": [
+    "Layout composer tool (prop lines, scatter, rings) for big areas",
+    "Ground patches with soft, noisy edges",
+    "Service points with kit models (LayoutPoint model override)",
+    "Ashfall Camp layout + Ashmark light, tests, rendered review"
+  ],
+  "log": [
+    {
+      "time": "2026-12-11 09:44 UTC",
+      "msg": "Finished VS-01k Ashmark Blender kits (55 pieces, material library, KitCatalog)"
+    },
+    {
+      "time": "2026-12-11 09:46 UTC",
+      "msg": "Started 3 agents in parallel worktrees: art (VS-05), chars (region characters), classes (VS-02)"
+    }
+  ],
+  "credits": {
+    "budget": 0,
+    "spent": 0
+  },
+  "updated": "2026-12-11 09:46 UTC"
+}

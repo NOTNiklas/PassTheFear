@@ -1,0 +1,269 @@
+# ASHMARK KIT REFERENCE (VS-01k)
+
+The Ashmark region (REGION_ASHMARK.md) is built from one modular **kit**. It has four sets: a burned village, a
+fortress, a mine and charred nature, plus the ground materials (REGION_SYSTEMS.md §3.1). Every piece is made
+in code by `blender/environment/build_ashmark_kit.py` (Blender bpy). Nothing is hand-modelled or bought, and
+nothing is copied from another game: the shapes, materials and the ember-crown emblem on the banners are the
+project's own.
+
+This document covers:
+- what each piece is, how big it is, what it costs and how it collides;
+- how the shared material library works;
+- the lighting the kit is judged under;
+- how to add or change a piece.
+
+## 1. Pipeline
+
+```
+build_ashmark_kit.py ──► assets/environment/ENV_<Set>_<Piece>.glb       (geometry, no images)
+        │           ──► assets/environment/materials/AM_*.tres + T_AM_*_{C,N}.png  (shared library)
+        │           ──► partial .import files (texture mipmaps; GLB post-import script)
+        ▼
+Godot import ──► tools/import/kit_post_import.gd swaps every "AM_*" material for the library .tres
+        ▼
+bake_flat_meshes.gd ──► assets/environment/flat/ENV_*.res (one surface per material + LODs, VS-01b)
+        ▼
+KitCatalog (collider + camera fade) ──► AreaBase.kit_prop / LayoutProp (collider AUTO) ──► StaticBatcher
+```
+
+```bash
+.tools/bvenv/bin/python blender/environment/build_ashmark_kit.py            # all pieces + library
+.tools/bvenv/bin/python blender/environment/build_ashmark_kit.py Village_Well Fort_   # by name prefix
+.tools/godot --headless --path . --import
+.tools/godot --headless --path . -s res://tools/batching/bake_flat_meshes.gd
+tools/run_tests.sh                                    # test_ashmark_kit checks the result
+```
+
+The script prints `PIECE <name> <triangles> <objects>` for every piece it exports. A full rebuild takes about
+two minutes, most of it for texture generation.
+
+### 1.1 Why a shared material library
+
+The first export put every texture into every GLB. That gave 1–2.7 MB per piece, with the same stone texture
+stored 20 times and imported 20 times. Now:
+
+- The GLBs are exported **without images** (`export_glb(..., images=False)`, which sets
+  `export_image_format="NONE"`). The materials in the GLB are only names (`AM_Stone`, `AM_Timber`, …).
+- The script writes the library once: `assets/environment/materials/AM_<Name>.tres` (StandardMaterial3D)
+  plus `T_AM_<Name>_C.png` (albedo, sRGB) and `T_AM_<Name>_N.png` (normal map).
+- Every kit GLB's `.import` names the post-import script `tools/import/kit_post_import.gd`. On import it
+  replaces each surface material whose name begins with `AM_` by the library `.tres` of that name (it warns
+  about a name the library lacks).
+- Result: the kit GLBs are 10 KB–1 MB (geometry only). A material is tuned once and every piece follows, and the StaticBatcher
+  merges surfaces of different pieces that use the same material.
+
+The `.import` files are written **partially** before the first import: Godot fills in every missing
+parameter and keeps the given ones. This sets `mipmaps/generate=true` on the textures (which Godot would not
+detect for textures used only by `.tres` materials or shaders) and `import_script/path` on the GLBs, so a
+fresh checkout imports correctly without opening the editor.
+
+### 1.2 Texture generation
+
+Textures are procedural (numpy, `blender/lib/da_core.py::_pattern`), seamless, with a matching normal map
+generated from a height field. Large-surface materials are 512 px, small ones 256 px. The patterns:
+
+| Pattern | Used by | Look |
+|---|---|---|
+| `stone` | Stone, DarkStone | rough rubble masonry, irregular joints |
+| `ashlar` | Ashlar, AshlarSoot | dressed blocks in 4 staggered courses, deep joints, per-block face tilt (tiles) |
+| `plaster` | Plaster, PlasterSoot, AshCap | lime render with trowel marks and cracks |
+| `rock` | Rock, RockDark | layered natural rock with fissures |
+| `wood` | Timber, Planks, Shingle, ShingleDark | grain along U, knots |
+| `char` | Char | alligatored charcoal (burned timber) |
+| `straw` | Straw, StrawOld | thatch strands |
+| `metal` | Iron, Rust, Bronze, Gold | hammered/pitted metal, rust blooms |
+| `cloth`, `bark`, `fur` | Rope, Cloth, Banner / Bark / DeadLeaf | weave, bark ridges, fibre |
+| `plain` (untextured) | Ember, LanternGlass, Interior, EmberCrystal | flat colour + emission |
+
+All albedos are kept dark (linear 0.1–0.35). The region is ash and soot, and the lighting (§3) is warm and
+low. Emission energy in the `.tres` is capped at 4 (Ember is authored at 7 for Blender previews).
+
+## 2. Pieces
+
+Sizes are the measured bounds in metres (X width × Y height × Z depth, front faces +Z, pivot on the ground at
+the centre). The triangles are LOD 0. "Mats" counts the materials, which equals the surfaces after the bake
+(one draw call per surface per batch). Collider and Fade come from `scripts/world/kit_catalog.gd`; Fade means
+the camera fades the piece when it hides the player (VS-01a occluder fade).
+
+| Piece | Size (m) | Triangles | Mats | Materials | Collider | Fade |
+|---|---|---|---|---|---|---|
+| `Village_Barrel` | 0.7 x 1.0 x 0.7 | 672 | 2 | Iron, Planks | cylinder r 0.33 h 1.0 | – |
+| `Village_BellTower` | 4.0 x 13.1 x 4.0 | 4 188 | 6 | Bronze, Iron, Planks, Shingle, Stone, Timber | box 3.9 × 13.0 × 3.9 | yes |
+| `Village_Campfire` | 1.8 x 1.5 x 1.8 | 2 000 | 7 | Bark, Char, DarkStone, Ember, Iron, Stone, Timber | cylinder r 0.8 h 0.6 | – |
+| `Village_Cart` | 2.0 x 1.6 x 4.6 | 2 368 | 4 | Iron, Planks, Straw, Timber | box 1.7 × 1.5 × 2.7 | – |
+| `Village_Cart_Broken` | 3.2 x 1.9 x 4.6 | 2 368 | 4 | Iron, Planks, StrawOld, Timber | box 2.0 × 1.5 × 2.7 | – |
+| `Village_Chapel_Ruin` | 11.8 x 8.8 x 18.6 | 12 224 | 7 | Ashlar, AshlarSoot, Char, Ember, Planks, Stone, Timber | 19 shapes | yes |
+| `Village_Chimney` | 1.0 x 7.1 x 1.0 | 1 024 | 3 | DarkStone, Interior, Stone | box 1.0 × 7.0 × 1.0 | yes |
+| `Village_Crate` | 0.8 x 0.8 x 0.9 | 628 | 2 | Planks, Timber | box 0.8 × 0.8 × 0.8 | – |
+| `Village_Fence_Broken` | 2.5 x 1.1 x 0.8 | 220 | 2 | Char, Timber | box 2.2 × 1.0 × 0.3 | – |
+| `Village_Gable` | 5.0 x 2.4 x 0.3 | 272 | 2 | Plaster, Timber | none (walk-through) | yes |
+| `Village_Grave` | 1.5 x 1.6 x 2.6 | 1 136 | 5 | Banner, Planks, RockDark, Stone, Timber | box 1.2 × 0.5 × 2.2 | – |
+| `Village_Haystack` | 2.7 x 2.9 x 2.3 | 1 356 | 3 | Straw, StrawOld, Timber | cylinder r 1.3 h 2.2 | – |
+| `Village_House_Burned` | 6.9 x 7.3 x 7.5 | 11 648 | 6 | Char, DarkStone, Ember, Interior, PlasterSoot, Stone | box 6.2 × 4.0 × 5.2 | yes |
+| `Village_House_Long` | 11.8 x 7.4 x 6.6 | 15 480 | 10 | Bark, DarkStone, Interior, Iron, Planks, Plaster, Shingle, ShingleDark, Stone, Timber | 2 shapes | yes |
+| `Village_House_Small` | 7.2 x 7.1 x 6.1 | 12 192 | 9 | DarkStone, Interior, Iron, Planks, Plaster, Shingle, ShingleDark, Stone, Timber | box 6.2 × 7.0 × 5.2 | yes |
+| `Village_Palisade` | 4.2 x 4.1 x 0.5 | 1 112 | 4 | Bark, Planks, Rope, Timber | box 4.1 × 3.6 × 0.5 | yes |
+| `Village_Palisade_Gate` | 12.7 x 8.2 x 2.8 | 5 016 | 9 | Bark, Ember, Gold, Iron, Planks, Rope, Shingle, ShingleDark, Timber | 6 shapes | yes |
+| `Village_Roof` | 4.3 x 2.9 x 5.2 | 1 708 | 4 | Planks, Shingle, ShingleDark, Timber | none (walk-through) | yes |
+| `Village_Sacks` | 0.7 x 0.9 x 1.0 | 784 | 2 | Cloth, Rope | cylinder r 0.45 h 0.9 | – |
+| `Village_Shrine_Altar` | 3.3 x 2.2 x 1.6 | 1 712 | 8 | Ashlar, Banner, Bronze, Ember, Gold, Iron, Plaster, Stone | box 2.4 × 1.3 × 1.4 | – |
+| `Village_Signpost` | 2.5 x 2.6 x 0.7 | 148 | 2 | Planks, Timber | cylinder r 0.2 h 2.6 | – |
+| `Village_Smithy` | 7.7 x 7.3 x 5.6 | 10 332 | 14 | Bark, Char, Cloth, DarkStone, Ember, Interior, Iron, Planks, Rope, Rust, Shingle, ShingleDark, Stone, Timber | 10 shapes | yes |
+| `Village_Stall` | 2.9 x 2.7 x 2.0 | 1 212 | 8 | Bronze, Cloth, DeadLeaf, Planks, Rust, Straw, StrawOld, Timber | box 2.7 × 1.0 × 1.2 | – |
+| `Village_Tent` | 4.0 x 1.9 x 4.1 | 1 020 | 6 | Banner, Cloth, Interior, Iron, Rope, Timber | box 2.4 × 1.8 × 2.9 | – |
+| `Village_Tent_Command` | 7.3 x 4.3 x 10.1 | 3 006 | 11 | Banner, Bronze, Cloth, Ember, Gold, Interior, Iron, Planks, Plaster, Rope, Timber | 2 shapes | yes |
+| `Village_Wagon_Trader` | 3.3 x 2.6 x 5.5 | 6 680 | 12 | Banner, Bronze, Cloth, DeadLeaf, Interior, Iron, LanternGlass, Planks, Plaster, Rope, Rust, Timber | 2 shapes | yes |
+| `Village_Wall` | 4.1 x 3.2 x 0.5 | 1 244 | 4 | DarkStone, Plaster, Stone, Timber | box 4.0 × 3.2 × 0.45 | yes |
+| `Village_Wall_Burned` | 4.1 x 3.2 x 0.6 | 1 540 | 5 | Char, DarkStone, Interior, PlasterSoot, Stone | box 4.0 × 3.2 × 0.45 | yes |
+| `Village_Wall_Door` | 4.0 x 3.2 x 0.9 | 1 640 | 5 | Iron, Planks, Plaster, Stone, Timber | box 4.0 × 3.2 × 0.45 | yes |
+| `Village_Wall_Window` | 4.1 x 3.2 x 0.5 | 1 692 | 6 | DarkStone, Interior, Planks, Plaster, Stone, Timber | box 4.0 × 3.2 × 0.45 | yes |
+| `Village_Watchtower` | 3.7 x 8.8 x 4.3 | 2 676 | 4 | Bark, Planks, StrawOld, Timber | box 3.0 × 4.6 × 3.0 | yes |
+| `Village_Well` | 2.8 x 3.2 x 2.4 | 2 244 | 8 | DarkStone, Interior, Iron, Planks, Rope, Shingle, Stone, Timber | cylinder r 1.25 h 1.1 | – |
+| `Village_Woodpile` | 3.0 x 1.6 x 2.0 | 1 824 | 4 | Bark, Iron, Planks, Timber | box 3.0 × 1.5 × 1.3 | – |
+| `Fort_Banner` | 1.7 x 4.0 x 0.1 | 404 | 3 | Banner, Gold, Iron | none (walk-through) | – |
+| `Fort_Gatehouse` | 14.8 x 12.0 x 5.8 | 2 468 | 7 | Ashlar, AshlarSoot, Banner, Gold, Interior, Iron, Stone | 2 shapes | yes |
+| `Fort_Stairs` | 3.4 x 3.3 x 3.4 | 472 | 2 | Ashlar, Stone | box 3.4 × 3.3 × 3.4 | – |
+| `Fort_Tower` | 7.8 x 14.0 x 7.8 | 1 414 | 5 | Ashlar, Banner, Interior, Stone, Timber | cylinder r 3.4 h 11.0 | yes |
+| `Fort_Wall` | 8.0 x 6.1 x 3.9 | 488 | 4 | Ashlar, DarkStone, Interior, Stone | box 8.0 × 6.1 × 3.6 | yes |
+| `Fort_Wall_Breach` | 8.0 x 6.4 x 5.7 | 7 784 | 4 | Ashlar, AshlarSoot, Interior, Stone | 2 shapes | yes |
+| `Mine_Cart` | 1.3 x 1.6 x 1.8 | 1 918 | 5 | EmberCrystal, Interior, Iron, RockDark, Rust | box 1.3 × 1.5 × 1.8 | – |
+| `Mine_Crystal` | 1.3 x 2.1 x 1.3 | 1 274 | 2 | EmberCrystal, RockDark | cylinder r 0.6 h 1.5 | – |
+| `Mine_Entrance` | 13.8 x 7.7 x 5.6 | 3 892 | 8 | Interior, Iron, LanternGlass, Planks, Rock, Rust, Stone, Timber | 3 shapes | yes |
+| `Mine_Lantern` | 0.3 x 2.5 x 0.8 | 312 | 3 | Iron, LanternGlass, Timber | cylinder r 0.15 h 2.5 | – |
+| `Mine_Ore` | 2.4 x 0.9 x 1.8 | 1 294 | 5 | EmberCrystal, Iron, Planks, RockDark, Rust | cylinder r 0.9 h 0.8 | – |
+| `Mine_Rails` | 1.5 x 0.2 x 4.0 | 588 | 3 | Iron, Planks, Rust | none (walk-through) | – |
+| `Mine_Support` | 4.6 x 4.1 x 1.6 | 632 | 4 | Iron, Planks, Stone, Timber | 2 shapes | – |
+| `Mine_Wall` | 5.8 x 5.5 x 2.7 | 3 184 | 2 | Ember, RockDark | box 4.4 × 5.0 × 1.6 | yes |
+| `Nature_Cliff_A` | 10.7 x 8.3 x 5.9 | 8 216 | 3 | AshCap, Rock, RockDark | box 10.2 × 8.0 × 4.2 | yes |
+| `Nature_Cliff_B` | 13.3 x 5.9 x 5.8 | 6 680 | 3 | AshCap, Rock, RockDark | box 12.2 × 6.0 × 4.2 | yes |
+| `Nature_Log` | 3.3 x 1.1 x 0.9 | 124 | 3 | Char, Ember, Planks | box 3.2 × 0.6 × 0.6 | – |
+| `Nature_Rock_Ash` | 3.3 x 1.7 x 1.8 | 2 248 | 2 | AshCap, Rock | cylinder r 1.2 h 1.5 | – |
+| `Nature_Shrub_Dead` | 1.0 x 1.0 x 1.1 | 372 | 3 | Bark, Char, DeadLeaf | none (walk-through) | – |
+| `Nature_Stump` | 1.8 x 0.9 x 1.8 | 200 | 2 | Char, Planks | cylinder r 0.5 h 0.8 | – |
+| `Nature_Tree_Charred_A` | 3.0 x 6.0 x 3.4 | 6 180 | 2 | Char, Ember | cylinder r 0.45 h 4.0 | – |
+| `Nature_Tree_Charred_B` | 4.1 x 5.8 x 5.6 | 6 812 | 2 | Char, Ember | cylinder r 0.45 h 4.0 | – |
+
+**Total:** 55 pieces, 170 322 triangles at LOD 0 (one of each). The 12 hub pieces (chapel ruin, shrine altar, smithy, command tent, refugee tent, trader wagon, palisade gate, campfire, barrel, crate, sacks, grave) were added for VS-01c.
+
+Contact sheets (rendered with the Ashmark light, §3; `tools/preview/kit_gallery.gd`):
+
+![Village](img/ashmark_kit_village.png)
+![Hub pieces (VS-01c)](img/ashmark_kit_hub.png)
+![Fortress and mine](img/ashmark_kit_fort_mine.png)
+![Nature](img/ashmark_kit_nature.png)
+![Ground materials](img/ashmark_ground.png)
+
+### 2.1 What the pieces are for
+
+- **Hub pieces** (VS-01c, Ashfall Camp):
+  - `Chapel_Ruin` is the burned chapel: a roofless nave entered through a lancet door, a ruined apse, buttresses, fallen charred rafters, pews and rubble.
+  - `Shrine_Altar` is the shrine model: an altar with a gold ember crown, candles and a bowl of embers.
+  - `Smithy` is an open forge shed with hearth, hood and chimney, bellows, anvil, trough, grindstone and tool rack.
+  - `Tent_Command` is the captain's wall tent with a map table and a weapon rack; `Tent` is a refugee tent.
+  - `Wagon_Trader` is the covered trading wagon with goods.
+  - `Palisade_Gate` is the timber gate towers around ENV_Gate; its wings meet the palisade line at x = ±6.1.
+  - `Campfire`, `Barrel`, `Crate`, `Sacks` and `Grave` are camp dressing.
+- **Village** (hub Ashfall Camp, Hollowbrook and the burned farms in the Cinder Fields):
+  - `House_Small`, `House_Long` and `House_Burned` are complete buildings with timber frame, stone plinth,
+    shingle roof and chimney. Use them for skylines.
+  - `Wall*`, `Gable`, `Roof` and `Chimney` are the 4 m modules for custom shapes. They snap on a 4 m grid,
+    and walls are 0.45 m thick.
+  - `Palisade` (4 m) and `Watchtower` build the hub perimeter.
+  - `BellTower` is the hub landmark.
+  - Carts, `Woodpile`, `Haystack`, `Stall`, `Well` and `Signpost` are street dressing.
+- **Fortress** (Ramparts, Keep):
+  - `Wall` is an 8 m battlement module with a walkway on top.
+  - `Wall_Breach` is the same module broken open; the rubble gap in the middle is walkable.
+  - `Tower` is a round tower.
+  - `Gatehouse` has two towers; its 5 m passage is open.
+  - `Stairs` is a 3.4 m flight up to a walkway.
+  - `Banner` carries the Covenant ember crown.
+- **Mine** (Ashen Mines):
+  - `Wall` is a 5.8 m rock face with ember veins.
+  - `Support` is a timber frame; only its two posts block.
+  - `Rails` is a 4 m track module.
+  - `Cart`, `Ore` and `Crystal` are dressing; the crystal glows.
+  - `Lantern` stands 2.5 m.
+  - `Entrance` is the portal frame into the mountain: an open 4 m wide mouth with a back wall.
+- **Nature** (everywhere outdoors):
+  - two cliffs (8 m and 6 m high) mark the area bounds;
+  - two charred trees with ember cracks;
+  - `Stump`, `Log`, `Shrub_Dead` and `Rock_Ash`.
+
+### 2.2 Budgets
+
+| Class | Triangles (LOD 0) | Pieces |
+|---|---|---|
+| Landmark / building / cliff | ≤ 20 000 | houses, bell tower, watchtower, gatehouse, tower, breach, mine entrance and wall, cliffs, trees, well, carts, ash rock; hub: chapel ruin, smithy, command tent, trader wagon, palisade gate |
+| Prop / module | ≤ 3 000 | everything else |
+
+These budgets supersede the generic `environment` row of ASSET_STANDARDS §1 (≤ 5 000 tris, ≤ 6 materials)
+for kit pieces. A kit building replaces 10–20 primitive props, and the bake merges it per material. The
+largest piece (`House_Long`, 15 480 triangles, 10 materials) is still one draw call per material per batch.
+The bake generates 2–4 LODs per piece.
+
+`test_ashmark_kit` enforces the budgets.
+
+## 3. Lighting: the Ashmark look
+
+The default AreaBase sun (rotation −52°, 35°, 0) shines from almost the camera direction (camera pitch −55°,
+yaw 45°). That lights every wall head-on, so the masonry looks flat and white. The kit is designed and
+reviewed under the **Ashmark light**, which every Ashmark area uses:
+
+| Setting | Value |
+|---|---|
+| Sun rotation | (−38°, −50°, 0): low, from the left of the camera, long shadows across the play space |
+| Sun colour / energy | (1.0, 0.8, 0.62) / 1.0 |
+| Ambient colour / energy | (0.36, 0.33, 0.38) / 0.5 |
+| Fog colour / density | (0.16, 0.12, 0.1) / 0.012 |
+| Background | (0.05, 0.04, 0.035) |
+
+An `AreaLayout` sets the sun with its `sun_rotation` export (default the old −52°, 35°, 0, so existing
+areas are unchanged). The other values belong to the area's environment.
+
+`kit_gallery.gd` renders with `LIGHT=ashmark` (default) or `LIGHT=default`:
+
+```bash
+GALLERY=Village_,Fort_ OUT=/tmp/gal xvfb-run -a -s "-screen 0 1600x900x24" \
+  .tools/godot --rendering-driver opengl3 --path . -s res://tools/preview/kit_gallery.gd
+GALLERY=ground  ...   # ground patches, overview + close-ups at game camera distance
+GALLERY=calib   ...   # calibration: ground shader vs StandardMaterial3D under the same light
+```
+
+## 4. Placing pieces
+
+- **In code:** `AreaBase.kit_prop("Village_House_Small", pos, rot_y, scl)` loads
+  `ENV_Village_House_Small.glb` and adds the catalogued collider and fade, then the StaticBatcher batches it.
+- **In a layout scene** (AREA_LAYOUT.md): add a `LayoutProp` with `env_name = "Village_House_Small"` and
+  `collider = AUTO`. AUTO reads the catalog, and the catalog's occluder flag decides the fade. You can still
+  override the collider: `BOX` with `box_size` and `box_offset`, `CYLINDER`, or `NONE`.
+- Colliders are simple boxes and cylinders, never mesh colliders; a shape may turn about Y (`"ry"`, the chapel apse). Compound colliders (`"shapes": [...]`, each
+  with an `"at"` centre) keep openings walkable: the gatehouse passage, the breach gap, the space between the
+  mine-support posts and the mine mouth. Rotation and scale apply to the whole compound
+  (`AreaBase._prop_shape`).
+- The colliders are part of the navigation bake when they are placed before the nav bake, as layout props
+  are. Props from a populate pass are not (TECH_DEBT A-09).
+
+## 5. Adding or changing a piece
+
+1. Add a function with `@piece("Set_Name")` in `build_ashmark_kit.py`. Build it from the helpers:
+   - `box`, `beam`, `log`, `rock`, `rock_slab`, `stone_course`, `frame_wall`, `roof`, `house`, `rampart`,
+     `arch_blocks`, `cliff`, `charred_tree`, …;
+   - materials only from `mats()`.
+   Keep the pivot on the ground and the front facing +Y in Blender (+Z in Godot).
+2. Run the script for that piece, then import and bake (§1).
+3. Add the piece to `KitCatalog.PIECES` with a collider measured from its bounds and an occluder flag.
+   Big pieces go into `BIG` in `test_ashmark_kit.gd`.
+4. Render it with `kit_gallery.gd` under the Ashmark light and compare it with its neighbours in the contact
+   sheet (scale, value, wear).
+5. `tools/run_tests.sh`: `test_ashmark_kit` checks:
+   - catalog ↔ disk;
+   - library-only materials;
+   - the budget;
+   - no extracted textures;
+   - the post-import script;
+   - the bake;
+   - the collider behaviour of the key pieces.
+
+A new material is added in `mats()`. The library then gains its `.tres` and textures on the next run, and
+the test requires at least 28 library materials, with normal maps on all textured ones.

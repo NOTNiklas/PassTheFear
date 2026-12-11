@@ -14,6 +14,8 @@ var bosses: Dictionary = {}
 var boss_phases: Dictionary = {}
 var elite_modifiers: Dictionary = {}
 var recipes: Dictionary = {}
+var quest_items: Dictionary = {}
+var npcs: Dictionary = {}
 var passive_tree: PassiveTreeData
 var _reported: Dictionary = {}  # "kind:id" of unknown ids already logged
 
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_load_dir("res://data/boss_phases", boss_phases, "phase_id")
 	_load_dir("res://data/elite_modifiers", elite_modifiers, "modifier_id")
 	_load_dir("res://data/crafting", recipes, "recipe_id")
+	_load_dir("res://data/quest_items", quest_items, "item_id")
+	_load_dir("res://data/npcs", npcs, "npc_id")
 	passive_tree = load("res://data/passive_tree/passive_tree.tres") as PassiveTreeData
 	Log.info("data", "loaded %d classes, %d skills, %d supports, %d items, %d affixes, %d enemies, %d recipes" % [
 		classes.size(), skills.size(), supports.size(), items.size(), affixes.size(), enemies.size(), recipes.size()])
@@ -113,6 +117,14 @@ func class_order() -> Array:
 
 func elite_modifier(id: String) -> EliteModifierData:
 	return _lookup(elite_modifiers, "elite modifier", id) as EliteModifierData
+
+
+func quest_item(id: String) -> QuestItemDefinition:
+	return _lookup(quest_items, "quest item", id) as QuestItemDefinition
+
+
+func npc(id: String) -> NpcDefinition:
+	return _lookup(npcs, "npc", id) as NpcDefinition
 
 
 func recipe(id: String) -> CraftingRecipeData:

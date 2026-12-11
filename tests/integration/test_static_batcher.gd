@@ -118,6 +118,9 @@ func test_baked_flat_meshes_are_present_and_current() -> void:
 	for f in DirAccess.get_files_at(dir):
 		if not (f.begins_with("ENV_") and f.ends_with(".glb")):
 			continue
+		if StaticBatcher.is_animated(f):
+			runner.check(not ResourceLoader.exists(StaticBatcher.BAKED % f.get_basename()), "no bake for animated " + f)
+			continue
 		models += 1
 		var baked_path := StaticBatcher.BAKED % f.get_basename()
 		runner.check(ResourceLoader.exists(baked_path), "baked flat mesh for " + f)

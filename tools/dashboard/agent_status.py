@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""Agent dashboard for parallel development: one status file per agent, rendered to DASHBOARD.md.
+
+Every agent (the lead session and each sub-agent working in its own git worktree) records its work here:
+its tasks, what it has done, what comes next and the Meshy credits it spent. The tool always writes into
+the MAIN checkout (found through `git rev-parse --git-common-dir`), so an agent in a worktree updates the
+same dashboard the lead commits and pushes. Each agent writes only its own file
+(documentation/production/agents/<id>.json); the rendered DASHBOARD.md is regenerated under a file lock.
+
+Usage (run from any checkout of the repository):
+  python3 tools/dashboard/agent_status.py init    --agent art --name "Art Director" --work "VS-05 UI and icon art" \\
+                                                  --role "..." --budget 350 --task "VS-05a:Style guide" ...
+  python3 tools/dashboard/agent_status.py status  --agent art --state running --current "Rendering item icons"
+  python3 tools/dashboard/agent_status.py task    --agent art --task VS-05a --state done --note "STYLE_GUIDE.md"
+  python3 tools/dashboard/agent_status.py log     --agent art "Item icon renderer works for weapons"
+  python3 tools/dashboard/agent_status.py credits --agent art --add 9
+  python3 tools/dashboard/agent_status.py next    --agent art "Armour icons" "Flask icons"
+  python3 tools/dashboard/agent_status.py render
+
+States: agent  planned | running | blocked | review | merged | done | idle
+        task   todo | doing | done | blocked | skipped
+"""
+import argparse
+import datetime as dt
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+
+AGENT_STATES = {"planned": "⚪ planned", "running": "🟢 running", "blocked": "🔴 blocked", "review": "🟡 review",
+                "merged": "✅ merged", "done": "✅ done", "idle": "⏸️ idle"}
+TASK_STATES = {"todo": "⬜", "doing": "🔄", "done": "✅", "blocked": "⛔", "skipped": "➖"}
+VS_STATES = {"COMPLETED": "✅", "IN_PROGRESS": "🔄", "NOT_STARTED": "⬜", "BLOCKED": "⛔"}
+CREDITS_START = 2997  # Meshy balance when parallel work began (2026-12-11)
+CREDITS_RESERVE = 500
+LOG_SHOWN = 10
+
+
+def main_root() -> str:
+    env = os.environ.get("DASHBOARD_ROOT")
+    if env:
+        return os.path.abspath(env)
+    try:
+        common = subprocess.check_output(["git", "rev-parse", "--git-common-dir"], text=True,
+                                         stderr=subprocess.DEVNULL).strip()
+        return os.path.dirname(os.path.abspath(common))
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+ROOT = main_root()
+DIR = os.path.join(ROOT, "documentation", "production", "agents")
+OUT = os.path.join(ROOT, "DASHBOARD.md")
+
+
+def now() -> str:
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def path(agent: str) -> str:
+    if not re.fullmatch(r"[a-z0-9_-]+", agent):
+        sys.exit("agent id must be lower-case letters, digits, - or _")
+    return os.path.join(DIR, agent + ".json")
+
+
+def load(agent: str) -> dict:
+    p = path(agent)
+    if not os.path.exists(p):
+        sys.exit("unknown agent '%s' (run init first)" % agent)
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save(d: dict) -> None:
+    d["updated"] = now()
+    os.makedirs(DIR, exist_ok=True)
+    tmp = path(d["id"]) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.replace(tmp, path(d["id"]))
+
+
+def bar(done: int, total: int, width: int = 10) -> str:
+    if total <= 0:
+        return "–"
+    filled = round(width * done / total)
+    return "▰" * filled + "▱" * (width - filled) + " %d/%d" % (done, total)
+
+
+def vs_rows() -> list:
+    """(id, task, status) rows of the vertical-slice tables in MASTER_TASK_LIST.md."""
+    p = os.path.join(ROOT, "documentation", "production", "MASTER_TASK_LIST.md")
+    if not os.path.exists(p):
+        return []
+    text = open(p, encoding="utf-8").read()
+    start = text.find("## Vertical Slice")
+    end = text.find("## Full production")
+    rows = []
+    for line in text[start:end if end > 0 else None].splitlines():
+        m = re.match(r"\|\s*(VS-[0-9a-z]+)\s*\|\s*(.*?)\s*\|\s*([A-Z_]+)\s*\|", line)
+        if m:
+            rows.append(m.groups())
+    return rows
+
+
+def short(text: str, n: int = 95) -> str:
+    text = re.sub(r"\s*\(.*?\)", "", text).strip()
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def render() -> None:
+    agents = []
+    if os.path.isdir(DIR):
+        for f in sorted(os.listdir(DIR)):
+            if f.endswith(".json"):
+                with open(os.path.join(DIR, f), encoding="utf-8") as fh:
+                    agents.append(json.load(fh))
+    agents.sort(key=lambda a: (a.get("order", 50), a["id"]))
+    L = ["# Ashen Covenant – Development Dashboard", "",
+         "_Generated by `tools/dashboard/agent_status.py` – do not edit by hand. Last update: %s._" % now(), "",
+         "Several agents work in parallel, each in its own git worktree; the lead merges their branches into "
+         "`claude/bold-knuth-ehkjew` and pushes. This page shows who works on what, what is done and what is "
+         "left. Details per block: [DEVELOPMENT_LOG](documentation/production/DEVELOPMENT_LOG.md), "
+         "[MASTER_TASK_LIST](documentation/production/MASTER_TASK_LIST.md).", "",
+         "## Agents", "",
+         "| Agent | Work | Status | Progress | Current step | Meshy credits | Updated |",
+         "|---|---|---|---|---|---|---|"]
+    spent_total = 0
+    for a in agents:
+        tasks = a.get("tasks", [])
+        done = sum(1 for t in tasks if t["state"] in ("done", "skipped"))
+        cr = a.get("credits", {})
+        spent_total += int(cr.get("spent", 0))
+        credits = "%d / %d" % (cr.get("spent", 0), cr["budget"]) if cr.get("budget") else str(cr.get("spent", 0) or "–")
+        L.append("| **%s** | %s | %s | %s | %s | %s | %s |" % (
+            a["name"], a.get("work", ""), AGENT_STATES.get(a.get("status", "planned"), a.get("status")),
+            bar(done, len(tasks)), a.get("current", "") or "–", credits, a.get("updated", "")[5:]))
+    rows = vs_rows()
+    if rows:
+        top = [r for r in rows if re.fullmatch(r"VS-0\d[a-z]?", r[0])]
+        ndone = sum(1 for r in top if r[2] == "COMPLETED")
+        L += ["", "## Vertical slice progress", "", "Overall: %s (from MASTER_TASK_LIST)" % bar(ndone, len(top), 20), "",
+              "| ID | Task | Status |", "|---|---|---|"]
+        for rid, task, st in top:
+            L.append("| %s | %s | %s %s |" % (rid, short(task), VS_STATES.get(st, ""), st.replace("_", " ").lower()))
+    L += ["", "## Meshy credits", "",
+          "| | Credits |", "|---|---|",
+          "| Balance when parallel work began | %d |" % CREDITS_START]
+    for a in agents:
+        cr = a.get("credits", {})
+        if cr.get("budget") or cr.get("spent"):
+            L.append("| %s (budget %s) | −%d |" % (a["name"], cr.get("budget", "–"), cr.get("spent", 0)))
+    L += ["| **Estimated balance** | **%d** |" % (CREDITS_START - spent_total),
+          "| Reserve that must always remain | %d |" % CREDITS_RESERVE, ""]
+    for a in agents:
+        tasks = a.get("tasks", [])
+        L += ["## %s" % a["name"], "",
+              "*%s* · status %s · branch `%s`" % (a.get("work", ""), AGENT_STATES.get(a.get("status", "planned"), ""),
+                                                   a.get("branch", "–")), ""]
+        if a.get("role"):
+            L += [a["role"], ""]
+        if tasks:
+            L += ["**Tasks**", ""]
+            for t in tasks:
+                note = " – %s" % t["note"] if t.get("note") else ""
+                L.append("- %s **%s** %s%s" % (TASK_STATES.get(t["state"], "⬜"), t["id"], t["title"], note))
+            L.append("")
+        if a.get("next"):
+            L += ["**Next**", ""] + ["- %s" % n for n in a["next"]] + [""]
+        log = a.get("log", [])
+        if log:
+            L += ["**Done (latest first)**", ""]
+            for e in reversed(log[-LOG_SHOWN:]):
+                L.append("- `%s` %s" % (e["time"][5:], e["msg"]))
+            if len(log) > LOG_SHOWN:
+                L.append("- … %d earlier entries in `documentation/production/agents/%s.json`" % (len(log) - LOG_SHOWN, a["id"]))
+            L.append("")
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(L).rstrip() + "\n")
+    os.replace(tmp, OUT)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("init")
+    p.add_argument("--agent", required=True)
+    p.add_argument("--name", required=True)
+    p.add_argument("--work", default="")
+    p.add_argument("--role", default="")
+    p.add_argument("--branch", default="")
+    p.add_argument("--budget", type=int, default=0)
+    p.add_argument("--order", type=int, default=50)
+    p.add_argument("--task", action="append", default=[], help="ID:Title")
+    p = sub.add_parser("status")
+    p.add_argument("--agent", required=True)
+    p.add_argument("--state", choices=list(AGENT_STATES))
+    p.add_argument("--current")
+    p.add_argument("--branch")
+    p = sub.add_parser("task")
+    p.add_argument("--agent", required=True)
+    p.add_argument("--task", required=True)
+    p.add_argument("--state", choices=list(TASK_STATES), required=True)
+    p.add_argument("--title")
+    p.add_argument("--note")
+    p = sub.add_parser("log")
+    p.add_argument("--agent", required=True)
+    p.add_argument("msg")
+    p = sub.add_parser("credits")
+    p.add_argument("--agent", required=True)
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--add", type=int)
+    g.add_argument("--spent", type=int)
+    p = sub.add_parser("next")
+    p.add_argument("--agent", required=True)
+    p.add_argument("items", nargs="*")
+    sub.add_parser("render")
+    args = ap.parse_args()
+
+    os.makedirs(DIR, exist_ok=True)
+    with open(os.path.join(DIR, ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.cmd == "init":
+            old = json.load(open(path(args.agent), encoding="utf-8")) if os.path.exists(path(args.agent)) else {}
+            tasks = []
+            for spec in args.task:
+                tid, _, title = spec.partition(":")
+                prev = next((t for t in old.get("tasks", []) if t["id"] == tid), None)
+                tasks.append(prev or {"id": tid, "title": title.strip(), "state": "todo"})
+            d = {"id": args.agent, "name": args.name, "work": args.work, "role": args.role,
+                 "branch": args.branch or old.get("branch", ""), "order": args.order,
+                 "status": old.get("status", "planned"), "current": old.get("current", ""),
+                 "started": old.get("started", now()), "tasks": tasks or old.get("tasks", []),
+                 "next": old.get("next", []), "log": old.get("log", []),
+                 "credits": {"budget": args.budget, "spent": old.get("credits", {}).get("spent", 0)}}
+            save(d)
+        elif args.cmd != "render":
+            d = load(args.agent)
+            if args.cmd == "status":
+                if args.state:
+                    d["status"] = args.state
+                if args.current is not None:
+                    d["current"] = args.current
+                if args.branch is not None:
+                    d["branch"] = args.branch
+            elif args.cmd == "task":
+                t = next((t for t in d["tasks"] if t["id"] == args.task), None)
+                if t is None:
+                    t = {"id": args.task, "title": args.title or args.task, "state": "todo"}
+                    d["tasks"].append(t)
+                t["state"] = args.state
+                if args.title:
+                    t["title"] = args.title
+                if args.note is not None:
+                    t["note"] = args.note
+                if args.state == "done":
+                    d["log"].append({"time": now(), "msg": "Finished %s %s" % (t["id"], t["title"])})
+            elif args.cmd == "log":
+                d["log"].append({"time": now(), "msg": args.msg})
+            elif args.cmd == "credits":
+                c = d.setdefault("credits", {"budget": 0, "spent": 0})
+                c["spent"] = args.spent if args.spent is not None else c.get("spent", 0) + args.add
+            elif args.cmd == "next":
+                d["next"] = args.items
+            save(d)
+        render()
+    print("dashboard: %s" % os.path.relpath(OUT, os.getcwd()))
+
+
+if __name__ == "__main__":
+    main()

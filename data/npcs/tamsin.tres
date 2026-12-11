@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_n"]
+
+[resource]
+script = ExtResource("1_n")
+npc_id = "tamsin"
+display_name = "Old Tamsin"
+title = "Trader"
+greeting = "Shards for steel, steel for shards. Do not ask where my wares come from, and I will not ask where your scars came from."
+look_class = "witch"
+plate_color = Color(0.8, 0.85, 0.6, 1)
+quest_lines = {}

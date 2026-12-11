@@ -26,7 +26,8 @@ func _ready() -> void:
 	_rng.seed = 1234
 	for n in ["swing", "hit", "cast", "fire", "cold", "lightning", "chaos", "death", "pickup", "levelup", "ui",
 			"dodge", "slam", "arrow", "telegraph", "potion", "boss_roar",
-			"crit", "kill", "status", "impact", "loot_rare", "loot_unique", "boss_down"]:
+			"crit", "kill", "status", "impact", "loot_rare", "loot_unique", "boss_down",
+			"bell", "lever", "gate", "waypoint", "beacon"]:
 		_streams[n] = _make(n)
 	for i in 16:
 		var p := AudioStreamPlayer3D.new()
@@ -101,7 +102,7 @@ func _make(n: String) -> AudioStreamWAV:
 		"chaos": 0.45, "death": 0.7, "pickup": 0.25, "levelup": 0.9, "ui": 0.05, "dodge": 0.28, "slam": 0.8,
 		"arrow": 0.14, "telegraph": 0.5, "potion": 0.4, "boss_roar": 1.4,
 		"crit": 0.32, "kill": 0.45, "status": 0.3, "impact": 0.16, "loot_rare": 0.6, "loot_unique": 1.1,
-		"boss_down": 2.2}
+		"boss_down": 2.2, "bell": 2.6, "lever": 0.45, "gate": 1.6, "waypoint": 1.2, "beacon": 1.3}
 	var dur: float = durations[n]
 	var count := int(RATE * dur)
 	var data := PackedByteArray()
@@ -182,6 +183,29 @@ func _make(n: String) -> AudioStreamWAV:
 				phase += TAU * lerpf(90.0, 25.0, k) / RATE
 				lp += 0.03 * (noise - lp)
 				v = (sin(phase) * 0.7 + lp * 2.5) * pow(1.0 - k, 1.5)
+			"bell":  # VS-01s: struck bronze bell, inharmonic partials with long decay
+				var partials: Array = [[0.5, 0.5, 1.2], [1.0, 1.0, 2.0], [1.183, 0.45, 3.0], [1.506, 0.35, 3.5],
+					[2.0, 0.3, 4.5], [2.514, 0.2, 6.0], [2.662, 0.15, 7.0]]
+				for pa in partials:
+					v += sin(TAU * 196.0 * float(pa[0]) * t) * float(pa[1]) * exp(-t * float(pa[2]))
+				v = v * 0.32 + noise * exp(-t * 60.0) * 0.4
+			"lever":  # VS-01s: iron ratchet clicks, then a heavy clunk
+				if k < 0.5:
+					v = noise * (1.0 if fmod(t * 28.0, 1.0) < 0.12 else 0.0) * 0.5
+				else:
+					phase += TAU * lerpf(110.0, 45.0, (k - 0.5) * 2.0) / RATE
+					v = sin(phase) * pow(1.0 - (k - 0.5) * 2.0, 2.0) * 0.9 + noise * pow(1.0 - (k - 0.5) * 2.0, 8.0) * 0.5
+			"gate":  # VS-01s: heavy hinges creak over a low rumble
+				lp += 0.04 * (noise - lp)
+				phase += TAU * (180.0 + 60.0 * sin(t * 9.0) + 40.0 * sin(t * 23.0)) / RATE
+				v = lp * 2.2 * sin(PI * k) + (fmod(phase, TAU) / TAU * 2.0 - 1.0) * 0.18 * sin(PI * k) * (0.6 + 0.4 * sin(t * 31.0))
+			"waypoint":  # VS-01s: rising chord swell with shimmer
+				for f3 in [392.0, 494.0, 587.0, 784.0]:
+					v += sin(TAU * f3 * t + sin(t * 6.0) * 0.4) * 0.16
+				v *= sin(PI * k) * (0.7 + 0.3 * sin(t * 18.0))
+			"beacon":  # VS-01s: whoosh of catching fire
+				lp += lerpf(0.05, 0.25, minf(k * 3.0, 1.0)) * (noise - lp)
+				v = lp * 1.8 * sin(PI * minf(k * 2.5, 1.0)) * pow(1.0 - k, 0.8)
 			"boss_roar":
 				phase += TAU * lerpf(110.0, 55.0, k) / RATE
 				lp += 0.05 * (noise - lp)

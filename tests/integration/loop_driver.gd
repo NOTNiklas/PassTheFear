@@ -5,7 +5,9 @@ extends Node
 ## load → identical snapshot. documentation/gameplay/VERTICAL_ARENA.md
 ## Run: LOOP=1 godot --headless --path . res://tests/smoke.tscn
 ## Options: LOOP_CLASSES=a,b (subset), LOOP_SPEED=n (Engine.time_scale, default 2), SMOKE_SHOTS=dir,
-## LOOP_UNASSISTED=1 (no life/mana refills: a balance run where deaths count, see VERTICAL_ARENA.md §5).
+## LOOP_UNASSISTED=1 (no life/mana refills: a balance run where deaths count, see VERTICAL_ARENA.md §5),
+## LOOP_SEED=n (VS-01k: seed every class run with n; otherwise each run draws a seed and prints it as
+## "LOOP SEED <class> <n>", so a failing run can be replayed with LOOP_CLASSES=<class> LOOP_SEED=<n>).
 ##
 ## The bot moves the player along the route by stepping its position at move speed (no wall
 ## collision: the route is an open lane) and casts its skill bar in order at the nearest enemy.
@@ -86,7 +88,21 @@ func _run() -> void:
 	get_tree().quit(1 if failures.size() > 0 else 0)
 
 
+## Seeds the global, GameState and combatant random streams for one class run (LOOP_SEED or a fresh,
+## printed seed). Area streams are already seeded by area id; physics timing still varies a little, so a
+## replay reproduces the loot and combat rolls, not every frame.
+func _seed_run(cid: String) -> void:
+	var fixed := OS.get_environment("LOOP_SEED")
+	var s := int(fixed) if fixed != "" else (randi() % 1000000) + 1
+	seed(s)
+	GameState.rng.seed = s
+	Combatant.seed_base = s
+	Combatant._seed_seq = 0
+	print("LOOP SEED %s %d" % [cid, s])
+
+
 func _play(cid: String) -> void:
+	_seed_run(cid)
 	GameState.new_character(cid, "Loop")
 	QuestManager.reset()
 	GameState.save_slot = SLOT

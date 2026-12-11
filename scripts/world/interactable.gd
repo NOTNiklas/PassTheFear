@@ -1,6 +1,10 @@
 class_name Interactable
 extends Node3D
-## Generic interactable: portal, chest, shrine, stash, trader, smithy. Behaviour picked by `kind`.
+## Generic interactable. Behaviour is picked by `kind`:
+##   portal, chest, shrine, stash, trader, smithy (Day 6–13)
+##   waypoint, switch, npc, quest_item (VS-01s region systems)
+## Any kind can carry a requirement (a world flag and/or a quest item); until it is met, using it only
+## shows `locked_text`.
 
 signal used(by: Node)
 
@@ -12,13 +16,38 @@ var reach_id := ""
 var opened := false
 var area_level := 1
 var radius := 2.6
+## VS-01s. switch: the world flag it sets and its look ("lever", "bell", "beacon").
+var flag := ""
+var style := "lever"
+## Text shown when a switch is used (empty = a default line per style).
+var use_text := ""
+## npc: NpcDefinition id. quest_item: QuestItemDefinition id.
+var npc_id := ""
+var item_id := ""
+## Requirement: world flag and/or quest item that must be held before this can be used.
+var required_flag := ""
+var required_item := ""
+var locked_text := ""
 
 
 func _ready() -> void:
 	add_to_group("interactable")
 
 
+func requirement_met() -> bool:
+	return (required_flag == "" or GameState.has_flag(required_flag)) \
+		and (required_item == "" or GameState.has_quest_item(required_item))
+
+
 func interact(by: Node) -> void:
+	if not requirement_met():
+		Sfx.play("ui", global_position, -4.0)
+		var need := locked_text
+		if need == "":
+			var qi: QuestItemDefinition = DB.quest_item(required_item) if required_item != "" else null
+			need = "It needs the %s." % qi.display_name if qi != null else "It will not open yet."
+		EventBus.message.emit(need, Color(1.0, 0.55, 0.4))
+		return
 	match kind:
 		"portal":
 			if target_area != "" and not SceneRouter.busy:
@@ -55,11 +84,159 @@ func interact(by: Node) -> void:
 				SaveManager.save_game()
 		"stash", "trader", "smithy":
 			EventBus.service_opened.emit(kind)
+		"waypoint":
+			discover()
+			Sfx.play("ui")
+			EventBus.service_opened.emit("waypoint")
+		"switch":
+			if GameState.has_flag(flag):
+				return
+			GameState.set_flag(flag)
+			show_switched(false)
+			var line: String = use_text if use_text != "" else {"bell": "The bell tolls across the fields.",
+				"beacon": "The beacon blazes up.", "lever": "Somewhere, chains rattle."}.get(style, "Done.")
+			EventBus.message.emit(line, Color(1.0, 0.8, 0.45))
+			SaveManager.save_game()
+		"sign":  # a gate that explains what it needs, a lore plaque
+			Sfx.play("ui", global_position, -6.0)
+			EventBus.message.emit(use_text if use_text != "" else "Nothing happens.", Color(0.9, 0.85, 0.7))
+		"npc":
+			QuestManager.notify_talk(npc_id)
+			EventBus.dialogue_opened.emit(npc_id)
+		"quest_item":
+			if opened:
+				return
+			opened = true
+			remove_from_group("interactable")
+			if GameState.give_quest_item(item_id):
+				var qi := DB.quest_item(item_id)
+				EventBus.message.emit("Obtained: " + (qi.display_name if qi != null else item_id), Color(1.0, 0.75, 0.3))
+				Sfx.play("loot_unique", global_position)
+				SaveManager.save_game()
+			queue_free()
 	used.emit(by)
+
+
+# ----------------------------------------------------------------- VS-01s NPC marker and portal lock
+## npc: shows "?" (a quest to hand in) or "!" (a quest to offer) above the head. Bound to
+## EventBus.quest_updated by AreaBase.npc.
+func refresh_npc_marker(_quest_id: String = "") -> void:
+	var mark := get_node_or_null("QuestMark") as Label3D
+	if mark == null:
+		return
+	var txt := ""
+	for t in QuestManager.npc_topics(npc_id):
+		if t["role"] == "turn_in":
+			txt = "?"
+			break
+		if t["role"] == "offer":
+			txt = "!"
+	mark.text = txt
+	mark.visible = txt != ""
+
+
+## portal: a portal whose requirement is not met yet glows dim red. Bound to the world-state signals
+## by AreaBase.portal when the portal has a requirement.
+func refresh_lock_look(_a = null, _b = null) -> void:
+	if kind != "portal":
+		return
+	var ok := requirement_met()
+	var glow := get_node_or_null("Glow") as MeshInstance3D
+	if glow != null:
+		glow.material_override = Vfx.mat(Color(0.35, 0.55, 1.0, 0.45) if ok else Color(0.6, 0.15, 0.1, 0.3))
+	var l := get_node_or_null("PortalLight") as OmniLight3D
+	if l != null:
+		l.light_color = Color(0.4, 0.6, 1.0) if ok else Color(0.8, 0.25, 0.15)
+		l.light_energy = 1.4 if ok else 0.5
+
+
+# ----------------------------------------------------------------- VS-01s switches (lever, bell, beacon)
+## Shows the used state of a switch. `instant` when the area is built with the flag already set.
+func show_switched(instant: bool) -> void:
+	prompt_text = ""
+	remove_from_group("interactable")
+	match style:
+		"lever":
+			var h := find_child("Handle", true, false) as Node3D
+			if h != null:
+				if instant:
+					h.rotation.x = 0.6
+				else:
+					create_tween().tween_property(h, "rotation:x", 0.6, 0.35).set_trans(Tween.TRANS_BACK)
+			if not instant:
+				Sfx.play("lever", global_position)
+		"bell":
+			var b := find_child("Bell", true, false) as Node3D
+			if b != null and not instant:
+				var tw := create_tween()
+				for a in [0.55, -0.45, 0.35, -0.25, 0.15, -0.08, 0.0]:
+					tw.tween_property(b, "rotation:x", a, 0.32).set_trans(Tween.TRANS_SINE)
+			if not instant:
+				Sfx.play("bell", global_position, 2.0, 0.0)
+		"beacon":
+			_light_beacon(instant)
+
+
+func _light_beacon(instant: bool) -> void:
+	var fire := find_child("Fire", true, false) as Node3D
+	if fire != null:
+		fire.visible = true
+		if not instant:
+			fire.scale = Vector3.ONE * 0.1
+			create_tween().tween_property(fire, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_BACK)
+	var l := OmniLight3D.new()
+	l.name = "BeaconLight"
+	l.light_color = Color(1.0, 0.55, 0.2)
+	l.light_energy = 3.0
+	l.omni_range = 12.0
+	l.position.y = 3.0
+	add_child(l)
+	var tw := l.create_tween().set_loops()
+	tw.tween_property(l, "light_energy", 2.4, 0.2)
+	tw.tween_property(l, "light_energy", 3.1, 0.27)
+	if not instant:
+		Sfx.play("beacon", global_position)
+		Vfx.sparks(self, global_position + Vector3(0, 2.8, 0), Color(1.0, 0.6, 0.2), 40, 4.0, 1.2)
+
+
+# ----------------------------------------------------------------- VS-01s waypoints
+## Marks this area's waypoint as discovered (lights the runes). Returns true when it was new.
+func discover() -> bool:
+	if kind != "waypoint":
+		return false
+	var fresh := GameState.discover_waypoint(target_area)
+	show_discovered(not fresh)
+	if fresh:
+		EventBus.message.emit("Waypoint discovered", Color(0.6, 0.85, 1.0))
+		Sfx.play("waypoint", global_position)
+		Vfx.ring(self, global_position + Vector3(0, 0.3, 0), 3.5, Color(0.4, 0.7, 1.0), 0.8)
+		SaveManager.save_game()
+	return fresh
+
+
+func show_discovered(instant: bool) -> void:
+	var runes := find_child("Runes", true, false) as Node3D
+	if runes != null:
+		runes.visible = true
+	if get_node_or_null("WaypointLight") == null:
+		var l := OmniLight3D.new()
+		l.name = "WaypointLight"
+		l.light_color = Color(0.45, 0.7, 1.0)
+		l.light_energy = 0.4 if not instant else 1.6
+		l.omni_range = 7.0
+		l.position.y = 2.0
+		add_child(l)
+		if not instant:
+			create_tween().tween_property(l, "light_energy", 1.6, 0.8)
 
 
 ## Invisible trigger that reports "reach" objectives once the player walks in.
 static func reach_trigger(parent: Node, pos: Vector3, id: String, r: float = 4.0) -> Area3D:
+	return player_trigger(parent, pos, r, func(): QuestManager.notify_reach(id))
+
+
+## Invisible sphere that calls `on_enter` when the player walks in (waypoints, events, reach goals).
+static func player_trigger(parent: Node, pos: Vector3, r: float, on_enter: Callable) -> Area3D:
 	var a := Area3D.new()
 	a.collision_layer = 0
 	a.collision_mask = 1 << 1
@@ -72,5 +249,5 @@ static func reach_trigger(parent: Node, pos: Vector3, id: String, r: float = 4.0
 	a.global_position = pos
 	a.body_entered.connect(func(b: Node3D):
 		if b.is_in_group("player"):
-			QuestManager.notify_reach(id))
+			on_enter.call())
 	return a

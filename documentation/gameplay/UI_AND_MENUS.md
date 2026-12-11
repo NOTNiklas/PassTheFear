@@ -14,8 +14,10 @@ keyboard and gamepad.
 | Inventory, equipment | `InventoryPanel` | I | Back | item tooltips via the shared layer; virtual cursor on gamepad |
 | Character sheet, attributes | `CharacterPanel` | C | D-pad up | new attribute overview; every row has a source tooltip |
 | Passive tree | `PassiveTreeUI` | P | LB | node tooltips via the shared layer; cursor + right-stick zoom |
-| Quests | quest log + HUD tracker | J | R3 | — |
+| Quests | quest log + HUD tracker | J | R3 | VS-01s: available quests ("speak to …"), ready quests ("Return to …"), quest bag |
 | Stash, trader, smithy | `ServicePanel` (+ inventory) | F at the object | B at the object | stash/recipe tooltips via the shared layer |
+| Waypoint travel (VS-01s) | `WaypointPanel` | F at a waypoint | B at a waypoint | virtual cursor; closes when the player walks away |
+| NPC dialogue (VS-01s) | `DialoguePanel` | F at an NPC | B at an NPC | topics [!] offer / [?] hand in; virtual cursor; closes when the player walks away |
 | Pause, save, quit | pause menu | Esc | Start | focus navigation; new Settings entry |
 | Settings | `SettingsPanel` | pause → Settings, title → Settings | same, by focus | new |
 | Death / respawn | death screen | click | A (focused button) | focus navigation |

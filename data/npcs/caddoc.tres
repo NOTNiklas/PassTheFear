@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_n"]
+
+[resource]
+script = ExtResource("1_n")
+npc_id = "caddoc"
+display_name = "Brother Caddoc"
+title = "Keeper of the Chapel"
+greeting = "The chapel stands, though its god has gone quiet. Rest here a while. The shrine still remembers how to mend."
+look_class = "monk"
+plate_color = Color(0.7, 0.85, 1, 1)
+quest_lines = {}

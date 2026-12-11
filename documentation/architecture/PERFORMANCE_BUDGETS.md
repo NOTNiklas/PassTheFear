@@ -19,6 +19,7 @@ Target (§51): 60 FPS on a PC baseline (frame budget 16.6 ms). Checked by `PERF=
 | Enemy GLB | ≤ 15 k tris (boss ≤ 40 k) | 17 k (Hollow King); Skeleton HQ 9.4 k / 1 / 1024 | PASS | |
 | Weapon GLB | ≤ 5 k tris, ≤ 3 materials, textures ≤ 1 k | Ashblade HQ 3.1 k / 1 / 1024 | PASS | |
 | Environment piece | ≤ 5 k tris, LOD for > 1 k | 3.8 k; import LODs on the pieces, VS-01b baked merged meshes carry 1–6 LODs | PASS | R-04 |
+| Ashmark kit piece (VS-01k) | prop/module ≤ 3 k, building/cliff/landmark ≤ 20 k tris; library materials only | 43 pieces, 125 k tris in total; max 15.5 k (House_Long, 10 materials); 65/65 baked with 2–4 LODs | PASS (`test_ashmark_kit`) | R-04 |
 | Save/load time | ≤ 200 ms | < 50 ms | PASS | |
 
 Measurement notes: headless numbers are CPU-only; draw calls only exist in rendered runs (Xvfb,
@@ -166,3 +167,7 @@ The throne, the old worst case, is now at 22 % of the 2 000 draw-call budget.
 - A prop that must stay its own node (animated, lit, interactive) belongs in an `Interactable` or gets a
   light or other non-mesh child; `flatten` skips models with anything but static meshes.
 - Per-instance changes (tint, hiding one rock) are not possible on batched props. Make such a prop an occluder, or give it its own node.
+- Kit pieces (VS-01k) share one material library (`assets/environment/materials/`). Pieces of different
+  kinds that use the same material still draw as separate batches (one MultiMesh per piece), but they share
+  the material and texture state, and their textures are loaded once (12 MB for the library instead of
+  ~60 MB embedded). Draw calls per batch = materials of the piece (KIT_REFERENCE.md §2, column Mats).

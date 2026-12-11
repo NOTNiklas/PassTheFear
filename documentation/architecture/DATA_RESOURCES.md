@@ -202,10 +202,36 @@ Script `scripts/quests/quest_definition.gd` · data `data/quests/` (2 files)
 | `display_name` | String | `""` |
 | `description` | String | `""` |
 | `prerequisites` | PackedStringArray | `[]` |
+| `giver` | String (npc id) | `""` = starts by itself (VS-01s) |
+| `turn_in` | String (npc id) | `""` = completes by itself (VS-01s) |
 | `objectives` | Array | `[]` |
 | `reward_xp` | float | `0.0` |
 | `reward_items` | PackedStringArray | `[]` |
 | `reward_passive_points` | int | `0` |
+
+Objective `{id, text, type, target, count}`. Types:
+- `kill` (enemy id or `any`), `kill_boss`, `reach` (reach-trigger id), `collect`;
+- VS-01s: `talk` (npc id), `interact` (world flag a switch sets), `event` (world flag an event sets), `item` (quest item id held).
+
+### NpcDefinition (new, VS-01s)
+Script `scripts/quests/npc_definition.gd` · data `data/npcs/` (4 files: captain_marr, hesk, tamsin, caddoc)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `npc_id`, `display_name`, `title` | String | id, name plate, line under the name |
+| `greeting` | String | first page of the dialogue |
+| `look_class` | String | class id whose character model the NPC wears until VS-03 brings NPC models |
+| `plate_color` | Color | name plate and dialogue title colour |
+| `quest_lines` | Dictionary | `{quest_id: {offer, accepted, active, turn_in, done}}`; missing lines fall back to the quest text |
+
+### QuestItemDefinition (new, VS-01s)
+Script `scripts/quests/quest_item_definition.gd` · data `data/quest_items/` (1 file: keep_sigil)
+
+| Field | Type | Meaning |
+|---|---|---|
+| `item_id`, `display_name`, `description` | String | shown in the quest log's quest bag |
+| `color` | Color | glow and light where it lies, quest-log colour |
+| `model` | String | ENV model shown in the world (default `Sigil`) |
 
 PassiveTreeData node dictionary: `id, name, type (small|notable|keystone|start), pos: Vector2,
 stats: {stat: value}, links: [id], desc, class_id (start nodes)`. Typed `PassiveNodeData` follows on Day 9.
@@ -382,8 +408,8 @@ recovery and migration chain in `documentation/gameplay/SAVE_SYSTEM.md`.
 | `character.skill_bar`, `supports` | Array[String], Array[Array[String]] | 5 slots; unknown skills → class default, unknown supports dropped |
 | `character.inventory`, `stash` | `{grid: [{item, x, y}], equipment: {slot: item}}` | item = `{uid, base, ilvl, rarity, affixes, name, qty}` |
 | `character.unlocked_areas`, `area`, `spawn` | Array[String], String, String | `spawn` new in v3 |
-| `character.world` | `{bosses_defeated: {id: n}, areas_visited: [], counters: {kills, deaths}}` | new in v3 |
-| `quests.<id>` | `{status, progress: {key: n}}` | unknown quests/states dropped |
+| `character.world` | `{bosses_defeated: {id: n}, areas_visited: [], counters: {kills, deaths}, flags: {id: true}, waypoints: [area id], quest_items: [id]}` | new in v3; flags, waypoints, quest_items added in VS-01s (no schema change) |
+| `quests.<id>` | `{status, progress: {key: n}}` | status locked/available/active/ready/done; unknown quests/states dropped |
 
 ## Planned resources (schemas fixed when their day starts)
 
