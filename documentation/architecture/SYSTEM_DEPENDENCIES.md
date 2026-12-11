@@ -124,4 +124,4 @@ validator is planned for Day 2.
 | `.tools/bvenv/bin/python tools/gen_data.py` | regenerate `.tres` data |
 | `tools/run_tests.sh` | compile check + unit tests (headless) |
 | `.tools/godot --headless --path . res://tests/smoke.tscn` | runtime smoke test |
-| `INPUT_TEST=1` / `BALANCE=1` / `PERF=1` + same command | input, balance, performance drivers |
+| `INPUT_TEST=1` / `BALANCE=1` / `PERF=1` / `LOOP=1` + same command | input, balance, performance, full-loop drivers |

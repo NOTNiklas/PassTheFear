@@ -317,10 +317,11 @@ func _step_towards(p: Player, dest: Vector3, stop: float, time: float) -> void:
 		t += dt
 
 
-func _walk_to(dest: Vector3, stop: float) -> void:
+## Walks to `dest`; gives up after `cap` game seconds (an item can land where the lane bot cannot go).
+func _walk_to(dest: Vector3, stop: float, cap: float = 20.0) -> void:
 	var p: Player = _area().player
 	var guard := 0
-	while is_instance_valid(p) and not p.is_dead() and p.global_position.distance_to(Vector3(dest.x, p.global_position.y, dest.z)) > stop and guard < 200:
+	while is_instance_valid(p) and not p.is_dead() and p.global_position.distance_to(Vector3(dest.x, p.global_position.y, dest.z)) > stop and guard < int(cap / 0.5):
 		await _step_towards(p, dest, stop, 0.5)
 		guard += 1
 

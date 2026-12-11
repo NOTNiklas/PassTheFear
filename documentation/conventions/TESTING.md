@@ -8,6 +8,7 @@
 | Integration (smoke) | `tests/integration/smoke_driver.gd` | `.tools/godot --headless --path . res://tests/smoke.tscn` | `SMOKE RESULT: 0 failures` |
 | Integration (input) | `tests/integration/input_driver.gd` | `INPUT_TEST=1` + rendered run under Xvfb | `INPUT RESULT: 0 failures` |
 | Balance probe | `tests/integration/balance_driver.gd` | `BALANCE=1` + smoke command | informational `BAL` lines |
+| Full gameplay loop | `tests/integration/loop_driver.gd` | `LOOP=1` + smoke command (`LOOP_CLASSES`, `LOOP_SPEED`, `LOOP_UNASSISTED`) | `LOOP RESULT: 0 failures` (assisted); unassisted = balance info (VERTICAL_ARENA.md) |
 | Performance | `tests/performance/perf_driver.gd` | `PERF=1` + smoke command | `BUDGET … PASS` (WARN allowed until Day 20) |
 
 Rules:

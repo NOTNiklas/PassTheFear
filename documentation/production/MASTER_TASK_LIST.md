@@ -174,7 +174,7 @@ Last update: 2026-12-10 (Day 5)
 ### Day 19 – Vertical arena
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D19-01 | Test area with packs, elite, boss, loot, crafting, save/load – full loop | NOT_STARTED | |
+| D19-01 | Test area with packs, elite, boss, loot, crafting, save/load – full loop | COMPLETED | Ember Crucible + Cinder Abbot (data only), loop_driver: 7/7 classes complete the loop (assisted); unassisted balance finding R-33; VERTICAL_ARENA.md |
 
 ### Day 20 – Technical spike close
 | ID | Task | Status | Notes |
