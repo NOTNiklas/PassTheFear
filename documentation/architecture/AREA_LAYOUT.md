@@ -33,8 +33,8 @@ colliders, occluders, navigation and interaction are unchanged.
 
 | Marker | Fields | Built with |
 |---|---|---|
-| `AreaLayout` (the "Layout" node) | look: background, fog colour/density, ambient colour/energy, sun colour/energy; ground size and centre; bounds rectangle | environment, `ground()`, `bounds()` |
-| `LayoutProp` | env model name, model scale, collider (none, cylinder r/h, box size/y), occluder; position and Y rotation from the node | `prop()` |
+| `AreaLayout` (the "Layout" node) | look: background, fog colour/density, ambient colour/energy, sun colour/energy, sun rotation (VS-01k; Ashmark areas use the low side light, KIT_REFERENCE.md §3); ground size and centre; bounds rectangle | environment, `ground()`, `bounds()` |
+| `LayoutProp` | env model name, model scale, collider (none, cylinder r/h, box size/y + x/z `box_offset`, or **AUTO** = the KitCatalog collider and fade of an Ashmark kit piece, VS-01k), occluder; position and Y rotation from the node | `prop()` |
 | `LayoutFloor` | tile model, from/to cell on the 4 m grid | `floor_tiles()` |
 | `LayoutWall` | end point (area space), broken every n-th segment, height scale; start = node position | `wall_line()` |
 | `LayoutLight` | energy, range | `fire_light()` |
@@ -115,6 +115,12 @@ The smoke, input and loop drivers run through both authored areas unchanged.
 and checks every new marker kind, the gate, switch, portal, quest item, event and hazard behaviour
 (REGION_SYSTEMS.md §5).
 
+`tests/integration/test_ashmark_kit.gd` (VS-01k) checks the kit catalog colliders through `prop()` and
+`LayoutProp` AUTO:
+- the house blocks at its centre but not 4 m in front;
+- the gatehouse towers block and the passage is open, also when the gatehouse is rotated;
+- the rampart beside the breach blocks, and the breach gap is walkable.
+
 ## 5. Why markers, not plain scenes of models
 Plain model instances in a scene would lose the colliders, occluder groups, wall segmenting and
 interaction setup that the helpers add. They would also make two ways to build an area. Markers keep
@@ -125,3 +131,4 @@ change how props are built in one place, and they keep encounter data editable w
 - Check the editor preview in the Godot editor on first use (it has only run headless).
 - ~~Merge repeated props into MultiMesh batches~~: done in VS-01b (`StaticBatcher`, PERFORMANCE_BUDGETS "Static batching").
 - ~~Waypoints, events and doors/levers as marker kinds~~: done in VS-01s (REGION_SYSTEMS.md).
+- ~~Compound colliders for modular buildings~~: done in VS-01k (`"shapes"` with `"at"` centres; `KitCatalog`, asset_pipeline/KIT_REFERENCE.md §4).

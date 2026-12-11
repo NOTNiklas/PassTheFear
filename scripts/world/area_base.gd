@@ -166,21 +166,39 @@ func prop(env_name: String, pos: Vector3, rot_y: float = 0.0, scl: float = 1.0, 
 		var body := StaticBody3D.new()
 		body.collision_layer = 1
 		body.collision_mask = 0
-		var cs := CollisionShape3D.new()
-		if col.has("box"):
-			var bs := BoxShape3D.new()
-			bs.size = (col["box"] as Vector3) * scl
-			cs.shape = bs
-			cs.position.y = float(col.get("y", bs.size.y * 0.5))
-		else:
-			var cyl := CylinderShape3D.new()
-			cyl.radius = float(col.get("r", 0.5)) * scl
-			cyl.height = float(col.get("h", 2.0)) * scl
-			cs.shape = cyl
-			cs.position.y = cyl.height * 0.5
-		body.add_child(cs)
+		# VS-01k: "shapes" holds several boxes/cylinders (a gatehouse blocks at its towers only)
+		for sh: Dictionary in col.get("shapes", [col]):
+			body.add_child(_prop_shape(sh, scl))
 		holder.add_child(body)
 	return holder
+
+
+## A kit piece with its KitCatalog collider and camera fade (VS-01k), for code-built areas.
+func kit_prop(piece: String, pos: Vector3, rot_y: float = 0.0, scl: float = 1.0) -> Node3D:
+	return prop(piece, pos, rot_y, scl, KitCatalog.collider(piece), KitCatalog.occluder(piece))
+
+
+## One collision shape of a prop: {"box": size, "y": centre height} or {"r", "h"}; "at" (VS-01k)
+## places the shape's centre relative to the prop (x and z also scaled; y is the centre height);
+## "ry" turns the shape about Y (radians, VS-01c: the chapel apse).
+func _prop_shape(sh: Dictionary, scl: float) -> CollisionShape3D:
+	var cs := CollisionShape3D.new()
+	if sh.has("box"):
+		var bs := BoxShape3D.new()
+		bs.size = (sh["box"] as Vector3) * scl
+		cs.shape = bs
+		cs.position.y = float(sh.get("y", bs.size.y * 0.5))
+	else:
+		var cyl := CylinderShape3D.new()
+		cyl.radius = float(sh.get("r", 0.5)) * scl
+		cyl.height = float(sh.get("h", 2.0)) * scl
+		cs.shape = cyl
+		cs.position.y = cyl.height * 0.5
+	if sh.has("at"):
+		var at: Vector3 = sh["at"]
+		cs.position = Vector3(at.x * scl, at.y * scl, at.z * scl)
+	cs.rotation.y = float(sh.get("ry", 0.0))
+	return cs
 
 
 func ground(size: Vector2, center: Vector3 = Vector3.ZERO) -> void:

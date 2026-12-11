@@ -102,6 +102,30 @@ def _pattern(kind: str, seed: int) -> np.ndarray:
         h = 0.3 + 0.7 * np.abs(np.sin(grain * 18.0))
     elif kind == "fur":
         h = 0.5 + 0.5 * (_fbm(n, seed + 4, 0.8, (0.3, 6.0)) - 0.5)
+    elif kind == "plaster":  # VS-01k: daub infill, smooth with hairline cracks and flaked patches
+        cracks = np.abs(_fbm(n, seed + 9, 1.25) - 0.5)
+        flake = np.clip((_fbm(n, seed + 13, 1.5) - 0.68) * 6.0, 0, 1)
+        h = 0.62 + 0.12 * (base - 0.5) + 0.06 * (fine - 0.5) - 0.3 * (cracks < 0.012) - 0.25 * flake
+    elif kind == "char":  # VS-01k: charred wood, alligator cracks along the grain
+        grain = _fbm(n, seed + 5, 1.3, (0.3, 4.0))
+        cells = np.abs(_fbm(n, seed + 11, 1.1, (1.0, 0.5)) - 0.5)
+        h = 0.3 + 0.35 * np.clip(cells * 8.0, 0, 1) + 0.25 * np.abs(np.sin(grain * 14.0))
+    elif kind == "ashlar":  # VS-01k: dressed stone courses (4 rows, staggered joints) for fortress walls
+        rows = 4
+        row = np.floor(yy * rows)
+        bu = xx * 2 + 0.5 * (row % 2)
+        jy = np.abs((yy * rows) % 1.0 - 0.5)
+        jx = np.abs(bu % 1.0 - 0.5)
+        block = np.clip((0.5 - jy) * 14, 0, 1) * np.clip((0.5 - jx) * 24, 0, 1)
+        rng = np.random.default_rng(seed)
+        face = rng.uniform(-0.14, 0.14, (rows, 2))[row.astype(int) % rows, np.floor(bu).astype(int) % 2]
+        h = 0.05 + block * (0.7 + face + 0.25 * (base - 0.5)) + 0.1 * (fine - 0.5)
+    elif kind == "rock":  # VS-01k: rough cliff and tunnel rock, ridged strata
+        ridged = 1.0 - np.abs(_fbm(n, seed + 3, 1.4) - 0.5) * 2.0
+        strata = _fbm(n, seed + 6, 1.6, (0.25, 3.0))
+        h = 0.2 + 0.35 * ridged + 0.3 * strata + 0.15 * (fine - 0.5)
+    elif kind == "straw":  # VS-01k: hay and thatch, long fibres
+        h = 0.45 + 0.5 * (_fbm(n, seed + 4, 0.7, (0.15, 8.0)) - 0.5) + 0.15 * (fine - 0.5)
     else:  # plain
         h = 0.5 + 0.2 * (base - 0.5)
     return np.clip(h, 0.0, 1.0)
@@ -133,7 +157,8 @@ def _textures(kind: str, color, seed: int):
     rgba = np.concatenate([srgb, np.ones_like(srgb[..., :1])], axis=-1)
     base_img = _image(f"T_{kind}_{len(_tex_cache)}_C", rgba)
     # normal map from height
-    strength = {"metal": 2.0, "cloth": 3.0, "stone": 5.0, "bark": 6.0, "leather": 3.0}.get(kind, 2.5)
+    strength = {"metal": 2.0, "cloth": 3.0, "stone": 5.0, "bark": 6.0, "leather": 3.0, "plaster": 3.0,
+                "char": 6.0, "ashlar": 5.0, "rock": 7.0, "straw": 4.0}.get(kind, 2.5)
     gy, gx = np.gradient(h)
     nx, ny = -gx * strength * 8, gy * strength * 8
     nz = np.ones_like(nx)
@@ -278,7 +303,7 @@ def lathe(name, profile, material=None, segments=24, center=(0, 0, 0), scale=(1,
 
 
 def box(name, size, center=(0, 0, 0), material=None, bevel=0.0, rot=(0, 0, 0),
-        taper=None) -> bpy.types.Object:
+        taper=None, bevel_segments: int = 2) -> bpy.types.Object:
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for v in bm.verts:
@@ -287,7 +312,7 @@ def box(name, size, center=(0, 0, 0), material=None, bevel=0.0, rot=(0, 0, 0),
             v.co.x *= taper[0]
             v.co.y *= taper[1]
     if bevel > 0:
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=2,
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=bevel_segments,
                         affect="EDGES", profile=0.5)
     m = Matrix.Translation(center) @ _euler_m(rot)
     bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
@@ -368,7 +393,8 @@ def join(objs, name: str) -> bpy.types.Object:
     return target
 
 
-def export_glb(path: str, selection=None) -> None:
+def export_glb(path: str, selection=None, images: bool = True) -> None:
+    """images=False writes materials without textures (kit pieces that use a shared material library)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if selection is not None:
         for o in bpy.context.scene.objects:
@@ -376,6 +402,8 @@ def export_glb(path: str, selection=None) -> None:
     kwargs = dict(filepath=path, export_format="GLB", export_yup=True, export_apply=True,
                   export_animations=True, export_skins=True,
                   use_selection=selection is not None)
+    if not images:
+        kwargs["export_image_format"] = "NONE"
     try:
         bpy.ops.export_scene.gltf(export_animation_mode="ACTIONS", **kwargs)
     except TypeError:

@@ -6,6 +6,8 @@ extends SceneTree
 ## GALLERY: "ground" (one 16 m patch per GroundKit id, game camera) or a comma list of ENV model name
 ## prefixes, e.g. "Village_,Fort_" (one still per model, framed from the game's camera angle).
 ## OUT: output directory (default user://gallery). One PNG per shot plus a log line "SHOT <file>".
+## LIGHT: "ashmark" (default; the region's look: low warm side sun, dark ambient, ash haze) or
+## "default" (AreaBase's spike lighting).
 
 const ENV_DIR := "res://assets/environment/"
 ## Direction from the target to the game camera (IsoCameraRig: pitch -55, yaw 45).
@@ -20,6 +22,7 @@ func _initialize() -> void:
 	if out_dir == "":
 		out_dir = ProjectSettings.globalize_path("user://gallery")
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	await process_frame  # the root is not inside the tree during _initialize
 	_stage()
 	var what := OS.get_environment("GALLERY")
 	if what == "calib":
@@ -37,11 +40,15 @@ func _stage() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	# same lighting as AreaBase._setup_environment, so stills look like the game
-	e.background_color = Color(0.03, 0.035, 0.045)
+	var ashmark := OS.get_environment("LIGHT") != "default"
+	# same values as AreaBase._setup_environment / the Ashmark AreaLayout look, so stills match the game
+	e.background_color = Color(0.05, 0.04, 0.035) if ashmark else Color(0.03, 0.035, 0.045)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.42, 0.45, 0.55)
-	e.ambient_light_energy = 0.55
+	e.ambient_light_color = Color(0.36, 0.33, 0.38) if ashmark else Color(0.42, 0.45, 0.55)
+	e.ambient_light_energy = 0.5 if ashmark else 0.55
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.16, 0.12, 0.1) if ashmark else Color(0.12, 0.13, 0.16)
+	e.fog_density = 0.012
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	e.glow_intensity = 0.35
@@ -50,9 +57,9 @@ func _stage() -> void:
 	env.environment = e
 	root3d.add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52, 35, 0)
-	sun.light_color = Color(0.75, 0.78, 0.9)
-	sun.light_energy = 0.75
+	sun.rotation_degrees = Vector3(-38, -50, 0) if ashmark else Vector3(-52, 35, 0)
+	sun.light_color = Color(1.0, 0.8, 0.62) if ashmark else Color(0.75, 0.78, 0.9)
+	sun.light_energy = 1.0 if ashmark else 0.75
 	sun.shadow_enabled = true
 	root3d.add_child(sun)
 	cam = Camera3D.new()
@@ -138,10 +145,12 @@ func _models(prefixes: PackedStringArray) -> void:
 	for n in names:
 		var model: Node3D = (load(ENV_DIR + "ENV_%s.glb" % n) as PackedScene).instantiate()
 		root3d.add_child(model)
+		await process_frame
 		var box := _bounds(model)
-		var size := maxf(box.size.x, maxf(box.size.y, box.size.z))
 		var target := box.get_center()
-		cam.look_at_from_position(target + GAME_VIEW * maxf(size * 1.7, 6.0), target)
+		# frame the bounding sphere: distance = radius / sin(half fov)
+		var dist := maxf(box.size.length() * 0.5 / sin(deg_to_rad(cam.fov * 0.5)) * 0.95, 4.0)
+		cam.look_at_from_position(target + GAME_VIEW * dist, target)
 		await _snap("%s.png" % n)
 		model.free()
 

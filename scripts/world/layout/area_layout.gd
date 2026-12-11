@@ -19,6 +19,9 @@ extends Node3D
 @export var ambient_energy := 0.55
 @export var sun_color := Color(0.75, 0.78, 0.9)
 @export var sun_energy := 0.75
+## Sun direction in degrees (pitch, yaw, roll). VS-01k: the default matches AreaBase; Ashmark areas
+## use a low side light (e.g. -38, -50, 0) so walls and rocks get form instead of flat front light.
+@export var sun_rotation := Vector3(-52, 35, 0)
 @export_group("Ground")
 ## Walkable ground box (x, z) and its centre.
 @export var ground_size := Vector2(60, 60)
@@ -56,6 +59,7 @@ func apply_build(area: AreaBase) -> void:
 	area.env.ambient_light_energy = ambient_energy
 	area.sun.light_color = sun_color
 	area.sun.light_energy = sun_energy
+	area.sun.rotation_degrees = sun_rotation
 	area.ground(ground_size, ground_center)
 	if bounds.has_area():
 		area.bounds(bounds)

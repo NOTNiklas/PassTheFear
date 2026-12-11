@@ -2,6 +2,8 @@ extends Node
 ## Headless test runner:  godot --headless --path . res://tests/run_tests.tscn
 ## 1) compiles every script in the project (reports parse errors with file:line)
 ## 2) runs every tests/test_*.gd (methods named test_*), prints PASS/FAIL, exits with code.
+## TEST_FILTER=a,b runs only the test files whose name contains one of the substrings (the compile
+## check always covers every script). Example: TEST_FILTER=ashmark_kit,region tools/run_tests.sh
 
 var failures := 0
 var passes := 0
@@ -25,8 +27,11 @@ func _ready() -> void:
 			broken += 1
 	print("compiled %d scripts, %d broken" % [scripts.size(), broken])
 	failures += broken
+	var filters := OS.get_environment("TEST_FILTER").split(",", false)
 	for path in _find("res://tests", ".gd"):
 		if not path.get_file().begins_with("test_"):
+			continue
+		if not filters.is_empty() and not Array(filters).any(func(f: String) -> bool: return path.get_file().contains(f)):
 			continue
 		var script = load(path)
 		if script == null or not script.can_instantiate():

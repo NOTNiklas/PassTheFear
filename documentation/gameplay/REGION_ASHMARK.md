@@ -155,18 +155,36 @@ levers, the bell and the beacon are `LayoutPoint` SWITCH styles.
 
 ## 6. Assets
 
-### 6.1 Procedural (Blender scripts, modular, exact sizes, free)
-- **Ground:** ash, burned grass, dirt road, cobble (8 × 8 m tiles, tiling textures).
-- **Village kit:**
-  - timber-frame house walls (plain, window, door; intact and burned);
-  - roof pieces and a chimney;
-  - palisade;
-  - well;
-  - bell tower;
-  - fences, haystacks, carts.
-- **Fortress kit:** rampart wall with crenellations, tower, gatehouse with gate, stairs (decor), banners.
-- **Mine kit:** rock tunnel walls, timber supports, rails, ore cart, lanterns, ember crystals.
-- **Nature:** cliffs (border), charred trees, stumps, dead shrubs, ember patches.
+### 6.1 Procedural (Blender scripts, modular, exact sizes, free): DONE in VS-01k
+The asset list per piece (sizes, triangles, materials, colliders), the pipeline and the contact sheets are in
+asset_pipeline/KIT_REFERENCE.md.
+- **Ground** (VS-01s):
+  - materials: ash, scorch, embers, dirt, road, cobble, stone, gravel and burned forest floor;
+  - the world-space anti-tiling ground shader replaced the planned 8 × 8 m tiles, so the ground has no
+    visible tile grid (REGION_SYSTEMS.md §3.1);
+  - the ember patches of the plan are the `embers` ground material (glowing seams).
+- **Village kit (21 pieces):**
+  - three complete houses (small, long with lean-to, burned shell);
+  - wall modules: plain, window, door, burned;
+  - gable, roof and chimney modules;
+  - palisade, watchtower, well, bell tower;
+  - broken fence, haystack, cart and broken cart, woodpile, market stall, signpost.
+- **Fortress kit (6 pieces):**
+  - rampart wall with crenellations and walkway, plus a breached variant with a walkable gap;
+  - round tower;
+  - gatehouse: two towers with an open passage; the moving gate is the VS-01s interactive `Gate`;
+  - stairs to the walkway;
+  - Covenant banner.
+- **Mine kit (8 pieces):**
+  - rock tunnel wall with ember veins;
+  - timber support, rails;
+  - ore cart, ore pile, ember crystal, lantern post;
+  - mine entrance portal.
+- **Nature (8 pieces):** two border cliffs, two charred trees with ember cracks, stump, log, dead shrub, ash
+  rock.
+- **Lighting:** the kit is reviewed under the Ashmark light, a low warm side sun with dark ambient and ash
+  haze (KIT_REFERENCE.md §3). Every Ashmark area sets it through `AreaLayout.sun_rotation` and its
+  environment values.
 
 ### 6.2 Generated (Meshy: characters and hero pieces)
 
@@ -176,8 +194,8 @@ levers, the bell and the beacon are `LayoutPoint` SWITCH styles.
 | Slag Overseer | mini-boss | same, 7 clips | ~55 |
 | The Ash King | boss | same, 7 clips; geometry 7.1 if the t2.5 result lacks detail | ~60–75 |
 | 4 NPCs (Marr, Hesk, Tamsin, Caddoc) | character, idle + talk | image → t2.5 → texture → rig → 2 clips | ~4 × 32 = 128 |
-| Hero props: Ash King statue, altar, pyre, hay cart | environment | image → 7.1 geometry → texture | ~4 × 30 = 120 |
-| **Region total** | | | **~350–420** |
+| Hero props: Ash King statue, altar, pyre | environment | image → 7.1 geometry → texture | ~3 × 30 = 90 (the hay cart is covered by the procedural `Village_Cart`, VS-01k) |
+| **Region total** | | | **~320–390** |
 
 Together with VS-02 (Arcanist, Shadowblade: about 100) and VS-05 (icons and UI: about 400–700), the
 vertical slice needs about 900–1,200 credits. That fits the current balance of 2,997 with the 500 reserve.

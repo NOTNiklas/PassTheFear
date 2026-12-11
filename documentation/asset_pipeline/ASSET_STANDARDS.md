@@ -26,6 +26,20 @@ Every mesh above 1 000 tris needs generated LODs (`meshes/generate_lods=true` in
 - Keep the number of **materials** low: each material is one surface, so one draw call per batch. The kit pieces may be many separate meshes; they are merged.
 - Only static meshes can be batched. A model with lights, particles or animation stays a scene instance.
 
+**Region kits (VS-01k, asset_pipeline/KIT_REFERENCE.md):**
+- Modular kit pieces (`ENV_Village_*`, `ENV_Fort_*`, `ENV_Mine_*`, `ENV_Nature_*`) have their own budget:
+  props/modules ≤ 3 000 triangles, buildings/cliffs/landmarks ≤ 20 000 (a building replaces 10–20 props).
+- They use **only** the shared material library `assets/environment/materials/AM_*.tres`:
+  - The GLB is exported without images.
+  - Its `.import` names the post-import script `tools/import/kit_post_import.gd`, which swaps each `AM_*`
+    material for the library resource.
+  - Extracted per-model textures are a defect.
+- Textures that Godot will not detect as 3D textures (used only by `.tres` or shader materials) get
+  `mipmaps/generate=true` in their `.import`. The generator scripts write these partial `.import` files
+  before the first import.
+- Every kit piece has a `KitCatalog` entry (collider, camera fade). `test_ashmark_kit` checks it, together
+  with the budget, the materials, the import script and the bake.
+
 ## 2. Conventions
 
 - **Units and axes:** metres, Y up, the model faces **+Z** (CharacterVisual uses `atan2(x, z)`).
