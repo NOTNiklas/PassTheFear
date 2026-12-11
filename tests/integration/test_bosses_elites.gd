@@ -163,3 +163,40 @@ func test_boss_combat_events_drive_arena() -> void:
 	CombatEvents.unsubscribe("boss_defeated", cb)
 	runner.check(seen == ["hollow_king", "phase2", "hollow_king"], "engage → phase → defeat events (%s)" % str(seen))
 	await _cleanup()
+
+
+## Day 19: the Cinder Abbot is pure data on the generic controller, and the Ember Crucible's fixed
+## encounters reference valid data (the loop driver plays it; this keeps the data honest).
+func test_cinder_abbot_and_crucible_data() -> void:
+	_arena()
+	runner.check(DB.boss("cinder_abbot") != null and DB.phases_of("cinder_abbot").size() == 2, "Abbot: boss data + 2 phases")
+	var b := Boss.new()
+	b.def = DB.enemy("cinder_abbot")
+	b.area_level = 3
+	_root.add_child(b)
+	b.global_position = Vector3(40, 0, 0)
+	runner.check(b.get_script() == Boss and b.combatant.is_boss, "Abbot runs on the generic Boss controller")
+	runner.check(not b.combatant.apply_status("taunted"), "Abbot is immune to taunt")
+	b.combatant.apply_damage(b.combatant.max_life() * 0.52, "physical", null)
+	runner.check(b.phase == 2 and b.call("_speed_mult") < 1.0, "phase 2 below 50 %% (phase %d)" % b.phase)
+	# rewards cover one smithy craft from ash shards alone
+	var shards := 0
+	for id in DB.boss("cinder_abbot").guaranteed_items:
+		shards += 1 if id == "ash_shard" else 0
+	var cheapest := 99
+	for r in CraftingService.recipes("smithy"):
+		var rr: CraftingRecipeData = r
+		if rr.inputs.size() == 1 and rr.inputs.has("ash_shard"):
+			cheapest = mini(cheapest, int(rr.inputs["ash_shard"]))
+	runner.check(shards >= cheapest, "boss shards (%d) pay for the cheapest shard recipe (%d)" % [shards, cheapest])
+	# crucible: registered area, valid fixed encounters, one guaranteed rare elite
+	runner.check(SceneRouter.AREAS.has("crucible") and ResourceLoader.exists(SceneRouter.AREAS["crucible"]["scene"]), "crucible registered")
+	var crucible: GDScript = load("res://scripts/world/crucible.gd")
+	var rares := 0
+	for enc in crucible.get_script_constant_map()["ENCOUNTERS"]:
+		for id in enc["enemies"]:
+			runner.check(DB.enemy(id) != null, "crucible enemy %s exists" % id)
+		if int(enc["rarity"]) == Enemy.Rarity.RARE:
+			rares += int(enc["count"])
+	runner.check(rares == 1, "exactly one guaranteed elite (%d)" % rares)
+	await _cleanup()

@@ -5,6 +5,7 @@ const AREAS := {
 	"hub": {"scene": "res://scenes/world/hub.tscn", "name": "Ashfall Camp", "level": 1},
 	"forest": {"scene": "res://scenes/world/forest.tscn", "name": "The Cursed Forest", "level": 2},
 	"throne": {"scene": "res://scenes/world/throne.tscn", "name": "The Hollow Throne", "level": 5},
+	"crucible": {"scene": "res://scenes/world/crucible.tscn", "name": "The Ember Crucible", "level": 2},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

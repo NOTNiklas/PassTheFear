@@ -4,7 +4,8 @@ extends AreaBase
 
 func _init() -> void:
 	area_id = "hub"
-	spawns = {"default": Vector3(0, 0, 4), "from_forest": Vector3(0, 0, -11), "from_throne": Vector3(6, 0, -10)}
+	spawns = {"default": Vector3(0, 0, 4), "from_forest": Vector3(0, 0, -11), "from_throne": Vector3(6, 0, -10),
+		"from_crucible": Vector3(-6, 0, -10)}
 
 
 func build() -> void:
@@ -49,3 +50,4 @@ func populate() -> void:
 	portal(Vector3(0, 0, -16), "forest", "The Cursed Forest", "default")
 	if GameState.unlocked_areas.has("throne"):
 		portal(Vector3(8, 0, -13), "throne", "The Hollow Throne", "default").rotation.y = -0.5
+	portal(Vector3(-8, 0, -13), "crucible", "The Ember Crucible", "default").rotation.y = 0.5

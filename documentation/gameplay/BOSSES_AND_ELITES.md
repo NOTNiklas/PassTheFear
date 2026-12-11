@@ -78,6 +78,20 @@ Melee patterns rotate through `patterns`. Attack windup and cooldown scale with 
 `tests/regression/test_boss_regression.gd` was written against the old hard-coded code before the
 port and still passes unchanged.
 
+### Cinder Abbot data (Day 19, data only – no new code)
+The second boss proves the controller is data-driven: an `EnemyDefinition`, a `BossData` and two
+`BossPhaseData` files, no script. It guards the Ember Crucible (VERTICAL_ARENA.md) and uses the
+cultist model at ×1.65 until it gets its own asset (asset registry target).
+
+| Phase | Threshold | Patterns | Speed | Extras |
+|---|---|---|---|---|
+| 1 | 100 % | cleave, rifts (rifts at range, 3) | 1.0 | – |
+| 2 | 50 % | cleave, slam, rifts (4 rifts) | 0.85 | 2 Ashen Chanters at r 4.5, slam cracks, 1.5 % gap-close chance |
+
+Base: 520 life + 80/level, 11 fire damage + 2.2/level, armour 60, 50 % fire resistance, immune to
+`taunted`. Rewards: 4 rolls at +200 % rarity and 3 guaranteed Ash Shards (enough for one smithy
+craft: Awaken on a normal item, Temper on a magic or rare one).
+
 ## 3. Status interactions
 - `Combatant.immune_statuses` (from `BossData.immune_statuses`): `StatusController.apply` refuses
   those ids. The Hollow King is immune to `taunted` (Warden's Challenging Shout).
@@ -88,16 +102,17 @@ port and still passes unchanged.
 `Enemy._drop_loot` reads `BossData`:
 - `loot_rolls` (Hollow King 6);
 - `loot_rarity_bonus` (300 % plus player item rarity);
-- every id in `guaranteed_items` (none yet; uniques come on Day 13).
+- every id in `guaranteed_items` (Hollow King: its unique; Cinder Abbot: 3 Ash Shards).
 
 Rarity-based XP multipliers are unchanged.
 
 ## 5. Arena
 CombatEvents gained `boss_engaged`, `boss_phase_changed` and `boss_defeated` (context
 `{boss, boss_id, phase}`).
-- The Hollow Throne subscribes to them. On engage it raises a translucent barrier across the arena
-  entrance (`ArenaSeal`, 12 × 3 m at z 10.4) and removes it on defeat.
-- The Throne unsubscribes on `tree_exiting`.
+- `AreaBase.seal_boss_arena(boss, at, width)` (moved out of the Throne on Day 19, so every boss area
+  shares it) subscribes to them. On engage it raises a translucent barrier across the arena entrance
+  (`ArenaSeal`, width × 3 m) and removes it on defeat. Throne: 12 m at z 10.4; Crucible: 12 m at z −8.4.
+- The area unsubscribes on `tree_exiting`.
 - The smoke test checks both sealed and unsealed states.
 
 ## 6. Tests

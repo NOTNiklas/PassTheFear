@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "cinder_abbot"
+display_name = "The Cinder Abbot"
+model_path = "res://assets/enemies/ENM_Cultist.glb"
+model_scale = 1.65
+archetype = "boss"
+base_life = 520.0
+life_per_level = 80.0
+base_damage = 11.0
+damage_per_level = 2.2
+damage_type = "fire"
+move_speed = 3.0
+attack_range = 3.6
+attack_windup = 0.95
+attack_recover = 0.9
+attack_cooldown = 1.5
+attack_shape = "cone"
+attack_radius = 4.2
+xp = 220.0
+armor = 60.0
+resistances = {"fire": 50.0, "cold": 10.0, "lightning": 10.0, "chaos": 20.0}
+body_radius = 0.85
+stagger_threshold = 0.5
+loot_chance = 1.0
