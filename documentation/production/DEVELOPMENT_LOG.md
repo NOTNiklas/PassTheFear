@@ -1321,3 +1321,79 @@ Prices are from the Meshy balance call on 2026-12-11; balance is 2,997 credits w
 The vertical slice needs about 2,500 credits (icons, 3 classes, its enemies and boss, about 30 props,
 weapons), which is nearly the whole balance. All 7 classes and the full game need more credits.
 Check Meshy's terms for commercial use on the owner's plan before release (new risk R-35).
+
+## VS-01a – Authored area layouts (vertical slice, block VS-01)
+
+### Work steps
+1. **Layout markers** (`scripts/world/layout/`, all `@tool` with an editor preview):
+   - `AreaLayout` (look, ground, bounds);
+   - `LayoutProp`, `LayoutFloor`, `LayoutWall`, `LayoutLight`;
+   - `LayoutPoint` (spawn, portal with `requires_unlock`, chest, shrine, stash, trader, smithy);
+   - `LayoutEncounter`;
+   - `LayoutBoss` (seal and return portal).
+
+   Each marker calls the same `AreaBase` helper the code-built areas use, so colliders, occluders, navigation and interaction are unchanged.
+2. **AreaBase** reads a child named `Layout` in three passes (spawns → build → populate, before the area script's own `build()`/`populate()`) and keeps what it spawned in `layout_result`.
+3. **Porter** (`tools/layout/port_area.tscn`):
+   - It loads a code-built area, reads back what was built (props with colliders and occluder flags, floor tiles merged to rectangles, lights, ground, bounds, interactables, spawn points, look) and writes it as a layout scene.
+   - Encounters and the boss come from `PORT_*` constants.
+   - It runs as a scene because `-s` scripts cannot see autoloads.
+4. **Ported areas:**
+   - crucible: 102 markers;
+   - hub: 83 markers.
+
+   `crucible.gd` and `hub.gd` now only set the area id (the crucible also exposes `boss`/`elite`). The scattered props are now fixed positions instead of seeded random ones.
+5. **Tests:**
+   - new `test_area_layout.gd`, 3 tests: content references, the hub build on a stub area with the throne-portal unlock rule, and the crucible encounters, boss and seal;
+   - `test_cinder_abbot_and_crucible_data` reads the layout markers instead of the old constant.
+6. **Docs:**
+   - new AREA_LAYOUT.md;
+   - PROJECT_STRUCTURE;
+   - RISK_REGISTER: R-17 → MITIGATED, new R-35 (generated-asset terms and budget);
+   - TECH_DEBT A-02;
+   - MASTER_TASK_LIST: VS-01 split into a–g, new VS-05 for the UI and icon art direction;
+   - the asset-sourcing assessment above.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** VS-01a – Authored area layouts
+- **Implemented systems:** layout markers with editor preview, layout passes in AreaBase, porter tool
+- **New files:**
+  - `scripts/world/layout/{layout_node,area_layout,layout_prop,layout_floor,layout_wall,layout_light,layout_point,layout_encounter,layout_boss}.gd`
+  - `tools/layout/port_area.{gd,tscn}`
+  - `tests/integration/test_area_layout.gd`
+  - `documentation/architecture/AREA_LAYOUT.md`
+- **Changed files:**
+  - `scripts/world/{area_base,crucible,hub}.gd`
+  - `scenes/world/{crucible,hub}.tscn` (now authored)
+  - `tests/integration/test_bosses_elites.gd`
+  - docs listed above
+- **Successful tests:**
+  - suite 171/171;
+  - smoke: 0 failures;
+  - input driver (headless, through the authored camp): 0 failures;
+  - loop driver: 6/7 in the full run; the monk passed 2/2 reruns (boss 61 s and 48 s).
+- **Failed tests:** one loop run of the monk hit the 300 s boss cap with the Abbot at 37 %. That run picked up 5 items and equipped 2 (others 12–20 and 3–6). This is loot variance on top of R-33, not a layout defect; the reruns pass.
+- **Fixed bugs:** none in the game. The porter's first run failed on a type-inference parse error in `layout_encounter.gd` and on `-s` scripts lacking autoloads; both fixed.
+- **Open problems:**
+  - the editor preview has not been checked in the visual editor;
+  - forest and throne are still code-built (replaced by Ashmark areas);
+  - walls ported as single segment props, not as `LayoutWall` lines.
+- **Technical risks:**
+  - R-17 mitigated;
+  - new R-35 (asset terms and budget).
+- **Architecture changes:**
+  - Areas can be authored. Layout markers are now the one way to place content; area scripts keep only behaviour.
+  - Next comes MultiMesh batching in VS-01b, in one place (StaticBatcher, started).
+- **Performance:** unchanged by design (same helpers, same nodes). Measuring draw calls is VS-01b.
+- **Next day block:** VS-01b – static batching
+- **Acceptance status:** ACCEPTED
+
+### VS-01b plan: static batching
+- **Problem:** the environment kit models are made of many pieces (a wall segment has 35 meshes, a floor tile 16, a pine 6), and each piece is a draw call. That explains the throne's roughly 3,000 draw calls.
+- **Steps:**
+  1. Flatten each model into one mesh with one surface per material (cached).
+  2. Turn plain props and floor tiles into MultiMesh instances per model and per 32 m cell.
+  3. Occluders keep their own node, with the flattened mesh, so the camera can still fade them.
+  4. Measure rendered draw calls before and after (`STATIC_BATCH=0/1`, `PERF_AREAS`).
+  5. Run tests, smoke, input and loop.
