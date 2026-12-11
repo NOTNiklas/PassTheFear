@@ -5,8 +5,8 @@
   "role": "Turns the master plan's Arcanist and Shadowblade into playable vertical-slice classes and checks the Warden against the plan.",
   "branch": "worktree-agent-classes",
   "order": 30,
-  "status": "running",
-  "current": "Meshy clips for Arcanist/Shadowblade; loop driver",
+  "status": "review",
+  "current": "Branch worktree-agent-classes ready to merge",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -18,28 +18,28 @@
     {
       "id": "VS-02b",
       "title": "Arcanist: Arcane Missiles, Flame Rift, Frost Prison, Arcane Overload; Arcane Energy resonance",
-      "state": "doing"
+      "state": "done"
     },
     {
       "id": "VS-02c",
       "title": "Shadowblade: Shadow Strike, Blood Blade, Phantom Step, Deadly Mark; Shadow Resonance",
-      "state": "doing"
+      "state": "done"
     },
     {
       "id": "VS-02d",
       "title": "Class models (Meshy HQ or procedural) and skill VFX/SFX",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-02e",
       "title": "Tests, loop and balance driver coverage for the new classes",
-      "state": "doing",
+      "state": "done",
       "note": "19 class tests + Warden counter test"
     },
     {
       "id": "VS-02f",
       "title": "Warden review against master plan §9",
-      "state": "todo"
+      "state": "done"
     }
   ],
   "next": [],
@@ -59,11 +59,35 @@
     {
       "time": "2026-12-11 18:31 UTC",
       "msg": "Tests + docs committed (7c1eb5a-amend); Meshy rigged both characters, 14 clips running (84 credits total)"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02b Arcanist: Arcane Missiles, Flame Rift, Frost Prison, Arcane Overload; Arcane Energy resonance"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02c Shadowblade: Shadow Strike, Blood Blade, Phantom Step, Deadly Mark; Shadow Resonance"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02d Class models (Meshy HQ or procedural) and skill VFX/SFX"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02e Tests, loop and balance driver coverage for the new classes"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02f Warden review against master plan §9"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Suite 208/0; loop arcanist+shadowblade 0 failures; HQ characters registered; 84 credits"
     }
   ],
   "credits": {
     "budget": 160,
     "spent": 84
   },
-  "updated": "2026-12-11 18:31 UTC"
+  "updated": "2026-12-11 23:31 UTC"
 }
