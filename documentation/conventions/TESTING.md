@@ -9,7 +9,7 @@
 | Integration (input) | `tests/integration/input_driver.gd` | `INPUT_TEST=1` + rendered run under Xvfb | `INPUT RESULT: 0 failures` |
 | Balance probe | `tests/integration/balance_driver.gd` | `BALANCE=1` + smoke command | informational `BAL` lines |
 | Full gameplay loop | `tests/integration/loop_driver.gd` | `LOOP=1` + smoke command (`LOOP_CLASSES`, `LOOP_SPEED`, `LOOP_UNASSISTED`) | `LOOP RESULT: 0 failures` (assisted); unassisted = balance info (VERTICAL_ARENA.md) |
-| Performance | `tests/performance/perf_driver.gd` | `PERF=1` + smoke command | `BUDGET … PASS` (WARN allowed until Day 20) |
+| Performance | `tests/performance/perf_driver.gd` | `PERF=1` + smoke command; options `PERF_AREAS=hub,throne` (only these areas, no VFX stress or memory cycles), `PERF_ONLY=mem` (only memory cycles), `PERF_SHOTS=dir` (one still per area), `STATIC_BATCH=0`, `STATIC_BATCH_CELL=<m>` | `BUDGET … PASS`; rendered runs add draw calls and primitives |
 
 Rules:
 - The runner discovers `test_*.gd` recursively under `tests/`; each `test_*` method gets `runner`

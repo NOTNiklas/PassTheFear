@@ -1,6 +1,778 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/crucible.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/crucible.gd" id="1_0qih7"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_8ga5i"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="3_a5irh"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="4_vi5ll"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="5_sakt2"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_floor.gd" id="6_4i4m5"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="7_p7gnq"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_boss.gd" id="8_w4b64"]
 
-[node name="Crucible" type="Node3D"]
-script = ExtResource("1")
+[node name="Crucible" type="Node3D" unique_id=2111961160]
+script = ExtResource("1_0qih7")
+
+[node name="Layout" type="Node3D" parent="." unique_id=2144509445]
+script = ExtResource("2_8ga5i")
+background_color = Color(0.03, 0.015, 0.01, 1)
+fog_color = Color(0.2, 0.09, 0.04, 1)
+fog_density = 0.022
+ambient_color = Color(0.5, 0.38, 0.32, 1)
+sun_color = Color(1, 0.7, 0.5, 1)
+sun_energy = 0.4
+ground_size = Vector2(40, 90)
+ground_center = Vector3(0, 0, 2)
+bounds = Rect2(-12, -36, 24, 77)
+
+[node name="Walls" type="Node3D" parent="Layout" unique_id=945616648]
+
+[node name="Wall1" type="Node3D" parent="Layout/Walls" unique_id=1744662818]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, 28)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall2" type="Node3D" parent="Layout/Walls" unique_id=338955875]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, 24)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken1" type="Node3D" parent="Layout/Walls" unique_id=103008035]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, 20)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall3" type="Node3D" parent="Layout/Walls" unique_id=1281224526]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, 16)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall4" type="Node3D" parent="Layout/Walls" unique_id=1651124446]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, 12)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall5" type="Node3D" parent="Layout/Walls" unique_id=1251270075]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 12)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall6" type="Node3D" parent="Layout/Walls" unique_id=1557911257]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 16)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken2" type="Node3D" parent="Layout/Walls" unique_id=1706088065]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 20)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall7" type="Node3D" parent="Layout/Walls" unique_id=1129154277]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 24)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall8" type="Node3D" parent="Layout/Walls" unique_id=1657346181]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 28)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall9" type="Node3D" parent="Layout/Walls" unique_id=1861047580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 10)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall10" type="Node3D" parent="Layout/Walls" unique_id=1855909270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 10)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall11" type="Node3D" parent="Layout/Walls" unique_id=466945068]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -10, 0, -6)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken3" type="Node3D" parent="Layout/Walls" unique_id=2130320159]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -10, 0, -2)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall12" type="Node3D" parent="Layout/Walls" unique_id=1423885749]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -10, 0, 2)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken4" type="Node3D" parent="Layout/Walls" unique_id=799367498]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -10, 0, 6)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall13" type="Node3D" parent="Layout/Walls" unique_id=1013112588]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -10, 0, 10)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall14" type="Node3D" parent="Layout/Walls" unique_id=208257746]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, 8)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken5" type="Node3D" parent="Layout/Walls" unique_id=499184858]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, 4)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall15" type="Node3D" parent="Layout/Walls" unique_id=1957335573]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, 0)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken6" type="Node3D" parent="Layout/Walls" unique_id=1890041345]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, -4)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall16" type="Node3D" parent="Layout/Walls" unique_id=656512150]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, -8)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall17" type="Node3D" parent="Layout/Walls" unique_id=1838706687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall18" type="Node3D" parent="Layout/Walls" unique_id=1240735588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -8)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall19" type="Node3D" parent="Layout/Walls" unique_id=1075205382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall20" type="Node3D" parent="Layout/Walls" unique_id=88561213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -8)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall21" type="Node3D" parent="Layout/Walls" unique_id=1732926592]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12, 0, -34)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall22" type="Node3D" parent="Layout/Walls" unique_id=1981924511]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12, 0, -30)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken7" type="Node3D" parent="Layout/Walls" unique_id=1203195528]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12, 0, -26)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall23" type="Node3D" parent="Layout/Walls" unique_id=862029654]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12, 0, -22)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall24" type="Node3D" parent="Layout/Walls" unique_id=293577238]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12, 0, -18)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken8" type="Node3D" parent="Layout/Walls" unique_id=1272860140]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12, 0, -14)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall25" type="Node3D" parent="Layout/Walls" unique_id=1249728027]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12, 0, -10)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall26" type="Node3D" parent="Layout/Walls" unique_id=600127499]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, -10)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall27" type="Node3D" parent="Layout/Walls" unique_id=1816201096]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, -14)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken9" type="Node3D" parent="Layout/Walls" unique_id=508279220]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, -18)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall28" type="Node3D" parent="Layout/Walls" unique_id=1697610519]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, -22)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall29" type="Node3D" parent="Layout/Walls" unique_id=900273444]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, -26)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall_Broken10" type="Node3D" parent="Layout/Walls" unique_id=757620008]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, -30)
+script = ExtResource("3_a5irh")
+env_name = "Wall_Broken"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall30" type="Node3D" parent="Layout/Walls" unique_id=242903545]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, -34)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall31" type="Node3D" parent="Layout/Walls" unique_id=167249225]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 10, 0, -36)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall32" type="Node3D" parent="Layout/Walls" unique_id=400927983]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 6, 0, -36)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall33" type="Node3D" parent="Layout/Walls" unique_id=559668156]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2, 0, -36)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall34" type="Node3D" parent="Layout/Walls" unique_id=398455184]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2, 0, -36)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall35" type="Node3D" parent="Layout/Walls" unique_id=2120762590]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -6, 0, -36)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Wall36" type="Node3D" parent="Layout/Walls" unique_id=629105699]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -10, 0, -36)
+script = ExtResource("3_a5irh")
+env_name = "Wall"
+collider = 2
+box_size = Vector3(4, 3, 0.7)
+occluder = true
+
+[node name="Props" type="Node3D" parent="Layout" unique_id=751970741]
+
+[node name="Tent1" type="Node3D" parent="Layout/Props" unique_id=2018409615]
+transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, -8.5, 0, 36)
+script = ExtResource("3_a5irh")
+env_name = "Tent"
+collider = 2
+box_size = Vector3(3.2, 2.2, 3.2)
+occluder = true
+
+[node name="Brazier1" type="Node3D" parent="Layout/Props" unique_id=649730374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 30.5)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+collider = 1
+radius = 0.4
+height = 1.2
+
+[node name="Brazier2" type="Node3D" parent="Layout/Props" unique_id=1430420700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 30.5)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+collider = 1
+radius = 0.4
+height = 1.2
+
+[node name="Pillar_Broken1" type="Node3D" parent="Layout/Props" unique_id=921042742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 26)
+script = ExtResource("3_a5irh")
+env_name = "Pillar_Broken"
+collider = 1
+height = 3.0
+occluder = true
+
+[node name="Pillar_Broken2" type="Node3D" parent="Layout/Props" unique_id=1171209613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 26)
+script = ExtResource("3_a5irh")
+env_name = "Pillar_Broken"
+collider = 1
+height = 3.0
+occluder = true
+
+[node name="Pillar_Broken3" type="Node3D" parent="Layout/Props" unique_id=1064875656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 18)
+script = ExtResource("3_a5irh")
+env_name = "Pillar_Broken"
+collider = 1
+height = 3.0
+occluder = true
+
+[node name="Pillar_Broken4" type="Node3D" parent="Layout/Props" unique_id=1060386470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 18)
+script = ExtResource("3_a5irh")
+env_name = "Pillar_Broken"
+collider = 1
+height = 3.0
+occluder = true
+
+[node name="Brazier3" type="Node3D" parent="Layout/Props" unique_id=950493069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 21)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+model_scale = 0.9
+collider = 1
+radius = 0.3500000066227385
+height = 1.0
+
+[node name="Bones1" type="Node3D" parent="Layout/Props" unique_id=1727241333]
+transform = Transform3D(0.88506037, 0, -0.46547624, 0, 1, 0, 0.46547624, 0, 0.88506037, 4.173215, 0, 14.074245)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+model_scale = 0.85207665
+
+[node name="Bones2" type="Node3D" parent="Layout/Props" unique_id=286640971]
+transform = Transform3D(0.26345235, 0, 0.9646724, 0, 1, 0, -0.9646724, 0, 0.26345235, -4.72818, 0, 12.575155)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+model_scale = 0.92967606
+
+[node name="Bones3" type="Node3D" parent="Layout/Props" unique_id=1910775580]
+transform = Transform3D(-0.9292821, 0, 0.36937076, 0, 1, 0, -0.36937076, 0, -0.9292821, -4.968471, 0, 24.015816)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+model_scale = 1.0647426
+
+[node name="Rock_A1" type="Node3D" parent="Layout/Props" unique_id=1091843114]
+transform = Transform3D(-0.022811146, 0, 0.99973977, 0, 1, 0, -0.99973977, 0, -0.022811146, 2.7016168, 0, 25.031265)
+script = ExtResource("3_a5irh")
+model_scale = 0.86394435
+
+[node name="Rock_A2" type="Node3D" parent="Layout/Props" unique_id=1143977430]
+transform = Transform3D(-0.053355068, 0, 0.9985756, 0, 1, 0, -0.9985756, 0, -0.053355068, -0.37281418, 0, 20.885624)
+script = ExtResource("3_a5irh")
+model_scale = 1.110983
+
+[node name="Bones4" type="Node3D" parent="Layout/Props" unique_id=830138269]
+transform = Transform3D(0.13947825, 0, 0.99022514, 0, 1, 0, -0.99022514, 0, 0.13947825, -4.5030866, 0, 27.13843)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+model_scale = 1.1101598
+
+[node name="Tree_Dead_A1" type="Node3D" parent="Layout/Props" unique_id=670911232]
+transform = Transform3D(-0.4852758, 0, -0.87436116, 0, 1, 0, 0.87436116, 0, -0.4852758, -7, 0, 6)
+script = ExtResource("3_a5irh")
+env_name = "Tree_Dead_A"
+model_scale = 1.1
+collider = 1
+radius = 0.44999999458139606
+height = 4.0
+occluder = true
+
+[node name="Tree_Dead_A2" type="Node3D" parent="Layout/Props" unique_id=992317649]
+transform = Transform3D(-0.8209999, 0, 0.57092834, 0, 1, 0, -0.57092834, 0, -0.8209999, 7, 0, -5)
+script = ExtResource("3_a5irh")
+env_name = "Tree_Dead_A"
+model_scale = 1.1
+collider = 1
+radius = 0.44999999458139606
+height = 4.0
+occluder = true
+
+[node name="Gravestone1" type="Node3D" parent="Layout/Props" unique_id=836721792]
+transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, -7.5, 0, -3)
+script = ExtResource("3_a5irh")
+env_name = "Gravestone"
+
+[node name="Gravestone2" type="Node3D" parent="Layout/Props" unique_id=808541580]
+transform = Transform3D(0.9800666, 0, -0.19866933, 0, 1, 0, 0.19866933, 0, 0.9800666, -6, 0, -5)
+script = ExtResource("3_a5irh")
+env_name = "Gravestone"
+
+[node name="Brazier4" type="Node3D" parent="Layout/Props" unique_id=1595185695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 6)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+collider = 1
+radius = 0.4
+height = 1.2
+
+[node name="Pillar1" type="Node3D" parent="Layout/Props" unique_id=2128426617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -14)
+script = ExtResource("3_a5irh")
+env_name = "Pillar"
+model_scale = 1.2
+collider = 1
+radius = 0.6
+height = 3.499999701976788
+occluder = true
+
+[node name="Brazier5" type="Node3D" parent="Layout/Props" unique_id=1563064337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -12)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+collider = 1
+radius = 0.4
+height = 1.2
+
+[node name="Pillar2" type="Node3D" parent="Layout/Props" unique_id=1211155249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -14)
+script = ExtResource("3_a5irh")
+env_name = "Pillar"
+model_scale = 1.2
+collider = 1
+radius = 0.6
+height = 3.499999701976788
+occluder = true
+
+[node name="Brazier6" type="Node3D" parent="Layout/Props" unique_id=1554758472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -12)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+collider = 1
+radius = 0.4
+height = 1.2
+
+[node name="Pillar3" type="Node3D" parent="Layout/Props" unique_id=132220413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -30)
+script = ExtResource("3_a5irh")
+env_name = "Pillar"
+model_scale = 1.2
+collider = 1
+radius = 0.6
+height = 3.499999701976788
+occluder = true
+
+[node name="Brazier7" type="Node3D" parent="Layout/Props" unique_id=1934128699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -28)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+collider = 1
+radius = 0.4
+height = 1.2
+
+[node name="Pillar4" type="Node3D" parent="Layout/Props" unique_id=1629753093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -30)
+script = ExtResource("3_a5irh")
+env_name = "Pillar"
+model_scale = 1.2
+collider = 1
+radius = 0.6
+height = 3.499999701976788
+occluder = true
+
+[node name="Brazier8" type="Node3D" parent="Layout/Props" unique_id=381849707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -28)
+script = ExtResource("3_a5irh")
+env_name = "Brazier"
+collider = 1
+radius = 0.4
+height = 1.2
+
+[node name="Banner1" type="Node3D" parent="Layout/Props" unique_id=966978880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -35)
+script = ExtResource("3_a5irh")
+env_name = "Banner"
+
+[node name="Banner2" type="Node3D" parent="Layout/Props" unique_id=1938277115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -35)
+script = ExtResource("3_a5irh")
+env_name = "Banner"
+
+[node name="Bones5" type="Node3D" parent="Layout/Props" unique_id=1409833408]
+transform = Transform3D(-0.95787096, 0, -0.287199, 0, 1, 0, 0.287199, 0, -0.95787096, -3.9025187, 0, -31.209288)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+
+[node name="Bones6" type="Node3D" parent="Layout/Props" unique_id=18847132]
+transform = Transform3D(-0.7432115, 0, -0.66905653, 0, 1, 0, 0.66905653, 0, -0.7432115, -7.299888, 0, -29.249065)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+
+[node name="Bones7" type="Node3D" parent="Layout/Props" unique_id=732319397]
+transform = Transform3D(-0.6178143, 0, 0.786324, 0, 1, 0, -0.786324, 0, -0.6178143, 8.99427, 0, -21.72219)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+
+[node name="Bones8" type="Node3D" parent="Layout/Props" unique_id=587435209]
+transform = Transform3D(-0.19742867, 0, -0.98031723, 0, 1, 0, 0.98031723, 0, -0.19742867, 4.8031197, 0, -26.03938)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+
+[node name="Bones9" type="Node3D" parent="Layout/Props" unique_id=1152172724]
+transform = Transform3D(-0.706738, 0, 0.70747536, 0, 1, 0, -0.70747536, 0, -0.706738, 7.9549446, 0, -30.931524)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+
+[node name="Bones10" type="Node3D" parent="Layout/Props" unique_id=183496051]
+transform = Transform3D(0.6118842, 0, -0.7909474, 0, 1, 0, 0.7909474, 0, 0.6118842, 7.56748, 0, -29.824772)
+script = ExtResource("3_a5irh")
+env_name = "Bones"
+
+[node name="Lights" type="Node3D" parent="Layout" unique_id=681801711]
+
+[node name="Light1" type="Node3D" parent="Layout/Lights" unique_id=2119141413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.6, 30.5)
+script = ExtResource("4_vi5ll")
+light_range = 8.0
+
+[node name="Light2" type="Node3D" parent="Layout/Lights" unique_id=363666307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 30.5)
+script = ExtResource("4_vi5ll")
+light_range = 8.0
+
+[node name="Light3" type="Node3D" parent="Layout/Lights" unique_id=1889099689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.5, 21)
+script = ExtResource("4_vi5ll")
+energy = 1.8
+
+[node name="Light4" type="Node3D" parent="Layout/Lights" unique_id=1284445226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.6, 6)
+script = ExtResource("4_vi5ll")
+energy = 2.2
+light_range = 9.0
+
+[node name="Light5" type="Node3D" parent="Layout/Lights" unique_id=418340200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.6, -12)
+script = ExtResource("4_vi5ll")
+energy = 2.4
+light_range = 10.0
+
+[node name="Light6" type="Node3D" parent="Layout/Lights" unique_id=505450099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.6, -12)
+script = ExtResource("4_vi5ll")
+energy = 2.4
+light_range = 10.0
+
+[node name="Light7" type="Node3D" parent="Layout/Lights" unique_id=1803214267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.6, -28)
+script = ExtResource("4_vi5ll")
+energy = 2.4
+light_range = 10.0
+
+[node name="Light8" type="Node3D" parent="Layout/Lights" unique_id=1000271023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.6, -28)
+script = ExtResource("4_vi5ll")
+energy = 2.4
+light_range = 10.0
+
+[node name="Points" type="Node3D" parent="Layout" unique_id=129596112]
+
+[node name="Portal_1" type="Node3D" parent="Layout/Points" unique_id=35789836]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 39)
+script = ExtResource("5_sakt2")
+kind = 1
+target_spawn = "from_crucible"
+label = "Ashfall Camp"
+
+[node name="Smithy_2" type="Node3D" parent="Layout/Points" unique_id=1877703695]
+transform = Transform3D(0.6967067, 0, 0.7173561, 0, 1, 0, -0.7173561, 0, 0.6967067, -5.5, 0, 32.5)
+script = ExtResource("5_sakt2")
+kind = 6
+
+[node name="Shrine_3" type="Node3D" parent="Layout/Points" unique_id=982600471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 33)
+script = ExtResource("5_sakt2")
+kind = 3
+
+[node name="Chest_4" type="Node3D" parent="Layout/Points" unique_id=1163983015]
+transform = Transform3D(0.8253356, 0, -0.5646425, 0, 1, 0, 0.5646425, 0, 0.8253356, 8, 0, -2)
+script = ExtResource("5_sakt2")
+kind = 2
+
+[node name="Floors" type="Node3D" parent="Layout" unique_id=181255232]
+
+[node name="Floor_Stone_1" type="Node3D" parent="Layout/Floors" unique_id=1130909103]
+script = ExtResource("6_4i4m5")
+from_cell = Vector2i(-2, -8)
+to_cell = Vector2i(2, -3)
+
+[node name="Floor_Stone_2" type="Node3D" parent="Layout/Floors" unique_id=1508516373]
+script = ExtResource("6_4i4m5")
+from_cell = Vector2i(-1, 3)
+to_cell = Vector2i(1, 9)
+
+[node name="Floor_Forest_3" type="Node3D" parent="Layout/Floors" unique_id=1588700549]
+script = ExtResource("6_4i4m5")
+tile = "Floor_Forest"
+from_cell = Vector2i(-2, -1)
+to_cell = Vector2i(2, 2)
+
+[node name="Spawns" type="Node3D" parent="Layout" unique_id=895976396]
+
+[node name="Spawn_default" type="Node3D" parent="Layout/Spawns" unique_id=63760738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 34)
+script = ExtResource("5_sakt2")
+
+[node name="Encounters" type="Node3D" parent="Layout" unique_id=1385263752]
+
+[node name="Encounter_lane_a" type="Node3D" parent="Layout/Encounters" unique_id=931252211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+script = ExtResource("7_p7gnq")
+encounter_id = "lane_a"
+enemies = Array[String](["skeleton", "skeleton"])
+count = 4
+
+[node name="Encounter_lane_b" type="Node3D" parent="Layout/Encounters" unique_id=855216786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+script = ExtResource("7_p7gnq")
+encounter_id = "lane_b"
+enemies = Array[String](["ghoul", "skeleton_archer"])
+count = 5
+
+[node name="Encounter_elite" type="Node3D" parent="Layout/Encounters" unique_id=1952685734]
+script = ExtResource("7_p7gnq")
+encounter_id = "elite"
+enemies = Array[String](["cultist"])
+count = 1
+rarity = 2
+
+[node name="Encounter_elite_guard" type="Node3D" parent="Layout/Encounters" unique_id=716559526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+script = ExtResource("7_p7gnq")
+encounter_id = "elite_guard"
+enemies = Array[String](["skeleton", "ashen_chanter"])
+count = 2
+
+[node name="Boss_cinder_abbot" type="Node3D" parent="Layout/Encounters" unique_id=202134756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+script = ExtResource("8_w4b64")
+seal_point = Vector3(0, 0, -8.4)
+return_spawn = "from_crucible"
+return_point = Vector3(0, 0, -18)

@@ -1287,3 +1287,211 @@ The spike close conditions come first, then the region content:
 8. Then VS-02 (classes Warden, Arcanist, Shadowblade), VS-03 (quests, NPCs, dialogues), VS-04 (controller complete).
 
 Early fixes inside the block: B-05 (Save & quit must not leave when the save failed) and B-01 (the rendered input hang).
+
+### VS-05 proposal: own UI and icon style (owner request, 2026-12-11)
+The owner asked that the UI, icons and items get their own icons and style, generated with Meshy
+or with a better-suited tool. Recommendation:
+- **Item icons, rendered from the 3D models** (Blender bpy, already in the pipeline):
+  - they look exactly like the dropped item in the world, are consistent by construction and cost no credits;
+  - each new Meshy item model gets its icon automatically.
+- **Skill, support, status and currency icons, generated as 2D images with Meshy text-to-image** (Nano Banana models, 3–9 credits per image):
+  - one master style image is made first, the rest follow it via image-to-image so the set stays consistent;
+  - a Python/Blender post-pass grades every icon to the palette, crops it and adds the shared frame;
+  - about 60 abstract icons × about 4–6 credits ≈ 250–360 credits, inside the budget (2,997 left, 500 reserve).
+- **UI frames and panels:** generated texture bases, cleaned up by script into 9-slice frames, applied through one Godot `Theme`.
+- **Font:** an open-licence (OFL) display and body font bundled with the game, which also fixes the missing web glyphs (B-08).
+
+Why not Meshy alone: Meshy's image models are general image generators made to produce reference
+pictures for 3D, with no style lock. Rendering items from their own models is more consistent, and
+the post-pass makes the generated icons uniform. Slot: VS-05, after the region work in VS-01 has
+fixed the art direction of the Ashmark.
+
+### Asset sourcing assessment: how much can Meshy make? (owner question, 2026-12-11)
+Prices are from the Meshy balance call on 2026-12-11; balance is 2,997 credits with a 500 reserve.
+
+| Asset group | Meshy fit | Cost estimate | Limits |
+|---|---|---|---|
+| Skill, support, status and currency icons, UI frames | good | 60–80 images × 4–12 ≈ 400–700 | style only stays uniform with a master image plus image-to-image and a scripted post-pass; no text in images |
+| Item icons | better rendered from the item models | 0 where a model exists | generated 2D icons drift from the in-world item |
+| Class characters | good at the iso camera distance | about 50 each (image 9, geometry 5, texture 10, rig 5, about 8 animations × 3) → 350 for 7 | one mesh per character, so no per-item armour swaps (weapons attach as separate models); the stock animation library is generic for ARPG skills (text-to-motion helps); weak hands and faces in close-up |
+| Enemies, bosses | good | about 45 per enemy, about 60 per boss | few quadruped animations |
+| Hero props, weapons | good | about 15–30 each | – |
+| Level architecture (walls, floors, stairs, buildings) | poor | – | no exact tiling dimensions; large objects get blurry and lumpy at our triangle budget; this stays with modular Blender kits, and Meshy supplies the set dressing |
+
+The vertical slice needs about 2,500 credits (icons, 3 classes, its enemies and boss, about 30 props,
+weapons), which is nearly the whole balance. All 7 classes and the full game need more credits.
+Check Meshy's terms for commercial use on the owner's plan before release (new risk R-35).
+
+## VS-01a – Authored area layouts (vertical slice, block VS-01)
+
+### Work steps
+1. **Layout markers** (`scripts/world/layout/`, all `@tool` with an editor preview):
+   - `AreaLayout` (look, ground, bounds);
+   - `LayoutProp`, `LayoutFloor`, `LayoutWall`, `LayoutLight`;
+   - `LayoutPoint` (spawn, portal with `requires_unlock`, chest, shrine, stash, trader, smithy);
+   - `LayoutEncounter`;
+   - `LayoutBoss` (seal and return portal).
+
+   Each marker calls the same `AreaBase` helper the code-built areas use, so colliders, occluders, navigation and interaction are unchanged.
+2. **AreaBase** reads a child named `Layout` in three passes (spawns → build → populate, before the area script's own `build()`/`populate()`) and keeps what it spawned in `layout_result`.
+3. **Porter** (`tools/layout/port_area.tscn`):
+   - It loads a code-built area, reads back what was built (props with colliders and occluder flags, floor tiles merged to rectangles, lights, ground, bounds, interactables, spawn points, look) and writes it as a layout scene.
+   - Encounters and the boss come from `PORT_*` constants.
+   - It runs as a scene because `-s` scripts cannot see autoloads.
+4. **Ported areas:**
+   - crucible: 102 markers;
+   - hub: 83 markers.
+
+   `crucible.gd` and `hub.gd` now only set the area id (the crucible also exposes `boss`/`elite`). The scattered props are now fixed positions instead of seeded random ones.
+5. **Tests:**
+   - new `test_area_layout.gd`, 3 tests: content references, the hub build on a stub area with the throne-portal unlock rule, and the crucible encounters, boss and seal;
+   - `test_cinder_abbot_and_crucible_data` reads the layout markers instead of the old constant.
+6. **Docs:**
+   - new AREA_LAYOUT.md;
+   - PROJECT_STRUCTURE;
+   - RISK_REGISTER: R-17 → MITIGATED, new R-35 (generated-asset terms and budget);
+   - TECH_DEBT A-02;
+   - MASTER_TASK_LIST: VS-01 split into a–g, new VS-05 for the UI and icon art direction;
+   - the asset-sourcing assessment above.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** VS-01a – Authored area layouts
+- **Implemented systems:** layout markers with editor preview, layout passes in AreaBase, porter tool
+- **New files:**
+  - `scripts/world/layout/{layout_node,area_layout,layout_prop,layout_floor,layout_wall,layout_light,layout_point,layout_encounter,layout_boss}.gd`
+  - `tools/layout/port_area.{gd,tscn}`
+  - `tests/integration/test_area_layout.gd`
+  - `documentation/architecture/AREA_LAYOUT.md`
+- **Changed files:**
+  - `scripts/world/{area_base,crucible,hub}.gd`
+  - `scenes/world/{crucible,hub}.tscn` (now authored)
+  - `tests/integration/test_bosses_elites.gd`
+  - docs listed above
+- **Successful tests:**
+  - suite 171/171;
+  - smoke: 0 failures;
+  - input driver (headless, through the authored camp): 0 failures;
+  - loop driver: 6/7 in the full run; the monk passed 2/2 reruns (boss 61 s and 48 s).
+- **Failed tests:** one loop run of the monk hit the 300 s boss cap with the Abbot at 37 %. That run picked up 5 items and equipped 2 (others 12–20 and 3–6). This is loot variance on top of R-33, not a layout defect; the reruns pass.
+- **Fixed bugs:** none in the game. The porter's first run failed on a type-inference parse error in `layout_encounter.gd` and on `-s` scripts lacking autoloads; both fixed.
+- **Open problems:**
+  - the editor preview has not been checked in the visual editor;
+  - forest and throne are still code-built (replaced by Ashmark areas);
+  - walls ported as single segment props, not as `LayoutWall` lines.
+- **Technical risks:**
+  - R-17 mitigated;
+  - new R-35 (asset terms and budget).
+- **Architecture changes:**
+  - Areas can be authored. Layout markers are now the one way to place content; area scripts keep only behaviour.
+  - Next comes MultiMesh batching in VS-01b, in one place (StaticBatcher, started).
+- **Performance:** unchanged by design (same helpers, same nodes). Measuring draw calls is VS-01b.
+- **Next day block:** VS-01b – static batching
+- **Acceptance status:** ACCEPTED
+
+### VS-01b plan: static batching
+- **Problem:** the environment kit models are made of many pieces (a wall segment has 35 meshes, a floor tile 16, a pine 6), and each piece is a draw call. That explains the throne's roughly 3,000 draw calls.
+- **Steps:**
+  1. Flatten each model into one mesh with one surface per material (cached).
+  2. Turn plain props and floor tiles into MultiMesh instances per model and per 32 m cell.
+  3. Occluders keep their own node, with the flattened mesh, so the camera can still fade them.
+  4. Measure rendered draw calls before and after (`STATIC_BATCH=0/1`, `PERF_AREAS`).
+  5. Run tests, smoke, input and loop.
+
+## VS-01b – Static batching (vertical slice, block VS-01)
+
+### Work steps
+1. **Flatten** (`scripts/world/static_batcher.gd`, `StaticBatcher.flatten`):
+   - Each kit model becomes one `ArrayMesh` with one surface per material (`SurfaceTool.append_from`, grouped by material).
+   - Models with a skin, a `material_override` or non-mesh children are left alone.
+2. **Offline bake with LODs** (`tools/batching/bake_flat_meshes.gd`):
+   - The first version flattened at runtime and lost the import LODs, so rendered triangles went up (hub 237k → 442k).
+   - The flattened meshes are now baked offline: `ImporterMesh.generate_lods(25°, 60°)`, saved compressed to `assets/environment/flat/ENV_*.res`.
+   - 22 meshes, 508 KB. The textures stay the shared kit PNGs.
+   - Runtime flattening is only a logged fallback for an unbaked model.
+3. **Batch pass** (`StaticBatcher.batch(area)`):
+   - Runs in `AreaBase._ready` after the navigation bake and before the player, UI and populate pass.
+   - Plain props and floor tiles become one `MultiMeshInstance3D` per model and 32 m cell. A 16 m cell was also measured and was worse.
+   - Occluders keep their own node with the flattened mesh, so the camera fade still works.
+   - Interactables are never touched. Colliders stay where they are.
+4. **Measurement:** `perf_driver.gd` gained:
+   - `PERF_AREAS` (only these areas, no stress or memory phase);
+   - `PERF_ONLY=mem`;
+   - `PERF_SHOTS` (screenshots per area and batch mode);
+   - the batch stats and rendered primitives in each PERF row.
+
+   `STATIC_BATCH=0` switches batching off for A/B runs; `STATIC_BATCH_CELL` sets the cell size.
+5. **Tests:** new `test_static_batcher.gd`, 5 tests:
+   - flatten keeps vertices and materials;
+   - batch instances props and keeps colliders;
+   - the switch works;
+   - baked meshes are present, current, with LODs and shared textures;
+   - a batched occluder still fades.
+6. **Docs:**
+   - PERFORMANCE_BUDGETS: "Static batching (VS-01b)" section and budget rows;
+   - RISK_REGISTER: R-04 CLOSED;
+   - TECH_DEBT: A-06 closed;
+   - TESTING (perf options);
+   - PROJECT_STRUCTURE;
+   - ASSET_STANDARDS (rebake rule);
+   - AREA_LAYOUT §6.
+7. **Region plan:** new `documentation/gameplay/REGION_ASHMARK.md` with the story frame, area flow, areas, quests, NPCs, new systems, assets, budgets and acceptance. MASTER_TASK_LIST gained VS-01s (region systems) and VS-01k (Blender kits).
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** VS-01b – Static batching
+- **Implemented systems:** StaticBatcher (flatten, MultiMesh per model and cell, occluder flattening), offline flat-mesh bake with LODs, perf-driver area selection, screenshots and A/B switch
+- **New files:**
+  - `scripts/world/static_batcher.gd`
+  - `tools/batching/bake_flat_meshes.gd`
+  - `assets/environment/flat/ENV_*.res` (22)
+  - `tests/integration/test_static_batcher.gd`
+  - `documentation/gameplay/REGION_ASHMARK.md`
+- **Changed files:**
+  - `scripts/world/area_base.gd`
+  - `tests/performance/perf_driver.gd`
+  - docs listed above
+- **Successful tests:**
+  - suite 176/176;
+  - smoke: 0 failures;
+  - input driver: 0 failures;
+  - loop driver: 7/7 (0 failures; the sorcerer died once on the route and still won).
+  - Rendered A/B runs (software GL, same camera), draw calls before → after:
+
+    | Area | Draw calls | Triangles | Nodes |
+    |---|---|---|---|
+    | hub | 754 → 326 | 236,679 → 107,551 | 1,165 → 599 |
+    | forest | 842 → 418 | 515,749 → 398,431 | 2,332 → 1,402 |
+    | throne | 2,988 → 448 | 523,163 → 373,235 | 4,346 → 758 |
+    | crucible | 1,901 → 347 | 411,149 → 309,255 | 3,542 → 931 |
+
+  - Batch time at area load: 1.6–4.8 ms.
+  - Stills: static geometry identical; the only differences are moving enemies and hits.
+  - Web export rebuilt; the camp renders correctly in WebGL 2.
+- **Failed tests:** none.
+- **Fixed bugs:** the lost-LOD triangle increase of the first runtime-only version (see step 2).
+- **Open problems:**
+  - Static memory went from 75.5 to 85.9 MB, because the flat-mesh cache keeps one mesh per kit model. It stays flat over 4 area cycles.
+  - A rebake is needed whenever a kit model changes; the test fails if a baked mesh is stale.
+- **Technical risks:** R-04 (draw calls) closed. R-15 (real GPU numbers) is still open.
+- **Architecture changes:** areas are batched in one place after the navigation bake. Content code never deals with batching.
+- **Performance:**
+  - draw-call budget (≤ 1,500) now PASS in every area; the throne fell from 2,988 to 448;
+  - headless CPU unchanged (forest 2.78 vs 2.79 ms, 3 runs each).
+- **Next day block:** VS-01s – region systems
+- **Acceptance status:** ACCEPTED
+
+### VS-01s plan: region systems
+REGION_ASHMARK.md §5. The new areas need these systems before they can be built:
+- World state: world flags, waypoints and a quest bag in `GameState.world` (saved, validated on load).
+- Quests: givers and turn-in NPCs (statuses locked → available → active → ready → done), new objective types `talk`, `interact`, `event`, `item`.
+- Layout markers:
+  - `LayoutGround` (large ground tiles);
+  - `LayoutEncounter` PACK mode;
+  - `LayoutPoint` WAYPOINT, LEVER and QUEST_ITEM, plus requirements on portals;
+  - `LayoutDoor` (flag-opened gate with a navigation link);
+  - `LayoutEvent` (trigger → waves → flag and reward chest);
+  - `LayoutHazard` (burning ground);
+  - `LayoutNPC`.
+- UI: waypoint travel panel, dialogue panel, quest bag in the quest log.
+- Tests for every marker on a stub area, a save round trip, and docs.

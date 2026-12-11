@@ -1,0 +1,145 @@
+extends RefCounted
+## VS-01a: authored area layouts. The hub and the crucible are built from layout markers; these tests
+## read the markers (assets and targets exist) and run the three layout passes on a stub area to check
+## what gets built: props with colliders, floors, spawn points, portals (with unlock rule), encounters,
+## the boss and its arena seal.
+
+var runner
+var _stubs: Array = []
+
+
+## An AreaBase without its full _ready (no player, UI or navigation bake): only what the layout needs.
+class StubArea extends AreaBase:
+	func _ready() -> void:
+		pass
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await runner.get_tree().physics_frame
+
+
+func _cleanup() -> void:
+	for s in _stubs:
+		if is_instance_valid(s):
+			s.queue_free()
+	_stubs.clear()
+	await _frames(2)
+
+
+func _layout_of(area_id: String) -> AreaLayout:
+	var scene: Node = (load(SceneRouter.AREAS[area_id]["scene"]) as PackedScene).instantiate()
+	var lay := scene.get_node("Layout") as AreaLayout
+	scene.remove_child(lay)
+	scene.free()
+	return lay
+
+
+func _stub(area_id: String) -> StubArea:
+	var a := StubArea.new()
+	a.area_id = area_id
+	a.area_level = SceneRouter.area_level(area_id)
+	runner.add_child(a)
+	_stubs.append(a)
+	a.env = Environment.new()
+	a.sun = DirectionalLight3D.new()
+	a.add_child(a.sun)
+	a.props = Node3D.new()
+	a.add_child(a.props)
+	a.actors = Node3D.new()
+	a.add_child(a.actors)
+	var lay := _layout_of(area_id)
+	a.add_child(lay)
+	a.layout = lay
+	return a
+
+
+func _portals(a: AreaBase) -> Array:
+	var out: Array = []
+	for c in a.props.get_children():
+		if c is Interactable and c.kind == "portal":
+			out.append(c.target_area)
+	return out
+
+
+func test_markers_reference_existing_content() -> void:
+	for area_id in ["hub", "crucible"]:
+		var lay := _layout_of(area_id)
+		var bad: Array = []
+		var n := 0
+		for m in lay.markers():
+			n += 1
+			if m is LayoutProp and not ResourceLoader.exists(LayoutNode.ENV % m.env_name):
+				bad.append(m.env_name)
+			elif m is LayoutFloor and not ResourceLoader.exists(LayoutNode.ENV % m.tile):
+				bad.append(m.tile)
+			elif m is LayoutPoint and m.kind == LayoutPoint.Kind.PORTAL and not SceneRouter.AREAS.has(m.target_area):
+				bad.append("portal→" + m.target_area)
+			elif m is LayoutEncounter:
+				for id in m.enemies:
+					if DB.enemy(id) == null:
+						bad.append(id)
+			elif m is LayoutBoss and DB.boss(m.enemy_id) == null:
+				bad.append(m.enemy_id)
+		runner.check(n > 20, "%s: layout has markers (%d)" % [area_id, n])
+		runner.check(bad.is_empty(), "%s: every marker points at existing content %s" % [area_id, str(bad)])
+		runner.check(lay.ground_size.x > 0 and lay.bounds.has_area(), "%s: ground and bounds set" % area_id)
+		lay.free()
+
+
+func test_hub_layout_builds_camp_and_locks_throne_portal() -> void:
+	GameState.new_character("warden", "Layout")
+	var a := _stub("hub")
+	a.layout.apply_spawns(a)
+	for sp in ["default", "from_forest", "from_throne", "from_crucible"]:
+		runner.check(a.spawns.has(sp), "hub spawn point " + sp)
+	a.layout.apply_build(a)
+	var holders := 0
+	var bodies := 0
+	for c in a.props.get_children():
+		if c is StaticBody3D:
+			bodies += 1
+		elif c.get_child_count() > 0 and c.get_child(0).scene_file_path != "":
+			holders += 1
+	runner.check(holders >= 60, "hub props built (%d)" % holders)
+	runner.check(bodies == 5, "ground + 4 bounds (%d)" % bodies)
+	runner.check(is_equal_approx(a.sun.light_energy, a.layout.sun_energy), "look applied to the sun")
+	a.layout_result = a.layout.apply_populate(a)
+	var p := _portals(a)
+	runner.check(p.has("forest") and p.has("crucible") and not p.has("throne"), "locked: no throne portal %s" % str(p))
+	var kinds: Array = []
+	for c in a.props.get_children():
+		if c is Interactable:
+			kinds.append(c.kind)
+	for k in ["shrine", "stash", "trader", "smithy"]:
+		runner.check(kinds.has(k), "hub has a " + k)
+	GameState.unlocked_areas.append("throne")
+	var b := _stub("hub")
+	b.layout.apply_build(b)
+	b.layout.apply_populate(b)
+	runner.check(_portals(b).has("throne"), "unlocked: throne portal appears")
+	await _cleanup()
+
+
+func test_crucible_layout_spawns_encounters_boss_and_seal() -> void:
+	GameState.new_character("warden", "Layout")
+	var a := _stub("crucible")
+	a.layout.apply_spawns(a)
+	a.layout.apply_build(a)
+	var res := a.layout.apply_populate(a)
+	var enc: Dictionary = res["encounters"]
+	runner.check(enc.get("lane_a", []).size() == 4 and enc.get("lane_b", []).size() == 5, "lane packs 4 + 5")
+	runner.check(enc.get("elite_guard", []).size() == 2, "two elite guards")
+	var elite: Array = enc.get("elite", [])
+	runner.check(elite.size() == 1 and elite[0].rarity == Enemy.Rarity.RARE, "one rare elite")
+	var bosses: Array = res["bosses"]
+	runner.check(bosses.size() == 1 and bosses[0] is Boss, "the Abbot spawns on the boss controller")
+	if bosses.size() == 1:
+		runner.check(bosses[0].area_level == a.area_level + 1, "boss level = area level + 1")
+		runner.check(a._seal_boss == bosses[0] and is_equal_approx(a._seal_at.z, -8.4), "arena seal bound to the boss")
+	var kinds: Array = []
+	for c in a.props.get_children():
+		if c is Interactable:
+			kinds.append(c.kind)
+	runner.check(kinds.has("chest") and kinds.has("smithy") and kinds.has("shrine") and kinds.has("portal"), "camp and chest points %s" % str(kinds))
+	await _cleanup()

@@ -29,11 +29,11 @@ Fixed on Day 20 (were defects in the test infrastructure):
 | # | Item | Source | Prio | Effort | Slot |
 |---|---|---|---|---|---|
 | A-01 | Camera shake called from gameplay through the `camera_rig` group (Boss, SkillExecutor, AreaBase, Feedback). Replace with an EventBus `camera_shake` signal. | Day 20 review | P3 | S | production |
-| A-02 | Areas are code-built; designers cannot edit levels in the editor (R-17). `RegionData`/`DungeonData` and editable scenes are needed for VS-01. | Day 1 | P0 | L | VS-01 |
+| A-02 | Areas are code-built; designers cannot edit levels in the editor (R-17). **VS-01a: done for hub and crucible** (layout markers, AREA_LAYOUT.md); forest and throne stay code-built until the Ashmark replaces them. | Day 1 | P0 → closed for new areas | L | VS-01a |
 | A-03 | Projectiles, damage numbers and telegraphs are not pooled (R-05, partly open) | Day 16 | P2 | M | VS perf pass |
 | A-04 | Spatial hash for more than 60 enemies (R-03) | Day 11 | P2 | M | when a region needs > 60 enemies |
 | A-05 | `player.gd` holds flasks and interaction (about 350 lines). Split into components. | Day 3 | P3 | S | production |
-| A-06 | Static geometry is not merged or MultiMeshed, and has no LODs (R-04, draw calls up to about 3 000 in the throne under software GL) | Day 1 | P1 | M | VS-01 (regions built with MultiMesh) |
+| A-06 | Static geometry is not merged or MultiMeshed, and has no LODs (R-04, draw calls up to about 3 000 in the throne under software GL). **Done in VS-01b:** StaticBatcher, baked merged meshes with LODs, throne 448 draw calls. | Day 1 | closed | M | VS-01b |
 | A-07 | Boss arenas share `seal_boss_arena`, but encounter layout lives in each area script. Make encounters data (`Crucible.ENCOUNTERS` is the model). | Day 19 | P2 | S | VS-01 |
 | A-08 | Two balance drivers with different bots (`balance_driver`, `loop_driver`). Merge onto the loop bot. | Day 19 | P3 | S | production |
 

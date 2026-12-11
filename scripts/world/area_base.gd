@@ -18,6 +18,10 @@ var _cache: Dictionary = {}
 var env: Environment
 var sun: DirectionalLight3D
 var rng := RandomNumberGenerator.new()
+## VS-01a: authored layout (child named "Layout"), built before build()/populate(); see AREA_LAYOUT.md.
+var layout: AreaLayout
+## What the layout spawned: {"encounters": {id: [Enemy]}, "bosses": [Enemy], "points": [Node3D]}.
+var layout_result: Dictionary = {}
 ## Arena seal (Day 12, shared since Day 19): a barrier across a boss arena entrance while the fight
 ## runs, driven by CombatEvents boss_engaged / boss_defeated (seal_boss_arena).
 var seal: StaticBody3D
@@ -52,12 +56,19 @@ func _ready() -> void:
 	actors.name = "Actors"
 	add_child(actors)
 	add_child(DamageNumbers.new())
+	layout = get_node_or_null("Layout") as AreaLayout
+	if layout != null:
+		layout.apply_spawns(self)
+		layout.apply_build(self)
 	build()
 	nav.bake_navigation_mesh(false)
+	StaticBatcher.batch(self)  # VS-01b: merge kit pieces and instance repeated props (STATIC_BATCH=0 disables)
 	_spawn_player()
 	ui = GameUI.new()
 	ui.name = "UI"
 	add_child(ui)
+	if layout != null:
+		layout_result = layout.apply_populate(self)
 	populate()
 	EventBus.player_died.connect(_on_player_died)
 	await get_tree().process_frame
