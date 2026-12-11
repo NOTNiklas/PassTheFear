@@ -113,7 +113,11 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 	if b == null:
 		return "Unknown"
 	var col := it.color().to_html(false)
-	var s := "[center][color=#%s][font_size=20]%s[/font_size][/color]" % [col, it.display_name()]
+	var s := "[center]"
+	var img := IconLibrary.bbcode(IconLibrary.item(b), 56 if b.footprint.y <= 1 else 72)
+	if img != "":
+		s += img + "\n"
+	s += "[color=#%s][font_size=20]%s[/font_size][/color]" % [col, it.display_name()]
 	if it.rarity in [ItemInstance.Rarity.RARE, ItemInstance.Rarity.EPIC]:
 		s += "\n[color=#%s]%s[/color]" % [col, b.display_name]
 	var rn := (it.rarity_name() + " ") if it.is_equippable() else ""

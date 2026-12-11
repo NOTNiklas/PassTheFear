@@ -95,6 +95,7 @@ func _build() -> void:
 		f.color = Color(0.85, 0.15, 0.15) if i == 0 else Color(0.2, 0.35, 0.95)
 		f.custom_minimum_size = Vector2(52, 64)
 		var fid := "life_flask" if i == 0 else "mana_flask"
+		f.icon = IconLibrary.item(DB.item(fid))
 		UIKit.tip(f, func():
 			var d: ItemBase = DB.item(fid)
 			if d == null:
@@ -219,6 +220,7 @@ func _process(_d: float) -> void:
 		s.empty = sk == null
 		if sk != null:
 			s.glyph = sk.icon_glyph
+			s.icon = IconLibrary.skill(sk)
 			s.color = sk.vfx_color
 			var cd := player.runner.cooldown_left(sk.skill_id)
 			var full := sk.cooldown * float(GameState.support_mods(i).get("cooldown_mult", 1.0))

@@ -22,6 +22,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.03, 0.03, 0.035, 0.97)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label = RichTextLabel.new()
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # item icons in tooltip headers
 	label.bbcode_enabled = true
 	label.fit_content = true
 	label.scroll_active = false

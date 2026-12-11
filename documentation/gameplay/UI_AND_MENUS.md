@@ -132,3 +132,19 @@ Screens (rendered smoke run, interface scale 1.25 → 1280×720 canvas):
 - No key rebinding, colour-blind or subtitle options (production backlog).
 - The character name field on the title screen needs a keyboard; gamepad players keep the default.
 - The title screen ignores the interface scale (its layout is full-size art).
+
+## 9. Icons (VS-05e)
+Art direction and budgets: `documentation/art/STYLE_GUIDE.md` §6.
+- `IconLibrary` (`scripts/ui/icon_library.gd`) resolves an icon for items, skills, supports and
+  statuses: the resource's `icon` export (override) → `res://assets/ui/icons/<kind>/<id>.png` → null.
+  Null means the old letter glyph is drawn, so new data never shows a blank tile.
+- Item tiles (inventory, equipment, stash) are drawn by `IconLibrary.draw_item_tile`: dark cell, soft
+  rarity wash from the bottom, the icon fitted by aspect, rarity edge, stack count bottom right.
+- Item tooltips show the icon above the name (`[img height=56|72]`); skill-bar slots and the two
+  flask slots draw icons; loot labels on the ground carry the icon left of the name (a billboard
+  `Sprite3D` sharing the label's origin, both shifted with `offset`).
+- Every control that draws icons uses `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`; icon imports generate
+  mipmaps, so the 128–512 px sources stay clean at 34–64 px.
+- Tests: `tests/unit/test_ui_art.gd` – every item base has an icon whose aspect matches its
+  footprint, ≤ 512 px, ≤ 160 KB each and ≤ 4 MB total, mipmapped import; resolution order and
+  fallback; tooltip header; palette source of truth.

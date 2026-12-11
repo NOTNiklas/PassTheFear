@@ -16,6 +16,7 @@ var _status: Label
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 128–512 px icons drawn at 34–42 px cells
 	custom_minimum_size = Vector2(GRID_POS.x * 2 + CELL * Inventory.WIDTH, 320)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -210,11 +211,4 @@ func _draw() -> void:
 			draw_rect(r.grow(-1), Color(0.22, 0.18, 0.13), false, 1.0)
 	for e in _stash().entries:
 		var it: ItemInstance = e["item"]
-		var r2 := Rect2(GRID_POS + Vector2(e["pos"]) * CELL, Vector2(it.footprint()) * CELL).grow(-2)
-		draw_rect(r2, Color(0.1, 0.09, 0.08))
-		draw_rect(r2, Color(it.color(), 0.85), false, 1.5)
-		var b := it.base()
-		var g := b.icon_glyph if b != null else "?"
-		draw_string(f, r2.get_center() + Vector2(-6, 6), g, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, b.icon_color.lightened(0.4))
-		if it.quantity > 1:
-			draw_string(f, r2.position + Vector2(3, 12), str(it.quantity), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+		IconLibrary.draw_item_tile(self, it, Rect2(GRID_POS + Vector2(e["pos"]) * CELL, Vector2(it.footprint()) * CELL))

@@ -50,6 +50,8 @@ extends Resource
 @export var vfx_color: Color = Color(1, 1, 1)
 @export var unlock_level: int = 1
 @export var icon_glyph: String = "?"
+## Skill icon override; empty = res://assets/ui/icons/skills/<skill_id>.png (IconLibrary).
+@export var icon: Texture2D
 @export var summon_enemy_id: String = ""
 @export var buff_stats: Dictionary = {}
 
