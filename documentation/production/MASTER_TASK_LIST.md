@@ -179,8 +179,8 @@ Last update: 2026-12-10 (Day 5)
 ### Day 20 – Technical spike close
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D20-01 | All system tests, regression, profiling, memory | NOT_STARTED | |
-| D20-02 | Technical debt and closing documentation; web export test | NOT_STARTED | |
+| D20-01 | All system tests, regression, profiling, memory | COMPLETED | suite 5× 168/168, smoke/input/loop/perf drivers pass, perf 0 warnings in 4 areas, memory flat over 4 area cycles; driver save-slot isolation; perf driver fixed (SPIKE_CLOSE.md §2–4) |
+| D20-02 | Technical debt and closing documentation; web export test | COMPLETED | TECH_DEBT.md (P0–P3), architecture review fixes, web export runs in Chromium after the export-bug workaround (R-34); SPIKE_CLOSE.md: GO for the vertical slice |
 
 ## Vertical Slice (after Day 20)
 | ID | Task | Status |
@@ -204,5 +204,5 @@ production plan.
 | L-04 | Settings menu, controller UI | D17-02 |
 | L-05 | Further biomes | Full production |
 | L-06 | Area modifiers / boss re-runs | Endgame |
-| L-07 | Web export test | D20-02 |
+| L-07 | Web export test | D20-02 (COMPLETED) |
 | L-08 | Music / ambience | D16-02 |

@@ -15,7 +15,8 @@ var warnings := 0
 func _ready() -> void:
 	await get_tree().process_frame
 	GameState.new_character("warrior", "Perf")
-	for area in ["hub", "forest", "throne", "crucible"]:
+	var areas: Array = [] if OS.get_environment("PERF_ONLY") == "mem" else ["hub", "forest", "throne", "crucible"]
+	for area in areas:
 		GameState.spawn_point = "default"
 		get_tree().change_scene_to_file(SceneRouter.AREAS[area]["scene"])
 		await get_tree().create_timer(2.0).timeout
@@ -82,16 +83,20 @@ func _memory_cycles() -> void:
 			"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
 			"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
 			"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
-			"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+			# the VFX pool keeps up to Vfx.POOL_KEEP detached nodes per kind on purpose; only the rest are strays
+			"pooled": Vfx.pooled(),
+			"orphans": int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - Vfx.pooled(),
 			"video_mb": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		}
 		rows.append(row)
-		print("MEM cycle %d  static %.1f MB  video %.1f MB  objects %d  resources %d  nodes %d  orphan nodes %d" % [
-			cycle, row["static_mb"], row["video_mb"], row["objects"], row["resources"], row["nodes"], row["orphans"]])
+		print("MEM cycle %d  static %.1f MB  video %.1f MB  objects %d  resources %d  nodes %d  vfx pooled %d  stray orphans %d" % [
+			cycle, row["static_mb"], row["video_mb"], row["objects"], row["resources"], row["nodes"], row["pooled"], row["orphans"]])
 	# cycle 0 warms caches (models, materials, pools); compare cycles 1 → 3
 	var grow_obj: int = rows[3]["objects"] - rows[1]["objects"]
 	var grow_mb: float = rows[3]["static_mb"] - rows[1]["static_mb"]
-	print("MEM growth cycle 1→3: objects %+d  static %+.1f MB  orphan nodes %d" % [grow_obj, grow_mb, rows[3]["orphans"]])
+	print("MEM growth cycle 1→3: objects %+d  static %+.1f MB  stray orphans %d" % [grow_obj, grow_mb, rows[3]["orphans"]])
+	if rows[3]["orphans"] > 0:
+		Node.print_orphan_nodes()  # names the nodes that are out of the tree but not freed
 	if grow_obj > 200 or grow_mb > 8.0 or rows[3]["orphans"] > 0:
 		warnings += 1
 		print("BUDGET memory     growth   WARN")

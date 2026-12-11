@@ -1183,3 +1183,107 @@ Master Plan §73. Goal: confirm technical feasibility.
 8. **Docs:**
    - SPIKE_CLOSE.md: what is proven, what is not, go/no-go for the vertical slice;
    - DEVELOPMENT_LOG report.
+
+## Day 20 – Technical spike close
+
+### Work steps
+1. **All systems, 5 runs:**
+   - The suite ran 5× in a row: 168/168 every time (49–51 s), no flaky test, and R-32 did not appear.
+   - Smoke, input (headless), loop (assisted) and perf drivers all pass. Results are in SPIKE_CLOSE.md §2.
+2. **Save-slot isolation:**
+   - Smoke autosaves could write the player's slot 0, and the smoke save step wrote slot 1. All drivers except input now use test slot 95, and the smoke driver deletes its files.
+   - The input driver has to use slot 0 (the shrine saves the live game). It now backs up the player's save, deletes slot 0 before the shrine step (so the check proves a save happened), and restores the backup at the end.
+3. **Perf driver:**
+   - `_vfx_stress` called `quit()`, so the throne was not measured from Day 16 to Day 19. That call is removed.
+   - The crucible is now measured too.
+   - New `_memory_cycles()`: 4 full area cycles with object, node and orphan counts, and its own budget row.
+   - New `PERF_ONLY=mem` runs only the cycles.
+4. **Memory:**
+   - The first run reported 36 orphan nodes. `Node.print_orphan_nodes()` showed they were all VFX-pool nodes, kept on purpose. The driver now subtracts `Vfx.pooled()`.
+   - Result from cycle 1 to 3: +0 objects, +0.1 MB, 0 strays.
+   - The shutdown warnings (R-21) do not grow during play.
+5. **Architecture review:**
+   - Doc drift fixed in TECHNICAL_ARCHITECTURE (Save Manager v3, Boss controller, status paths, log location) and SYSTEM_RESPONSIBILITIES (LegendaryEffects row, duplicate rows removed).
+   - The `camera_rig` group calls are documented as an exception.
+   - `DB` now logs how much data it loaded, which also shows in the browser console.
+6. **Technical debt:** new TECH_DEBT.md with 8 bugs, 8 architecture items, 8 content items and 4 test items, each with priority, effort and slot.
+7. **Web export (L-07):**
+   - Export templates installed; `export_presets.cfg` "Web" preset, single-threaded, excludes tests and tools.
+   - The first build ran but started with an empty skill bar and 0 flasks. Running the exported pack natively (`--main-pack`) with a probe showed that every `PackedStringArray` in our `.tres` data was empty. The cause is Godot 4.7.1's text-to-binary conversion on export.
+   - Fix: `[editor] export/convert_text_resources_to_binary=false`; the re-probe shows all values (R-34, B-07).
+   - The browser has no font fallback, so ♥ ♦ ✔ ◆ ✕ and box-drawing separators drew as boxes. They are replaced with ASCII and em dashes (B-08).
+   - `build/.gdignore` stops Godot importing the exported files.
+   - Final check in Chromium (WebGL 2): title → new character → camp; the skill bar shows its letters, flasks read 2/0, and the game saves to IndexedDB.
+8. **Docs:**
+   - SPIKE_CLOSE.md (verdict **GO**);
+   - PERFORMANCE_BUDGETS (Day 20 tables, memory, web);
+   - RISK_REGISTER (R-16, R-21 mitigated; R-32 note; new R-34);
+   - TECH_DEBT;
+   - MASTER_TASK_LIST.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** Day 20 – Technical spike close
+- **Implemented systems:** memory-cycle profiling, save-slot isolation for drivers, web export preset and the export-bug workaround
+- **New files:**
+  - `export_presets.cfg`
+  - `build/.gdignore` (the folder is git-ignored)
+  - `documentation/production/{SPIKE_CLOSE,TECH_DEBT}.md`
+- **Changed files:**
+  - `project.godot` (export setting)
+  - `scripts/core/db.gd` (load log)
+  - `scripts/ui/{hud,skills_panel,tooltip_text,ui_kit}.gd` (font-safe glyphs)
+  - `tests/smoke_boot.gd` (test slot 95)
+  - `tests/integration/{input_driver,smoke_driver}.gd` (slot handling)
+  - `tests/performance/perf_driver.gd` (no early quit, crucible, memory cycles)
+  - `.gitignore`
+  - documentation: TECHNICAL_ARCHITECTURE, SYSTEM_RESPONSIBILITIES, PERFORMANCE_BUDGETS, RISK_REGISTER, MASTER_TASK_LIST
+- **Successful tests:**
+  - suite 5× 168/168, and again after the final changes: 168 passed, 0 failed;
+  - smoke: 0 failures;
+  - input (headless): 0 failures;
+  - loop (assisted): 7/7;
+  - perf: 0 budget warnings in hub, forest, throne, crucible, the VFX stress and memory;
+  - web build reaches the camp with correct data and saves.
+- **Failed tests:**
+  - The rendered input run under Xvfb (software GL, 2–3 fps) still does not finish within 20 min. Not investigated further today; the likely cause is the frame-based waits at that frame rate. Kept as B-01.
+  - The unassisted loop balance finding R-33 is unchanged.
+- **Fixed bugs:**
+  - exported builds lost all string-array data (engine bug, worked around);
+  - missing glyphs on the web;
+  - drivers could overwrite the player's saves;
+  - the perf driver quit early;
+  - the orphan count included the VFX pool.
+- **Open problems:**
+  - B-01 rendered input hang;
+  - 80 MB web download (T-04);
+  - GPU numbers unverified (R-15);
+  - balance needs a human playtest (R-33);
+  - areas built in code (A-02, P0 for VS-01).
+- **Technical risks:**
+  - new R-34 (export bug, mitigated);
+  - R-16 → MITIGATED;
+  - R-21 → MITIGATED;
+  - R-32 still not reproduced.
+- **Architecture changes:**
+  - none in the game systems;
+  - the export setting is now a project rule: every exported pack must pass the pck probe.
+- **Performance:** forest 37 enemies: AI 1.18 ms, process 2.90 ms, physics 3.47 ms; throne 4 342 nodes (87 % of budget); memory flat over 4 area cycles (PERFORMANCE_BUDGETS.md).
+- **Next day block:** Vertical Slice – VS-01 Region Ashmark
+- **Acceptance status:** ACCEPTED. The technical spike is stable, documented and fit to be the base of the vertical slice (SPIKE_CLOSE.md §9, with conditions).
+
+### Next block plan: Vertical Slice, VS-01 Region Ashmark (Master Plan §74–76)
+The spike close conditions come first, then the region content:
+1. **VS-01a, editable regions (A-02, P0):**
+   - region scenes built in the editor from reusable pieces (`RegionData`: area id, level, spawn points, encounter list as data, following `Crucible.ENCOUNTERS`);
+   - `AreaBase` keeps the runtime parts (seal, portals, respawn);
+   - port the crucible first as proof, with its loop driver run unchanged.
+2. **VS-01b, static batching (A-06):** a MultiMesh helper for repeated props (trees, rocks, fences) and merged ground. Measure draw calls rendered against the throne's 3 000.
+3. **VS-01c, Ashmark hub:** rebuild the camp as the Ashmark hub (vendor, smithy, shrine, quest giver, stash, portals) in the new region format.
+4. **VS-01d, outdoor area:** the full Ashmark outdoor area with several packs, an event and a waypoint.
+5. **VS-01e, dungeon:** the dungeon with rooms, a key/door or lever puzzle, and a mini-boss.
+6. **VS-01f, elite area:** an elite zone with rare-elite rules.
+7. **VS-01g, main boss:** the Ashmark main boss, its own model via the Meshy pipeline (C-02), with phases on the generic controller.
+8. Then VS-02 (classes Warden, Arcanist, Shadowblade), VS-03 (quests, NPCs, dialogues), VS-04 (controller complete).
+
+Early fixes inside the block: B-05 (Save & quit must not leave when the save failed) and B-01 (the rendered input hang).
