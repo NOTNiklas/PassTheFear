@@ -1,0 +1,83 @@
+# ARCANIST
+
+Status: VS-02 (2026-12-11). Core roster class. Model: `class:arcanist` in the asset registry (Meshy HQ
+character, fallback `CHR_Sorcerer.glb`).
+
+**Fantasy:** a scholar of the broken elements who does not pick one. The Arcanist weaves fire, cold and
+lightning into a *resonance*: every change of element makes the next spell stronger, and the stored
+tension is released in one violent discharge. Fragile, mobile, rewards rhythm instead of spam.
+
+| | |
+|---|---|
+| Attributes (Str/Dex/Int/Vit/Will) | 8 / 10 / 26 / 10 / 14 |
+| Life / Mana | 46 base / 82; +8.5 / +7 per level |
+| Armour / Evasion | 5 / 15 |
+| Move speed | 4.9 |
+| Start gear | Resonant Rod (wand: +10 % spell damage, +10 % elemental damage), life flask, mana flask |
+| Passive start | `start_arcanist` (276°, links into `sorcerer_in` and `witch_in`) |
+| Class area | Attunement (+8 % elemental) → Resonant Mind (+2 resonance more, +1 mana regen) → **Pyromancer** (mastery) |
+
+## Class mechanic – Arcane Energy (`scripts/classes/arcane_energy.gd`)
+
+0–100 Arcane Energy, HUD bar (violet) with the current resonance chain ("Resonance 3: Fire > Cold >
+Lightning").
+
+Rules (every **element spell** = a spell tag, damage type fire/cold/lightning, base damage > 0):
+
+| Event | Effect |
+|---|---|
+| element differs from the previous cast (**resonant cast**) | +20 Energy, +3 mana; the element moves to the end of the chain (each element at most once) |
+| same element as the previous cast | +6 Energy; the chain collapses to that element |
+| resonance = elements in the chain (1–3) | every element spell gets **+8 % more damage per element above 1** (+`resonance_more` stat per level) |
+| no cast for 5 s | the chain fades; Energy decays by 10 / s |
+| **Arcane Overload** (spender) | pays up to 100 Energy (partial spend = partial bonus) and **discharges** the chain (see below) |
+
+**Discharge:** Overload's damage is split evenly across the chained elements (no chain → pure
+lightning); it inflicts the first ailment of the chain in priority burn > shock > freeze with the skill's
+chance, and the second one with the same chance; cold damage always chills. Then the chain is empty.
+A full fire/cold/lightning chain therefore applies burn + shock in one blast, which also sets up the
+existing **Overload** reaction. Implemented as a generic `ClassMechanic.modify_activation()` hook that
+writes `split_types`, `status_override`, `extra_status` and `damage_more` into the activation mods;
+`DamageService._split()` performs the split.
+
+## Skills (bar: LMB, RMB, Q, E, R)
+
+| Slot | Skill | Kind | Base | Notes |
+|---|---|---|---|---|
+| LMB | **Arcane Missiles** | 3 homing projectiles, 14° spread, range 20 | lightning 2–4 each, mana 4, cast 0.45 s | 10 % shock; missiles bend onto the nearest enemy within 9 m in a 50° cone (`projectile_homing`) |
+| RMB | **Flame Rift** | ground line, 7 m long, 1.1 m half width, range 10 | fire 7–11 per tick, mana 10, cd 2 s, lasts 3 s | 30 % burn; `ground_shape = "line"` (`SkillExecutor.line_targets`) |
+| Q | **Frost Prison** | ground circle r 2.8 m, range 14 | cold 10–15, mana 12, cd 6 s | freezes everyone inside for **1.6 s** (`status_duration`); ring of ice spikes |
+| E | **Arcane Overload** | nova r 4 m around the caster | lightning 12–18, mana 10, cd 4 s | 50 % shock; spends ≤ 100 Energy: up to +150 % more damage, +50 % area, +50 % ailment chance; discharges the chain |
+| R | Rift Step (shared) | blink 7 m | mana 6, cd 2 s | mobility; not an element spell (no resonance) |
+
+Rotation: Missiles (lightning) → Rift (fire) → Prison (cold) = resonance 3, +60 Energy, +16 % more
+damage on the third spell; one more alternation reaches 100 → Overload discharges three elements.
+
+## Mastery hook (VS) – Pyromancer
+
+Class notable `arcanist_mastery` "Pyromancer": +20 % fire damage, +15 % burn chance and **resonant fire
+spells grant 10 more Arcane Energy** (`resonance_fire_energy`). Cryomancer and Stormcaller are listed
+in `ClassDefinition.masteries` and are post-VS.
+
+## Difference from the prototype classes
+
+* **Sorcerer** (legacy): one element at a time (fireball/frost/arc), mana only, no class resource.
+  The Arcanist is punished for repeating an element and rewarded for alternating.
+* **Witch** (legacy): chaos/curses and minions. The Arcanist has no minions and no chaos.
+* New engine features it brought: homing projectiles, line ground targets, per-skill status duration,
+  damage split across types, a second (extra) status per hit, the `modify_activation` mechanic hook.
+
+## Visuals and audio
+
+Skill styles in `scripts/abilities/skill_vfx.gd`: `arcane_missiles` (violet-white trail), `flame_rift`
+(glowing crack strips + embers, ticking), `frost_prison` (rising ice-spike ring + frost decal),
+`arcane_overload` (flash + pillar + one ring per discharged element). Resonant casts flash a ring in the
+element colour. Sounds: procedural `arcane` (resonant cast, Overload).
+
+## Tests
+
+`tests/integration/test_arcanist.gd` (9): data/tree/start node, resonance rules (gain, mana, chain order,
+collapse, idle fade, Pyromancer bonus), resonance bonus in activation mods, homing missiles hit an
+off-axis target, Flame Rift line (hit on line, miss beside, keeps burning), Frost Prison area freeze and
+duration, Overload discharge (spend, split across three types, ailments, empty-chain lightning),
+Overload scaling, full kill loop through `AbilityRunner.activate`.

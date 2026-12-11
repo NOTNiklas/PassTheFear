@@ -175,3 +175,47 @@ func test_combat_loop_kills_with_focus_spender() -> void:
 	runner.check(e.combatant.dead, "Warden killed the enemy in the loop")
 	runner.check(used_spender, "the loop built and spent Combat Focus")
 	await _cleanup()
+
+
+## VS-02f: a block grants Focus and opens the counter window; the next melee attack is a Counter.
+func test_block_opens_counter_window() -> void:
+	var p := _arena()
+	var e := _enemy(Vector3(0, 0, 1.6))
+	await _frames(3)
+	var f: CombatFocus = p.class_resource
+	p.combatant.stats.set_source("test_block", {"block": 100.0})
+	var h := HitData.new()
+	h.source = e.combatant
+	h.damage = {"physical": 5.0}
+	h.is_attack = true
+	h.can_be_evaded = false
+	# block is capped at 60 %: repeat until one lands (the chance of 40 misses is ~1e-16)
+	var blocked := false
+	for i in 40:
+		f.value = 0.0
+		f.counter_window = 0.0
+		p.combatant.reset_full()
+		if p.combatant.take_hit(h) == 0.0 and f.counter_window > 0.0:
+			blocked = true
+			break
+	runner.check(blocked, "a hit was blocked")
+	runner.expect_near(f.value, CombatFocus.GAIN_BLOCK, 0.001, "block grants Focus")
+	runner.check(f.counter_window > 0.0, "counter window open")
+	p.combatant.stats.remove_source("test_block")
+	var mods := {}
+	f.modify_activation(DB.skill("heavy_strike"), mods)
+	runner.check(bool(mods.get("counter", false)), "next melee attack counters")
+	runner.expect_near(float(mods.get("damage_more", 0.0)), CombatFocus.COUNTER_MORE, 0.001)
+	runner.expect_near(f.value, CombatFocus.GAIN_BLOCK + CombatFocus.COUNTER_FOCUS, 0.001, "counter grants Focus")
+	var mods2 := {}
+	f.modify_activation(DB.skill("heavy_strike"), mods2)
+	runner.check(not mods2.has("counter"), "one counter per block")
+	# heavy hits (>= 10 % of maximum life) build more Focus
+	f.value = 0.0
+	var big := HitData.new()
+	big.source = e.combatant
+	big.damage = {"physical": p.combatant.max_life() * 0.3}
+	big.can_be_evaded = false
+	p.combatant.take_hit(big)
+	runner.expect_near(f.value, CombatFocus.GAIN_HEAVY_TAKEN, 0.001, "heavy hit taken")
+	await _cleanup()
