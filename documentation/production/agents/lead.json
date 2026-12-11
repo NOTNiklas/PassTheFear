@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "VS-01d Cinder Fields (composed); tests for VS-01c running",
+  "current": "VS-01e Smoldering Mines",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -24,12 +24,13 @@
     {
       "id": "VS-01d",
       "title": "The Cinder Fields (outdoor, Hollowbrook, bell event, waypoint, exits)",
-      "state": "doing"
+      "state": "done",
+      "note": "Cinder Fields: Hollowbrook, bell event, 48 pack monsters, ~570 markers"
     },
     {
       "id": "VS-01e",
       "title": "The Smoldering Mines (dungeon, levers, gate, hazards, Slag Overseer, Keep Sigil)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-01f",
@@ -69,11 +70,19 @@
     {
       "time": "2026-12-11 18:26 UTC",
       "msg": "Finished VS-01c Ashfall Camp hub rebuilt with the kit (composer tool, ground edge blending, service models)"
+    },
+    {
+      "time": "2026-12-11 23:35 UTC",
+      "msg": "Finished VS-01d The Cinder Fields (outdoor, Hollowbrook, bell event, waypoint, exits)"
+    },
+    {
+      "time": "2026-12-11 23:35 UTC",
+      "msg": "Finished VS-01d Cinder Fields; merged classes (VS-02) and region characters"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 0
   },
-  "updated": "2026-12-11 18:26 UTC"
+  "updated": "2026-12-11 23:35 UTC"
 }

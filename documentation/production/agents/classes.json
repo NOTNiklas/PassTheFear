@@ -5,8 +5,8 @@
   "role": "Turns the master plan's Arcanist and Shadowblade into playable vertical-slice classes and checks the Warden against the plan.",
   "branch": "worktree-agent-classes",
   "order": 30,
-  "status": "review",
-  "current": "Branch worktree-agent-classes ready to merge",
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -89,5 +89,5 @@
     "budget": 160,
     "spent": 84
   },
-  "updated": "2026-12-11 23:31 UTC"
+  "updated": "2026-12-11 23:35 UTC"
 }

@@ -5,38 +5,42 @@
   "role": "Produces the Ashmark's generated characters with the Meshy pipeline (draft, texture, rig, clips, merge, AssetCheck, registry) and hooks NPC models into the game.",
   "branch": "",
   "order": 20,
-  "status": "running",
-  "current": "Knight committed; weapons, boss clips, NPC rigs",
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "CH-1",
       "title": "Ashbound Knight (enemy, 5 clips)",
-      "state": "doing"
+      "state": "done"
     },
     {
       "id": "CH-2",
       "title": "Slag Overseer (mini-boss, 7 clips)",
-      "state": "doing"
+      "state": "done"
     },
     {
       "id": "CH-3",
       "title": "The Ash King (boss, 7 clips)",
-      "state": "doing"
+      "state": "done"
     },
     {
       "id": "CH-4",
       "title": "NPCs Captain Marr, Hesk, Tamsin, Caddoc (idle and talk) + NPC model hook (A-10)",
-      "state": "doing",
+      "state": "done",
       "note": "4 drafts approved, texturing"
     },
     {
       "id": "CH-5",
       "title": "Hero props: Ash King statue, funeral pyre",
-      "state": "todo"
+      "state": "done"
     }
   ],
-  "next": [],
+  "next": [
+    "Lead: merge worktree-agent-chars",
+    "Gameplay: add EnemyDefinitions ashbound_knight / slag_overseer / ash_king",
+    "Wire knight Block/Charge into AI"
+  ],
   "log": [
     {
       "time": "2026-12-11 13:26 UTC",
@@ -61,11 +65,35 @@
     {
       "time": "2026-12-11 18:37 UTC",
       "msg": "CH-1..CH-3 done: knight, Slag Overseer, Ash King + 4 weapons registered, 0 AssetCheck failures, 188 tests green"
+    },
+    {
+      "time": "2026-12-11 23:33 UTC",
+      "msg": "CH-4 NPCs (Idle+Talk, npc kind, AreaBase hook) and CH-5 hero props done; 191 tests green; 391/420 credits"
+    },
+    {
+      "time": "2026-12-11 23:33 UTC",
+      "msg": "Finished CH-1 Ashbound Knight (enemy, 5 clips)"
+    },
+    {
+      "time": "2026-12-11 23:33 UTC",
+      "msg": "Finished CH-2 Slag Overseer (mini-boss, 7 clips)"
+    },
+    {
+      "time": "2026-12-11 23:33 UTC",
+      "msg": "Finished CH-3 The Ash King (boss, 7 clips)"
+    },
+    {
+      "time": "2026-12-11 23:33 UTC",
+      "msg": "Finished CH-4 NPCs Captain Marr, Hesk, Tamsin, Caddoc (idle and talk) + NPC model hook (A-10)"
+    },
+    {
+      "time": "2026-12-11 23:33 UTC",
+      "msg": "Finished CH-5 Hero props: Ash King statue, funeral pyre"
     }
   ],
   "credits": {
     "budget": 420,
     "spent": 391
   },
-  "updated": "2026-12-11 23:25 UTC"
+  "updated": "2026-12-11 23:35 UTC"
 }

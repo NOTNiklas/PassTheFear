@@ -28,12 +28,12 @@
     {
       "id": "VS-05d",
       "title": "UI chrome: 9-slice panel, slot, button, bar and tooltip frames; theme resource",
-      "state": "doing"
+      "state": "done"
     },
     {
       "id": "VS-05c",
       "title": "Skill, support and status icons generated (Meshy text-to-image, one style)",
-      "state": "todo"
+      "state": "doing"
     }
   ],
   "next": [
@@ -66,11 +66,19 @@
     {
       "time": "2026-12-11 18:41 UTC",
       "msg": "VS-05e committed: icons in inventory/stash/tooltips/HUD/loot labels, test_ui_art (193 tests green); starting VS-05d UI chrome"
+    },
+    {
+      "time": "2026-12-11 23:34 UTC",
+      "msg": "Finished VS-05d UI chrome: 9-slice panel, slot, button, bar and tooltip frames; theme resource"
+    },
+    {
+      "time": "2026-12-11 23:34 UTC",
+      "msg": "VS-05d committed: chrome + theme + fonts (B-08), 195 tests green; starting VS-05c ability icons"
     }
   ],
   "credits": {
     "budget": 350,
-    "spent": 0
+    "spent": 15
   },
-  "updated": "2026-12-11 18:41 UTC"
+  "updated": "2026-12-11 23:35 UTC"
 }

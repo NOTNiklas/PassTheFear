@@ -37,7 +37,7 @@ Fixed on Day 20 (were defects in the test infrastructure):
 | A-07 | Boss arenas share `seal_boss_arena`, but encounter layout lives in each area script. Make encounters data (`Crucible.ENCOUNTERS` is the model). | Day 19 | P2 | S | VS-01 |
 | A-08 | Two balance drivers with different bots (`balance_driver`, `loop_driver`). Merge onto the loop bot. | Day 19 | P3 | S | production |
 | A-09 | VS-01s interactables with colliders (bell, beacon, waypoint obelisk, NPCs) are built in the populate pass, after the navigation bake. Enemies path through them and slide around them. Move large blocking objects into the build pass (as props) or rebake once after populate. | VS-01s | P3 | S | VS-01c–g (when an area shows it) |
-| A-10 | NPCs wear class models (`NpcDefinition.look_class`) until VS-03 gives them their own models (REGION_ASHMARK §6.2). | VS-01s | P2 | M | VS-03 |
+| A-10 | ~~NPCs wear class models (`NpcDefinition.look_class`) until VS-03 gives them their own models (REGION_ASHMARK §6.2).~~ RESOLVED: the four camp NPCs have their own models (`npc:<id>` registry hook, characters agent, merged in VS-01d). | VS-01s | P2 | M | done |
 
 ## 3. Content and design debt
 

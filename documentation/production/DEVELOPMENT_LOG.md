@@ -1803,3 +1803,75 @@ interrupted them; they were resumed each time.
 - **Performance:** within budget (above).
 - **Next day block:** VS-01d – The Cinder Fields (composed), the camp gate opens onto it.
 - **Acceptance status:** ACCEPTED
+
+## VS-01d – The Cinder Fields (outdoor area)
+Merged this block: VS-02 (Arcanist, Shadowblade, Warden review; classes agent) and the region characters
+(Ashbound Knight, Slag Overseer, Ash King, the four camp NPCs, weapons, two hero props; characters agent).
+The asset registry conflict (both sides appended entries) was resolved as the union by id.
+
+### Work steps
+1. **Region helpers** (`tools/layout/region_composition.gd`, `RegionComposition`): screen-space `S()` / `P()`,
+   screen yaws, the Ashmark look, `screen_bounds()`, `campfire()`, `border(points, step, names, fade, depth)`.
+2. **Turned bounds and ground:** `AreaLayout.bounds_yaw` / `ground_yaw`, `AreaBase.bounds(rect, yaw)` /
+   `ground(size, centre, yaw)`, so a large area's walkable rectangle lines up with the screen.
+3. **Composer:** `pack()` and `wave()` (event waves under a LayoutEvent); PORTAL with `model = "none"`
+   (a labelled road exit, `AreaBase.portal(..., look)`).
+4. **The Cinder Fields** (`tools/layout/areas/fields.gd`, about 570 markers, level 2, `scripts/world/fields.gd`,
+   registered in SceneRouter):
+   - Hollowbrook: eight burned houses, the bell tower, the warning bell, the well, the waypoint, four pyres.
+   - Event `warning_bell`: 3 waves, 20 monsters.
+   - Two farmsteads with chests; the burning barn hazard.
+   - Ten packs, 48 monsters.
+   - Exits to the camp and the forest; signed, sealed mine and rampart exits with their spawns.
+   - Cliff and wood borders with jitter.
+   - Ground patches and roads.
+5. **Camp gate:** the hub gate is now open and leads to the fields (portal `fields`, spawn `from_fields`);
+   the hub was recomposed.
+6. **Review stills:** iterations
+   - ruled border lines → sideways jitter and a second, sparser tree row;
+   - the green `forest` patches → `earth` / `scorch`;
+   - the mine rails lie along the track;
+   - more mid-size dressing (bones, sacks, barrels, crates, graves).
+   - Images: `documentation/gameplay/img/cinder_fields_top.jpg`, `cinder_fields_bell.jpg`.
+7. **Bug fix (particles):**
+   - The cause: hazard embers and combat hit sparks used `BILLBOARD_ENABLED` 1 m quads scaled by the
+     particle scale. The Compatibility renderer ignores that scale, so they drew as 1 m squares.
+   - Now: `BILLBOARD_PARTICLES`, the size lives in the quad mesh, and the hazard duplicates the cached Vfx
+     material instead of changing it.
+8. **Test:** `test_fields_layout_builds_road_village_and_bell_event`:
+   - spawns, exits, waypoint, chests, signs;
+   - the bell switch and its flag, the event with 6 waves;
+   - the pack count 45–55, the hazard.
+   - `test_markers_reference_existing_content` now covers the fields.
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Cinder Fields; region composition helpers; turned bounds/ground; composer packs and
+  waves; open camp gate; the particle size fix; merges of VS-02 and the region characters.
+- **Changed / new files:**
+  - new: `tools/layout/{region_composition.gd, areas/fields.gd}`, `scripts/world/fields.gd`,
+    `scenes/world/fields.tscn`;
+  - changed: `tools/layout/{layout_composer.gd, areas/hub.gd}`, `scenes/world/hub.tscn`,
+    `scripts/core/scene_router.gd`, `scripts/world/{area_base.gd, hazard.gd}`,
+    `scripts/world/layout/{area_layout.gd, layout_point.gd}`, `scripts/combat/vfx.gd`,
+    `tests/integration/test_area_layout.gd`;
+  - docs: REGION_ASHMARK §3.2, AREA_LAYOUT §3b, this log.
+- **Successful tests:**
+  - suite 192/192 before the merges, 212/212 after the VS-02 merge;
+  - smoke 0 failures, input 0 failures;
+  - loop warden 700873 / sorcerer 186439: 0 failures;
+  - perf fields: 0 budget warnings (3 420 nodes, 48 enemies, enemy AI 0.54 ms, process 4.61 ms,
+    physics 5.35 ms, static batch 502 models / 182 multimeshes);
+  - perf hub: unchanged.
+- **Failed tests:** none.
+- **Fixed bugs:** particles drawn as 1 m squares (hazard embers, hit sparks).
+- **Open problems:**
+  - The mine and rampart exits are signs until VS-01e/f.
+  - The new boss and knight models need enemy definitions (VS-01e–g).
+  - Shadowblade is the weakest class in the balance probe (classes report).
+  - Three older tests leave a "test" stat source on the shared player (classes report; to be fixed).
+- **Technical risks:** the fields hold about 3 400 nodes; the Ramparts and the Keep must stay under the
+  5 000 budget.
+- **Architecture changes:** region compositions share `RegionComposition`.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01e – The Smoldering Mines (dungeon, Slag Overseer).
+- **Acceptance status:** ACCEPTED
