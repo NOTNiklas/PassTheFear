@@ -715,6 +715,78 @@
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 2/2 npc clips (Idle, Talk)",
       "import_status": "imported, validated"
+    },
+    {
+      "id": "env_ash_king_statue_hq",
+      "name": "Statue of the Ash King (HQ)",
+      "kind": "environment",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/environment/meshy/PROP_AshKingStatue_HQ.glb",
+      "targets": [
+        "prop:ash_king_statue"
+      ],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology, 4.5k faces) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip bottom --offset 0 --length 3.2 --emissive 2.0 (origin at the base centre, +Y up)",
+      "prompt": "Weathered soot-blackened stone statue of the crowned undead king on a stepped plinth, hands on a greatsword planted point-down, bronze crown and hilt, faint ember glow in cracks.",
+      "meshy_task_ids": {
+        "preview": "01a2676c-9f2c-752b-acaf-d698ba6f95ff",
+        "refine": "01a2676d-196b-77c8-bc1d-5b1af8bfc9b6"
+      },
+      "credits_spent": 15,
+      "validated": {
+        "height_m": 3.2,
+        "tris": 4625,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px, ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated",
+      "rigging": "static",
+      "animation": "none",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "env_funeral_pyre_hq",
+      "name": "Funeral Pyre (HQ)",
+      "kind": "environment",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/environment/meshy/PROP_FuneralPyre_HQ.glb",
+      "targets": [
+        "prop:funeral_pyre"
+      ],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology, 4.5k faces) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip bottom --offset 0 --length 1.3 --emissive 2.5 (origin at the base centre, +Y up)",
+      "prompt": "Funeral pyre: timber bier on crossed legs over smouldering split logs on a fieldstone base, a linen-shrouded body bound with rope on top.",
+      "meshy_task_ids": {
+        "preview": "01a2676c-a9fc-706e-b877-5801ba2c3e31",
+        "refine": "01a2676d-2515-724d-8202-7d681fd65d87"
+      },
+      "credits_spent": 15,
+      "validated": {
+        "height_m": 1.3,
+        "tris": 4663,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px, ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated",
+      "rigging": "static",
+      "animation": "none",
+      "import_status": "imported, validated"
     }
   ]
 }

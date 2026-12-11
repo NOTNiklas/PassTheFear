@@ -121,8 +121,12 @@ Total spent: **103 credits** (3 100 → 2 997), checked against `get_balance`.
 | `wpn_ashbound_shield_hq` | knight, left forearm | 2 086 | 1024 PBR | – | 20 |
 | `wpn_slag_hammer_hq` | Slag Overseer, right hand | 2 744 | 1024 PBR | – | 20 |
 | `wpn_ash_king_greatsword_hq` | Ash King, right hand | 2 716 | 1024 PBR | – | 15 |
+| `env_ash_king_statue_hq` | `prop:ash_king_statue` (static hero prop, 3.2 m) | 4 625 | 1024 PBR + emission | – | 15 |
+| `env_funeral_pyre_hq` | `prop:funeral_pyre` (static hero prop, 1.3 m) | 4 663 | 1024 PBR + emission | – | 15 |
 
-Package total: **361 credits** (registry total 464). Notes:
+Package total: **391 credits** (registry total 494).
+- Hero props live in `assets/environment/meshy/` (`PROP_*`, not `ENV_*`, so the static batcher's
+  `ENV_*` bake check does not apply); place them as scene instances. Notes:
 - Characters come from a reference picture (`text_to_image`) → `image_to_3d` (`meshy-t2.5`, t-pose)
   → `texture_model` (`meshy-n1` from the picture). The t-pose strips held weapons, so weapons are
   separate GLBs mounted as registry `attachments`.
@@ -138,6 +142,7 @@ Package total: **361 credits** (registry total 464). Notes:
 ![Slag Overseer](img/chars_slag_overseer.png)
 ![The Ash King](img/chars_ash_king.png)
 ![NPCs: Marr, Hesk, Tamsin, Caddoc (Idle / Talk)](img/chars_npcs.png)
+![Hero props: Ash King statue, funeral pyre](img/chars_hero_props.png)
 
 ## 6. Checks
 
