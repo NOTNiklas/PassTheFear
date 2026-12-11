@@ -35,7 +35,7 @@ Downloads: unlimited on this plan.
 | `DB` | data folders | typed lookup of all definitions by id |
 | `GameState` | DB, EventBus, QuestManager | the character run: class, level, xp, stats, inventory, stash, skills, supports, passives, currencies |
 | `StatusService` | Combatant | fixed 10 Hz tick for regen/ailments |
-| `SaveManager` | DB, GameState, QuestManager | JSON save (schema v1), `user://` |
+| `SaveManager` | DB, GameState, QuestManager, EventBus | JSON save (schema v3, SAVE_SYSTEM.md), `user://saves`; autosave on `level_up`/`boss_defeated`, emits `game_saved` |
 | `QuestManager` | DB, GameState, EventBus, Sfx, Inventory | quest state and objectives |
 | `SceneRouter` | GameState, SaveManager, EventBus | area transitions, area level |
 | `Sfx` | – | synthesized sound effects, pooled players, voice limits |

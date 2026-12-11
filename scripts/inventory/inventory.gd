@@ -13,6 +13,8 @@ const SLOTS := ["weapon", "offhand", "helmet", "body", "gloves", "boots", "belt"
 var entries: Array = []  # [{"item": ItemInstance, "pos": Vector2i}]
 var equipment: Dictionary = {}  # slot -> ItemInstance
 var character_level: int = 1
+## Items a save could not place (load_dict); the owner moves them somewhere safe.
+var overflow: Array = []
 
 
 func all_items() -> Array:
@@ -282,16 +284,58 @@ func to_dict() -> Dictionary:
 	return {"grid": grid, "equipment": eq}
 
 
-func load_dict(d: Dictionary) -> void:
+## Restores from a save dictionary. Never crashes and never silently loses a known item:
+## unknown bases are dropped (reported), items at an invalid or overlapping position are moved to
+## a free spot, items in a slot that cannot hold them go to the grid; whatever does not fit ends up
+## in `overflow` for the caller (GameState puts it in the stash). Returns notes for the log.
+func load_dict(d: Dictionary) -> Array:
+	var notes: Array = []
 	entries.clear()
 	equipment.clear()
+	overflow.clear()
+	var loose: Array = []
 	for g in d.get("grid", []):
-		var it := ItemInstance.from_dict(g["item"])
-		if it.base() != null:
-			entries.append({"item": it, "pos": Vector2i(int(g["x"]), int(g["y"]))})
-	var eq: Dictionary = d.get("equipment", {})
-	for s in eq:
-		var it2 := ItemInstance.from_dict(eq[s])
-		if it2.base() != null:
-			equipment[s] = it2
+		if not (g is Dictionary) or not (g.get("item") is Dictionary):
+			notes.append("malformed grid entry dropped")
+			continue
+		var it := _load_item(g["item"], notes)
+		if it == null:
+			continue
+		var pos := Vector2i(int(g.get("x", -1)), int(g.get("y", -1)))
+		if can_place(it, pos):
+			entries.append({"item": it, "pos": pos})
+		else:
+			loose.append(it)
+	var eq: Dictionary = d.get("equipment", {}) if d.get("equipment") is Dictionary else {}
+	for slot in eq:
+		if not (eq[slot] is Dictionary):
+			continue
+		var it2 := _load_item(eq[slot], notes)
+		if it2 == null:
+			continue
+		if str(slot) in SLOTS and slot_accepts(str(slot), it2) and not equipment.has(str(slot)):
+			equipment[str(slot)] = it2
+		else:
+			notes.append("%s cannot be worn in %s, moved to the bag" % [it2.base_id, slot])
+			loose.append(it2)
+	for it3 in loose:
+		var spot := find_free_spot(it3)
+		if spot.x >= 0:
+			entries.append({"item": it3, "pos": spot})
+		else:
+			overflow.append(it3)
+	if not loose.is_empty():
+		notes.append("%d item(s) re-placed" % loose.size())
 	changed.emit()
+	return notes
+
+
+static func _load_item(d: Dictionary, notes: Array) -> ItemInstance:
+	var it := ItemInstance.from_dict(d)
+	var b := it.base()
+	if b == null:
+		notes.append("unknown item %s dropped" % it.base_id)
+		return null
+	it.rarity = clampi(it.rarity, 0, ItemInstance.Rarity.size() - 1)
+	it.quantity = clampi(it.quantity, 1, maxi(1, b.stack_size))
+	return it

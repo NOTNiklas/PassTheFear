@@ -13,6 +13,7 @@ func _ready() -> void:
 		print("RESULT: TIMEOUT")
 		get_tree().quit(2))
 	await get_tree().process_frame
+	SaveManager.autosave_enabled = false  # tests level up and kill bosses; never touch the player's slots
 	var scripts := _find("res://", ".gd")
 	var broken := 0
 	for path in scripts:

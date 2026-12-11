@@ -223,6 +223,11 @@ func _start_new() -> void:
 
 func _continue() -> void:
 	if SaveManager.load_game(0):
-		SceneRouter.go_to_area(GameState.current_area, "default")
+		if not SaveManager.last_notes.is_empty():
+			var notes: Array = SaveManager.last_notes.duplicate()
+			EventBus.area_entered.connect(func(_a: String) -> void:
+				EventBus.message.emit("Save repaired: %d issue(s) fixed (see log)" % notes.size(),
+					Color(1.0, 0.75, 0.3)), CONNECT_ONE_SHOT)
+		SceneRouter.go_to_area(GameState.current_area, GameState.spawn_point)
 	else:
 		menu.add_child(UIKit.label("Could not load save: " + SaveManager.last_error, 14, Color(1, 0.4, 0.3)))

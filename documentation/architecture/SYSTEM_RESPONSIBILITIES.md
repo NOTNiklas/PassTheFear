@@ -7,9 +7,9 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 |---|---|---|---|
 | 1 | `EventBus` | declaring global signals UI and systems listen to | hold state or logic |
 | 2 | `DB` | loading `data/**` once, id lookup, logging unknown ids, id aliasing (ADR-0002, from Day 10) | mutate definitions; load assets |
-| 3 | `GameState` | the active character: class, level/xp, attributes/stats rebuild, inventory, stash, skill bar, supports, passives, currencies; (de)serialising them | touch scene nodes; play sounds; decide combat outcomes |
+| 3 | `GameState` | the active character: class, level/xp, attributes/stats rebuild, inventory, stash, skill bar, supports, passives, currencies, world progress (Day 18); (de)serialising and repairing them on load | touch scene nodes; play sounds; decide combat outcomes |
 | 4 | `StatusService` | fixed-rate tick of registered combatants (regen, DoTs, status timers) | contain status rules (they live in `StatusEffectData`; runtime state in `StatusController`) |
-| 5 | `SaveManager` | file IO, schema versioning, migration, legacy import, atomic writes | know gameplay rules beyond `to_dict`/`load_dict` |
+| 5 | `SaveManager` | file IO, schema versioning, migration, validation, legacy import, safe writes with `.bak` fallback, autosave points (level up, boss kill) | know gameplay rules beyond `to_dict`/`load_dict` |
 | 6 | `QuestManager` | quest state, objective progress from events, rewards | spawn enemies or change scenes |
 | 7 | `SceneRouter` | area changes, spawn points, area level, autosave on transition | build area content |
 | 8 | `Sfx` | procedural sound synthesis, pooled playback, per-sound voice limits | gameplay decisions |

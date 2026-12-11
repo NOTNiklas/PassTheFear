@@ -1017,3 +1017,70 @@ Master Plan §71. Acceptance: a character can be saved, loaded and restored exac
 5. Save points: autosave on area change (exists), on level up and after a boss kill; manual save in
    the pause menu (exists); save indicator on the HUD.
 6. Docs: SAVE_SYSTEM.md (format, versions, recovery), DATA_RESOURCES save schema section.
+
+## Day 18 – Save and load
+
+### Work steps
+1. Audit of `SaveManager` against the plan list:
+   - Already saved: character, inventory, stash, skill bar, supports, passives, quests, unlocked areas, current area, play time. Currencies are stackable items, so they were already saved.
+   - Gaps:
+     - no world progress (boss kills, visited areas);
+     - the spawn point was lost, so Continue always used `default`;
+     - no backup copy, so a bad write left nothing to fall back to;
+     - unknown ids could break a load (unknown skill → null definition);
+     - a newer schema version was loaded blindly;
+     - no save on level up or boss kill;
+     - no save feedback.
+2. World progress: `GameState.world` holds `bosses_defeated`, `areas_visited` and `counters` (kills, deaths). It is fed by bus events, read through `boss_kills(id)`, and reset for a new character.
+3. Schema v3: `world` and `spawn`; migration v2→v3 built from `unlocked_areas`. Fixture files `tests/fixtures/saves/save_v1.json` and `save_v2.json` are stored and loaded by the tests.
+4. Error handling:
+   - Writes: tmp file → read back → old save becomes `.bak` → rename. The `.bak` is restored if the rename fails.
+   - Reads: corrupt or invalid main file → `.bak` with a note. A newer version is refused and the file is not touched. `validate()` checks the structure.
+   - Owners (`GameState`, `Inventory`, `QuestManager`) return repair notes: unknown ids dropped or refunded, bad item positions re-placed, items that don't fit go to the stash, JSON floats turned back into ints.
+5. Save points: `request_autosave` on level up and boss kill, coalesced per frame. The existing points stay (area change, shrine, pause menu, new character). HUD shows "✔ Game saved" on `EventBus.game_saved`. The manual save shows only failures. Continue uses the saved spawn point and shows a "Save repaired" message when notes exist.
+6. Tests: `test_save_load.gd` (5 tests: round trip ×7 classes, migration, unknown ids, damaged files and backup, autosave points). The test runner turns autosave off.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** Day 18 – Save and load
+- **Implemented systems:** world progress, schema v3 with migration chain, safe write with backup, validated load with repair notes and backup fallback, autosave on level up and boss kill, HUD save indicator
+- **New files:** `tests/integration/test_save_load.gd`, `tests/fixtures/saves/save_v{1,2}.json`, `documentation/gameplay/SAVE_SYSTEM.md`
+- **Changed files:**
+  - `scripts/save/save_manager.gd`, `scripts/core/{game_state,event_bus}.gd`, `scripts/inventory/inventory.gd`, `scripts/quests/quest_manager.gd`, `scripts/ui/{hud,game_ui,main_menu}.gd`
+  - `tests/run_tests.gd`, `tests/regression/test_save_regression.gd`
+  - documentation: DATA_RESOURCES, SYSTEM_RESPONSIBILITIES, SYSTEM_DEPENDENCIES, RISK_REGISTER, MASTER_TASK_LIST
+- **Successful tests:** compile + 167/167 (5 new); headless smoke 0 failures (kills 4/7/7/7/6/7/5); input driver 0 failures.
+  - Day 17 follow-up: a full rendered run of all 7 classes after the Day 17 commit had 0 failures.
+- **Failed tests:** none in the final runs. The snapshot compares numbers by value because JSON returns every number as a float.
+- **Fixed bugs:**
+  - Continue always used the `default` spawn.
+  - An unknown skill id in a save could leave a null skill on the bar.
+  - Item rarity and stack size from a save were not clamped.
+- **Open problems:**
+  - Only slot 0 has a menu entry.
+  - "Save & quit" does not report a failed save before leaving.
+  - Save files are not checksummed.
+  - The engine error "slot >= slot_max" in a projectile hit callback was seen once in `test_loot_services` (R-32, pre-existing, not reproduced).
+- **Technical risks:** R-13 mitigated (score 9 → 6); new R-31 (lost save on a bad write) closed; new R-32 open.
+- **Architecture changes:**
+  - Load repair is the job of the data owners (`load_dict` returns notes); `SaveManager` only does IO, versions and structure.
+  - New bus signal `game_saved(slot)`.
+  - `SaveManager` listens to `level_up` and `boss_defeated`.
+- **Performance:** a save is one JSON write plus a read-back of the same file (not profiled; the size is measured on Day 20). Autosaves happen at most once per frame and only on rare events.
+- **Next day block:** Day 19 – First vertical play arena
+- **Acceptance status:** ACCEPTED. Every class is saved, loaded and restored exactly (snapshot equal, second save byte-identical); old, damaged and foreign files load or fail cleanly with a reason.
+
+### Day 19 plan (first vertical play arena)
+Master Plan §72. Acceptance: a complete gameplay loop is playable.
+1. Audit the existing areas (hub, forest, throne) against the loop: packs, elite, boss, loot, inventory, skill interactions (supports, reactions), progression (level, passives), crafting (smithy), save/load.
+   - Decide whether one test area can hold the loop in 10–15 minutes, or whether the forest needs extra content (elite pack, shrine, short route).
+2. Build the vertical arena:
+   - a compact route from the camp: packs → elite → boss;
+   - loot tuned so the loop yields at least one usable upgrade and crafting material;
+   - a return to the smithy for one craft.
+   - Reuse existing data resources, with no new core systems.
+3. Full-loop driver (headless and rendered), one run per class:
+   - new character → clear the route → pick up and equip an item → allocate a passive → craft once → kill the boss → save → reload → compare the snapshot.
+   - Record the time and the kills.
+4. Fix what breaks the loop; balance only where the loop stalls (for example, the boss is unkillable at the expected level).
+5. Docs: VERTICAL_ARENA.md (route, encounter table, loot expectations, loop timing per class) and screenshots; DEVELOPMENT_LOG report.

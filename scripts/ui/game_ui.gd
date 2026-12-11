@@ -186,8 +186,8 @@ func _build_pause() -> Control:
 	b.add_child(UIKit.button("Resume", func(): _toggle_pause(false)))
 	b.add_child(UIKit.button("Settings", open_settings))
 	b.add_child(UIKit.button("Save game", func():
-		if SaveManager.save_game():
-			hud.show_message("Game saved.", UIKit.GOLD)))
+		if not SaveManager.save_game():
+			hud.show_message("Saving failed: " + SaveManager.last_error, Color(1, 0.4, 0.3))))
 	b.add_child(UIKit.button("Save & quit to menu", func():
 		SaveManager.save_game()
 		_toggle_pause(false)

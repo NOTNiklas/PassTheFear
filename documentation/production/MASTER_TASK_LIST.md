@@ -168,8 +168,8 @@ Last update: 2026-12-10 (Day 5)
 ### Day 18 – Save and load
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D18-01 | Save character, inventory, skills, passives, quests (existing) + world progress | NOT_STARTED | |
-| D18-02 | Versioning/migration, error handling, tests | NOT_STARTED | |
+| D18-01 | Save character, inventory, skills, passives, quests (existing) + world progress | COMPLETED | `GameState.world` (boss kills, visited areas, counters), exact spawn point; round trip for every class |
+| D18-02 | Versioning/migration, error handling, tests | COMPLETED | schema v3, fixtures v1/v2, `.bak` fallback, read-back check, id validation with notes, autosave points, test_save_load (SAVE_SYSTEM.md) |
 
 ### Day 19 – Vertical arena
 | ID | Task | Status | Notes |

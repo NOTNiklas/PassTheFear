@@ -1,0 +1,28 @@
+{
+	"schema_version": 2,
+	"saved_at": "2026-12-05T12:00:00",
+	"character": {
+		"class_id": "sorcerer",
+		"name": "Middling",
+		"level": 6,
+		"xp": 10,
+		"passive_points": 0,
+		"allocated": ["start_sorcerer"],
+		"skill_bar": [],
+		"supports": [],
+		"inventory": {
+			"grid": [
+				{"item": {"uid": "fy1", "base": "gold_ring", "ilvl": 9, "rarity": 3, "affixes": [], "name": "Grim Coil", "qty": 1}, "x": 0, "y": 0}
+			],
+			"equipment": {}
+		},
+		"stash": {"grid": [], "equipment": {}},
+		"unlocked_areas": ["hub", "forest", "throne"],
+		"area": "throne",
+		"playtime": 1000
+	},
+	"quests": {
+		"q_mist": {"status": "done", "progress": {"kill": 20, "shrine": 1}},
+		"q_hollow_king": {"status": "active", "progress": {}}
+	}
+}

@@ -24,6 +24,8 @@ var quest_box: VBoxContainer
 var points_label: Label
 var status_label: Label
 var radar: Radar
+## "Saved" indicator (Day 18): shows briefly whenever SaveManager writes the current slot.
+var save_label: Label
 
 
 func _ready() -> void:
@@ -42,8 +44,16 @@ func _ready() -> void:
 		show_message("Level %d reached! (+1 passive point)" % lv, UIKit.GOLD)
 		_refresh_xp())
 	EventBus.player_stats_changed.connect(_refresh_xp)
+	EventBus.game_saved.connect(func(_slot): show_saved())
 	_refresh_quests()
 	_refresh_xp()
+
+
+func show_saved() -> void:
+	save_label.modulate.a = 1.0
+	var t := create_tween()
+	t.tween_interval(1.2)
+	t.tween_property(save_label, "modulate:a", 0.0, 0.6)
 
 
 func bind_player(p: Player) -> void:
@@ -166,6 +176,10 @@ func _build() -> void:
 	UILayout.pin(radar, Vector2(1394, 16), Vector2(1, 0))
 	radar.size = Vector2(190, 190)
 	add_child(radar)
+	save_label = UIKit.label("✔ Game saved", 14, UIKit.GOLD)
+	save_label.modulate.a = 0.0
+	UILayout.pin(save_label, Vector2(1440, 204), Vector2(1, 0))
+	add_child(save_label)
 	quest_box = VBoxContainer.new()
 	UILayout.pin(quest_box, Vector2(1270, 220), Vector2(1, 0))
 	quest_box.size = Vector2(314, 200)

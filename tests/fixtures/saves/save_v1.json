@@ -1,0 +1,30 @@
+{
+	"schema_version": 1,
+	"saved_at": "2026-12-01T12:00:00",
+	"character": {
+		"class_id": "ranger",
+		"name": "Oldtimer",
+		"level": 3,
+		"xp": 40,
+		"passive_points": 1,
+		"allocated": ["start_ranger"],
+		"skill_bar": ["quick_shot", "split_arrow", "venom_arrow", "arrow_rain", "rift_step"],
+		"supports": [[], [], [], [], []],
+		"inventory": {
+			"grid": [
+				{"item": {"uid": "fx1", "base": "gold_ring", "ilvl": 5, "rarity": 3, "affixes": [], "name": "", "qty": 1}, "x": 0, "y": 0},
+				{"item": {"uid": "fx2", "base": "life_flask", "ilvl": 1, "rarity": 0, "affixes": [], "name": "", "qty": 2}, "x": 1, "y": 0}
+			],
+			"equipment": {
+				"weapon": {"uid": "fx3", "base": "hunting_bow", "ilvl": 1, "rarity": 0, "affixes": [], "name": "", "qty": 1}
+			}
+		},
+		"stash": {"grid": [], "equipment": {}},
+		"unlocked_areas": ["hub", "forest"],
+		"area": "forest",
+		"playtime": 321.5
+	},
+	"quests": {
+		"q_mist": {"status": "active", "progress": {"kill": 7}}
+	}
+}

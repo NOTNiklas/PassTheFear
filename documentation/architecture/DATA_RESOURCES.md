@@ -370,6 +370,21 @@ the save game. Keys, defaults and ranges: `ui_scale` 1.0 (0.8–1.25), `fx_quali
 `vol_master` 1.0, `vol_music` 0.7, `vol_sfx` 1.0, `vol_ambience` 0.8 (0–1, linear), `screen_shake`
 1.0 (0–1). Unknown keys are ignored, values are clamped on load (UI_AND_MENUS.md §4).
 
+### Save file (schema v3, Day 18)
+`user://saves/slot_<n>.json` (+ `.bak` = previous save), owned by `SaveManager`; full description,
+recovery and migration chain in `documentation/gameplay/SAVE_SYSTEM.md`.
+
+| Key | Type | Content |
+|---|---|---|
+| `schema_version`, `saved_at` | int, String | 3; local time |
+| `character.class_id`, `name`, `level`, `xp`, `passive_points`, `playtime` | String/int/float | validated against `DB` and the XP table on load |
+| `character.allocated` | Array[String] | passive node ids (unknown → refunded) |
+| `character.skill_bar`, `supports` | Array[String], Array[Array[String]] | 5 slots; unknown skills → class default, unknown supports dropped |
+| `character.inventory`, `stash` | `{grid: [{item, x, y}], equipment: {slot: item}}` | item = `{uid, base, ilvl, rarity, affixes, name, qty}` |
+| `character.unlocked_areas`, `area`, `spawn` | Array[String], String, String | `spawn` new in v3 |
+| `character.world` | `{bosses_defeated: {id: n}, areas_visited: [], counters: {kills, deaths}}` | new in v3 |
+| `quests.<id>` | `{status, progress: {key: n}}` | unknown quests/states dropped |
+
 ## Planned resources (schemas fixed when their day starts)
 
 | Resource | Day | Folder | Core fields |
