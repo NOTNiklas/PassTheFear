@@ -1,0 +1,51 @@
+{
+ "core": {
+  "ash_300": "#8c8478",
+  "ash_400": "#5e554a",
+  "ash_500": "#3d352c",
+  "bone_100": "#efe7d6",
+  "bone_200": "#d9d0bf",
+  "bronze_300": "#b8915a",
+  "bronze_500": "#7d5c33",
+  "bronze_700": "#3e2c19",
+  "crimson_500": "#8e1a21",
+  "crimson_700": "#4f0e13",
+  "ember_300": "#ffae5c",
+  "ember_500": "#e0702a",
+  "gold_200": "#dfb56c",
+  "soot_600": "#29231c",
+  "soot_700": "#1d1914",
+  "soot_800": "#14110e",
+  "soot_900": "#0b0908",
+  "verdigris_500": "#4d6a5c"
+ },
+ "damage": {
+  "chaos": "#c07aff",
+  "cold": "#7fc8ff",
+  "fire": "#ff8a4a",
+  "lightning": "#ffe066",
+  "physical": "#d8cfc0"
+ },
+ "family": {
+  "amplify": "#dfb56c",
+  "echo": "#9fb4ff",
+  "element": "#ff8a4a",
+  "morph": "#8fd0c0",
+  "sacrifice": "#b3141b",
+  "trigger": "#e05050"
+ },
+ "rarity": {
+  "common": "#d9d9d9",
+  "epic": "#b86bff",
+  "legendary": "#f28c26",
+  "magic": "#7399ff",
+  "mythic": "#ff4752",
+  "rare": "#ffe659"
+ },
+ "resource": {
+  "focus": "#f28c26",
+  "life": "#b3141b",
+  "mana": "#2a4fd6",
+  "xp": "#bf9940"
+ }
+}

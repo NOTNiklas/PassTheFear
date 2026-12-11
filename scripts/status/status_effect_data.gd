@@ -30,3 +30,5 @@ extends Resource
 @export var is_debuff: bool = true
 @export var color: Color = Color(1, 1, 1)
 @export var icon_glyph: String = "?"
+## Status icon override; empty = res://assets/ui/icons/statuses/<status_id>.png (IconLibrary).
+@export var icon: Texture2D

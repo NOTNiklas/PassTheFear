@@ -28,6 +28,8 @@ const TRIGGER_EVENTS := ["critical_hit", "enemy_killed", "elemental_reaction"]
 @export var modifiers: Dictionary = {}
 ## Lower order applies first (documented ordering for stacking).
 @export var order: int = 0
+## Support icon override; empty = res://assets/ui/icons/supports/<support_id>.png (IconLibrary).
+@export var icon: Texture2D
 
 @export_group("Morph")
 @export var behavior_override: String = ""

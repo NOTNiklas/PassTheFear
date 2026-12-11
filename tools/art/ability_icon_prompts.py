@@ -1,0 +1,112 @@
+"""Prompt table for the generated ability icon sources (VS-05c, STYLE_GUIDE.md §6.2).
+
+Pipeline: one style master per family of looks was made with Meshy text_to_image (nano-banana-2, MASTER_PROMPT
+with the subject filled in); every other icon is an image_to_image edit of the frost master (MASTER_URL_NOTE)
+with EDIT_PROMPT (nano-banana-2-lite). The grey background is keyed out by tools/art/frame_icons.py, which then
+grades the subject to the palette and frames it. Sources live in assets/ui/icons/_source/<kind>/<id>.png.
+
+    python3 tools/art/ability_icon_prompts.py <kind> <id>    # prints the prompt that was used
+"""
+import sys
+
+MASTER_PROMPT = (
+    "Square ability icon for a dark fantasy action RPG, painted digital illustration. Subject: {subject}. One bold "
+    "central silhouette that reads clearly at 48 pixels. Dramatic chiaroscuro lighting, near-black warm brown "
+    "background with subtle smoky texture, desaturated tarnished bronze and ash tones, the only saturated colour is "
+    "a glowing {accent} accent. Painterly brush strokes, gritty, grim, handcrafted. No text, no letters, no border, "
+    "no frame, no UI, centered composition with empty margins."
+)
+EDIT_PROMPT = (
+    "A new ability icon in exactly the same painted style, lighting, line work and flat plain grey background as "
+    "this picture. Subject: {subject}. The only saturated colour is a glowing {accent} accent; everything else dark "
+    "tarnished bronze and ash. One bold centered silhouette with empty margins. No text, no frame, no figure."
+)
+MASTER_URL_NOTE = "frost master = skills/glacial_burst (text_to_image), ember master = skills/ember_lance"
+
+ACCENT = {
+    "physical": "warm bone-white steel", "fire": "orange fire", "cold": "pale ice-blue", "lightning":
+    "pale yellow lightning", "chaos": "sickly violet", "amplify": "amber gold", "morph": "pale teal",
+    "trigger": "blood red", "echo": "pale ghostly blue", "sacrifice": "deep crimson blood", "buff": "amber gold",
+}
+
+# id: (accent key, subject)
+SKILLS = {
+    "arrow_rain": ("physical", "a dense volley of arrows falling steeply from above into the ground"),
+    "blight_field": ("chaos", "a patch of cracked ground exhaling poisonous violet fumes and bubbling rot"),
+    "bolt_shot": ("physical", "a heavy crossbow bolt flying straight forward with a motion trail"),
+    "bone_sentinel": ("physical", "a hulking guardian built of stacked bones and a rusted helm, seen from the front"),
+    "challenging_shout": ("physical", "a roaring horned iron helm with shockwave rings bursting from its mouth"),
+    "chaos_bolt": ("chaos", "a swirling orb of violet chaos energy with writhing tendrils, flying forward"),
+    "cleave": ("physical", "a broad axe blade sweeping in a wide crescent arc with a slash trail"),
+    "ember_lance": ("fire", "a burning spear of molten ember flying diagonally from lower left to upper right, trailing sparks"),
+    "flicker_strike": ("lightning", "a sword blade appearing in three flickering afterimages joined by lightning"),
+    "frag_grenade": ("fire", "a round iron bomb with a lit fuse bursting into shrapnel and flame"),
+    "frost_grenade": ("cold", "a round iron flask bomb cracking open with frost and ice shards"),
+    "glacial_burst": ("cold", "a burst of jagged ice shards exploding outward from a central point in a ring"),
+    "ground_breaker": ("physical", "a massive war hammer smashing down, cracking the ground into flying rock slabs"),
+    "ground_slam": ("physical", "an armoured fist punching into the earth, ground cracking outward in a ring"),
+    "heavy_strike": ("physical", "a heavy two-handed sword striking downward with a bright impact spark"),
+    "hex_nova": ("chaos", "a ring of violet hex runes expanding outward around a cursed sigil"),
+    "inner_focus": ("buff", "a calm closed eye inside a glowing mandala of concentric circles"),
+    "ironskin": ("buff", "a forearm covered in riveted iron plates, braced, glinting"),
+    "meteor": ("fire", "a flaming rock falling from the sky at a steep angle with a fire trail"),
+    "minion_strike": ("physical", "a skeletal bony fist punching forward with dust"),
+    "palm_strike": ("lightning", "an open palm thrusting forward, crackling with lightning"),
+    "quake_stomp": ("physical", "a heavy armoured boot stomping down, shockwave rings and dust around it"),
+    "quick_shot": ("physical", "a single arrow loosed from a bowstring at great speed, motion streaks"),
+    "rift_step": ("physical", "a torn vertical rift in the air with footsteps vanishing into it"),
+    "scatter_shot": ("physical", "five arrows spreading outward in a fan"),
+    "shattering_blow": ("physical", "a mace crushing a stone block into flying shards"),
+    "shield_charge": ("physical", "a kite shield rushing forward with speed lines and dust"),
+    "smoke_dash": ("physical", "a cloaked silhouette dissolving into a swirling plume of smoke, moving sideways"),
+    "split_arrow": ("physical", "a single arrow splitting into three arrows mid flight"),
+    "storm_arc": ("lightning", "a forked lightning bolt arcing between three points, crackling"),
+    "tempest_flurry": ("lightning", "three rapid sword slashes in a flurry, crossed by lightning"),
+    "venom_arrow": ("chaos", "an arrow with a dripping poisoned violet-green head"),
+    "war_cry": ("buff", "a curved war horn blasting golden sound waves"),
+}
+SUPPORTS = {
+    "blood_tithe": ("sacrifice", "a dagger cutting an open palm, drops of blood falling into a bowl"),
+    "chain_reaction": ("amplify", "three linked iron chain rings with sparks jumping between them"),
+    "cinder_infusion": ("fire", "a glowing coal ember held in an iron cage"),
+    "festering": ("chaos", "a rotting sore of violet blight spreading in cracked veins on stone"),
+    "focused_bolt": ("morph", "a beam of energy narrowing through a ring lens into a single point"),
+    "forking_path": ("amplify", "a single path splitting into two forking branches, carved in stone"),
+    "greater_impact": ("amplify", "a hammer head hitting an anvil with a large shockwave"),
+    "lingering_flame": ("fire", "a pool of slow fire burning on the ground, lingering"),
+    "nova_conversion": ("morph", "an arrow bending into a circle that bursts outward in a ring"),
+    "opportunist": ("trigger", "a cracked skull with a dagger poised above it"),
+    "quick_channel": ("amplify", "an hourglass with sand pouring very fast, motion lines"),
+    "reapers_call": ("trigger", "a reaper's scythe blade crossed over a skull"),
+    "storm_infusion": ("lightning", "a crackling ball of lightning held in an iron cage"),
+    "tidal_infusion": ("cold", "a curling wave of icy water inside an iron cage"),
+    "twin_echo": ("echo", "a sword blade with a translucent ghostly copy echoing behind it"),
+    "volley": ("amplify", "a row of arrows nocked side by side"),
+    "widened_reach": ("amplify", "two hands pulling a circle wider, arrows pointing outward"),
+}
+STATUSES = {
+    "bleed": ("sacrifice", "blood drops dripping from a jagged cut"),
+    "brittle": ("cold", "a cracked frozen plate about to shatter"),
+    "burn": ("fire", "licking flames rising from embers"),
+    "chill": ("cold", "a frosted snowflake with cold mist"),
+    "freeze": ("cold", "a solid block of ice with a frozen silhouette inside"),
+    "mark_blood": ("sacrifice", "a blood-red brand mark burned into skin, a circle with a drop"),
+    "mark_shadow": ("chaos", "a shadowy eye brand mark, smoke around it"),
+    "mark_soul": ("echo", "a glowing ghostly wisp brand mark inside a circle"),
+    "poison": ("chaos", "a dripping vial of violet-green poison with a skull bubble"),
+    "shock": ("lightning", "a jagged lightning spark jumping between two points"),
+    "stun": ("physical", "a dented helm with stars and impact lines circling it"),
+    "taunted": ("trigger", "an angry red eye with furrowed brow, staring"),
+    "warded": ("buff", "a glowing rune shield circle protecting"),
+    "wet": ("cold", "large water droplets falling, dripping wet"),
+}
+TABLES = {"skills": SKILLS, "supports": SUPPORTS, "statuses": STATUSES}
+
+
+def prompt(kind, icon_id, master=False):
+    accent, subject = TABLES[kind][icon_id]
+    return (MASTER_PROMPT if master else EDIT_PROMPT).format(subject=subject, accent=ACCENT[accent])
+
+
+if __name__ == "__main__":
+    print(prompt(sys.argv[1], sys.argv[2]))

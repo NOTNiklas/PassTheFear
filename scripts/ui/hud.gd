@@ -23,6 +23,8 @@ var prompt: Label
 var quest_box: VBoxContainer
 var points_label: Label
 var status_label: Label
+var status_icons: HBoxContainer
+var _status_key := ""
 var radar: Radar
 ## "Saved" indicator (Day 18): shows briefly whenever SaveManager writes the current slot.
 var save_label: Label
@@ -68,7 +70,7 @@ func bind_player(p: Player) -> void:
 func _build() -> void:
 	# bottom bar background
 	var bar_bg := Panel.new()
-	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.045, 0.85)))
+	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style())
 	UILayout.pin(bar_bg, Vector2(470, 804), Vector2(0.5, 1))
 	bar_bg.size = Vector2(660, 92)
 	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,6 +97,7 @@ func _build() -> void:
 		f.color = Color(0.85, 0.15, 0.15) if i == 0 else Color(0.2, 0.35, 0.95)
 		f.custom_minimum_size = Vector2(52, 64)
 		var fid := "life_flask" if i == 0 else "mana_flask"
+		f.icon = IconLibrary.item(DB.item(fid))
 		UIKit.tip(f, func():
 			var d: ItemBase = DB.item(fid)
 			if d == null:
@@ -105,15 +108,11 @@ func _build() -> void:
 		row.add_child(f)
 	xp_bar = ProgressBar.new()
 	xp_bar.show_percentage = false
-	xp_bar.custom_minimum_size = Vector2(636, 8)
-	xp_bar.position = Vector2(12, 4)
-	xp_bar.size = Vector2(636, 8)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.75, 0.6, 0.25)
-	var bgs := StyleBoxFlat.new()
-	bgs.bg_color = Color(0.1, 0.09, 0.08)
-	xp_bar.add_theme_stylebox_override("fill", fill)
-	xp_bar.add_theme_stylebox_override("background", bgs)
+	xp_bar.custom_minimum_size = Vector2(636, 14)
+	xp_bar.position = Vector2(12, 3)
+	xp_bar.size = Vector2(636, 14)
+	xp_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#bf9940")))
+	xp_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_bg.add_child(xp_bar)
 	xp_label = UIKit.label("", 13, UIKit.DIM)
@@ -137,6 +136,11 @@ func _build() -> void:
 	status_label = UIKit.label("", 14, Color(1, 0.7, 0.5))
 	UILayout.pin(status_label, Vector2(180, 860), Vector2(0, 1))
 	add_child(status_label)
+	status_icons = HBoxContainer.new()
+	status_icons.add_theme_constant_override("separation", 4)
+	status_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UILayout.pin(status_icons, Vector2(180, 822), Vector2(0, 1))
+	add_child(status_icons)
 
 	boss_box = VBoxContainer.new()
 	UILayout.pin(boss_box, Vector2(480, 18), Vector2(0.5, 0))
@@ -150,13 +154,8 @@ func _build() -> void:
 	boss_bar = ProgressBar.new()
 	boss_bar.show_percentage = false
 	boss_bar.custom_minimum_size = Vector2(640, 18)
-	var bf := StyleBoxFlat.new()
-	bf.bg_color = Color(0.65, 0.08, 0.1)
-	var bb := UIKit.panel_style(Color(0.08, 0.05, 0.05), UIKit.EDGE, 2, 2)
-	bb.content_margin_top = 0
-	bb.content_margin_bottom = 0
-	boss_bar.add_theme_stylebox_override("fill", bf)
-	boss_bar.add_theme_stylebox_override("background", bb)
+	boss_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#a8141b")))
+	boss_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	boss_box.add_child(boss_bar)
 
 	feed = VBoxContainer.new()
@@ -190,14 +189,10 @@ func _build() -> void:
 	add_child(points_label)
 	resource_bar = ProgressBar.new()
 	resource_bar.show_percentage = false
-	resource_bar.position = Vector2(12, -16)
-	resource_bar.size = Vector2(636, 10)
-	var rfill := StyleBoxFlat.new()
-	rfill.bg_color = Color(0.95, 0.55, 0.15)
-	var rbg := StyleBoxFlat.new()
-	rbg.bg_color = Color(0.1, 0.07, 0.05, 0.85)
-	resource_bar.add_theme_stylebox_override("fill", rfill)
-	resource_bar.add_theme_stylebox_override("background", rbg)
+	resource_bar.position = Vector2(12, -18)
+	resource_bar.size = Vector2(636, 14)
+	resource_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#f28c26")))
+	resource_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	resource_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resource_bar.visible = false
 	bar_bg.add_child(resource_bar)
@@ -219,6 +214,7 @@ func _process(_d: float) -> void:
 		s.empty = sk == null
 		if sk != null:
 			s.glyph = sk.icon_glyph
+			s.icon = IconLibrary.skill(sk)
 			s.color = sk.vfx_color
 			var cd := player.runner.cooldown_left(sk.skill_id)
 			var full := sk.cooldown * float(GameState.support_mods(i).get("cooldown_mult", 1.0))
@@ -243,8 +239,31 @@ func _process(_d: float) -> void:
 			fill.bg_color = res.bar_color()
 	var st: Array = player.combatant.status_list()
 	status_label.text = ", ".join(st.map(_status_text))
+	_refresh_status_icons(st)
 	points_label.text = ("%d unspent passive point(s) — press P" % GameState.passive_points) \
 		if GameState.passive_points > 0 else ""
+
+
+## Player statuses as 32 px medallions above the status names (VS-05c); rebuilt only on change.
+func _refresh_status_icons(ids: Array) -> void:
+	var key := ",".join(ids)
+	if key == _status_key:
+		return
+	_status_key = key
+	for c in status_icons.get_children():
+		c.queue_free()
+	for id in ids:
+		var tex := IconLibrary.status(DB.status(id))
+		if tex == null:
+			continue
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.custom_minimum_size = Vector2(32, 32)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		status_icons.add_child(tr)
 
 
 func _status_text(id: String) -> String:
