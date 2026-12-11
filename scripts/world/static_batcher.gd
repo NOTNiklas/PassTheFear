@@ -5,8 +5,9 @@ extends RefCounted
 ## Two steps, run once after an area is built (before populate, so interactables stay untouched):
 ## 1. Flatten: an environment GLB is merged into one mesh with one surface per material. The art kits are
 ##    built from many small pieces (a wall segment has 35 mesh nodes, a floor tile 16), and every piece
-##    was its own draw call. The merged mesh is cached per model.
-## 2. Instance: every non-occluding prop and floor tile of the same model in the same 32 m cell becomes
+##    was its own draw call. The merged meshes are baked offline with LODs (assets/environment/flat/,
+##    tools/batching/bake_flat_meshes.gd) and cached per model.
+## 2. Instance: every non-occluding prop and floor tile of the same model in the same cell (32 m, measured against 16 m in VS-01b) becomes
 ##    one instance of a MultiMeshInstance3D. Colliders stay on the original holders.
 ## Occluders (props the camera fades when they hide the player) keep their own node, but with the
 ## flattened mesh, so they still fade on their own.
@@ -14,7 +15,11 @@ extends RefCounted
 ## documentation/architecture/PERFORMANCE_BUDGETS.md "Static batching (VS-01b)"
 
 const ENV_PREFIX := "res://assets/environment/ENV_"
-const CELL := 32.0
+## Baked flattened meshes with LODs (tools/batching/bake_flat_meshes.gd); runtime flattening is the
+## fallback for a model without a bake (no LODs – the batcher logs it once).
+const BAKED := "res://assets/environment/flat/%s.res"
+## Size of a batch cell in metres. Smaller cells cull and pick LODs more finely, larger cells save draw calls.
+static var cell: float = float(OS.get_environment("STATIC_BATCH_CELL")) if OS.get_environment("STATIC_BATCH_CELL") != "" else 32.0
 
 static var enabled: bool = OS.get_environment("STATIC_BATCH") != "0"
 static var _flat: Dictionary = {}  # model path -> ArrayMesh (null when it cannot be flattened)
@@ -67,15 +72,24 @@ static func flatten(root: Node3D) -> ArrayMesh:
 static func flat_mesh(model: Node3D) -> ArrayMesh:
 	var path := model.scene_file_path
 	if not _flat.has(path):
-		_flat[path] = flatten(model)
+		var baked := BAKED % path.get_file().get_basename()
+		if ResourceLoader.exists(baked):
+			_flat[path] = load(baked)
+		else:
+			_flat[path] = flatten(model)
+			if _flat[path] != null:
+				Log.warn("batch", "no baked flat mesh for %s – flattened at runtime without LODs" % path.get_file())
+		last["new_flat"] = int(last.get("new_flat", 0)) + 1
 	return _flat[path]
 
 
 ## Batches the static props of `area` (children of area.props). Returns the stats dictionary.
 static func batch(area: AreaBase) -> Dictionary:
-	last = {"models": 0, "instanced": 0, "flattened_occluders": 0, "multimeshes": 0, "skipped": 0}
+	last = {"models": 0, "instanced": 0, "flattened_occluders": 0, "multimeshes": 0, "skipped": 0,
+		"new_flat": 0, "ms": 0.0}
 	if not enabled:
 		return last
+	var t0 := Time.get_ticks_usec()
 	var groups: Dictionary = {}  # "path|cx|cz" -> {"mesh": ArrayMesh, "xforms": []}
 	for c in area.props.get_children():
 		var model: Node3D = null
@@ -105,7 +119,7 @@ static func batch(area: AreaBase) -> Dictionary:
 			last["flattened_occluders"] += 1
 			continue
 		var xf := area.props.global_transform.affine_inverse() * model.global_transform
-		var key := "%s|%d|%d" % [model.scene_file_path, floori(xf.origin.x / CELL), floori(xf.origin.z / CELL)]
+		var key := "%s|%d|%d" % [model.scene_file_path, floori(xf.origin.x / cell), floori(xf.origin.z / cell)]
 		if not groups.has(key):
 			groups[key] = {"mesh": mesh, "xforms": []}
 		groups[key]["xforms"].append(xf)
@@ -125,4 +139,5 @@ static func batch(area: AreaBase) -> Dictionary:
 		mmi.multimesh = mm
 		area.props.add_child(mmi)
 		last["multimeshes"] += 1
+	last["ms"] = snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	return last

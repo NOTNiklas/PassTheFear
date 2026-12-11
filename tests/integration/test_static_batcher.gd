@@ -65,7 +65,9 @@ func test_flatten_merges_kit_pieces() -> void:
 
 func test_batch_instances_props_and_keeps_occluders_and_colliders() -> void:
 	var was := StaticBatcher.enabled
+	var was_cell := StaticBatcher.cell
 	StaticBatcher.enabled = true
+	StaticBatcher.cell = 32.0
 	var a := _stub()
 	for i in 10:
 		a.prop("Rock_A", Vector3(i * 2.0, 0, 0), 0.3 * i, 1.0, {"r": 0.9, "h": 1.2})
@@ -93,6 +95,7 @@ func test_batch_instances_props_and_keeps_occluders_and_colliders() -> void:
 	runner.check(bodies == 12, "all 12 colliders kept (%d)" % bodies)
 	runner.check(occluders == 2, "occluders still in their group")
 	StaticBatcher.enabled = was
+	StaticBatcher.cell = was_cell
 	await _cleanup()
 
 
@@ -105,3 +108,33 @@ func test_batch_can_be_switched_off() -> void:
 	runner.check(st["instanced"] == 0 and a.props.find_children("*", "MultiMeshInstance3D", false, false).is_empty(), "STATIC_BATCH=0 leaves props alone")
 	StaticBatcher.enabled = was
 	await _cleanup()
+
+
+## The baked meshes (tools/batching/bake_flat_meshes.gd) must exist for every environment model, carry
+## LODs, and match the current model; a changed GLB without a re-bake fails here.
+func test_baked_flat_meshes_are_present_and_current() -> void:
+	var dir := "res://assets/environment/"
+	var models := 0
+	for f in DirAccess.get_files_at(dir):
+		if not (f.begins_with("ENV_") and f.ends_with(".glb")):
+			continue
+		models += 1
+		var baked_path := StaticBatcher.BAKED % f.get_basename()
+		runner.check(ResourceLoader.exists(baked_path), "baked flat mesh for " + f)
+		if not ResourceLoader.exists(baked_path):
+			continue
+		var baked: ArrayMesh = load(baked_path)
+		var scene: Node3D = (load(dir + f) as PackedScene).instantiate()
+		var fresh := StaticBatcher.flatten(scene)
+		scene.free()
+		runner.check(fresh != null and _vertices(baked) == _vertices(fresh) and baked.get_surface_count() == fresh.get_surface_count(),
+			"%s bake is current (%d vs %d vertices)" % [f, _vertices(baked), _vertices(fresh) if fresh else -1])
+		var lods := 0
+		for s in baked.get_surface_count():
+			lods = maxi(lods, (RenderingServer.mesh_get_surface(baked.get_rid(), s).get("lods", []) as Array).size())
+		runner.check(lods > 0, "%s bake has LODs (%d)" % [f, lods])
+		for s in baked.get_surface_count():
+			var mat := baked.surface_get_material(s) as BaseMaterial3D
+			runner.check(mat != null and (mat.albedo_texture == null or mat.albedo_texture.resource_path.begins_with(dir)),
+				"%s surface %d material references the shared texture" % [f, s])
+	runner.check(models >= 20, "environment models found (%d)" % models)
