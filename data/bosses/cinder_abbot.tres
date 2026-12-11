@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "cinder_abbot"
+engage_range = 13.0
+immune_statuses = PackedStringArray("taunted")
+loot_rolls = 4
+guaranteed_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard")
+loot_rarity_bonus = 200.0
+defeat_message = "The Cinder Abbot crumbles into ash."

@@ -82,9 +82,24 @@ static func button(text: String, cb: Callable, size: int = 18) -> Button:
 	b.add_theme_stylebox_override("hover", panel_style(Color(0.16, 0.13, 0.11), GOLD, 3, 1))
 	b.add_theme_stylebox_override("pressed", panel_style(Color(0.2, 0.15, 0.1), GOLD, 3, 2))
 	b.add_theme_stylebox_override("disabled", panel_style(Color(0.07, 0.07, 0.07), Color(0.2, 0.2, 0.2), 3, 1))
-	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_stylebox_override("focus", panel_style(Color(0, 0, 0, 0), GOLD, 3, 2))
+	b.focus_mode = Control.FOCUS_NONE  # in-game panels: no focus, so Space (dodge) never presses a button
 	b.pressed.connect(cb)
 	return b
+
+
+## Menus navigated by keyboard/gamepad focus (title, pause, settings, death): makes every button
+## under `root` focusable. Call after the menu is built.
+static func focusable(root: Node) -> void:
+	for b in root.find_children("*", "BaseButton", true, false):
+		(b as Control).focus_mode = Control.FOCUS_ALL
+
+
+## Hover + focus tooltip through the shared `Tooltips` layer. `content` is BBCode or a Callable
+## returning BBCode (evaluated when the tooltip opens).
+static func tip(c: Control, content: Variant) -> void:
+	var provider: Callable = content if content is Callable else func(): return str(content)
+	Tooltips.attach(c, provider)
 
 
 static func stat_name(key: String) -> String:
@@ -124,7 +139,7 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 		s += "\n[color=#%s]Requires Level %d[/color]" % ["8a857c" if ok else "ff5544", b.required_level]
 	var lines := it.affix_lines()
 	if not lines.is_empty():
-		s += "\n[color=#5a5550]────────────[/color]"
+		s += "\n[color=#5a5550]————————[/color]"
 		for l in lines:
 			s += "\n[color=#8fb0ff]%s[/color]" % l
 	for eid in b.legendary_effects:
@@ -135,7 +150,7 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 	if it.quantity > 1:
 		s += "\nStack: %d/%d" % [it.quantity, b.stack_size]
 	if compare != null and compare != it:
-		s += "\n[color=#5a5550]────────────[/color]\n[color=#8a857c]Compared to equipped %s:[/color]" % compare.display_name()
+		s += "\n[color=#5a5550]————————[/color]\n[color=#8a857c]Compared to equipped %s:[/color]" % compare.display_name()
 		s += compare_bbcode(ItemCompare.delta(it, compare))
 	return s
 

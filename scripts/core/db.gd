@@ -33,6 +33,8 @@ func _ready() -> void:
 	_load_dir("res://data/elite_modifiers", elite_modifiers, "modifier_id")
 	_load_dir("res://data/crafting", recipes, "recipe_id")
 	passive_tree = load("res://data/passive_tree/passive_tree.tres") as PassiveTreeData
+	Log.info("data", "loaded %d classes, %d skills, %d supports, %d items, %d affixes, %d enemies, %d recipes" % [
+		classes.size(), skills.size(), supports.size(), items.size(), affixes.size(), enemies.size(), recipes.size()])
 
 
 func _load_dir(path: String, target: Dictionary, id_field: String) -> void:

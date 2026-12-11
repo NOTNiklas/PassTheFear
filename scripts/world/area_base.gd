@@ -18,6 +18,14 @@ var _cache: Dictionary = {}
 var env: Environment
 var sun: DirectionalLight3D
 var rng := RandomNumberGenerator.new()
+## Arena seal (Day 12, shared since Day 19): a barrier across a boss arena entrance while the fight
+## runs, driven by CombatEvents boss_engaged / boss_defeated (seal_boss_arena).
+var seal: StaticBody3D
+var _seal_boss: Enemy
+var _seal_at := Vector3.ZERO
+var _seal_width := 12.0
+var _on_seal_engage := func(ctx: Dictionary): if ctx.get("boss") == _seal_boss: set_sealed(true)
+var _on_seal_defeat := func(ctx: Dictionary): if ctx.get("boss") == _seal_boss: set_sealed(false)
 
 
 func _ready() -> void:
@@ -418,3 +426,45 @@ func scatter(names: Array, count: int, area: Rect2, avoid: Array, col: Dictionar
 		var n: String = names[rng.randi() % names.size()]
 		prop(n, Vector3(p.x, 0, p.y), rng.randf() * TAU, rng.randf_range(0.85, 1.2), col, occluder)
 		placed.append(p)
+
+
+## Seals the arena entrance at `at` (a `width` m wide barrier) while `boss` is engaged.
+func seal_boss_arena(boss_enemy: Enemy, at: Vector3, width: float) -> void:
+	_seal_boss = boss_enemy
+	_seal_at = at
+	_seal_width = width
+	CombatEvents.subscribe("boss_engaged", _on_seal_engage)
+	CombatEvents.subscribe("boss_defeated", _on_seal_defeat)
+	tree_exiting.connect(func():
+		CombatEvents.unsubscribe("boss_engaged", _on_seal_engage)
+		CombatEvents.unsubscribe("boss_defeated", _on_seal_defeat))
+
+
+func set_sealed(on: bool) -> void:
+	if on and seal == null:
+		seal = StaticBody3D.new()
+		seal.name = "ArenaSeal"
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(_seal_width, 3.0, 0.6)
+		cs.shape = box
+		cs.position.y = 1.5
+		seal.add_child(cs)
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = box.size
+		mi.mesh = bm
+		mi.position.y = 1.5
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(0.6, 0.2, 1.0, 0.25)
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		seal.add_child(mi)
+		add_child(seal)
+		seal.global_position = _seal_at
+		EventBus.message.emit("The way back is sealed.", Color(0.8, 0.6, 1.0))
+	elif not on and seal != null:
+		seal.queue_free()
+		seal = null

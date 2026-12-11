@@ -24,6 +24,8 @@ var quest_box: VBoxContainer
 var points_label: Label
 var status_label: Label
 var radar: Radar
+## "Saved" indicator (Day 18): shows briefly whenever SaveManager writes the current slot.
+var save_label: Label
 
 
 func _ready() -> void:
@@ -42,8 +44,16 @@ func _ready() -> void:
 		show_message("Level %d reached! (+1 passive point)" % lv, UIKit.GOLD)
 		_refresh_xp())
 	EventBus.player_stats_changed.connect(_refresh_xp)
+	EventBus.game_saved.connect(func(_slot): show_saved())
 	_refresh_quests()
 	_refresh_xp()
+
+
+func show_saved() -> void:
+	save_label.modulate.a = 1.0
+	var t := create_tween()
+	t.tween_interval(1.2)
+	t.tween_property(save_label, "modulate:a", 0.0, 0.6)
 
 
 func bind_player(p: Player) -> void:
@@ -59,7 +69,7 @@ func _build() -> void:
 	# bottom bar background
 	var bar_bg := Panel.new()
 	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.045, 0.85)))
-	bar_bg.position = Vector2(470, 804)
+	UILayout.pin(bar_bg, Vector2(470, 804), Vector2(0.5, 1))
 	bar_bg.size = Vector2(660, 92)
 	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bar_bg)
@@ -70,6 +80,8 @@ func _build() -> void:
 	for i in 5:
 		var s := SkillSlot.new()
 		s.key_text = KEYS[i]
+		var idx := i
+		UIKit.tip(s, func(): return TooltipText.skill(idx))
 		slots.append(s)
 		row.add_child(s)
 	var gap := Control.new()
@@ -79,9 +91,16 @@ func _build() -> void:
 		var f := SkillSlot.new()
 		f.key_text = str(i + 1)
 		f.empty = false
-		f.glyph = "♥" if i == 0 else "♦"
+		f.glyph = "L" if i == 0 else "M"  # ASCII: the web build has no system font fallback
 		f.color = Color(0.85, 0.15, 0.15) if i == 0 else Color(0.2, 0.35, 0.95)
 		f.custom_minimum_size = Vector2(52, 64)
+		var fid := "life_flask" if i == 0 else "mana_flask"
+		UIKit.tip(f, func():
+			var d: ItemBase = DB.item(fid)
+			if d == null:
+				return fid
+			return TooltipText.item(ItemInstance.create(fid, maxi(1, GameState.inventory.count_of(fid)))) \
+				+ "\n[color=#8a857c]%d in inventory[/color]" % GameState.inventory.count_of(fid))
 		flask_slots.append(f)
 		row.add_child(f)
 	xp_bar = ProgressBar.new()
@@ -98,29 +117,29 @@ func _build() -> void:
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_bg.add_child(xp_bar)
 	xp_label = UIKit.label("", 13, UIKit.DIM)
-	xp_label.position = Vector2(600, 780)
+	UILayout.pin(xp_label, Vector2(600, 780), Vector2(0.5, 1))
 	xp_label.size = Vector2(400, 20)
 	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(xp_label)
 
 	life_orb = Orb.new()
 	life_orb.color = Color(0.78, 0.07, 0.07)
-	life_orb.position = Vector2(24, 744)
+	UILayout.pin(life_orb, Vector2(24, 744), Vector2(0, 1))
 	life_orb.size = Vector2(140, 140)
 	life_orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(life_orb)
 	mana_orb = Orb.new()
 	mana_orb.color = Color(0.12, 0.25, 0.85)
-	mana_orb.position = Vector2(1436, 744)
+	UILayout.pin(mana_orb, Vector2(1436, 744), Vector2(1, 1))
 	mana_orb.size = Vector2(140, 140)
 	mana_orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(mana_orb)
 	status_label = UIKit.label("", 14, Color(1, 0.7, 0.5))
-	status_label.position = Vector2(180, 860)
+	UILayout.pin(status_label, Vector2(180, 860), Vector2(0, 1))
 	add_child(status_label)
 
 	boss_box = VBoxContainer.new()
-	boss_box.position = Vector2(480, 18)
+	UILayout.pin(boss_box, Vector2(480, 18), Vector2(0.5, 0))
 	boss_box.size = Vector2(640, 50)
 	boss_box.visible = false
 	boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -141,29 +160,33 @@ func _build() -> void:
 	boss_box.add_child(boss_bar)
 
 	feed = VBoxContainer.new()
-	feed.position = Vector2(500, 110)
+	UILayout.pin(feed, Vector2(500, 110), Vector2(0.5, 0))
 	feed.size = Vector2(600, 200)
 	feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(feed)
 
 	prompt = UIKit.label("", 18, UIKit.GOLD)
-	prompt.position = Vector2(550, 750)
+	UILayout.pin(prompt, Vector2(550, 750), Vector2(0.5, 1))
 	prompt.size = Vector2(500, 24)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.visible = false
 	add_child(prompt)
 
 	radar = Radar.new()
-	radar.position = Vector2(1394, 16)
+	UILayout.pin(radar, Vector2(1394, 16), Vector2(1, 0))
 	radar.size = Vector2(190, 190)
 	add_child(radar)
+	save_label = UIKit.label("Game saved", 14, UIKit.GOLD)
+	save_label.modulate.a = 0.0
+	UILayout.pin(save_label, Vector2(1440, 204), Vector2(1, 0))
+	add_child(save_label)
 	quest_box = VBoxContainer.new()
-	quest_box.position = Vector2(1270, 220)
+	UILayout.pin(quest_box, Vector2(1270, 220), Vector2(1, 0))
 	quest_box.size = Vector2(314, 200)
 	quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(quest_box)
 	points_label = UIKit.label("", 16, UIKit.GOLD)
-	points_label.position = Vector2(20, 16)
+	UILayout.pin(points_label, Vector2(20, 16), Vector2(0, 0))
 	add_child(points_label)
 	resource_bar = ProgressBar.new()
 	resource_bar.show_percentage = false
@@ -183,7 +206,7 @@ func _build() -> void:
 	resource_label.visible = false
 	bar_bg.add_child(resource_label)
 	var help := UIKit.label("I Inventory  C Character  P Passives  K Skills  J Quests  Esc Menu", 13, UIKit.DIM)
-	help.position = Vector2(20, 42)
+	UILayout.pin(help, Vector2(20, 42), Vector2(0, 0))
 	add_child(help)
 
 

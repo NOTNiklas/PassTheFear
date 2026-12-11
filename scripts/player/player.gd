@@ -114,7 +114,7 @@ func _on_level_up(_lv: int) -> void:
 	combatant.reset_full()
 	Vfx.ring(self, global_position, 2.5, Color(1.0, 0.85, 0.3), 0.8, 0.6)
 	Vfx.sparks(self, global_position + Vector3(0, 1, 0), Color(1.0, 0.85, 0.3), 40, 4.0, 1.0)
-	Sfx.play("levelup")
+	Feedback.play("level_up", global_position)
 
 
 func _on_enemy_killed(_id: String, _pos: Vector3, xp: float, _boss: bool) -> void:
@@ -248,7 +248,7 @@ func _try_dodge() -> void:
 	_queued_slot = -1
 	visual.face(motor.dodge_direction(), true)
 	visual.play_state(AnimStateMachine.State.DODGE, "Dodge", PlayerMotor.DODGE_TIME)
-	Sfx.play("dodge", global_position)
+	Feedback.play("dodge", global_position, motor.dodge_direction())
 
 
 func start_dash(dest: Vector3, duration: float, anim_name: String) -> void:
@@ -321,6 +321,8 @@ func _update_interact() -> void:
 
 # ----------------------------------------------------------------- motion
 func _move_input() -> Vector3:
+	if GamepadCursor.captured:  # left stick drives the UI cursor while a panel is open
+		return Vector3.ZERO
 	return PlayerInput.to_world(input.move_vector(), _ground_basis())
 
 

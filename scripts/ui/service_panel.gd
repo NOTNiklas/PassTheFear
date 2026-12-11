@@ -11,8 +11,6 @@ var mode := ""  # "stash" | "trader" | "smithy"
 ## Smithy: the item being worked on (picked with a right click in the inventory or equipment).
 var selected: ItemInstance = null
 var _item_info: RichTextLabel
-var tooltip: PanelContainer
-var tip_text: RichTextLabel
 var _buy_box: VBoxContainer
 var _status: Label
 
@@ -21,20 +19,6 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(GRID_POS.x * 2 + CELL * Inventory.WIDTH, 320)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	tooltip = PanelContainer.new()
-	tooltip.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.03, 0.03, 0.035, 0.97)))
-	tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tooltip.top_level = true
-	tooltip.z_index = 50
-	tip_text = RichTextLabel.new()
-	tip_text.bbcode_enabled = true
-	tip_text.fit_content = true
-	tip_text.custom_minimum_size = Vector2(320, 0)
-	tip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tip_text.scroll_active = false
-	tooltip.add_child(tip_text)
-	add_child(tooltip)
-	tooltip.visible = false
 	_buy_box = VBoxContainer.new()
 	_buy_box.position = Vector2(20, 56)
 	_buy_box.add_theme_constant_override("separation", 6)
@@ -111,12 +95,12 @@ func _refresh_smithy() -> void:
 		var btn := UIKit.button("%s  –  %s" % [r.display_name, ", ".join(cost)], func(): craft(rid), 14)
 		var why := CraftingService.check(r, selected, GameState.inventory)
 		btn.disabled = why != ""
-		btn.tooltip_text = r.description + ("" if why == "" else "\n" + why)
+		UIKit.tip(btn, r.description + ("" if why == "" else "\n[color=#ff6655]" + why + "[/color]"))
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_buy_box.add_child(btn)
 	var sal := UIKit.button("Salvage selected item", salvage_selected, 14)
 	sal.disabled = selected == null or GameState.inventory.find_entry(selected).is_empty()
-	sal.tooltip_text = "Destroys the item for materials (inventory items only)."
+	UIKit.tip(sal, "Destroys the item for materials (inventory items only).")
 	_buy_box.add_child(sal)
 	_status.text = "Materials: " + _material_text()
 	queue_redraw()
@@ -186,24 +170,29 @@ func _cell_at(p: Vector2) -> Vector2i:
 	return Vector2i(int(g.x), int(g.y))
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT or (what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree()):
+		Tooltips.hide_tip(self)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if mode != "stash":
 		return
 	if event is InputEventMouseMotion:
 		var c := _cell_at(event.position)
 		var it := _stash().item_at(c) if c.x >= 0 else null
-		tooltip.visible = it != null
 		if it != null:
-			tip_text.text = UIKit.item_bbcode(it, GameState.inventory.compare_target(it))
-			tooltip.reset_size()
-			tooltip.global_position = get_global_mouse_position() + Vector2(18, 12)
+			Tooltips.show_text(TooltipText.item(it, GameState.inventory.compare_target(it)),
+				get_global_transform() * (event.position as Vector2), Rect2(), self)
+		else:
+			Tooltips.hide_tip(self)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		var c2 := _cell_at(event.position)
 		if c2.x >= 0:
 			var it2 := _stash().item_at(c2)
 			if it2 != null:
 				take(it2)
-				tooltip.visible = false
+				Tooltips.hide_tip(self)
 		accept_event()
 
 

@@ -10,7 +10,11 @@ var skills: SkillsPanel
 var quests: PanelContainer
 var service: ServicePanel
 var pause_menu: Control
+var pause_box: Control
+var settings: SettingsPanel
 var death: Control
+var cursor: GamepadCursor
+var _view := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -35,23 +39,54 @@ func _ready() -> void:
 	inventory.item_selected.connect(service.select)
 	pause_menu = _build_pause()
 	death = _build_death()
+	UIKit.focusable(pause_menu)
+	UIKit.focusable(death)
+	cursor = GamepadCursor.new()
+	cursor.panels = [inventory, character, passives, skills, quests, service]
+	cursor.close_requested.connect(func():
+		_close_all()
+		Sfx.play("ui", null, -10.0))
+	add_child(cursor)
+	Settings.changed.connect(func(k, _v):
+		if k == "ui_scale":
+			_view = Vector2.ZERO)
 	var p := get_tree().get_first_node_in_group("player") as Player
 	if p != null:
 		hud.bind_player(p)
 
 
-## The canvas is stretched from a fixed 1600x900 layout, so absolute positions are stable.
+## Panels are designed in the 1600x900 layout and pinned (UILayout) so they stay on screen at
+## every interface scale and aspect ratio.
 func _place(c: Control, pos: Vector2) -> void:
 	c.visible = false
 	add_child(c)
-	c.position = pos
+	UILayout.pin(c, pos)
+
+
+func _process(_d: float) -> void:
+	var v := get_viewport().get_visible_rect().size
+	if v != _view:
+		_view = v
+		relayout()
+
+
+## Re-places HUD elements and panels for the current visible canvas.
+func relayout() -> void:
+	UILayout.relayout(self, get_viewport().get_visible_rect().size)
+
+
+func _input(event: InputEvent) -> void:
+	if cursor != null and not pause_menu.visible and not death.visible and cursor.handle(event):
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if death.visible:
 		return
 	if event.is_action_pressed("pause"):
-		if _close_all():
+		if settings.visible:
+			settings.close()
+		elif _close_all():
 			pass
 		else:
 			_toggle_pause(not pause_menu.visible)
@@ -75,6 +110,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				quests.visible = false
 			Sfx.play("ui", null, -10.0)
 			EventBus.ui_panel_toggled.emit(a, c.visible)
+			_view = Vector2.ZERO  # re-place on the next frame (panel sizes are known now)
 			get_viewport().set_input_as_handled()
 			return
 
@@ -106,6 +142,24 @@ func _close_all() -> bool:
 func _toggle_pause(on: bool) -> void:
 	pause_menu.visible = on
 	get_tree().paused = on
+	settings.visible = false
+	pause_box.visible = true
+	Tooltips.hide_tip()
+	if on:
+		_focus_first(pause_box)
+
+
+## Gives keyboard/gamepad focus to the first button under `root` (menus are focus-navigated).
+static func _focus_first(root: Node) -> void:
+	for b in root.find_children("*", "BaseButton", true, false):
+		if (b as Control).is_visible_in_tree():
+			(b as Control).grab_focus.call_deferred()
+			return
+
+
+func open_settings() -> void:
+	pause_box.visible = false
+	settings.visible = true
 
 
 func _build_pause() -> Control:
@@ -116,14 +170,24 @@ func _build_pause() -> Control:
 	add_child(dim)
 	var p := UIKit.panel("Paused", Vector2(320, 0))
 	p.set_anchors_preset(Control.PRESET_CENTER)
-	p.position = Vector2(-160, -150)
+	p.position = Vector2(-160, -170)
 	dim.add_child(p)
+	pause_box = p
+	settings = SettingsPanel.new()
+	settings.visible = false
+	settings.set_anchors_preset(Control.PRESET_CENTER)
+	settings.position = Vector2(-260, -220)
+	dim.add_child(settings)
+	settings.closed.connect(func():
+		pause_box.visible = true
+		_focus_first(pause_box))
 	var b := UIKit.body(p)
 	b.add_theme_constant_override("separation", 8)
 	b.add_child(UIKit.button("Resume", func(): _toggle_pause(false)))
+	b.add_child(UIKit.button("Settings", open_settings))
 	b.add_child(UIKit.button("Save game", func():
-		if SaveManager.save_game():
-			hud.show_message("Game saved.", UIKit.GOLD)))
+		if not SaveManager.save_game():
+			hud.show_message("Saving failed: " + SaveManager.last_error, Color(1, 0.4, 0.3))))
 	b.add_child(UIKit.button("Save & quit to menu", func():
 		SaveManager.save_game()
 		_toggle_pause(false)
@@ -158,6 +222,7 @@ func _build_death() -> Control:
 func show_death() -> void:
 	_close_all()
 	death.visible = true
+	_focus_first(death)
 	GameState.xp = max(0.0, GameState.xp - GameState.xp_needed() * 0.05)
 
 

@@ -25,6 +25,9 @@ var current_area: String = "hub"
 var spawn_point: String = "default"
 var save_slot: int = 0
 var playtime: float = 0.0
+## World progress (Day 18): first-kill and kill counts per boss, areas visited, run counters.
+## Areas are instances that reset on entry (chests, packs, shrines), so only lasting progress lives here.
+var world: Dictionary = {}
 var stats := Stats.new()
 var rng := RandomNumberGenerator.new()
 var active := false
@@ -33,6 +36,30 @@ var active := false
 func _ready() -> void:
 	rng.randomize()
 	inventory.changed.connect(_on_inventory_changed)
+	world = new_world()
+	EventBus.boss_defeated.connect(func(id: String): record("bosses_defeated", id))
+	EventBus.enemy_killed.connect(func(_id, _p, _xp, _b): record("counters", "kills"))
+	EventBus.player_died.connect(func(): record("counters", "deaths"))
+	EventBus.area_entered.connect(func(id: String):
+		if active and not (world["areas_visited"] as Array).has(id):
+			(world["areas_visited"] as Array).append(id))
+
+
+static func new_world() -> Dictionary:
+	return {"bosses_defeated": {}, "areas_visited": ["hub"], "counters": {"kills": 0, "deaths": 0}}
+
+
+## Adds one to world[group][key] (boss kills, run counters).
+func record(group: String, key: String) -> void:
+	if not active:
+		return
+	var g: Dictionary = world.get(group, {})
+	g[key] = int(g.get(key, 0)) + 1
+	world[group] = g
+
+
+func boss_kills(boss_id: String) -> int:
+	return int((world.get("bosses_defeated", {}) as Dictionary).get(boss_id, 0))
 
 
 func _process(delta: float) -> void:
@@ -71,6 +98,7 @@ func new_character(cid: String, cname: String) -> void:
 	current_area = "hub"
 	spawn_point = "default"
 	playtime = 0.0
+	world = new_world()
 	active = true
 	QuestManager.reset()
 	rebuild_stats()
@@ -312,29 +340,85 @@ func swap_bar(slot: int, skill_id: String) -> void:
 func to_dict() -> Dictionary:
 	return {"class_id": class_id, "name": char_name, "level": level, "xp": xp, "passive_points": passive_points,
 		"allocated": allocated, "skill_bar": skill_bar, "supports": supports, "inventory": inventory.to_dict(), "stash": stash.to_dict(),
-		"unlocked_areas": unlocked_areas, "area": current_area, "playtime": playtime}
+		"unlocked_areas": unlocked_areas, "area": current_area, "spawn": spawn_point, "playtime": playtime,
+		"world": world}
 
 
-func load_dict(d: Dictionary) -> void:
+## Restores the character from a save dictionary. Ids the game no longer knows are dropped
+## (passive points refunded, skill slots refilled from the class) and reported in the returned
+## list so SaveManager can log them; it never crashes on bad data. Expects a known class_id
+## (SaveManager.validate checks that first).
+func load_dict(d: Dictionary) -> Array:
+	var notes: Array = []
 	class_id = str(d.get("class_id", "warrior"))
-	char_name = str(d.get("name", "Wanderer"))
-	level = int(d.get("level", 1))
-	xp = float(d.get("xp", 0.0))
-	passive_points = int(d.get("passive_points", 0))
-	allocated = d.get("allocated", [class_def().passive_start])
-	skill_bar = d.get("skill_bar", Array(class_def().starting_skills))
-	supports = d.get("supports", [])
-	while supports.size() < BAR_SIZE:
-		supports.append([])
+	char_name = str(d.get("name", "Wanderer")).left(20)
+	level = clampi(int(d.get("level", 1)), 1, MAX_LEVEL)
+	xp = clampf(float(d.get("xp", 0.0)), 0.0, xp_needed(level))
+	passive_points = maxi(0, int(d.get("passive_points", 0)))
+	var cdef := class_def()
+	allocated = [cdef.passive_start]
+	for id in d.get("allocated", []):
+		if str(id) == cdef.passive_start:
+			continue
+		if DB.passive_tree.node(str(id)) != null:
+			allocated.append(str(id))
+		else:
+			passive_points += 1
+			notes.append("unknown passive %s refunded" % id)
+	skill_bar = []
+	var starting := Array(cdef.starting_skills)
+	var saved_bar: Array = d.get("skill_bar", starting)
+	for i in BAR_SIZE:
+		var sid := str(saved_bar[i]) if i < saved_bar.size() else ""
+		if DB.skill(sid) == null:
+			if sid != "":
+				notes.append("unknown skill %s replaced" % sid)
+			sid = starting[i] if i < starting.size() else ""
+		skill_bar.append(sid)
+	supports = []
+	var saved_sup: Array = d.get("supports", [])
+	for i in BAR_SIZE:
+		var list: Array = []
+		for sid in (saved_sup[i] if i < saved_sup.size() and saved_sup[i] is Array else []):
+			if DB.supports.has(str(sid)):
+				list.append(str(sid))
+			else:
+				notes.append("unknown support %s removed" % sid)
+		supports.append(list)
 	inventory = Inventory.new()
 	inventory.changed.connect(_on_inventory_changed)
 	inventory.character_level = level
-	inventory.load_dict(d.get("inventory", {}))
+	notes.append_array(inventory.load_dict(d.get("inventory", {})))
 	stash = Inventory.new()
-	stash.load_dict(d.get("stash", {}))
-	unlocked_areas = d.get("unlocked_areas", ["hub"])
+	notes.append_array(stash.load_dict(d.get("stash", {})))
+	for it in inventory.overflow + stash.overflow:
+		if not stash.add(it):
+			notes.append("no room for %s anywhere, dropped" % it.base_id)
+	inventory.overflow.clear()
+	stash.overflow.clear()
+	unlocked_areas = []
+	for a in d.get("unlocked_areas", ["hub"]):
+		if SceneRouter.AREAS.has(str(a)):
+			unlocked_areas.append(str(a))
+		else:
+			notes.append("unknown area %s removed" % a)
+	if not unlocked_areas.has("hub"):
+		unlocked_areas.insert(0, "hub")
 	current_area = str(d.get("area", "hub"))
-	playtime = float(d.get("playtime", 0.0))
-	spawn_point = "default"
+	if not unlocked_areas.has(current_area):
+		current_area = "hub"
+	spawn_point = str(d.get("spawn", "default"))
+	playtime = maxf(0.0, float(d.get("playtime", 0.0)))
+	world = new_world()
+	var w: Dictionary = d.get("world", {})
+	for group in ["bosses_defeated", "counters"]:
+		if w.get(group) is Dictionary:
+			for k in w[group]:
+				(world[group] as Dictionary)[str(k)] = maxi(0, int(w[group][k]))  # JSON numbers come back as floats
+	if w.get("areas_visited") is Array:
+		world["areas_visited"] = []
+		for a in w["areas_visited"]:
+			(world["areas_visited"] as Array).append(str(a))
 	active = true
 	rebuild_stats()
+	return notes

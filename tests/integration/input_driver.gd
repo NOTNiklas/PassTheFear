@@ -5,9 +5,34 @@ extends Node
 var failures: Array = []
 
 
+## The driver goes through the real menu and shrine, which write save slot 0. The player's own
+## slot-0 files are kept here and put back at the end (Day 20), and the shrine check starts from an
+## empty slot so it proves the save really happened.
+var _kept: Dictionary = {}
+
+
 func _ready() -> void:
+	for f in _slot0_files():
+		if FileAccess.file_exists(f):
+			_kept[f] = FileAccess.get_file_as_bytes(f)
+			DirAccess.remove_absolute(f)
 	await get_tree().process_frame
 	await _run()
+
+
+func _slot0_files() -> Array:
+	return [SaveManager.slot_path(0), SaveManager.backup_path(0)]
+
+
+func _restore_slot0() -> void:
+	for f in _slot0_files():
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(f)
+	for f in _kept:
+		var w := FileAccess.open(f, FileAccess.WRITE)
+		if w != null:
+			w.store_buffer(_kept[f])
+			w.close()
 
 
 func _wait(sec: float) -> void:
@@ -138,7 +163,8 @@ func _run() -> void:
 	await _wait(0.1)
 	_check(ui.inventory.visible, "I opens inventory")
 	var used_before: int = used[0]
-	await _click(Vector2(1000, 300))
+	# click inside the panel wherever the layout placed it (UILayout, Day 17)
+	await _click(get_viewport().get_screen_transform() * ui.inventory.get_global_rect().get_center())
 	await _wait(0.4)
 	_check(used[0] == used_before, "clicks on the inventory do not fire skills")
 	await _tap(KEY_ESCAPE)
@@ -156,9 +182,13 @@ func _run() -> void:
 	_check(not get_tree().paused, "Esc resumes")
 	# interact: walk to shrine via F
 	p.global_position = Vector3(0, 0.1, -0.5)
+	for f in _slot0_files():  # "Begin" already saved: start empty so the check proves the shrine save
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(f)
 	await _wait(0.3)
 	await _tap(KEY_F)
 	await _wait(0.3)
 	_check(SaveManager.has_save(0), "F at the shrine saves the game")
 	print("INPUT RESULT: %d failures" % failures.size())
+	_restore_slot0()
 	get_tree().quit(1 if failures.size() > 0 else 0)

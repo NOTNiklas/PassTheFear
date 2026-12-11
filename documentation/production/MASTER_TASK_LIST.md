@@ -155,32 +155,32 @@ Last update: 2026-12-10 (Day 5)
 ### Day 16 – VFX and audio
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D16-01 | Fire/ice/lightning/hit/dodge/skill/boss VFX + pooling | NOT_STARTED | R-05 |
-| D16-02 | Audio events, buses, music | NOT_STARTED | |
-| D16-03 | Quality tiers, performance check | NOT_STARTED | |
+| D16-01 | Fire/ice/lightning/hit/dodge/skill/boss VFX + pooling | COMPLETED | `FeedbackCue` data (24 cues), `Feedback` autoload, `Vfx` pool (≈ 90 % reuse), streak/pillar shapes; audit in VFX_AND_AUDIO.md |
+| D16-02 | Audio events, buses, music | COMPLETED | 7 new sounds, voice limits, `Music` autoload: ambience per area + explore/combat/boss music |
+| D16-03 | Quality tiers, performance check | COMPLETED | Low/Medium/High caps (live 32/64/128, particles 250/500/1 000), `fx_<tier>` perf stress all PASS |
 
 ### Day 17 – UI and character menus
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D17-01 | HUD, skill bar, inventory, character, tree (existing) – align | NOT_STARTED | existing |
-| D17-02 | Attribute overview, tooltip system, UI scaling, settings menu, gamepad navigation | NOT_STARTED | |
+| D17-01 | HUD, skill bar, inventory, character, tree (existing) – align | COMPLETED | audit in UI_AND_MENUS.md; shared tooltips, layout pinning |
+| D17-02 | Attribute overview, tooltip system, UI scaling, settings menu, gamepad navigation | COMPLETED | `Tooltips`/`TooltipText`, `Settings`/`SettingsPanel`, `UILayout`, `GamepadCursor`, test_ui_menus |
 
 ### Day 18 – Save and load
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D18-01 | Save character, inventory, skills, passives, quests (existing) + world progress | NOT_STARTED | |
-| D18-02 | Versioning/migration, error handling, tests | NOT_STARTED | |
+| D18-01 | Save character, inventory, skills, passives, quests (existing) + world progress | COMPLETED | `GameState.world` (boss kills, visited areas, counters), exact spawn point; round trip for every class |
+| D18-02 | Versioning/migration, error handling, tests | COMPLETED | schema v3, fixtures v1/v2, `.bak` fallback, read-back check, id validation with notes, autosave points, test_save_load (SAVE_SYSTEM.md) |
 
 ### Day 19 – Vertical arena
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D19-01 | Test area with packs, elite, boss, loot, crafting, save/load – full loop | NOT_STARTED | |
+| D19-01 | Test area with packs, elite, boss, loot, crafting, save/load – full loop | COMPLETED | Ember Crucible + Cinder Abbot (data only), loop_driver: 7/7 classes complete the loop (assisted); unassisted balance finding R-33; VERTICAL_ARENA.md |
 
 ### Day 20 – Technical spike close
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| D20-01 | All system tests, regression, profiling, memory | NOT_STARTED | |
-| D20-02 | Technical debt and closing documentation; web export test | NOT_STARTED | |
+| D20-01 | All system tests, regression, profiling, memory | COMPLETED | suite 5× 168/168, smoke/input/loop/perf drivers pass, perf 0 warnings in 4 areas, memory flat over 4 area cycles; driver save-slot isolation; perf driver fixed (SPIKE_CLOSE.md §2–4) |
+| D20-02 | Technical debt and closing documentation; web export test | COMPLETED | TECH_DEBT.md (P0–P3), architecture review fixes, web export runs in Chromium after the export-bug workaround (R-34); SPIKE_CLOSE.md: GO for the vertical slice |
 
 ## Vertical Slice (after Day 20)
 | ID | Task | Status |
@@ -204,5 +204,5 @@ production plan.
 | L-04 | Settings menu, controller UI | D17-02 |
 | L-05 | Further biomes | Full production |
 | L-06 | Area modifiers / boss re-runs | Endgame |
-| L-07 | Web export test | D20-02 |
+| L-07 | Web export test | D20-02 (COMPLETED) |
 | L-08 | Music / ambience | D16-02 |

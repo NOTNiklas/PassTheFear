@@ -84,5 +84,7 @@ Archer, Ghoul, Cultist, Bone Sentinel (minion).
 | Elitegegner | Elite (magic/rare monster with modifiers) | `data/elite_modifiers/*` |
 | Bosscontroller | Boss controller | `Boss` (`scripts/ai/boss.gd`) |
 | Bossphase | Boss phase | `BossPhaseData` |
-| Bossarena | Arena seal | `ArenaSeal` (Hollow Throne) |
+| Bossarena | Arena seal | `ArenaSeal` (`AreaBase.seal_boss_arena`, Throne and Crucible) |
 | Hohler König | The Hollow King | `hollow_king` |
+| Vertikale Spielarena (Tag 19) | The Ember Crucible | `crucible` |
+| – (Tag 19 Arenaboss) | The Cinder Abbot | `cinder_abbot` |

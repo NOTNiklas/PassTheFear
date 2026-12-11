@@ -19,6 +19,8 @@ signal boss_defeated(enemy_id: String)
 signal quest_updated(quest_id: String)
 signal message(text: String, color: Color)
 signal area_entered(area_id: String)
+## SaveManager wrote a slot (HUD save indicator).
+signal game_saved(slot: int)
 signal interact_prompt(text: String)
 signal skills_changed
 signal ui_panel_toggled(panel: String, open: bool)

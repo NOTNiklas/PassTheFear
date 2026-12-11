@@ -7,12 +7,17 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 |---|---|---|---|
 | 1 | `EventBus` | declaring global signals UI and systems listen to | hold state or logic |
 | 2 | `DB` | loading `data/**` once, id lookup, logging unknown ids, id aliasing (ADR-0002, from Day 10) | mutate definitions; load assets |
-| 3 | `GameState` | the active character: class, level/xp, attributes/stats rebuild, inventory, stash, skill bar, supports, passives, currencies; (de)serialising them | touch scene nodes; play sounds; decide combat outcomes |
+| 3 | `GameState` | the active character: class, level/xp, attributes/stats rebuild, inventory, stash, skill bar, supports, passives, currencies, world progress (Day 18); (de)serialising and repairing them on load | touch scene nodes; play sounds; decide combat outcomes |
 | 4 | `StatusService` | fixed-rate tick of registered combatants (regen, DoTs, status timers) | contain status rules (they live in `StatusEffectData`; runtime state in `StatusController`) |
-| 5 | `SaveManager` | file IO, schema versioning, migration, legacy import, atomic writes | know gameplay rules beyond `to_dict`/`load_dict` |
+| 5 | `SaveManager` | file IO, schema versioning, migration, validation, legacy import, safe writes with `.bak` fallback, autosave points (level up, boss kill) | know gameplay rules beyond `to_dict`/`load_dict` |
 | 6 | `QuestManager` | quest state, objective progress from events, rewards | spawn enemies or change scenes |
 | 7 | `SceneRouter` | area changes, spawn points, area level, autosave on transition | build area content |
-| 8 | `Sfx` | procedural sound synthesis and pooled playback | gameplay decisions |
+| 8 | `Sfx` | procedural sound synthesis, pooled playback, per-sound voice limits | gameplay decisions |
+| 9 | `Feedback` (Day 16) | turning gameplay events into data-driven audiovisual cues (impact, crit, status, kill, dodge, loot, boss), cue cooldowns; frees the Vfx pool on exit | change gameplay state; decide outcomes |
+| 10 | `Music` (Day 16) | ambience bed per area, music state explore/combat/boss with cross-fades, procedural loops | anything outside audio |
+| 11 | `Settings` (Day 17) | player options: load/save `user://settings.cfg`, clamp, apply (UI scale, FX tier, bus volumes, shake) | gameplay state; UI building |
+| 12 | `Tooltips` (Day 17) | the single tooltip panel: placement, clamping, hover and focus attachment | writing tooltip text (that is `TooltipText`) |
+| 13 | `LegendaryEffects` (Day 13) | active legendary item effects of the player's equipment, hooked into CombatEvents | roll items; change item data |
 
 ## Non-autoload services and components
 | System | Type | Responsible for |
@@ -28,11 +33,12 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 | `Inventory` | data object | grid + equipment, atomic operations |
 | `Trade` | static service | vendor prices, sell/buy, stash transfer (atomic) |
 | `Log` | static helper | logging, history, counters |
-| `CombatEvents` *(Day 6/7)* | service | recursion-guarded gameplay event dispatch (§50) |
-| `ReactionManager` *(Day 7)* | service | evaluating ReactionData on events |
 | `CraftingService` *(Day 14)* | static service | validated item modifications |
 
 ## Dependency rule
 Lower layers never call upward: Data & State ← Gameplay ← Presentation (see TECHNICAL_ARCHITECTURE §2).
-Gameplay → UI communication only through `EventBus`. Known exception kept on purpose:
-`GameState ↔ QuestManager` (runtime-only references; neither uses the other during `_init`).
+Gameplay → UI communication only through `EventBus`. Known exceptions kept on purpose:
+- `GameState ↔ QuestManager` (runtime-only references; neither uses the other during `_init`).
+- Camera shake: `Boss`, `SkillExecutor`, `AreaBase` and `Feedback` find the camera through the
+  `camera_rig` group (presentation call from gameplay, no-op when absent). Day 20 review: acceptable, a
+  `camera_shake` bus signal would remove it (TECH_DEBT.md).

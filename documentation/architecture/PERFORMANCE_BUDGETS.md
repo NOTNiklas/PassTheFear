@@ -12,7 +12,8 @@ Target (§51): 60 FPS on a PC baseline (frame budget 16.6 ms). Checked by `PERF=
 | Active enemies per area | ≤ 60 | 37 | PASS | R-03 |
 | Enemy AI per physics frame (`enemy_ai_ms`, measured inside `Enemy._physics_process`) | ≤ 2 ms | Day 11: 2.9 ms before / 1.7 ms after resting-body sleep (forest, 37); Day 12: 1.25 ms forest / 0.35 ms throne with elites | PASS | R-03 |
 | Active projectiles | ≤ 150 | not measured | – | R-05 |
-| Active particles (GPU/CPU) | ≤ 4 000 / 1 000 | not measured | – | R-05 |
+| Active particles (GPU/CPU) | ≤ 4 000 / 1 000 | Day 16 stress (8 cues/frame, 3 s): Low 98, Medium 358, High 986 CPU particles (capped per tier: 250/500/1 000) | PASS | R-05 |
+| Live pooled VFX nodes | ≤ 128 | Day 16 stress: peak 32 / 64 / 128 (cap per tier), ~80 % of nodes reused | PASS | R-05 |
 | Dynamic lights visible | ≤ 8 | not measured (fire_light per brazier) | – | ADR-0005 |
 | Character GLB | ≤ 25 k tris, ≤ 8 materials, textures ≤ 2 k | 21 k / 11 materials / 256 px (procedural); Warden HQ 15.8 k / 1 / 2048 | procedural materials WARN, HQ PASS | R-07 |
 | Enemy GLB | ≤ 15 k tris (boss ≤ 40 k) | 17 k (Hollow King); Skeleton HQ 9.4 k / 1 / 1024 | PASS | |
@@ -44,3 +45,59 @@ can only lower its draw calls):
 Process time is dominated by software rasterisation (347–666 ms here, the known WARN) and differs by
 < 5 % between the runs. The HQ skeleton is a single skinned mesh with one material (the procedural
 one has several parts/materials), so more detail costs no draw calls.
+
+## VFX quality tiers (Day 16)
+`FX_QUALITY=0|1|2` (Low/Medium/High, default High) with `PERF=1` adds a `fx_<tier>` stress block in the
+forest: 8 feedback cues per frame for 3 s around the player, cooldowns bypassed (far beyond real combat).
+
+| Tier | Live cap | Particle cap | Particle amount | Peak live | Peak particles | Process ms (headless) |
+|---|---|---|---|---|---|---|
+| Low | 32 | 250 | × 0.35 | 32 | 98 | 3.7–5.3 |
+| Medium | 64 | 500 | × 0.65 | 64 | 358 | 4.0 |
+| High | 128 | 1 000 | × 1.0 | 128 | 986 | 5.0–6.0 |
+
+Excess effects are dropped (counted in `Vfx.dropped`), never queued. In the real smoke combat run
+(7 classes, 9 s each) the pool created 48 nodes and reused 549, peak 37 live, nothing dropped;
+the sound voice limit refused 22 duplicate plays.
+
+## Spike close measurement (Day 20)
+`PERF=1` headless, warrior, 4 s per area after a 2 s settle (`tests/performance/perf_driver.gd`).
+Day 20 also fixed the driver: since Day 16 `_vfx_stress` quit the process, so the throne row was
+never measured after Day 16. Today every area runs, and the Ember Crucible (Day 19) is included.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| hub | 0 | 0.00 | 1.67 | 0.84 | 1 075 | 11 ms | PASS |
+| forest | 37 | 1.18 | 2.90 | 3.47 | 2 354 | 11 ms | PASS |
+| throne | 11 | 0.39 | 1.76 | 2.57 | 4 342 | 9 ms | PASS (nodes at 87 %) |
+| crucible | 13 | 0.33 | 2.38 | 1.68 | 3 432 | 10 ms | PASS |
+| VFX stress, High | – | – | 3.96 | – | 128 live / 986 particles | – | PASS |
+
+Headless physics time was inside budget in this run (3.47 ms forest), but the Day 11 note still
+applies: the monitor swings on this machine and `enemy_ai_ms` stays the figure of record.
+Draw calls are not measured headless; the last rendered figures are Day 15 (forest 842, throne
+2 972 → throne stays WARN against 2 000, R-04).
+
+### Memory over area cycles
+`_memory_cycles()` runs 4 full cycles hub → forest → throne → crucible → hub and reads the engine
+monitors in the hub after each. Cycle 0 warms caches (models, materials, VFX pool); the budget
+compares cycles 1 → 3.
+
+| Cycle | Static memory | Objects | Resources | Nodes | VFX pooled | Stray orphan nodes |
+|---|---|---|---|---|---|---|
+| 0 | 75.4 MB | 4 035 | 542 | 1 076 | 38 | 0 |
+| 1 | 75.5 MB | 4 035 | 542 | 1 076 | 38 | 0 |
+| 2 | 75.5 MB | 4 035 | 542 | 1 076 | 38 | 0 |
+| 3 | 75.6 MB | 4 035 | 542 | 1 076 | 38 | 0 |
+
+Budget: objects grow ≤ 200 and static memory ≤ 8 MB from cycle 1 to 3, and no stray orphan nodes.
+Result: +0 objects, +0.1 MB, 0 strays → **PASS**. The first run reported 36 orphan nodes;
+`Node.print_orphan_nodes()` showed they were all `MeshInstance3D` / `CPUParticles3D` held on
+purpose by the VFX pool (detached, up to `Vfx.POOL_KEEP` per kind). The driver now subtracts
+`Vfx.pooled()` and prints the list only when real strays remain. Video memory reads 0 headless.
+
+### Web build (Day 20)
+The web export (single-threaded, WebGL 2 through ANGLE/SwiftShader in headless Chromium) loads,
+reaches the title screen, class select and the camp, and saves to IndexedDB. Frame time was not
+measured: software WebGL in a container says nothing about a player's GPU (R-15). Download size:
+about 80 MB (pck ≈ 44 MB, wasm 39.5 MB), see TECH_DEBT and R-16.

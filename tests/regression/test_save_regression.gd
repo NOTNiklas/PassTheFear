@@ -7,7 +7,7 @@ const SLOT := 97
 
 
 func _cleanup() -> void:
-	for p in [SaveManager.slot_path(SLOT), SaveManager.slot_path(SLOT) + ".tmp"]:
+	for p in [SaveManager.slot_path(SLOT), SaveManager.slot_path(SLOT) + ".tmp", SaveManager.backup_path(SLOT)]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 

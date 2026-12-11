@@ -105,8 +105,23 @@ func to_dict() -> Dictionary:
 	return states.duplicate(true)
 
 
-func load_dict(d: Dictionary) -> void:
+## Restores quest states; unknown quests are dropped, statuses/progress are checked, and quests
+## added to the game since the save unlock normally. Returns notes for the save log.
+func load_dict(d: Dictionary) -> Array:
+	var notes: Array = []
 	reset()
 	for id in d:
-		if states.has(id):
-			states[id] = d[id]
+		if not states.has(id):
+			notes.append("unknown quest %s dropped" % id)
+			continue
+		var q = d[id]
+		if not (q is Dictionary) or not (str(q.get("status", "")) in ["locked", "active", "done"]):
+			notes.append("quest %s has a bad state, reset" % id)
+			continue
+		var prog := {}
+		if q.get("progress") is Dictionary:
+			for k in q["progress"]:
+				prog[str(k)] = maxi(0, int(q["progress"][k]))  # JSON numbers come back as floats
+		states[id] = {"status": str(q["status"]), "progress": prog}
+	_unlock_available()
+	return notes

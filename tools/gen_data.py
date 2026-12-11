@@ -480,6 +480,72 @@ ENEMIES = [
          stagger_threshold=0.5, loot_chance=1.0),
 ]
 
+# ----------------------------------------------------------------------------- feedback cues (Day 16)
+def cue(cid, desc, vfx, col, size=1.0, life=0.3, amount=12, height=0.0, sound="", vol=0.0, pv=0.08,
+        voices=3, cd=0.0, minq=0, shake=0.0, src=False):
+    return dict(cue_id=cid, description=desc, vfx=vfx, color=col, use_source_color=src, size=float(size),
+                lifetime=float(life), amount=amount, height=float(height), sound=sound, volume_db=float(vol),
+                pitch_variance=float(pv), max_voices=voices, cooldown=float(cd), min_quality=minq,
+                shake=float(shake))
+
+
+FEEDBACK = [
+    # impacts on enemies, one per damage type (DamageService "hit")
+    cue("impact_physical", "Physical hit on an enemy: dust and splinters.", "sparks", Color(0.9, 0.85, 0.75),
+        0.8, 0.3, 8, 1.0, "impact", -6, voices=3, cd=0.03),
+    cue("impact_fire", "Fire hit: ember burst.", "burst", Color(1.0, 0.5, 0.15, 0.9), 0.9, 0.35, 10, 1.0,
+        "fire", -10, voices=2, cd=0.04),
+    cue("impact_cold", "Cold hit: frost shards.", "sparks", Color(0.65, 0.9, 1.0), 0.8, 0.4, 10, 1.0,
+        "cold", -10, voices=2, cd=0.04),
+    cue("impact_lightning", "Lightning hit: crackling sparks.", "sparks", Color(0.75, 0.85, 1.0), 1.2, 0.25, 12,
+        1.0, "lightning", -12, voices=2, cd=0.04),
+    cue("impact_chaos", "Chaos hit: sickly burst.", "burst", Color(0.55, 0.9, 0.3, 0.85), 0.8, 0.4, 8, 1.0,
+        "chaos", -12, voices=2, cd=0.04),
+    cue("hit_taken", "The player is hit: red flash and a short shake.", "flash", Color(1.0, 0.15, 0.1, 0.45),
+        0.9, 0.2, 0, 1.0, "impact", -4, voices=2, cd=0.1, shake=0.12),
+    cue("crit", "Critical hit: golden burst and a ping.", "burst", Color(1.0, 0.85, 0.3), 1.3, 0.4, 18, 1.2,
+        "crit", -4, voices=2, cd=0.05, shake=0.1),
+    # statuses (StatusController "status_applied"); status_generic takes the status colour
+    cue("status_generic", "A status takes hold: ring in the status colour.", "ring", Color(1, 1, 1), 1.0, 0.4, 0,
+        0.2, "status", -12, voices=2, cd=0.08, src=True),
+    cue("status_burn", "Burning: rising embers.", "sparks", Color(1.0, 0.45, 0.1), 0.6, 0.7, 10, 0.8,
+        "fire", -14, voices=2, cd=0.1),
+    cue("status_freeze", "Frozen solid: icy shockwave.", "shockwave", Color(0.7, 0.95, 1.0), 1.6, 0.5, 0, 0.1,
+        "cold", -4, voices=2, cd=0.1),
+    cue("status_shock", "Shocked: arcing sparks.", "sparks", Color(0.7, 0.8, 1.0), 1.0, 0.3, 10, 1.2,
+        "lightning", -14, voices=2, cd=0.1),
+    cue("status_stun", "Stunned: dizzy ring over the head.", "ring", Color(1.0, 0.95, 0.5), 0.7, 0.5, 0, 1.9,
+        "impact", -8, voices=2, cd=0.1),
+    cue("status_poison", "Poisoned: green droplets.", "sparks", Color(0.4, 1.0, 0.3), 0.5, 0.6, 8, 1.0,
+        "status", -14, voices=1, cd=0.15, minq=1),
+    # kills (DamageService / Combatant "enemy_killed")
+    cue("kill", "An enemy dies: bone dust burst.", "burst", Color(0.85, 0.8, 0.7, 0.8), 1.0, 0.5, 14, 0.8,
+        "kill", -6, voices=3, cd=0.03),
+    cue("kill_elite", "A magic or rare enemy dies: golden shockwave.", "shockwave", Color(1.0, 0.8, 0.3), 2.6,
+        0.6, 0, 0.1, "kill", -2, voices=2, shake=0.2),
+    cue("boss_defeated", "A boss falls: huge shockwave, boom and a heavy shake.", "shockwave", Color(0.7, 0.3, 1.0),
+        8.0, 1.4, 0, 0.1, "boss_down", 0, voices=1, shake=0.9),
+    cue("reaction", "Elemental reaction (shapes drawn by ReactionManager): accent sound.", "none", Color(1, 1, 1),
+        sound="slam", vol=-8, voices=2, cd=0.1),
+    # movement and progression
+    cue("dodge", "Dodge roll: fading streak and dust.", "streak", Color(0.75, 0.8, 0.95, 0.5), 2.5, 0.3, 0, 0.6,
+        "dodge", -2, voices=2),
+    cue("level_up", "Level up: golden pillar and ring.", "pillar", Color(1.0, 0.85, 0.3, 0.8), 4.0, 1.2, 0, 0.0,
+        "levelup", 0, voices=1),
+    # loot drops by rarity (WorldItem)
+    cue("loot_rare", "A rare item drops: yellow light pillar.", "pillar", Color(1.0, 0.9, 0.35, 0.7), 3.0, 0.9, 0,
+        0.0, "loot_rare", -8, voices=2, cd=0.05),
+    cue("loot_epic", "An epic item drops: violet pillar.", "pillar", Color(0.75, 0.4, 1.0, 0.75), 3.5, 1.0, 0,
+        0.0, "loot_rare", -4, voices=2),
+    cue("loot_legendary", "A legendary item drops: tall orange pillar and fanfare.", "pillar",
+        Color(1.0, 0.55, 0.15, 0.85), 5.0, 1.4, 0, 0.0, "loot_unique", -2, voices=1, shake=0.1),
+    cue("loot_mythic", "A mythic item drops: crimson pillar and fanfare.", "pillar", Color(1.0, 0.2, 0.25, 0.9),
+        6.0, 1.6, 0, 0.0, "loot_unique", 0, voices=1, shake=0.15),
+    cue("loot_material", "A crafting material drops: small teal pillar.", "pillar", Color(0.35, 0.9, 0.85, 0.6),
+        2.0, 0.7, 0, 0.0, "pickup", -10, voices=2, cd=0.05, minq=1),
+]
+
+
 # ----------------------------------------------------------------------------- bosses (Day 12)
 BOSSES = [
     dict(boss_id="hollow_king", engage_range=15.0, immune_statuses=["taunted"], loot_rolls=6,
@@ -884,6 +950,8 @@ QUESTS = [
 
 
 def main():
+    for c in FEEDBACK:
+        write_res("feedback", c["cue_id"], "fx/feedback_cue.gd", "FeedbackCue", c)
     for r in RECIPES:
         write_res("crafting", r["recipe_id"], "crafting/crafting_recipe_data.gd", "CraftingRecipeData", r)
     for b in BOSSES:

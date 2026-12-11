@@ -41,7 +41,7 @@ Status: Day 1 baseline (2026-12-10). Living document: update it whenever an ADR 
 ```
 
 Autoload order (`project.godot`) is significant: `EventBus → CombatEvents → DB → GameState → StatusService →
-ReactionManager → SaveManager → QuestManager → SceneRouter → Sfx`. `GameState` uses `DB` in `_ready`; nothing earlier
+ReactionManager → LegendaryEffects → SaveManager → QuestManager → SceneRouter → Sfx → Feedback → Music → Settings → Tooltips`. `GameState` uses `DB` in `_ready`; nothing earlier
 may depend on later autoloads.
 
 ## 3. Mapping: Master Plan core systems → code
@@ -53,23 +53,24 @@ may depend on later autoloads.
 | Combat Manager | `DamageService` (static) + `Combatant` + `HitData`; `Hurtbox`/`HitQuery`/`Hitbox` (Day 4); action phases in `AbilityRunner` | `scripts/combat/` |
 | Skill Manager | `AbilityRunner` (per actor) + `SkillExecutor` (behaviours) + `SkillDefinition` | `scripts/abilities/` |
 | Effect Manager / VFX Manager | `Vfx` static helpers, `Telegraph` → `VfxPool` + quality tiers (Day 16) | `scripts/combat/vfx.gd` |
-| Status Manager | `StatusService` (10 Hz tick) + `StatusEffectData` + `StatusController` per combatant (Day 6, done) | `scripts/combat/` → `scripts/status/` |
+| Status Manager | `StatusService` (10 Hz tick) + `StatusEffectData` + `StatusController` per combatant (Day 6, done) | `scripts/combat/status_service.gd`, `scripts/status/` |
 | Reaction Manager | **new** `ReactionManager` + `ReactionData` (Day 7) | `scripts/reactions/` |
 | Passive Tree Manager | `PassiveTreeData` + `GameState.allocate/refund` → `PassiveNodeData` resources (Day 9) | `scripts/progression/` |
 | Inventory Manager | `Inventory` (grid + equipment, atomic) | `scripts/inventory/` |
 | Loot Manager / Itemization | `LootGenerator`, `ItemInstance`, `ItemBase`, `AffixDefinition` | `scripts/items/` |
 | Crafting Manager | currency logic in `LootGenerator.apply_currency`, `Trade` → `CraftingService` + `CraftingRecipeData` (Day 14) | `scripts/crafting/` |
 | Enemy AI Manager | `Enemy` (state machine) → behaviour components per archetype + `AIBudget` (Day 11) | `scripts/ai/` |
-| Boss Encounter Manager | `BossHollowKing` → generic `BossController` + `BossPhaseData` (Day 12) | `scripts/ai/` |
+| Boss Encounter Manager | generic `Boss` controller + `BossData`/`BossPhaseData` (Day 12; second boss data-only on Day 19), arena seal in `AreaBase` | `scripts/ai/`, `scripts/world/area_base.gd` |
 | Quest Manager | `QuestManager` autoload | `scripts/quests/` |
-| World Manager | `SceneRouter` + `AreaBase` → `RegionData`/`DungeonData` (Vertical Slice) | `scripts/core/`, `scripts/world/` |
-| Save Manager | `SaveManager` autoload (schema v1 → v2 with migration) | `scripts/save/` |
-| UI Manager | `GameUI` (CanvasLayer, owns panels) | `scripts/ui/` |
-| Audio Manager | `Sfx` autoload (procedural, pooled) → buses + music (Day 16) | `scripts/core/sfx.gd` |
+| World Manager | `SceneRouter` + `AreaBase` (areas: hub, forest, throne, crucible) → `RegionData`/`DungeonData` (Vertical Slice) | `scripts/core/`, `scripts/world/` |
+| Save Manager | `SaveManager` autoload (schema v3, migration chain, `.bak` fallback, validated load – SAVE_SYSTEM.md) | `scripts/save/` |
+| UI Manager | `GameUI` (CanvasLayer, owns panels, gamepad cursor, relayout) + `Tooltips` layer + `UILayout` + `Settings`/`SettingsPanel` (Day 17) | `scripts/ui/`, `scripts/core/settings.gd` |
+| Audio Manager | `Sfx` autoload (procedural, pooled, voice limits) + `Music` (ambience, explore/combat/boss music) on the SFX/Music/Ambience buses | `scripts/core/sfx.gd`, `scripts/fx/music_director.gd` |
+| VFX Manager | `Vfx` static helpers with node pool, live/particle caps and quality tiers + `Feedback` cue layer (`data/feedback`) | `scripts/combat/vfx.gd`, `scripts/fx/feedback.gd` |
 
 Directory mapping for §52's proposal: `scripts/abilities` ≙ `systems/skill_engine`, `scripts/combat`
 ≙ `systems/combat`, `scripts/items`+`inventory` ≙ `systems/itemization`; new systems get their own
-folder under `scripts/` (`status/`, `reactions/`, `crafting/`, `log/`). `data/<kind>/` stays as is;
+folder under `scripts/` (`status/`, `reactions/`, `crafting/`; `Log` lives in `scripts/core/log.gd`). `data/<kind>/` stays as is;
 new kinds: `data/status_effects/`, `data/reactions/`, `data/modifiers/`, `data/bosses/`, `data/regions/`.
 
 ## 4. Data resources

@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 
 
 func add_shake(amount: float) -> void:
-	shake = min(1.5, shake + amount)
+	shake = min(1.5, shake + amount * Settings.shake_scale())
 
 
 ## Movement basis projected on the ground plane.
