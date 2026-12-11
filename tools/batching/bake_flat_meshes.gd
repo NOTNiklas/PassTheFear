@@ -21,6 +21,8 @@ func _initialize() -> void:
 	for f in DirAccess.get_files_at(SRC):
 		if not (f.begins_with("ENV_") and f.ends_with(".glb")):
 			continue
+		if batcher.is_animated(f):  # moving parts: never batched
+			continue
 		var scene: Node3D = (load(SRC + f) as PackedScene).instantiate()
 		var flat: ArrayMesh = batcher.flatten(scene)
 		scene.free()

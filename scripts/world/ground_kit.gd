@@ -1,0 +1,71 @@
+class_name GroundKit
+extends RefCounted
+## Materials for large ground patches (AreaBase.ground_patch, LayoutGround), VS-01s; Ashmark textures
+## and the anti-tiling ground shader, VS-01k.
+##
+## Every id uses `shaders/ground.gdshader`: the texture is projected from above in world space (one
+## tile = `tile` metres), sampled twice with a rotated copy and varied by a 64 m macro map, so patches
+## of any size and rotation tile seamlessly and the 8 m repeat does not show. Textures come from
+## `blender/environment/build_ground.py` (assets/environment/ground/T_Ground_<texture>_{C,N[,E]}.png).
+##
+## The ids are the region's ground vocabulary used by layouts; an id names a look (texture + tint +
+## settings), several ids may share one texture. Never rename an id, add a new one instead.
+
+const DIR := "res://assets/environment/ground/"
+const SHADER := preload("res://shaders/ground.gdshader")
+const MACRO := "res://assets/environment/ground/T_Ground_macro.png"
+
+## id -> texture (T_Ground_<texture>), tile size in metres, tint, optional normal strength,
+## roughness and emission (energy, pulse).
+const MATERIALS := {
+	# Cinder Fields: grey ash with charcoal, burned grass, ember pits
+	"ash": {"texture": "ash", "tile": 8.0, "tint": Color(1, 1, 1)},
+	"scorch": {"texture": "scorch", "tile": 8.0, "tint": Color(1, 1, 1)},
+	"embers": {"texture": "embers", "tile": 6.0, "tint": Color(1, 1, 1), "emission": 1.6, "pulse": 0.35},
+	# roads, paths, the village and the keep yard
+	"dirt": {"texture": "dirt", "tile": 8.0, "tint": Color(0.92, 0.88, 0.82)},
+	"road": {"texture": "dirt", "tile": 6.0, "tint": Color(0.78, 0.74, 0.7), "normal": 1.2},
+	"cobble": {"texture": "cobble", "tile": 8.0, "tint": Color(1, 1, 1), "normal": 1.1, "roughness": 0.88},
+	"stone": {"texture": "cobble", "tile": 10.0, "tint": Color(0.86, 0.86, 0.9), "normal": 1.0, "roughness": 0.9},
+	# Ashmark Mines
+	"gravel": {"texture": "gravel", "tile": 6.0, "tint": Color(1, 1, 1), "normal": 1.1},
+	# outskirts: grass that survived the burning (the spike's forest floor id)
+	"forest": {"texture": "scorch", "tile": 7.0, "tint": Color(0.95, 1.08, 0.9)},
+}
+
+static var _cache: Dictionary = {}
+
+
+static func has(id: String) -> bool:
+	return MATERIALS.has(id)
+
+
+## Path of one texture map ("C" colour, "N" normal, "E" emission) of ground id `id`.
+static func texture_path(id: String, map: String) -> String:
+	return DIR + "T_Ground_%s_%s.png" % [MATERIALS[id]["texture"], map]
+
+
+## The shared material for ground id `id` (an unknown id falls back to "stone" and logs once).
+static func material(id: String) -> ShaderMaterial:
+	if _cache.has(id):
+		return _cache[id]
+	var key := id
+	if not MATERIALS.has(id):
+		Log.warn("world", "unknown ground material '%s', using stone" % id)
+		key = "stone"
+	var d: Dictionary = MATERIALS[key]
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	m.set_shader_parameter("albedo_tex", load(texture_path(key, "C")))
+	m.set_shader_parameter("normal_tex", load(texture_path(key, "N")))
+	m.set_shader_parameter("macro_tex", load(MACRO))
+	m.set_shader_parameter("tint", d["tint"])
+	m.set_shader_parameter("tile", float(d["tile"]))
+	m.set_shader_parameter("normal_strength", float(d.get("normal", 1.0)))
+	m.set_shader_parameter("roughness", float(d.get("roughness", 0.95)))
+	if d.has("emission"):
+		m.set_shader_parameter("emission_tex", load(texture_path(key, "E")))
+		m.set_shader_parameter("emission_energy", float(d["emission"]))
+		m.set_shader_parameter("emission_pulse", float(d.get("pulse", 0.0)))
+	_cache[id] = m
+	return m

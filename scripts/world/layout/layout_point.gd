@@ -2,12 +2,20 @@
 class_name LayoutPoint
 extends LayoutNode
 ## A named spot: player spawn, portal, chest, shrine or a service (stash, trader, smithy).
-## Position and Y rotation come from the node.
+## VS-01s adds the region kinds: WAYPOINT (travel; registers the spawn point "waypoint" 3 m in front),
+## SWITCH (lever, bell or beacon that sets `flag`), QUEST_ITEM (`item_id` lying in the world) and
+## SIGN (a plaque that shows `text`). Portals can need a world flag and/or a quest item.
+## Position and Y rotation come from the node. New kinds are appended, so saved scenes keep their values.
 
-enum Kind { SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY }
+enum Kind { SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY, WAYPOINT, SWITCH, QUEST_ITEM, SIGN }
+enum SwitchStyle { LEVER, BELL, BEACON }
 const SERVICE := {Kind.STASH: "stash", Kind.TRADER: "trader", Kind.SMITHY: "smithy"}
+const STYLES := ["lever", "bell", "beacon"]
 const COLORS := [Color(0.4, 1.0, 0.5), Color(0.5, 0.7, 1.0), Color(1.0, 0.85, 0.3), Color(0.6, 0.9, 1.0),
-	Color(0.9, 0.8, 0.6), Color(0.9, 0.8, 0.6), Color(1.0, 0.6, 0.3)]
+	Color(0.9, 0.8, 0.6), Color(0.9, 0.8, 0.6), Color(1.0, 0.6, 0.3), Color(0.45, 0.7, 1.0),
+	Color(1.0, 0.75, 0.4), Color(1.0, 0.75, 0.3), Color(0.85, 0.8, 0.7)]
+## Distance of the waypoint's spawn point in front of the stone (node +Z).
+const WAYPOINT_SPAWN := 3.0
 
 @export var kind: Kind = Kind.SPAWN:
 	set(v):
@@ -30,10 +38,43 @@ const COLORS := [Color(0.4, 1.0, 0.5), Color(0.5, 0.7, 1.0), Color(1.0, 0.85, 0.
 		refresh_preview()
 ## PORTAL: only built once this area id is in GameState.unlocked_areas ("" = always).
 @export var requires_unlock := ""
+@export_group("Region (VS-01s)")
+## SWITCH: its look and the world flag it sets.
+@export var style: SwitchStyle = SwitchStyle.LEVER:
+	set(v):
+		style = v
+		refresh_preview()
+@export var flag := "":
+	set(v):
+		flag = v
+		refresh_preview()
+## QUEST_ITEM: the QuestItemDefinition id.
+@export var item_id := "":
+	set(v):
+		item_id = v
+		refresh_preview()
+## SIGN: the text shown; SWITCH: the line shown when used ("" = default per style).
+@export_multiline var text := ""
+## PORTAL: needs this world flag and/or quest item; until then it glows red and shows `locked_text`.
+@export var requires_flag := ""
+@export var requires_item := ""
+@export var locked_text := ""
 
 
 func spawn_position(area: AreaBase) -> Vector3:
+	if kind == Kind.WAYPOINT:
+		return area.to_local(global_position + global_basis.z.normalized() * WAYPOINT_SPAWN)
 	return area.to_local(global_position)
+
+
+## The spawn point name this marker registers ("" = none).
+func spawn_key() -> String:
+	match kind:
+		Kind.SPAWN:
+			return spawn_name
+		Kind.WAYPOINT:
+			return "waypoint"
+	return ""
 
 
 func apply(area: AreaBase) -> Node3D:
@@ -44,6 +85,13 @@ func apply(area: AreaBase) -> Node3D:
 				return null
 			var p := area.portal(pos, target_area, label if label != "" else SceneRouter.area_name(target_area), target_spawn)
 			p.rotation.y = rotation.y
+			if requires_flag != "" or requires_item != "":
+				p.required_flag = requires_flag
+				p.required_item = requires_item
+				p.locked_text = locked_text
+				p.refresh_lock_look()
+				EventBus.world_flag_changed.connect(p.refresh_lock_look)
+				EventBus.quest_item_changed.connect(p.refresh_lock_look)
 			return p
 		Kind.CHEST:
 			return area.chest(pos, rotation.y)
@@ -53,17 +101,36 @@ func apply(area: AreaBase) -> Node3D:
 			return s
 		Kind.STASH, Kind.TRADER, Kind.SMITHY:
 			return area.service_point(SERVICE[kind], pos, rotation.y)
+		Kind.WAYPOINT:
+			return area.waypoint(pos, rotation.y)
+		Kind.SWITCH:
+			var sw := area.switch(STYLES[style], flag, pos, rotation.y, label)
+			sw.use_text = text
+			return sw
+		Kind.QUEST_ITEM:
+			return area.quest_item_drop(item_id, pos)
+		Kind.SIGN:
+			var sg := Interactable.new()
+			sg.kind = "sign"
+			sg.prompt_text = label if label != "" else "Read"
+			sg.use_text = text
+			area.props.add_child(sg)
+			sg.position = pos
+			sg.rotation.y = rotation.y
+			var g := area.model("Gravestone")
+			sg.add_child(g)
+			return sg
 	return null
 
 
 func _build_preview(root: Node3D) -> void:
-	var text: String = Kind.keys()[kind].to_lower()
+	var caption: String = Kind.keys()[kind].to_lower()
 	match kind:
 		Kind.SPAWN:
-			text = "spawn: " + spawn_name
+			caption = "spawn: " + spawn_name
 			LayoutNode.preview_disc(root, 0.6, Color(0.4, 1.0, 0.5, 0.5))
 		Kind.PORTAL:
-			text = "portal → %s (%s)" % [target_area, label]
+			caption = "portal → %s (%s)" % [target_area, label]
 			var arch := LayoutNode.env_model("Arch")
 			if arch != null:
 				root.add_child(arch)
@@ -85,4 +152,21 @@ func _build_preview(root: Node3D) -> void:
 			if b != null:
 				b.scale = Vector3.ONE * 1.4
 				root.add_child(b)
-	LayoutNode.preview_label(root, text, COLORS[kind], 3.2)
+		Kind.WAYPOINT:
+			var w := LayoutNode.env_model("Waypoint")
+			if w != null:
+				root.add_child(w)
+			caption = "waypoint"
+		Kind.SWITCH:
+			var sm := LayoutNode.env_model(["Lever", "Bell", "Beacon"][style])
+			if sm != null:
+				root.add_child(sm)
+			caption = "%s → %s" % [STYLES[style], flag]
+		Kind.QUEST_ITEM:
+			LayoutNode.preview_disc(root, 0.5, Color(1.0, 0.75, 0.3, 0.5))
+			caption = "quest item: " + item_id
+		Kind.SIGN:
+			var gs := LayoutNode.env_model("Gravestone")
+			if gs != null:
+				root.add_child(gs)
+	LayoutNode.preview_label(root, caption, COLORS[kind], 3.2)

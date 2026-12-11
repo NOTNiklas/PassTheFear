@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "keep_sigil"
+display_name = "Keep Sigil"
+description = "A bronze seal still warm from the Overseer's forge. The inner gate of the Ashen Keep answers to it."
+color = Color(1, 0.62, 0.25, 1)
+model = "Sigil"

@@ -5,8 +5,10 @@ extends Node3D
 ## and outer bounds, and any number of layout markers below it in any grouping. AreaBase finds a child
 ## named "Layout" and builds the area from it in three passes:
 ##   spawns   → before the player spawns (LayoutPoint SPAWN)
-##   build    → environment, ground, bounds, floors, walls, props, lights (navigation is baked after)
-##   populate → portals, chests, shrines, services, encounters, bosses
+##   build    → environment, ground, bounds, ground patches, floors, walls, props, lights, gates
+##              (navigation is baked after)
+##   populate → portals, chests, shrines, services, waypoints, switches, quest items, signs, NPCs,
+##              encounters, events (with their waves), hazards, bosses
 ## documentation/architecture/AREA_LAYOUT.md
 
 @export_group("Look")
@@ -35,13 +37,15 @@ func _collect(n: Node, out: Array) -> void:
 	for c in n.get_children():
 		if c is LayoutNode:
 			out.append(c)
+		if c is LayoutEvent:
+			continue  # its encounters are waves: the event spawns them itself
 		_collect(c, out)
 
 
 func apply_spawns(area: AreaBase) -> void:
 	for m in markers():
-		if m is LayoutPoint and m.kind == LayoutPoint.Kind.SPAWN:
-			area.spawns[m.spawn_name] = m.spawn_position(area)
+		if m is LayoutPoint and m.spawn_key() != "":
+			area.spawns[m.spawn_key()] = m.spawn_position(area)
 
 
 func apply_build(area: AreaBase) -> void:
@@ -56,13 +60,19 @@ func apply_build(area: AreaBase) -> void:
 	if bounds.has_area():
 		area.bounds(bounds)
 	for m in markers():
-		if m is LayoutFloor or m is LayoutWall or m is LayoutProp or m is LayoutLight:
-			m.apply(area)
+		if m is LayoutFloor or m is LayoutWall or m is LayoutProp or m is LayoutLight or m is LayoutGround \
+				or m is LayoutDoor:
+			var built = m.apply(area)
+			if m is LayoutDoor and built != null:
+				area.layout_result.get_or_add("doors", []).append(built)
 
 
-## Returns {"encounters": {encounter_id: [Enemy]}, "bosses": [Enemy], "points": [Node3D]}.
+## Returns {"encounters": {encounter_id: [Enemy]}, "bosses": [Enemy], "points": [Node3D],
+## "npcs": [Interactable], "events": {event_id: AreaEvent}, "hazards": [Hazard], "doors": [Door]}.
+## Doors are built in the build pass (before the navigation bake) and handed on here.
 func apply_populate(area: AreaBase) -> Dictionary:
-	var res := {"encounters": {}, "bosses": [], "points": []}
+	var res := {"encounters": {}, "bosses": [], "points": [], "npcs": [], "events": {}, "hazards": [],
+		"doors": area.layout_result.get("doors", [])}
 	for m in markers():
 		if m is LayoutPoint and m.kind != LayoutPoint.Kind.SPAWN:
 			var n: Node3D = m.apply(area)
@@ -76,4 +86,10 @@ func apply_populate(area: AreaBase) -> Dictionary:
 			var b: Enemy = m.apply(area)
 			if b != null:
 				res["bosses"].append(b)
+		elif m is LayoutNPC:
+			res["npcs"].append(m.apply(area))
+		elif m is LayoutEvent:
+			res["events"][m.event_id] = m.apply(area)
+		elif m is LayoutHazard:
+			res["hazards"].append(m.apply(area))
 	return res

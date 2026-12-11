@@ -136,6 +136,10 @@ New objective types:
 
 ## 5. New systems the region needs
 
+**Status: built in VS-01s.** See `documentation/gameplay/REGION_SYSTEMS.md` for how each one works.
+The doors/requirements row became `LayoutDoor` (flags + item) and portal requirements on `LayoutPoint`;
+levers, the bell and the beacon are `LayoutPoint` SWITCH styles.
+
 | System | Purpose | Layout marker |
 |---|---|---|
 | Ground tiles | large walkable ground: big flat tiles (2 triangles each), not 16-slab floor tiles; batched | `LayoutGround` (material, rectangle) |

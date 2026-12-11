@@ -9,6 +9,8 @@ var passives: PassiveTreeUI
 var skills: SkillsPanel
 var quests: PanelContainer
 var service: ServicePanel
+var waypoints: WaypointPanel
+var dialogue: DialoguePanel
 var pause_menu: Control
 var pause_box: Control
 var settings: SettingsPanel
@@ -36,13 +38,18 @@ func _ready() -> void:
 	service = ServicePanel.new()
 	_place(service, Vector2(150, 170))
 	EventBus.service_opened.connect(open_service)
+	waypoints = WaypointPanel.new()
+	_place(waypoints, Vector2(610, 220))
+	dialogue = DialoguePanel.new()
+	_place(dialogue, Vector2(540, 420))
+	EventBus.dialogue_opened.connect(open_dialogue)
 	inventory.item_selected.connect(service.select)
 	pause_menu = _build_pause()
 	death = _build_death()
 	UIKit.focusable(pause_menu)
 	UIKit.focusable(death)
 	cursor = GamepadCursor.new()
-	cursor.panels = [inventory, character, passives, skills, quests, service]
+	cursor.panels = [inventory, character, passives, skills, quests, service, waypoints, dialogue]
 	cursor.close_requested.connect(func():
 		_close_all()
 		Sfx.play("ui", null, -10.0))
@@ -115,15 +122,32 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
-## Opens the stash or trader next to the inventory (hub interactables).
+## Opens the stash or trader next to the inventory (hub interactables), or the waypoint travel menu.
 func open_service(kind: String) -> void:
-	for o in [character, skills, quests, passives]:
+	for o in [character, skills, quests, passives, dialogue, waypoints]:
 		o.visible = false
+	if kind == "waypoint":
+		service.visible = false
+		inventory.visible = false
+		waypoints.open()
+		Sfx.play("ui", null, -8.0)
+		EventBus.ui_panel_toggled.emit(kind, true)
+		return
 	service.open(kind)
 	inventory.service_mode = kind
 	inventory.visible = true
 	Sfx.play("ui", null, -8.0)
 	EventBus.ui_panel_toggled.emit(kind, true)
+
+
+## VS-01s: the conversation with an NPC.
+func open_dialogue(npc_id: String) -> void:
+	for o in [character, skills, quests, passives, inventory, service, waypoints]:
+		o.visible = false
+	inventory.service_mode = ""
+	dialogue.open(npc_id)
+	Sfx.play("ui", null, -8.0)
+	EventBus.ui_panel_toggled.emit("dialogue", true)
 
 
 func _close_all() -> bool:
@@ -132,7 +156,7 @@ func _close_all() -> bool:
 		service.visible = false
 		inventory.service_mode = ""
 		any = true
-	for c in [inventory, character, passives, skills, quests]:
+	for c in [inventory, character, passives, skills, quests, waypoints, dialogue]:
 		if c.visible:
 			c.visible = false
 			any = true
@@ -244,8 +268,13 @@ func _refresh_quests() -> void:
 		b.get_child(i).queue_free()
 	for qid in DB.quests:
 		var q: QuestDefinition = DB.quests[qid]
-		var st: String = QuestManager.states.get(qid, {}).get("status", "locked")
+		var st := QuestManager.status(qid)
 		if st == "locked":
+			continue
+		if st == "available":  # offered by an NPC, not taken yet
+			var giver := DB.npc(q.giver)
+			b.add_child(UIKit.label("%s  (speak to %s)" % [q.display_name, giver.display_name if giver != null else q.giver],
+				16, UIKit.DIM))
 			continue
 		b.add_child(UIKit.label(q.display_name + ("  (complete)" if st == "done" else ""), 18,
 			UIKit.DIM if st == "done" else UIKit.GOLD))
@@ -255,3 +284,16 @@ func _refresh_quests() -> void:
 		b.add_child(d)
 		for line in QuestManager.objective_text(qid):
 			b.add_child(UIKit.label("  " + str(line), 14, UIKit.DIM))
+	# VS-01s: the quest bag
+	var bag: Array = GameState.world.get("quest_items", [])
+	if not bag.is_empty():
+		b.add_child(UIKit.label("Quest items", 18, UIKit.GOLD))
+		for id in bag:
+			var qi := DB.quest_item(str(id))
+			if qi == null:
+				continue
+			b.add_child(UIKit.label("  " + qi.display_name, 15, qi.color))
+			var qd := UIKit.label("    " + qi.description, 13, UIKit.DIM)
+			qd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			qd.custom_minimum_size = Vector2(340, 0)
+			b.add_child(qd)

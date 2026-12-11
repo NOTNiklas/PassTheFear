@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_n"]
+
+[resource]
+script = ExtResource("1_n")
+npc_id = "captain_marr"
+display_name = "Captain Ysolde Marr"
+title = "Commander of Ashfall Camp"
+greeting = "You walked out of the ash and still stand. Good. We are few, and every blade counts. The dead do not sleep here anymore, Ash-born."
+look_class = "warden"
+plate_color = Color(0.95, 0.8, 0.5, 1)
+quest_lines = {}

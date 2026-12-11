@@ -46,7 +46,69 @@ func _ready() -> void:
 
 
 static func new_world() -> Dictionary:
-	return {"bosses_defeated": {}, "areas_visited": ["hub"], "counters": {"kills": 0, "deaths": 0}}
+	return {"bosses_defeated": {}, "areas_visited": ["hub"], "counters": {"kills": 0, "deaths": 0},
+		"flags": {}, "waypoints": ["hub"], "quest_items": []}
+
+
+## VS-01s: lasting world flags (a lever pulled, a gate opened, an event cleared, a beacon lit).
+## Areas reset on entry, so anything that must stay done is a flag. Emits EventBus.world_flag_changed.
+func set_flag(id: String, on: bool = true) -> void:
+	if id == "":
+		return
+	var f: Dictionary = world.get("flags", {})
+	world["flags"] = f
+	if bool(f.get(id, false)) == on:
+		return
+	if on:
+		f[id] = true
+	else:
+		f.erase(id)
+	EventBus.world_flag_changed.emit(id, on)
+
+
+func has_flag(id: String) -> bool:
+	return id == "" or bool((world.get("flags", {}) as Dictionary).get(id, false))
+
+
+## Waypoints: one per area (its id). Returns true when it was new.
+func discover_waypoint(area_id: String) -> bool:
+	var w: Array = world.get("waypoints", ["hub"])
+	world["waypoints"] = w
+	if w.has(area_id) or not SceneRouter.AREAS.has(area_id):
+		return false
+	w.append(area_id)
+	EventBus.waypoint_discovered.emit(area_id)
+	return true
+
+
+func has_waypoint(area_id: String) -> bool:
+	return (world.get("waypoints", ["hub"]) as Array).has(area_id)
+
+
+## Quest bag: quest items cannot be dropped, sold or stashed; quests and doors check them.
+func give_quest_item(id: String) -> bool:
+	if DB.quest_item(id) == null:
+		return false
+	var q: Array = world.get("quest_items", [])
+	world["quest_items"] = q
+	if q.has(id):
+		return false
+	q.append(id)
+	EventBus.quest_item_changed.emit(id, true)
+	return true
+
+
+func has_quest_item(id: String) -> bool:
+	return (world.get("quest_items", []) as Array).has(id)
+
+
+func take_quest_item(id: String) -> bool:
+	var q: Array = world.get("quest_items", [])
+	if not q.has(id):
+		return false
+	q.erase(id)
+	EventBus.quest_item_changed.emit(id, false)
+	return true
 
 
 ## Adds one to world[group][key] (boss kills, run counters).
@@ -419,6 +481,25 @@ func load_dict(d: Dictionary) -> Array:
 		world["areas_visited"] = []
 		for a in w["areas_visited"]:
 			(world["areas_visited"] as Array).append(str(a))
+	# VS-01s: flags (only true ones), waypoints (known areas, hub always), quest items (known ids)
+	if w.get("flags") is Dictionary:
+		for k in w["flags"]:
+			if bool(w["flags"][k]):
+				(world["flags"] as Dictionary)[str(k)] = true
+	if w.get("waypoints") is Array:
+		for a in w["waypoints"]:
+			var id := str(a)
+			if not SceneRouter.AREAS.has(id):
+				notes.append("unknown waypoint %s dropped" % id)
+			elif not (world["waypoints"] as Array).has(id):
+				(world["waypoints"] as Array).append(id)
+	if w.get("quest_items") is Array:
+		for a in w["quest_items"]:
+			var id := str(a)
+			if not DB.quest_items.has(id):
+				notes.append("unknown quest item %s dropped" % id)
+			elif not (world["quest_items"] as Array).has(id):
+				(world["quest_items"] as Array).append(id)
 	active = true
 	rebuild_stats()
 	return notes

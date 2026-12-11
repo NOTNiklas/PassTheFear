@@ -17,7 +17,7 @@ Day block: 18 (Master Plan §71). Acceptance: a character is saved, loaded and r
 | Unlocked areas, current area, spawn point | GameState | `unlocked_areas`, `area`, `spawn` | `spawn` is new in v3 (before: always `default`) |
 | World progress | GameState | `world` | new in v3, see below |
 | Play time | GameState | `playtime` | seconds |
-| Quests | QuestManager | `quests.<id>.status/progress` | unknown quests and states are dropped; quests that are now available unlock again after the load |
+| Quests | QuestManager | `quests.<id>.status/progress` | status is one of locked, available, active, ready, done (available and ready since VS-01s); unknown quests and states are dropped; quests that are now available unlock again after the load, and active quests re-read world flags and the quest bag |
 
 `world` (v3):
 
@@ -25,14 +25,26 @@ Day block: 18 (Master Plan §71). Acceptance: a character is saved, loaded and r
 "world": {
   "bosses_defeated": {"hollow_king": 1},
   "areas_visited": ["hub", "forest"],
-  "counters": {"kills": 124, "deaths": 2}
+  "counters": {"kills": 124, "deaths": 2},
+  "flags": {"mines_lever_a": true, "fields_bell_event": true},
+  "waypoints": ["hub", "fields"],
+  "quest_items": ["keep_sigil"]
 }
 ```
 
+`flags`, `waypoints` and `quest_items` were added in VS-01s without a schema change: they are new
+groups inside `world`, and a save without them loads with empty ones (the camp waypoint is always
+known). On load:
+- only `true` flags are kept;
+- waypoints of unknown areas are dropped with a note;
+- unknown quest items are dropped with a note.
+
+Details of the region state: `documentation/gameplay/REGION_SYSTEMS.md`.
+
 `GameState.record(group, key)` increments any counter. The bus events `boss_defeated`, `enemy_killed`,
 `player_died` and `area_entered` feed it. `GameState.boss_kills(id)` is the read side for later content
-(for example, a boss that only appears once). The game has no opened chests or shrines yet. When it gets them,
-they go into `world` as another group, with no schema change.
+(for example, a boss that only appears once). Lasting region progress (levers, gates, events, waypoints, quest items) lives in the VS-01s groups
+below; chests and shrines reset with their area on purpose.
 
 **Not saved, on purpose:**
 - The state inside an area (enemies, ground loot, cooldowns). Entering an area builds it fresh.

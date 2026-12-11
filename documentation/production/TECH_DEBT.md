@@ -36,6 +36,8 @@ Fixed on Day 20 (were defects in the test infrastructure):
 | A-06 | Static geometry is not merged or MultiMeshed, and has no LODs (R-04, draw calls up to about 3 000 in the throne under software GL). **Done in VS-01b:** StaticBatcher, baked merged meshes with LODs, throne 448 draw calls. | Day 1 | closed | M | VS-01b |
 | A-07 | Boss arenas share `seal_boss_arena`, but encounter layout lives in each area script. Make encounters data (`Crucible.ENCOUNTERS` is the model). | Day 19 | P2 | S | VS-01 |
 | A-08 | Two balance drivers with different bots (`balance_driver`, `loop_driver`). Merge onto the loop bot. | Day 19 | P3 | S | production |
+| A-09 | VS-01s interactables with colliders (bell, beacon, waypoint obelisk, NPCs) are built in the populate pass, after the navigation bake. Enemies path through them and slide around them. Move large blocking objects into the build pass (as props) or rebake once after populate. | VS-01s | P3 | S | VS-01c–g (when an area shows it) |
+| A-10 | NPCs wear class models (`NpcDefinition.look_class`) until VS-03 gives them their own models (REGION_ASHMARK §6.2). | VS-01s | P2 | M | VS-03 |
 
 ## 3. Content and design debt
 

@@ -15,6 +15,9 @@ extends RefCounted
 ## documentation/architecture/PERFORMANCE_BUDGETS.md "Static batching (VS-01b)"
 
 const ENV_PREFIX := "res://assets/environment/ENV_"
+## VS-01s: models with a moving part (blender/environment/build_interactives.py). They are never
+## flattened, baked or instanced: the game animates their named nodes (Handle, Bell, DoorL, ...).
+const ANIMATED := ["ENV_Lever", "ENV_Bell", "ENV_Beacon", "ENV_Waypoint", "ENV_Gate", "ENV_Gate_Iron", "ENV_Sigil"]
 ## Baked flattened meshes with LODs (tools/batching/bake_flat_meshes.gd); runtime flattening is the
 ## fallback for a model without a bake (no LODs – the batcher logs it once).
 const BAKED := "res://assets/environment/flat/%s.res"
@@ -25,6 +28,11 @@ static var enabled: bool = OS.get_environment("STATIC_BATCH") != "0"
 static var _flat: Dictionary = {}  # model path -> ArrayMesh (null when it cannot be flattened)
 ## Stats of the last batch() call.
 static var last := {}
+
+
+## True for a kit model with moving parts (path or file name).
+static func is_animated(path: String) -> bool:
+	return ANIMATED.has(path.get_file().get_basename())
 
 
 ## Merges every MeshInstance3D below `root` into one ArrayMesh, one surface per material.
@@ -101,7 +109,7 @@ static func batch(area: AreaBase) -> Dictionary:
 		elif c.get_class() == "Node3D" and c.get_child_count() > 0 and String(c.get_child(0).scene_file_path).begins_with(ENV_PREFIX):
 			holder = c
 			model = c.get_child(0)
-		if model == null:
+		if model == null or is_animated(model.scene_file_path):
 			continue
 		last["models"] += 1
 		var mesh := flat_mesh(model)

@@ -26,3 +26,12 @@ signal skills_changed
 signal ui_panel_toggled(panel: String, open: bool)
 ## Hub services (Day 13): "stash" | "trader"
 signal service_opened(kind: String)
+## VS-01s region systems.
+## A lasting world flag was set or cleared (lever pulled, gate opened, event cleared). GameState.set_flag.
+signal world_flag_changed(flag: String, on: bool)
+## A waypoint was discovered (its area id). GameState.discover_waypoint.
+signal waypoint_discovered(area_id: String)
+## A quest item entered or left the quest bag. GameState.give_quest_item / take_quest_item.
+signal quest_item_changed(item_id: String, have: bool)
+## The player opened a conversation with an NPC (GameUI shows the dialogue panel).
+signal dialogue_opened(npc_id: String)

@@ -1495,3 +1495,134 @@ REGION_ASHMARK.md §5. The new areas need these systems before they can be built
   - `LayoutNPC`.
 - UI: waypoint travel panel, dialogue panel, quest bag in the quest log.
 - Tests for every marker on a stub area, a save round trip, and docs.
+
+## VS-01s – Region systems (vertical slice, block VS-01)
+
+### Work steps
+1. **World state** (`GameState.world`, saved, validated on load; SAVE_SYSTEM.md):
+   - world flags `set_flag` / `has_flag` (an empty flag id counts as set, so optional requirements need no special case);
+   - discovered waypoints (`discover_waypoint`, only areas known to SceneRouter; the hub is always known);
+   - quest bag (`give_quest_item` / `take_quest_item`, only ids in `data/quest_items`).
+   - Loading keeps only true flags, known waypoints and known quest items. Unknown ids are dropped with a load note.
+   - New EventBus signals: `world_flag_changed`, `waypoint_discovered`, `quest_item_changed`, `dialogue_opened`.
+2. **Quests** (`QuestManager` rewritten):
+   - statuses locked → available → active → ready → done;
+   - `giver` / `turn_in` NPC ids on `QuestDefinition`;
+   - new objective types `talk`, `interact`, `event`, `item`; `interact`, `event` and `item` objectives read the world state, so they also count when the flag or item came first;
+   - `npc_topics(npc)` drives the dialogue panel;
+   - the tracker shows active and ready quests, a ready quest adds "Return to <NPC>".
+   - New data types `NpcDefinition` (4 NPCs: Captain Marr, Hesk, Tamsin, Caddoc) and `QuestItemDefinition` (Keep Sigil).
+3. **Region objects** (REGION_SYSTEMS.md):
+   - `Interactable` kinds waypoint, switch (lever, bell, beacon), sign, npc and quest item. Requirements (`required_flag`, `required_item`, `locked_text`) apply to every kind and to portals.
+   - `Door`: flag- or item-opened gate. It has a block collider and a notice sign, enables a NavigationLink3D when opened and swings its leaves.
+   - `AreaEvent`: start flag plus a radius, waves of encounters, completion flag, reward chest and a save.
+   - `Hazard`: burning ground (glow, light, embers) that applies the burn status. It is switched off by a flag.
+   - `GroundKit`: one shared material per ground id.
+   - `AreaBase.pack` returns its enemies and can guarantee magic monsters.
+4. **Layout markers** (AREA_LAYOUT.md):
+   - new `LayoutGround`, `LayoutDoor`, `LayoutEvent` (its child encounters are the waves), `LayoutHazard` and `LayoutNPC`;
+   - `LayoutEncounter` PACK mode;
+   - `LayoutPoint` kinds WAYPOINT, SWITCH, QUEST_ITEM and SIGN, plus requirements on portals;
+   - `LayoutBoss` `defeat_flag` and `drop_quest_item`.
+   - The populate pass returns npcs, events, hazards and doors.
+5. **UI**:
+   - `WaypointPanel`: travel to discovered waypoints, closes when the player walks away;
+   - `DialoguePanel`: greeting, topics marked [!] offer / [?] turn-in, accept and complete;
+   - the quest log lists available quests ("speak to …") and the quest bag.
+6. **Models** (`blender/environment/build_interactives.py`): lever (Handle), bell (Bell), beacon (Fire), waypoint (Runes), wooden and iron gates (DoorL/DoorR), and the Keep Sigil.
+   - Each moving part is a named node with its pivot at the origin.
+   - These models are never batched (`StaticBatcher.ANIMATED`; the bake tool skips them).
+   - Contact sheet: `documentation/gameplay/img/region_interactives.png`.
+7. **Sounds** (procedural, Sfx): bell, lever, gate, waypoint, beacon.
+8. **Ground textures and shader (moved forward from VS-01k):**
+   - `blender/environment/build_ground.py` generates seamless 8 m tiles: ash, scorch, dirt, cobble, embers (with an emission map), gravel, plus a 64 m macro map.
+   - `shaders/ground.gdshader` projects them in world space. A second sample rotated by 33° is blended by the macro map, and the macro map also varies the brightness, so the repeat does not show. Normals are rebuilt in world space, which keeps rotated patches lit correctly.
+   - `GroundKit` now has 9 ids (ash, scorch, embers, dirt, road, cobble, stone, gravel, forest).
+   - Checked with the new in-engine gallery `tools/preview/kit_gallery.gd` under the game's lighting and camera. A calibration shot showed the shader matches StandardMaterial3D, so the first, too-bright gallery stills were caused by the gallery lighting.
+   - The albedos were darkened and the ember seams narrowed afterwards.
+   - The import settings turn mipmaps on for these textures. A ShaderMaterial does not trigger Godot's 3D detection, so without this the ground would shimmer.
+9. **Tests:** new `tests/integration/test_region_systems.gd`, 9 tests:
+   - data;
+   - world-state round trip;
+   - quest flow giver → turn-in;
+   - panels;
+   - 14 markers on a stub area;
+   - switches, gates and portals;
+   - event waves;
+   - hazard with a real player;
+   - waypoint discovery.
+
+   `test_static_batcher` also checks that animated models have no bake.
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** VS-01s – Region systems
+- **Implemented systems:** world flags, waypoints and quest bag (saved); quest givers, turn-ins and 4 new objective types; interactables with requirements; doors; area events; hazards; NPCs; ground materials with an anti-tiling shader; 5 layout markers plus 4 point kinds; waypoint and dialogue panels; 7 interactive models; 5 sounds
+- **New files:**
+  - scripts:
+    - `scripts/world/{door,area_event,hazard,ground_kit}.gd`
+    - `scripts/world/layout/layout_{ground,door,event,hazard,npc}.gd`
+    - `scripts/quests/{npc_definition,quest_item_definition}.gd`
+    - `scripts/ui/{waypoint_panel,dialogue_panel}.gd`
+  - data:
+    - `data/npcs/*.tres` (4)
+    - `data/quest_items/keep_sigil.tres`
+  - Blender scripts:
+    - `blender/environment/build_interactives.py`
+    - `blender/environment/build_ground.py`
+  - assets:
+    - `assets/environment/ENV_{Lever,Bell,Beacon,Waypoint,Gate,Gate_Iron,Sigil}.glb`
+    - `assets/environment/ground/T_Ground_*` (14 PNGs)
+  - shader and tools:
+    - `shaders/ground.gdshader`
+    - `tools/preview/kit_gallery.gd`
+  - tests: `tests/integration/test_region_systems.gd`
+  - docs:
+    - `documentation/gameplay/REGION_SYSTEMS.md`
+    - `documentation/gameplay/img/region_interactives.png`
+- **Changed files:**
+  - core: `event_bus.gd`, `game_state.gd`, `db.gd`, `sfx.gd`
+  - quests: `quest_definition.gd`, `quest_manager.gd`
+  - UI: `game_ui.gd`, `hud.gd`
+  - world: `area_base.gd`, `interactable.gd`, `static_batcher.gd`
+  - layout: `area_layout.gd`, `layout_boss.gd`, `layout_encounter.gd`, `layout_point.gd`
+  - tools: `bake_flat_meshes.gd`
+  - tests: `test_static_batcher.gd`
+  - docs: SAVE_SYSTEM, DATA_RESOURCES, AREA_LAYOUT, UI_AND_MENUS, PROJECT_STRUCTURE, REGION_ASHMARK, TECH_DEBT
+- **Successful tests:**
+  - suite 185/185;
+  - smoke: 0 failures;
+  - input driver: 0 failures;
+  - loop driver: 7/7, 0 failures (the sorcerer died once and still won).
+  - Ground gallery rendered under Xvfb; shader and StandardMaterial3D calibration match.
+- **Failed tests:** in the first run, 2 of the new region tests failed (marker count expectation 15 → 14; a freed node was looked up). Both were test faults and are fixed. A third fault: the player spawned at the origin discovered the waypoint at once; the test now places the player first.
+- **Fixed bugs:**
+  - GDScript warnings treated as errors: Variant inference in `interactable.gd`, and member names shadowing built-ins (`sign`, `round`).
+  - Gate jambs z-fought with the lintel (jambs raised to 5.1 m with caps).
+  - The beacon flame was a single cone; it is now 6 flame tongues.
+- **Open problems:**
+  - TECH_DEBT A-09: colliders added in the populate pass (doors, NPCs, switches) are not in the navigation bake. Doors use links, the other objects are small.
+  - TECH_DEBT A-10: NPCs wear class models until their own models (VS-03).
+  - Dialogue `quest_lines` text is written per quest in VS-03.
+- **Technical risks:** none new. The ground shader is the first custom shader; it uses only Compatibility features and has no per-platform code.
+- **Architecture changes:**
+  - All region state lives in `GameState.world` and changes through EventBus signals.
+  - Objects (doors, quests, markers) read the state instead of being wired to each other, so any order of events works, including after a load.
+- **Performance:**
+  - The interactive models are a handful per area and stay unbatched.
+  - A ground patch is 2 triangles. The ground shader does 6 texture reads (2 albedo, 2 normal, 1 macro, plus 2 emission only for embers).
+- **Next day block:** VS-01k – Ashmark Blender kits
+- **Acceptance status:** ACCEPTED
+
+### VS-01k plan: Ashmark kits
+REGION_ASHMARK.md §6.1. The ground is already done (step 8 above). Next, `blender/environment/build_ashmark_kit.py`, one builder per piece, metres, pivot on the ground, front −Y:
+- **Village:**
+  - timber-frame walls (plain, window, door, burned), gable, roof, chimney;
+  - whole houses (small, long, burned);
+  - palisade and watchtower, well, bell tower;
+  - broken fence, haystack, carts, woodpile, market stall, signpost.
+- **Fortress:** rampart wall (intact, breached), round tower, gatehouse (fits ENV_Gate), stairs, banner with an original emblem (the ember crown).
+- **Mine:** tunnel wall, timber support, rails, ore cart, lantern, ember crystals, ore pile, mine entrance.
+- **Nature:** two cliffs (region border, ash on the ledges), two charred trees, stump, dead shrub, fallen log, ash rocks.
+- New core texture patterns: plaster, char, ashlar, rock, straw.
+- Every piece is reviewed in Blender and in the in-engine gallery, then baked (`bake_flat_meshes.gd`). Kit tests check every piece and its bake.

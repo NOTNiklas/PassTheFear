@@ -24,6 +24,10 @@ extends LayoutNode
 @export var return_label := "Return to camp"
 @export var return_point := Vector3.ZERO
 @export var return_delay := 3.0
+## VS-01s: quest item left where the boss falls ("" = none), e.g. the Keep Sigil.
+@export var drop_quest_item := ""
+## VS-01s: world flag set when the boss falls ("" = none); doors and events can wait for it.
+@export var defeat_flag := ""
 
 
 func apply(area: AreaBase) -> Enemy:
@@ -32,6 +36,13 @@ func apply(area: AreaBase) -> Enemy:
 		return null
 	boss.visual.face(Vector3(sin(rotation.y), 0, cos(rotation.y)), true)
 	area.seal_boss_arena(boss, seal_point, seal_width)
+	if drop_quest_item != "" or defeat_flag != "":
+		boss.defeated.connect(func(e: Enemy):
+			GameState.set_flag(defeat_flag)
+			if drop_quest_item != "" and area.is_inside_tree():
+				var at := area.to_local(e.global_position)
+				at.y = 0.0
+				area.quest_item_drop(drop_quest_item, at))
 	if return_target != "":
 		boss.defeated.connect(func(_e: Enemy):
 			await area.get_tree().create_timer(return_delay).timeout

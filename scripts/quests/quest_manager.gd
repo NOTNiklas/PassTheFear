@@ -1,12 +1,33 @@
 extends Node
-## Quest state machine. The quest log UI only displays this data.
+## Quest state machine. The quest log, the HUD tracker and the dialogue panel only display this data.
+##
+## Status flow (VS-01s):
+##   locked → available → active → ready → done
+## - locked → available: every prerequisite is done.
+## - available → active: the player accepts it from its giver NPC. A quest without a giver skips
+##   "available" and starts by itself.
+## - active → ready: every objective is done.
+## - ready → done: the player hands it in to its turn-in NPC, and the rewards are paid. A quest without
+##   a turn-in NPC skips "ready" and pays out at once.
+##
+## Objective types: kill, kill_boss, reach, collect, talk, interact, event, item (QuestDefinition).
+## interact / event objectives read world flags and item objectives the quest bag, so a lever pulled
+## or a sigil found before the quest started still counts (_sync_world).
 
-var states: Dictionary = {}  # quest_id -> {"status": locked|active|done, "progress": {obj_id: n}}
+const STATUSES := ["locked", "available", "active", "ready", "done"]
+
+var states: Dictionary = {}  # quest_id -> {"status": one of STATUSES, "progress": {obj_id: n}}
 
 
 func _ready() -> void:
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.world_flag_changed.connect(func(_id: String, on: bool):
+		if on:
+			_sync_all())
+	EventBus.quest_item_changed.connect(func(_id: String, have: bool):
+		if have:
+			_sync_all())
 
 
 func reset() -> void:
@@ -16,26 +37,92 @@ func reset() -> void:
 	_unlock_available()
 
 
+func status(qid: String) -> String:
+	return str(states.get(qid, {}).get("status", "locked"))
+
+
 func _unlock_available() -> void:
 	for id in DB.quests:
 		var q: QuestDefinition = DB.quests[id]
-		if states.get(id, {}).get("status", "locked") != "locked":
+		if status(id) != "locked":
 			continue
 		var ok := true
 		for p in q.prerequisites:
-			if states.get(p, {}).get("status", "") != "done":
+			if status(p) != "done":
 				ok = false
-		if ok:
-			states[id] = {"status": "active", "progress": {}}
-			EventBus.message.emit("New quest: " + q.display_name, Color(1, 0.85, 0.4))
+		if not ok:
+			continue
+		if q.giver != "":
+			states[id] = {"status": "available", "progress": {}}
+			var npc := DB.npc(q.giver)
+			if npc != null:
+				EventBus.message.emit("%s has a task for you." % npc.display_name, Color(1, 0.85, 0.4))
 			EventBus.quest_updated.emit(id)
+		else:
+			_start(id)
 
 
+func _start(qid: String) -> void:
+	var q: QuestDefinition = DB.quests[qid]
+	states[qid] = {"status": "active", "progress": {}}
+	EventBus.message.emit("New quest: " + q.display_name, Color(1, 0.85, 0.4))
+	EventBus.quest_updated.emit(qid)
+	_sync_world(qid)
+
+
+## The player accepts an available quest from its giver. Returns false if it is not available.
+func accept(qid: String) -> bool:
+	if status(qid) != "available":
+		return false
+	_start(qid)
+	return true
+
+
+## The player hands a ready quest in. Returns false if it is not ready.
+func turn_in(qid: String) -> bool:
+	if status(qid) != "ready":
+		return false
+	_finish(qid)
+	return true
+
+
+## Quests whose objectives the player is working on (they take progress).
 func active_quests() -> Array:
 	var out := []
 	for id in states:
 		if states[id]["status"] == "active":
 			out.append(id)
+	return out
+
+
+## Quests the HUD tracker shows: active ones and ready ones waiting to be handed in.
+func tracked_quests() -> Array:
+	var out := []
+	for id in states:
+		if states[id]["status"] in ["active", "ready"]:
+			out.append(id)
+	return out
+
+
+## The quests an NPC has something to say about, as [{"quest": id, "role": offer|turn_in|active|done}].
+## offer = available from this giver; turn_in = ready and this NPC takes it back; active = running and
+## given by or returned to this NPC; done = finished and given by this NPC.
+func npc_topics(npc_id: String) -> Array:
+	var out := []
+	for qid in DB.quests:
+		var q: QuestDefinition = DB.quests[qid]
+		var st := status(qid)
+		var role := ""
+		if st == "available" and q.giver == npc_id:
+			role = "offer"
+		elif st == "ready" and q.turn_in == npc_id:
+			role = "turn_in"
+		elif st in ["active", "ready"] and (q.giver == npc_id or q.turn_in == npc_id):
+			role = "active"
+		elif st == "done" and q.giver == npc_id:
+			role = "done"
+		if role != "":
+			out.append({"quest": qid, "role": role})
 	return out
 
 
@@ -47,7 +134,13 @@ func objective_text(qid: String) -> Array:
 	for o in q.objectives:
 		var n := int(states[qid]["progress"].get(o["id"], 0))
 		var done := n >= int(o["count"])
-		lines.append(("[x] " if done else "[ ] ") + "%s (%d/%d)" % [o["text"], min(n, int(o["count"])), int(o["count"])])
+		if int(o["count"]) > 1:
+			lines.append(("[x] " if done else "[ ] ") + "%s (%d/%d)" % [o["text"], min(n, int(o["count"])), int(o["count"])])
+		else:
+			lines.append(("[x] " if done else "[ ] ") + str(o["text"]))
+	if status(qid) == "ready":
+		var npc := DB.npc(q.turn_in)
+		lines.append("[ ] Return to " + (npc.display_name if npc != null else q.turn_in))
 	return lines
 
 
@@ -67,11 +160,50 @@ func _progress(type: String, target: String, amount: int = 1) -> void:
 			_check_complete(qid)
 
 
+## Raises interact / event / item objectives of an active quest to what the world already holds.
+func _sync_world(qid: String) -> void:
+	if status(qid) != "active":
+		return
+	var q: QuestDefinition = DB.quests[qid]
+	var changed := false
+	for o in q.objectives:
+		var met := false
+		match str(o["type"]):
+			"interact", "event":
+				met = GameState.has_flag(str(o["target"]))
+			"item":
+				met = GameState.has_quest_item(str(o["target"]))
+		var p: Dictionary = states[qid]["progress"]
+		if met and int(p.get(o["id"], 0)) < int(o["count"]):
+			p[o["id"]] = int(o["count"])
+			changed = true
+	if changed:
+		EventBus.quest_updated.emit(qid)
+		_check_complete(qid)
+
+
+func _sync_all() -> void:
+	for qid in active_quests():
+		_sync_world(qid)
+
+
 func _check_complete(qid: String) -> void:
 	var q: QuestDefinition = DB.quests[qid]
 	for o in q.objectives:
 		if int(states[qid]["progress"].get(o["id"], 0)) < int(o["count"]):
 			return
+	if q.turn_in != "":
+		states[qid]["status"] = "ready"
+		var npc := DB.npc(q.turn_in)
+		EventBus.message.emit("%s: return to %s" % [q.display_name, npc.display_name if npc != null else q.turn_in],
+			Color(1, 0.85, 0.4))
+		EventBus.quest_updated.emit(qid)
+		return
+	_finish(qid)
+
+
+func _finish(qid: String) -> void:
+	var q: QuestDefinition = DB.quests[qid]
 	states[qid]["status"] = "done"
 	EventBus.message.emit("Quest complete: " + q.display_name, Color(1, 0.85, 0.4))
 	GameState.add_xp(q.reward_xp)
@@ -89,6 +221,11 @@ func notify_reach(target: String) -> void:
 	_progress("reach", target)
 
 
+## The player talked to an NPC (dialogue opened).
+func notify_talk(npc_id: String) -> void:
+	_progress("talk", npc_id)
+
+
 func _on_enemy_killed(enemy_id: String, _pos: Vector3, _xp: float, _boss: bool) -> void:
 	_progress("kill", enemy_id)
 
@@ -98,7 +235,7 @@ func _on_boss_defeated(enemy_id: String) -> void:
 
 
 func is_done(qid: String) -> bool:
-	return states.get(qid, {}).get("status", "") == "done"
+	return status(qid) == "done"
 
 
 func to_dict() -> Dictionary:
@@ -107,6 +244,7 @@ func to_dict() -> Dictionary:
 
 ## Restores quest states; unknown quests are dropped, statuses/progress are checked, and quests
 ## added to the game since the save unlock normally. Returns notes for the save log.
+## Call after GameState.load_dict: active quests re-read world flags and the quest bag.
 func load_dict(d: Dictionary) -> Array:
 	var notes: Array = []
 	reset()
@@ -115,7 +253,7 @@ func load_dict(d: Dictionary) -> Array:
 			notes.append("unknown quest %s dropped" % id)
 			continue
 		var q = d[id]
-		if not (q is Dictionary) or not (str(q.get("status", "")) in ["locked", "active", "done"]):
+		if not (q is Dictionary) or not (str(q.get("status", "")) in STATUSES):
 			notes.append("quest %s has a bad state, reset" % id)
 			continue
 		var prog := {}
@@ -124,4 +262,5 @@ func load_dict(d: Dictionary) -> Array:
 				prog[str(k)] = maxi(0, int(q["progress"][k]))  # JSON numbers come back as floats
 		states[id] = {"status": str(q["status"]), "progress": prog}
 	_unlock_available()
+	_sync_all()
 	return notes

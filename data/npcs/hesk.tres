@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_n"]
+
+[resource]
+script = ExtResource("1_n")
+npc_id = "hesk"
+display_name = "Hesk the Smith"
+title = "Smith of Ashfall Camp"
+greeting = "Mind the sparks. If it is steel you need mended or awakened, my forge still burns. Coal is short, so is my patience."
+look_class = "warrior"
+plate_color = Color(1, 0.65, 0.35, 1)
+quest_lines = {}

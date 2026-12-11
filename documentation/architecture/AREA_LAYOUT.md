@@ -12,16 +12,16 @@ still code-built; they are replaced by the Ashmark region in VS-01c–g, which i
 
 `AreaBase._ready()`:
 1. sets up environment, sun, navigation region, `Props` and `Actors`;
-2. **layout spawns:** every `LayoutPoint` of kind SPAWN adds or overrides an entry in `spawns`;
+2. **layout spawns:** every `LayoutPoint` of kind SPAWN adds or overrides an entry in `spawns`; a WAYPOINT adds `waypoint` 3 m in front of the stone;
 3. **layout build:**
    - the look (background, fog, ambient, sun);
    - the ground box and bounds;
-   - then every floor, wall, prop and light marker;
+   - then every ground patch, floor, wall, prop, light and gate marker (gates must block the bake while shut);
 4. `build()`: the area script, for anything not in the layout;
 5. the navigation mesh is baked from the static colliders (layout and code alike);
 6. the player, camera and UI spawn;
-7. **layout populate:** portals, chests, shrines, services, encounters and bosses. The result is kept in `layout_result`:
-   `{"encounters": {encounter_id: [Enemy]}, "bosses": [Enemy], "points": [Node3D]}`;
+7. **layout populate:** portals, chests, shrines, services, waypoints, switches, quest items, signs, NPCs, encounters, events, hazards and bosses. The result is kept in `layout_result`:
+   `{"encounters": {encounter_id: [Enemy]}, "bosses": [Enemy], "points": [Node3D], "npcs": [Interactable], "events": {event_id: AreaEvent}, "hazards": [Hazard], "doors": [Door]}`;
 8. `populate()`: the area script, e.g. the crucible reads its boss and elite from `layout_result`.
 
 Markers do nothing at runtime themselves. Each one calls the same `AreaBase` helper the code used
@@ -38,9 +38,14 @@ colliders, occluders, navigation and interaction are unchanged.
 | `LayoutFloor` | tile model, from/to cell on the 4 m grid | `floor_tiles()` |
 | `LayoutWall` | end point (area space), broken every n-th segment, height scale; start = node position | `wall_line()` |
 | `LayoutLight` | energy, range | `fire_light()` |
-| `LayoutPoint` | kind (SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY); spawn name; portal target area, target spawn, label, `requires_unlock` | `spawns`, `portal()`, `chest()`, `shrine()`, `service_point()` |
-| `LayoutEncounter` | encounter id, enemy ids (cycled), count, rarity, spread (x, z) | `spawn_enemy()` ×count |
-| `LayoutBoss` | enemy id, level bonus, seal point and width, return portal (target, spawn, label, point, delay); facing = node +Z | `spawn_enemy()`, `seal_boss_arena()`, `portal()` after the defeat |
+| `LayoutPoint` | kind (SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY; VS-01s: WAYPOINT, SWITCH, QUEST_ITEM, SIGN); spawn name; portal target area, target spawn, label, `requires_unlock`; VS-01s: switch style and flag, item id, text, portal `requires_flag` / `requires_item` / `locked_text` | `spawns`, `portal()`, `chest()`, `shrine()`, `service_point()`, `waypoint()`, `switch()`, `quest_item_drop()` |
+| `LayoutEncounter` | mode FIXED / PACK; encounter id, enemy ids, count, rarity, spread (x, z); PACK: rare chance, magic chance, minimum magic | FIXED: `spawn_enemy()` ×count; PACK: `pack()` |
+| `LayoutBoss` | enemy id, level bonus, seal point and width, return portal (target, spawn, label, point, delay); VS-01s: `defeat_flag`, `drop_quest_item`; facing = node +Z | `spawn_enemy()`, `seal_boss_arena()`, `portal()` and `quest_item_drop()` after the defeat |
+| `LayoutGround` (VS-01s) | ground id (GroundKit), size, layer; centre and Y rotation from the node | `ground_patch()` |
+| `LayoutDoor` (VS-01s) | model WOOD / IRON, flags, required item, locked text, open text | `door()` → `Door` |
+| `LayoutEvent` (VS-01s) | event id, flag, start flag, radius, wave delay, reward chest, start/done text; child `LayoutEncounter`s = waves | `AreaEvent` |
+| `LayoutHazard` (VS-01s) | circle or rectangle, size, off flag | `hazard()` → `Hazard` |
+| `LayoutNPC` (VS-01s) | npc id; facing = node +Z | `npc()` |
 
 Markers can sit in any grouping under `Layout`; the porter makes `Walls`, `Props`, `Floors`, `Lights`,
 `Points`, `Spawns` and `Encounters`. All markers are `@tool` scripts that draw an editor preview as
@@ -58,6 +63,9 @@ Not verified yet: the preview has only run headless here. The first editor sessi
 - An encounter with count 1 stands exactly on its marker. Larger groups spread randomly within ±spread, using the area's seeded RNG.
 - A portal with `requires_unlock` appears only once that area id is in `GameState.unlocked_areas`. In the hub this is the Hollow Throne.
 - `Array[String]` enemy lists depend on `export/convert_text_resources_to_binary=false` in exported builds (R-34), like all string arrays.
+- The encounters below a `LayoutEvent` are its waves: the general populate pass skips them, and the event spawns them one by one.
+- Gates (`LayoutDoor`) belong to the build pass so a shut gate is in the navigation bake. Everything with a moving part (switches, gates, waypoint, quest items) is never batched (`StaticBatcher.ANIMATED`).
+- How the region objects behave (flags, quests, events, hazards, dialogue): `documentation/gameplay/REGION_SYSTEMS.md`.
 
 ## 3. Porting a code-built area
 
@@ -103,6 +111,10 @@ After the port, remove the area script's own `build()` and `populate()` content,
 
 The smoke, input and loop drivers run through both authored areas unchanged.
 
+`tests/integration/test_region_systems.gd` (VS-01s) builds a 14-marker region layout on a stub area
+and checks every new marker kind, the gate, switch, portal, quest item, event and hazard behaviour
+(REGION_SYSTEMS.md §5).
+
 ## 5. Why markers, not plain scenes of models
 Plain model instances in a scene would lose the colliders, occluder groups, wall segmenting and
 interaction setup that the helpers add. They would also make two ways to build an area. Markers keep
@@ -112,4 +124,4 @@ change how props are built in one place, and they keep encounter data editable w
 ## 6. Open items
 - Check the editor preview in the Godot editor on first use (it has only run headless).
 - ~~Merge repeated props into MultiMesh batches~~: done in VS-01b (`StaticBatcher`, PERFORMANCE_BUDGETS "Static batching").
-- Waypoints, events and doors/levers for the Ashmark dungeon (VS-01d/e) will be new marker kinds.
+- ~~Waypoints, events and doors/levers as marker kinds~~: done in VS-01s (REGION_SYSTEMS.md).

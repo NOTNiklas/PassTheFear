@@ -188,8 +188,8 @@ Last update: 2026-12-10 (Day 5)
 | VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | IN_PROGRESS |
 | VS-01a | Authored area layouts: layout markers with editor preview, porter, hub + crucible ported, tests (AREA_LAYOUT.md) | COMPLETED |
 | VS-01b | Static batching (MultiMesh) for repeated props, rendered draw-call measurement (A-06) | COMPLETED |
-| VS-01s | Region systems: ground tiles, random packs, waypoints, levers/interact objects, doors with requirements, events (waves), hazards, NPC markers, quest objective types and quest items (REGION_ASHMARK.md §5) | IN_PROGRESS |
-| VS-01k | Region asset kits (Blender): ground tiles, village, fortress, mine, nature/cliffs; baked flat meshes (REGION_ASHMARK.md §6.1) | NOT_STARTED |
+| VS-01s | Region systems: ground tiles, random packs, waypoints, levers/interact objects, doors with requirements, events (waves), hazards, NPC markers, quest objective types and quest items (REGION_ASHMARK.md §5, REGION_SYSTEMS.md) | COMPLETED |
+| VS-01k | Region asset kits (Blender): ground tiles, village, fortress, mine, nature/cliffs; baked flat meshes (REGION_ASHMARK.md §6.1); ground textures + anti-tiling ground shader done in VS-01s | IN_PROGRESS |
 | VS-01c | Ashmark hub Ashfall Camp rebuilt (vendor, smithy, shrine, quest givers, stash, waypoint, gate) | NOT_STARTED |
 | VS-01d | The Cinder Fields: outdoor area with Hollowbrook, bell event, waypoint, exits | NOT_STARTED |
 | VS-01e | The Smoldering Mines: dungeon with levers, gate, hazards, Slag Overseer, Keep Sigil | NOT_STARTED |

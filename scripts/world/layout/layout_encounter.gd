@@ -1,9 +1,19 @@
 @tool
 class_name LayoutEncounter
 extends LayoutNode
-## A fixed group of enemies. Each one spawns at the node position plus a random offset inside
-## ±spread (a single enemy stands exactly on the node). Ids cycle through `enemies`.
+## A group of enemies.
+## FIXED: each one spawns at the node position plus a random offset inside ±spread (a single enemy
+##   stands exactly on the node); ids cycle through `enemies`; all have `rarity`.
+## PACK (VS-01s): a random pack like AreaBase.pack: ids picked at random, the first may be rare
+##   (`rare_chance`), one may be magic (`magic_chance`), and `min_magic` are always magic (elite areas).
+## Inside a LayoutEvent an encounter is one wave and spawns only when the event calls it.
 
+enum Mode { FIXED, PACK }
+
+@export var mode: Mode = Mode.FIXED:
+	set(v):
+		mode = v
+		refresh_preview()
 @export var encounter_id := "pack":
 	set(v):
 		encounter_id = v
@@ -25,6 +35,10 @@ extends LayoutNode
 	set(v):
 		spread = v
 		refresh_preview()
+@export_group("Pack")
+@export_range(0.0, 1.0) var rare_chance := 0.08
+@export_range(0.0, 1.0) var magic_chance := 0.35
+@export var min_magic := 0
 
 
 ## Spawns the group and returns the enemies.
@@ -33,6 +47,8 @@ func apply(area: AreaBase) -> Array:
 	if enemies.is_empty():
 		return out
 	var at := area.to_local(global_position)
+	if mode == Mode.PACK:
+		return area.pack(at, enemies, count, maxf(spread.x, spread.y), rare_chance, magic_chance, min_magic)
 	for i in count:
 		var off := Vector3.ZERO if count == 1 else Vector3(area.rng.randf_range(-spread.x, spread.x), 0,
 			area.rng.randf_range(-spread.y, spread.y))
@@ -45,4 +61,7 @@ func apply(area: AreaBase) -> Array:
 func _build_preview(root: Node3D) -> void:
 	var col: Color = [Color(1, 0.3, 0.3, 0.35), Color(0.4, 0.5, 1, 0.35), Color(1, 0.85, 0.2, 0.4)][rarity]
 	LayoutNode.preview_disc(root, maxf(0.8, maxf(spread.x, spread.y)), col)
-	LayoutNode.preview_label(root, "%s: %d× %s" % [encounter_id, count, ", ".join(enemies)], Color(col, 1.0), 2.0)
+	var text := "%s: %d× %s" % [encounter_id, count, ", ".join(enemies)]
+	if mode == Mode.PACK:
+		text = "pack " + text + (" (>=%d magic)" % min_magic if min_magic > 0 else "")
+	LayoutNode.preview_label(root, text, Color(col, 1.0), 2.0)

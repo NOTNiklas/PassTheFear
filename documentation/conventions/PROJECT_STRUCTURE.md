@@ -16,10 +16,16 @@ The existing layout is kept (ADR-0001). Every folder has one purpose and one own
 | `scripts/inventory/` | inventory grid + equipment, trade/stash transfers | Inventory Manager |
 | `scripts/crafting/` *(Day 14)* | crafting service + recipes | Crafting Manager |
 | `scripts/progression/` | classes, passive tree | Attributes / Passive Tree |
-| `scripts/quests/` | quest definitions + manager | Quest Manager |
+| `scripts/quests/` | quest definitions + manager; VS-01s: `NpcDefinition`, `QuestItemDefinition` | Quest Manager |
 | `scripts/save/` | save manager | Save Manager |
 | `scripts/world/` | areas, interactables, world items, damage numbers | World Manager |
-| `scripts/world/layout/` | authored area layout markers (`AreaLayout`, `LayoutProp`, `LayoutFloor`, `LayoutWall`, `LayoutLight`, `LayoutPoint`, `LayoutEncounter`, `LayoutBoss`), VS-01a | World Manager |
+| `scripts/world/layout/` | authored area layout markers (`AreaLayout`, `LayoutProp`, `LayoutFloor`, `LayoutWall`, `LayoutLight`, `LayoutPoint`, `LayoutEncounter`, `LayoutBoss`), VS-01a; region markers `LayoutGround`, `LayoutDoor`, `LayoutEvent`, `LayoutHazard`, `LayoutNPC`, VS-01s | World Manager |
+| `scripts/world/{door,area_event,hazard,ground_kit}.gd` | VS-01s region objects: gates, events with waves, burning ground, ground materials (REGION_SYSTEMS.md) | World Manager |
+| `shaders/` | custom shaders (`ground.gdshader`: world-space anti-tiling ground, REGION_SYSTEMS.md §3.1) | World Manager |
+| `blender/environment/build_ground.py` | Ashmark ground textures → `assets/environment/ground/` | |
+| `tools/preview/` | `kit_gallery.gd`: rendered stills of ground materials and kit models with the game lighting (Xvfb) | |
+| `data/npcs/`, `data/quest_items/` | VS-01s NPC and quest item definitions | Quest Manager |
+| `blender/environment/build_interactives.py` | VS-01s interactive models with named moving parts (lever, bell, beacon, waypoint, gates, sigil) | |
 | `tools/layout/` | `port_area.tscn`: turns a code-built area into an authored layout scene | |
 | `tools/batching/` | `bake_flat_meshes.gd`: bakes merged environment meshes with LODs (VS-01b) | |
 | `assets/environment/flat/` | baked merged meshes (`ENV_*.res`), generated – re-bake after changing a model | |
