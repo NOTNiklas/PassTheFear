@@ -31,6 +31,15 @@ ACCENT = {
 
 # id: (accent key, subject)
 SKILLS = {
+    # VS-02 classes (added by the lead after the merge, same pipeline)
+    "arcane_missiles": ("lightning", "three small glowing arcane bolts curving forward on seeking trails"),
+    "arcane_overload": ("lightning", "a crackling sphere of arcane energy bursting outward in a shockwave ring"),
+    "blood_blade": ("sacrifice", "a curved dagger slashing a wide arc that sprays drops of blood"),
+    "deadly_mark": ("chaos", "a glowing brand sigil shaped like a slit eye, burning on a dark surface, smoke around it"),
+    "flame_rift": ("fire", "a jagged burning crack tearing open in the ground, flames rising from it"),
+    "frost_prison": ("cold", "a ring of tall jagged ice pillars rising in a circle like a cage"),
+    "phantom_step": ("echo", "three ghostly blade afterimages streaking forward through a trail of dark smoke"),
+    "shadow_thrust": ("chaos", "a thin dagger thrusting straight forward wreathed in dark smoke"),
     "arrow_rain": ("physical", "a dense volley of arrows falling steeply from above into the ground"),
     "blight_field": ("chaos", "a patch of cracked ground exhaling poisonous violet fumes and bubbling rot"),
     "bolt_shot": ("physical", "a heavy crossbow bolt flying straight forward with a motion trail"),

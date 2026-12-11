@@ -266,6 +266,39 @@ def wand():
     return p, {"rot": (0, 10 * DEG, YAW)}
 
 
+def dagger(variant="shade"):
+    """VS-02 daggers: shade (blackened steel, crimson wrap) and nightglass (dark glass blade, silver)."""
+    p = []
+    if variant == "nightglass":
+        L = 0.36
+        p.append(blade(L, 0.05, 0.011, M["dark"]))
+        p.append(dc.box("Edge", (0.006, 0.0118, L * 0.7), (0, 0, 0.03 + L * 0.35), M["chaos"]))
+        guard = [(-0.06, 0, 0.012), (0, 0, 0.0), (0.06, 0, 0.012)]
+        p.append(dc.tube("Guard", guard, [0.006, 0.01, 0.006], M["silver"], sides=8))
+        p.append(wrap("Grip", -0.11, -0.012, 0.013, M["leather_dark"]))
+        p.append(dc.sphere("Pommel", 0.016, (0, 0, -0.125), M["silver"], scale=(1, 1, 1.3), segs=12, rings=8))
+    else:
+        L = 0.32
+        p.append(blade(L, 0.045, 0.01, M["iron"]))
+        p.append(dc.box("Guard", (0.1, 0.02, 0.016), (0, 0, -0.004), M["iron_dark"], bevel=0.004))
+        p.append(wrap("Grip", -0.11, -0.012, 0.013, M["leather_red"]))
+        p.append(dc.sphere("Pommel", 0.015, (0, 0, -0.124), M["iron"], segs=12, rings=8))
+    return p, {"rot": (0, 8 * DEG, -22 * DEG)}
+
+
+def rod():
+    """VS-02 Resonant Rod: a bronze rod with resonance rings and a cold crystal."""
+    zs = [i * 0.032 for i in range(11)]
+    p = [dc.tube("Shaft", [(0, 0, z) for z in zs], [0.011] * len(zs), M["bronze_dark"], sides=10)]
+    p.append(wrap("Grip", -0.005, 0.09, 0.0135, M["leather_dark"]))
+    for z in (0.14, 0.2, 0.26):
+        p.append(torus("Ring", 0.022, 0.004, M["bronze"], loc=(0, 0, z)))
+    top = zs[-1]
+    p.append(dc.sphere("Cap", 0.017, (0, 0, top), M["bronze"], segs=12, rings=8))
+    p.append(crystal("Gem", 0.016, 0.05, 0.012, M["cold"], loc=(0, 0, top + 0.02)))
+    return p, {"rot": (0, 10 * DEG, YAW)}
+
+
 def knuckles():
     p = []
     for i in range(4):
@@ -929,6 +962,8 @@ BESPOKE = {
     "battle_axe": lambda b: battle_axe(), "war_maul": lambda b: war_maul(),
     "quarterstaff": lambda b: staff("quarterstaff"), "ash_staff": lambda b: staff("ash"),
     "storm_staff": lambda b: staff("storm"), "bone_wand": lambda b: wand(), "iron_knuckles": lambda b: knuckles(),
+    "shade_dagger": lambda b: dagger("shade"), "nightglass_dirk": lambda b: dagger("nightglass"),
+    "resonant_rod": lambda b: rod(),
     "hunting_bow": lambda b: bow("hunting"), "recurve_bow": lambda b: bow("recurve"),
     "crude_crossbow": lambda b: crossbow("crude"), "iron_crossbow": lambda b: crossbow("iron"),
     "kite_shield": lambda b: kite_shield(), "round_shield": lambda b: round_shield(),
@@ -953,7 +988,7 @@ BESPOKE = {
 
 BY_CLASS = {
     "weapon_1h": lambda b: sword("knight"), "weapon_2h": lambda b: battle_axe(), "staff": lambda b: staff("ash"),
-    "wand": lambda b: wand(), "claw": lambda b: knuckles(), "bow": lambda b: bow("hunting"),
+    "wand": lambda b: wand(), "claw": lambda b: knuckles(), "dagger": lambda b: dagger("shade"), "bow": lambda b: bow("hunting"),
     "crossbow": lambda b: crossbow("crude"), "shield": lambda b: round_shield(), "focus": lambda b: skull_focus(),
     "quiver": lambda b: belt(), "helmet": lambda b: iron_cap(), "body": lambda b: body_armour("leather"),
     "gloves": lambda b: glove(False), "boots": lambda b: boot("leather"), "belt": lambda b: belt(),

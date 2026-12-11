@@ -82,11 +82,15 @@
     {
       "time": "2026-12-11 23:51 UTC",
       "msg": "Merged VS-05 art (icons, theme, fonts)"
+    },
+    {
+      "time": "2026-12-11 23:57 UTC",
+      "msg": "Icons for the VS-02 content: 3 item renders, 8 Meshy skill icons (24 credits)"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 0
+    "spent": 24
   },
-  "updated": "2026-12-11 23:51 UTC"
+  "updated": "2026-12-11 23:57 UTC"
 }
