@@ -1875,3 +1875,16 @@ The asset registry conflict (both sides appended entries) was resolved as the un
 - **Performance:** within budget (above).
 - **Next day block:** VS-01e – The Smoldering Mines (dungeon, Slag Overseer).
 - **Acceptance status:** ACCEPTED
+
+### Merge note – VS-05 UI and icon art (art agent)
+The art branch was merged after VS-01d without conflicts.
+- **Look:** style guide, OFL fonts (fixes B-08), 67 rendered item icons, 64 Meshy skill/support/status
+  icons, generated frames and the game theme.
+- **Icons in the game:** inventory, equipment, stash, trader, tooltips, skill and flask slots, and loot
+  labels.
+- **Meshy:** 198 credits.
+- **Follow-ups (art_REPORT.md):**
+  - the smallest hint text sizes;
+  - about 5 weak ability icons;
+  - icons for the enemy status markers;
+  - an occasional `projectile.gd:86` error log in test runs.

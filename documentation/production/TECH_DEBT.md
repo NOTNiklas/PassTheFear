@@ -16,7 +16,7 @@ production content, **P3** nice to have.
 | B-05 | "Save & quit" leaves even when the save failed | Day 18 | P1 | S | VS |
 | B-06 | Selected item not highlighted in the inventory grid during crafting | Day 14 | P3 | S | VS UI pass |
 | B-07 | Godot 4.7.1 export: converting text resources to binary empties every `PackedStringArray` read from our `.tres` data (class starting skills and items, tags, boss guaranteed items). The web build started with an empty skill bar and no flasks. Worked around with `[editor] export/convert_text_resources_to_binary=false` in `project.godot`. Remove the setting once an engine update fixes it, and check with the pck probe (SPIKE_CLOSE.md §6). | Day 20 | P1 (workaround in place) | S | each engine update |
-| B-08 | The web build has no system font fallback. Symbols outside the default font (♥ ♦ ✔ ◆ ✕, box-drawing lines) drew as empty boxes. Replaced with ASCII and em dashes on Day 20. New UI text must stay inside the font, or the game must ship its own font with wide coverage. | Day 20 | P2 | S | VS UI pass (bundle a font) |
+| B-08 | The web build has no system font fallback. Symbols outside the default font (♥ ♦ ✔ ◆ ✕, box-drawing lines) drew as empty boxes. Replaced with ASCII and em dashes on Day 20. New UI text must stay inside the font, or the game must ship its own font with wide coverage. | Day 20 | P2 | S | RESOLVED in VS-05: the game ships Grenze / Alegreya Sans with Noto fallbacks (art agent, merged) |
 
 Fixed on Day 20 (were defects in the test infrastructure):
 - the perf driver quit after the forest VFX stress, so the throne was not measured from Day 16 to Day 19;

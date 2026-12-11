@@ -5,8 +5,8 @@
   "role": "Gives the whole UI its own look: style guide, rendered item icons, generated skill and status icons, UI frames, theme and font.",
   "branch": "",
   "order": 10,
-  "status": "running",
-  "current": "VS-05b: Blender icon renderer and item icon models",
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -33,7 +33,7 @@
     {
       "id": "VS-05c",
       "title": "Skill, support and status icons generated (Meshy text-to-image, one style)",
-      "state": "doing"
+      "state": "done"
     }
   ],
   "next": [
@@ -74,11 +74,19 @@
     {
       "time": "2026-12-11 23:34 UTC",
       "msg": "VS-05d committed: chrome + theme + fonts (B-08), 195 tests green; starting VS-05c ability icons"
+    },
+    {
+      "time": "2026-12-11 23:49 UTC",
+      "msg": "Finished VS-05c Skill, support and status icons generated (Meshy text-to-image, one style)"
+    },
+    {
+      "time": "2026-12-11 23:49 UTC",
+      "msg": "VS-05c committed: 64 ability icons (Meshy 198 credits), 196 tests green"
     }
   ],
   "credits": {
     "budget": 350,
-    "spent": 15
+    "spent": 198
   },
-  "updated": "2026-12-11 23:35 UTC"
+  "updated": "2026-12-11 23:51 UTC"
 }

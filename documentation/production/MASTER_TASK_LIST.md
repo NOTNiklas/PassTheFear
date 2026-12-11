@@ -198,18 +198,18 @@ Last update: 2026-12-10 (Day 5)
 | VS-02 | Classes Warden, Arcanist, Shadowblade | COMPLETED (classes agent, merged; Shadowblade tuning and full masteries post-VS) |
 | VS-03 | Quests, NPCs, dialogues | NOT_STARTED |
 | VS-04 | Controller support complete | NOT_STARTED |
-| VS-05 | Own art direction for the whole UI: style guide, item, skill, support, status and currency icons, UI frames and panels, own font (owner request, 2026-12-11) | NOT_STARTED |
+| VS-05 | Own art direction for the whole UI: style guide, item, skill, support, status and currency icons, UI frames and panels, own font (owner request, 2026-12-11) | COMPLETED (art agent, merged) |
 
 #### VS-05 – UI and icon art direction (added on the owner's request)
 The master plan only names an `Icon` data field; the owner asked that UI, icons, items – everything –
 get its own icons and its own style. Approach (recommendation, see DEVELOPMENT_LOG "VS-05 proposal"):
 | ID | Task | Status |
 |---|---|---|
-| VS-05a | Style guide: palette, materials (ash, ember, tarnished bronze), frame shapes, icon rules (silhouette, 3/4 view, light from top left, one accent colour per damage type), font choice (OFL licence, wide glyph coverage – also fixes B-08) | NOT_STARTED |
-| VS-05b | Item icons rendered from the item 3D models (Blender bpy: fixed camera, light rig, rim light, transparent background, 256 px); items without a model get a model or a generated icon | NOT_STARTED |
-| VS-05c | Skill, support, status and currency icons generated as 2D images (Meshy text-to-image, one fixed style prompt, a master style image, then image-to-image for the rest), graded to the palette and framed by script | NOT_STARTED |
-| VS-05d | UI chrome: panel, slot, button, bar and tooltip frames as 9-slice textures (generated base + scripted clean-up), theme resource replacing the flat UIKit colours | NOT_STARTED |
-| VS-05e | Integration: `icon` texture fields on item/skill/support data with letter-glyph fallback, icon atlas, tests (every data entry has an icon, texture size budget), web check | NOT_STARTED |
+| VS-05a | Style guide: palette, materials (ash, ember, tarnished bronze), frame shapes, icon rules (silhouette, 3/4 view, light from top left, one accent colour per damage type), font choice (OFL licence, wide glyph coverage – also fixes B-08) | COMPLETED |
+| VS-05b | Item icons rendered from the item 3D models (Blender bpy: fixed camera, light rig, rim light, transparent background, 256 px); items without a model get a model or a generated icon | COMPLETED |
+| VS-05c | Skill, support, status and currency icons generated as 2D images (Meshy text-to-image, one fixed style prompt, a master style image, then image-to-image for the rest), graded to the palette and framed by script | COMPLETED |
+| VS-05d | UI chrome: panel, slot, button, bar and tooltip frames as 9-slice textures (generated base + scripted clean-up), theme resource replacing the flat UIKit colours | COMPLETED |
+| VS-05e | Integration: `icon` texture fields on item/skill/support data with letter-glyph fallback, icon atlas, tests (every data entry has an icon, texture size budget), web check | COMPLETED |
 
 ## Full production (after Vertical Slice)
 Shadowblade → Arcanist → Summoner → Ranger → Runeknight → Bloodbinder full builds; tree expansion;

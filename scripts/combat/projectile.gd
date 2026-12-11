@@ -83,6 +83,8 @@ func _physics_process(delta: float) -> void:
 	_travelled += step
 	for hb in HitQuery.hurtboxes_in_radius(self, global_position, radius, Hurtbox.layer_for(target_group)):
 		var a := hb.actor
+		if a == null or not is_instance_valid(a):  # the actor died this frame; its hurtbox is still queued
+			continue
 		if _hit.has(a.get_instance_id()):
 			continue
 		_hit[a.get_instance_id()] = true
