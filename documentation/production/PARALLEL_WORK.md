@@ -22,7 +22,7 @@ An agent that must touch another owner's file keeps the change small and names i
   Import once before the first run: `.tools/godot --headless --path . --import`.
 - **Isolated user data:** every Godot run in your worktree uses its own `user://` (saves, settings), so test
   runs of different agents never share save slots:
-  `export XDG_DATA_HOME=/tmp/claude-0/agents/<agent-id>/xdg`.
+  `export XDG_DATA_HOME=/tmp/claude-0/s/293697413812/scratchpad/agents/<agent-id>/xdg`.
 - **Tests:** run your own tests with `TEST_FILTER=<name>,<name> tools/run_tests.sh`. Before each commit, run
   the full suite `tools/run_tests.sh`. The smoke/input/loop drivers are optional for you; the lead runs
   them after the merge.
