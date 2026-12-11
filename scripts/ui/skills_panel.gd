@@ -44,6 +44,14 @@ func _row(i: int) -> Control:
 	var key := UIKit.label(KEYS[i], 18, UIKit.GOLD)
 	key.custom_minimum_size = Vector2(44, 0)
 	h.add_child(key)
+	var ic := TextureRect.new()
+	ic.custom_minimum_size = Vector2(52, 52)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.texture = IconLibrary.skill(sk)
+	h.add_child(ic)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(info)
@@ -70,6 +78,9 @@ func _row(i: int) -> Control:
 		var fam: String = sp.family.capitalize() if sp != null and sp.family != "amplify" else ""
 		var b := UIKit.button("+ " + nm + ("  [%s]" % fam if fam != "" else "") + "  x",
 			func(): GameState.unsocket_support(i, sid), 13)
+		b.icon = IconLibrary.support(sp)
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		UIKit.tip(b, TooltipText.support(sid) + "\n[color=#8a857c]Click / A to remove.[/color]")
 		socks.add_child(b)
 	if GameState.supports[i].size() < GameState.modifier_capacity(i):
@@ -88,6 +99,8 @@ func _row(i: int) -> Control:
 				if why == "":
 					options.append(it)
 					pop.add_item(sp2.display_name, options.size() - 1)
+					pop.set_item_icon(pop.item_count - 1, IconLibrary.support(sp2))
+					pop.set_item_icon_max_width(pop.item_count - 1, 24)
 				else:
 					# shown greyed out with the reason, never selectable
 					pop.add_item("%s – %s" % [sp2.display_name, why], 1000 + pop.item_count)

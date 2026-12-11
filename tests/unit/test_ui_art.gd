@@ -48,9 +48,24 @@ func test_every_item_has_an_icon_within_budget() -> void:
 	runner.check(total_kb <= MAX_ITEMS_TOTAL_KB, "item icons total %.0f KB <= %d KB" % [total_kb, MAX_ITEMS_TOTAL_KB])
 
 
+func test_every_skill_support_status_has_an_icon() -> void:
+	var missing: PackedStringArray = []
+	for id in DB.skills:
+		if IconLibrary.skill(DB.skills[id]) == null:
+			missing.append("skills/" + id)
+	for id in DB.supports:
+		if IconLibrary.support(DB.supports[id]) == null:
+			missing.append("supports/" + id)
+	for id in DB.status_effects:
+		if IconLibrary.status(DB.status_effects[id]) == null:
+			missing.append("statuses/" + id)
+	runner.check(missing.is_empty(), "every skill, support and status has an icon (missing: %s)" % ", ".join(missing))
+	var sk := TooltipText.support("volley")
+	runner.check(sk.contains("supports/volley.png"), "support tooltip header shows the icon")
+	runner.check(FileAccess.file_exists("res://assets/ui/icons/_source/.gdignore"), "generation sources stay out of the import")
+
+
 func test_ability_icons_within_budget() -> void:
-	# Coverage for skills, supports and statuses is enforced once VS-05c lands; any file present
-	# must already meet the budget so partial sets never ship oversized art.
 	var bad: PackedStringArray = []
 	for kind in ["skills", "supports", "statuses"]:
 		var dir: String = IconLibrary.ROOT + kind

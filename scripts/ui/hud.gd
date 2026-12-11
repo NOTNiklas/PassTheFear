@@ -23,6 +23,8 @@ var prompt: Label
 var quest_box: VBoxContainer
 var points_label: Label
 var status_label: Label
+var status_icons: HBoxContainer
+var _status_key := ""
 var radar: Radar
 ## "Saved" indicator (Day 18): shows briefly whenever SaveManager writes the current slot.
 var save_label: Label
@@ -134,6 +136,11 @@ func _build() -> void:
 	status_label = UIKit.label("", 14, Color(1, 0.7, 0.5))
 	UILayout.pin(status_label, Vector2(180, 860), Vector2(0, 1))
 	add_child(status_label)
+	status_icons = HBoxContainer.new()
+	status_icons.add_theme_constant_override("separation", 4)
+	status_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UILayout.pin(status_icons, Vector2(180, 822), Vector2(0, 1))
+	add_child(status_icons)
 
 	boss_box = VBoxContainer.new()
 	UILayout.pin(boss_box, Vector2(480, 18), Vector2(0.5, 0))
@@ -229,8 +236,31 @@ func _process(_d: float) -> void:
 		resource_label.text = "%s  %d" % [res.RESOURCE_NAME, int(res.value)]
 	var st: Array = player.combatant.status_list()
 	status_label.text = ", ".join(st.map(_status_text))
+	_refresh_status_icons(st)
 	points_label.text = ("%d unspent passive point(s) — press P" % GameState.passive_points) \
 		if GameState.passive_points > 0 else ""
+
+
+## Player statuses as 32 px medallions above the status names (VS-05c); rebuilt only on change.
+func _refresh_status_icons(ids: Array) -> void:
+	var key := ",".join(ids)
+	if key == _status_key:
+		return
+	_status_key = key
+	for c in status_icons.get_children():
+		c.queue_free()
+	for id in ids:
+		var tex := IconLibrary.status(DB.status(id))
+		if tex == null:
+			continue
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.custom_minimum_size = Vector2(32, 32)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		status_icons.add_child(tr)
 
 
 func _status_text(id: String) -> String:

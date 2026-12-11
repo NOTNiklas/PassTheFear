@@ -150,19 +150,23 @@ item and cost no credits.
 
 ![Skill, support and status icons](img/ability_icons_sheet.png)
 
-- **One style for the whole set:** a single motif engraved and painted like an ember-lit relief on a dark
-  bronze or stone plate, top-left light, heavy shadow, no text. Generated from one fixed style prompt and a
-  master image (§9), then graded and framed by `tools/art/frame_icons.py`.
-- **Grading:** every source image is mapped to the palette: shadows to `soot_900`, mid-tones to ash/bronze,
-  highlights to bone, with the motif's accent restored from the skill's damage type. This removes stray hues
-  from the generator and makes the set uniform.
-- **Frames by kind:**
-  - skills: square, chamfered corners, bronze frame, 256 px; the frame is part of the image;
-  - supports: hexagonal rune-stone shape, rim in the support family colour;
-  - statuses: small round badge, rim in the status colour (buff = bronze, debuff = crimson tinge), 128 px.
+- **One style for the whole set:** a single bold motif painted in tarnished bronze and ash under a hard
+  top-left light, with exactly one glowing accent colour, on a flat grey ground that the framing script keys
+  out. Made with Meshy: one style master (`text_to_image`, fixed prompt), every other icon an
+  `image_to_image` edit of that master with the same style sentence and a new subject line. Prompts:
+  `tools/art/ability_icon_prompts.py`; the 256 px sources: `assets/ui/icons/_source/` (not imported, `.gdignore`).
+- **Grading** (`tools/art/frame_icons.py`): neutral pixels are pulled towards warm ash/bronze, saturated pixels
+  keep their hue and are nudged to the accent of the skill's damage type / support family; an S-curve and a
+  mid-tone lift keep the motif readable on the 56 px bar.
+- **Frames by kind** (128 px, mipmapped):
+  - skills: chamfered bronze plate, backdrop glow in the damage colour;
+  - supports: deeper cut corners and an inner line in the family colour (element supports: their damage colour);
+  - statuses: round medallion, crimson rim for debuffs, verdigris rim for buffs.
 - **One accent per damage type** (§3): a fire skill may only glow ember; a physical skill uses bone-white light.
-- **Readable at 48 px** (skill bar 64 px, status badges 24–32 px): one motif, centred, filling ~70 % of the
-  plate; no thin detail below 3 px at 256 px.
+- **Readable at 48 px** (skill bar 56 px, tooltips 40–44 px, status medallions 32 px): one motif, centred,
+  filling ~84 % of the plate.
+- **No holes:** an id without a source gets a scripted emblem (`tools/art/sdf.py` motif) in the same frame, so
+  new data never shows a letter. Re-run `frame_icons.py` after adding a source.
 
 ### 6.3 State treatments (drawn by the UI, never baked)
 

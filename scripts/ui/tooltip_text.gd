@@ -45,7 +45,8 @@ static func skill(slot: int) -> String:
 		return "[color=#8a857c]Empty skill slot[/color]"
 	var mods := GameState.activation_mods(slot)
 	var lv := int(mods["skill_level"])
-	var s := "[color=#%s][font_size=21][b]%s[/b][/font_size][/color]   Level %d" % [
+	var s := IconLibrary.bbcode(IconLibrary.skill(sk), 44)
+	s += (" " if s != "" else "") + "[color=#%s][font_size=21][b]%s[/b][/font_size][/color]   Level %d" % [
 		sk.vfx_color.lightened(0.3).to_html(false), sk.display_name, lv]
 	s += "\n[color=#8a857c]%s[/color]" % ", ".join(Array(sk.tags)).capitalize()
 	s += "\n" + sk.description
@@ -83,7 +84,8 @@ static func support(sid: String) -> String:
 	var sp: SupportDefinition = DB.supports.get(sid)
 	if sp == null:
 		return sid
-	var s := "[color=#8fb0ff][font_size=20][b]%s[/b][/font_size][/color]" % sp.display_name
+	var s := IconLibrary.bbcode(IconLibrary.support(sp), 40)
+	s += (" " if s != "" else "") + "[color=#8fb0ff][font_size=20][b]%s[/b][/font_size][/color]" % sp.display_name
 	if sp.family != "amplify":
 		s += "   [color=#8a857c]%s modifier[/color]" % sp.family.capitalize()
 	s += "\n" + sp.description
