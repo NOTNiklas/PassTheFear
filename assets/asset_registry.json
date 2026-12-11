@@ -316,7 +316,7 @@
       ],
       "fallback": "res://assets/enemies/ENM_Skeleton.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; held weapons stripped) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.1 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 2.0; sword and shield as attachments",
-      "prompt": "Ashbound Knight: hulking undead knight in soot-black fluted plate with tarnished bronze trim, ember light glowing through a slit visor and armour cracks, tattered crimson-grey tabard, T-pose.",
+      "prompt": "Ashbound Knight: towering undead heavy knight in scorched blackened plate with tarnished bronze edging and ember-orange cracks, closed great helm with a glowing visor slit, tattered crimson tabard with a faded ember-crown emblem, chainmail skirt; T-pose (sword and heater shield made separately).",
       "clips": {
         "Idle": "Combat Idle (89)",
         "Run": "rig running",
@@ -404,7 +404,7 @@
       ],
       "fallback": "res://assets/enemies/BOS_HollowKing.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.6 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 2048 --keep-root Death --emissive 2.0; sledgehammer as attachment",
-      "prompt": "The Slag Overseer: towering brute foreman of the ash forges, slag-crusted skin split by molten seams, iron mask and leather forge apron, broken shackle chains on the wrists, T-pose.",
+      "prompt": "The Slag Overseer: hulking undead mine foreman fused with molten slag, cracked black skin with glowing seams, soot-blackened riveted forge apron, iron face mask with a glowing mouth grate, broken shackles and chains on the wrists; T-pose (sledgehammer made separately).",
       "clips": {
         "Idle": "Axe Breathe and Look Around (335)",
         "Run": "rig running",
@@ -477,7 +477,7 @@
       ],
       "fallback": "res://assets/enemies/BOS_HollowKing.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; meshy-7.1 not needed) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.8 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 2048 --keep-root Death --emissive 2.0; greatsword as attachment",
-      "prompt": "The Ash King: gaunt undead monarch in blackened bronze regalia, burning ember crown fused to the skull, ribcage open behind broken plate, long tattered ash-grey royal cape, T-pose.",
+      "prompt": "The Ash King: tall hollowed undead king burned to a husk, ribs open over an ember-lit chest, ember eyes, jagged iron crown with flames between the spikes, tattered crimson mantle with a singed fur collar, tarnished bronze plate remnants; T-pose (greatsword made separately).",
       "clips": {
         "Idle": "Combat Idle (89)",
         "Run": "rig running",
@@ -533,6 +533,187 @@
       "lod": "Godot generated",
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 7/7 boss clips + Walk",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_captain_marr_hq",
+      "name": "Captain Ysolde Marr (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_CaptainMarr_HQ.glb",
+      "targets": [
+        "npc:captain_marr"
+      ],
+      "fallback": "res://assets/characters/CHR_Warrior.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024",
+      "prompt": "Captain Ysolde Marr: weathered camp commander in her forties, cropped ash-blond hair with a grey streak, scarred cheek, battered dark-steel breastplate with bronze trim over a crimson gambeson, ash-grey half cloak with an ember-crown clasp, sheathed longsword; T-pose.",
+      "clips": {
+        "Idle": "Idle 3 (243)",
+        "Talk": "Talk with Right Hand Open (314)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-2602-70e1-a599-9e175e7fca7d",
+        "preview": "01a2654c-8d25-7758-9d72-695c37a0042c",
+        "texture": "01a2654f-0712-7554-bf82-51663638ce8c",
+        "rig_check": "01a26658-fa46-7276-aa8b-713b435da513",
+        "rig": "01a26659-48e3-7483-9c3c-e24ebacded99",
+        "Idle": "01a26665-9c60-7284-88ef-2d86093d89ea",
+        "Talk": "01a26665-9e2e-7536-b7e6-de56b5bb38f9"
+      },
+      "credits_spent": 36,
+      "validated": {
+        "height_m": 1.76,
+        "tris": 12174,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_hesk_hq",
+      "name": "Hesk the Smith (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_Hesk_HQ.glb",
+      "targets": [
+        "npc:hesk"
+      ],
+      "fallback": "res://assets/characters/CHR_Warrior.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024 (first Idle 2 (12) rejected: a big stretch reads badly as a loop)",
+      "prompt": "Hesk the Smith: burly bald blacksmith with a singed braided dark beard, soot-smeared scarred forearms, rolled linen shirt, scorched riveted leather apron, hammer and tongs at the belt, hobnailed boots; T-pose.",
+      "clips": {
+        "Idle": "Idle 3 (243)",
+        "Talk": "Stand Talking Angry (311)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-303c-725c-b1a2-35c8e7678712",
+        "preview": "01a2654c-9574-7113-b679-8e36de9da08f",
+        "texture": "01a2654f-0cba-72bd-bf17-dab818448cbd",
+        "rig_check": "01a26658-fbc3-762b-a9d9-25039c90c228",
+        "rig": "01a26659-4d1a-70f5-bf2d-c12cc82189a2",
+        "Idle": "01a26669-a284-73e3-a87e-e7df060c2128",
+        "Talk": "01a26665-a202-75df-882a-6f6092a95117",
+        "Idle_rejected": "01a26665-9fcb-7296-9183-24ad87db822e"
+      },
+      "credits_spent": 39,
+      "validated": {
+        "height_m": 1.84,
+        "tris": 12623,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_tamsin_hq",
+      "name": "Old Tamsin (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_Tamsin_HQ.glb",
+      "targets": [
+        "npc:tamsin"
+      ],
+      "fallback": "res://assets/characters/CHR_Witch.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024",
+      "prompt": "Old Tamsin: wiry elderly travelling trader with a sly half smile, grey braid under a patched brown hood, layered ochre and ash-grey shawls, belt of pouches, keys and trinkets, small brass scale, long dark skirt; T-pose.",
+      "clips": {
+        "Idle": "Idle (0)",
+        "Talk": "Scheming Hand Rub (318)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-3624-737e-8709-b6d58addda09",
+        "preview": "01a2654c-9c4d-73a9-b819-70628eefbfcd",
+        "texture": "01a2654f-109c-772b-b0ab-1edd60e18743",
+        "rig_check": "01a26658-fd1c-7026-8f3e-46ceaf445e61",
+        "rig": "01a26659-4ff0-75d8-be32-5f14f1be8c8f",
+        "Idle": "01a26665-a3d6-75dc-9c23-69e20b00ef9e",
+        "Talk": "01a26665-a5e9-7370-bcf0-3a670a1bda18"
+      },
+      "credits_spent": 36,
+      "validated": {
+        "height_m": 1.62,
+        "tris": 12681,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_caddoc_hq",
+      "name": "Brother Caddoc (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_Caddoc_HQ.glb",
+      "targets": [
+        "npc:caddoc"
+      ],
+      "fallback": "res://assets/characters/CHR_Monk.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024",
+      "prompt": "Brother Caddoc: gentle middle-aged chapel monk and healer, shaved head, short grey beard, ash-grey wool robe with rope belt, crimson stole with a bronze ember-crown sign, wooden prayer beads, satchel of bandages and herbs, sandals; T-pose.",
+      "clips": {
+        "Idle": "Idle 1 (11)",
+        "Talk": "Talk with Hands Open (313)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-3c97-70b4-9ce0-91d46b1c6a49",
+        "preview": "01a2654c-a3be-72d9-bde0-4aea5c3a9ce3",
+        "texture": "01a2654f-145f-721e-b197-b5e270b57da4",
+        "rig_check": "01a26658-fe56-77c2-86d0-c2b982c27aa9",
+        "rig": "01a26659-53f4-75f9-9cbc-2856ebee9586",
+        "Idle": "01a26665-a78b-75a7-bcf9-7f6f6015c1d6",
+        "Talk": "01a26665-a983-713a-afd3-6d09ffa02964"
+      },
+      "credits_spent": 36,
+      "validated": {
+        "height_m": 1.76,
+        "tris": 12221,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
       "import_status": "imported, validated"
     }
   ]

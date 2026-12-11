@@ -594,12 +594,21 @@ func npc(npc_id: String, pos: Vector3, rot_y: float = 0.0) -> Interactable:
 	it.position = pos
 	it.rotation.y = rot_y
 	if d != null:
+		# A-10: an NPC wears its own registered model ("npc:<id>", Idle + Talk) and falls back to
+		# the model of its look_class.
 		var cdef := DB.class_def(d.look_class)
-		if cdef != null:
+		var own := not AssetRegistry.entry_for("npc:" + npc_id).is_empty()
+		if own or cdef != null:
 			var vis := CharacterVisual.new()
 			vis.name = "Visual"
 			it.add_child(vis)
-			vis.load_model(cdef.model_path, 1.0, "class:" + d.look_class)
+			var fallback := cdef.model_path if cdef != null else ""
+			vis.load_model(fallback, 1.0, ("npc:" + npc_id) if own else ("class:" + d.look_class))
+			it.used.connect(func(by: Node) -> void: npc_talk(it, vis, by))
+			if vis.anim != null:
+				vis.anim.animation_finished.connect(func(clip: StringName) -> void:
+					if clip == &"Talk":
+						vis.play("Idle", 1.0, 0.3))
 	var plate := Label3D.new()
 	plate.name = "NamePlate"
 	plate.text = (d.display_name if d != null else npc_id) + ("\n" + d.title if d != null and d.title != "" else "")
@@ -623,6 +632,16 @@ func npc(npc_id: String, pos: Vector3, rot_y: float = 0.0) -> Interactable:
 	it.refresh_npc_marker()
 	EventBus.quest_updated.connect(it.refresh_npc_marker)
 	return it
+
+
+## A-10: when the player talks to an NPC it turns to the speaker and plays its Talk clip (models
+## without one keep idling); the clip returns to Idle when it ends.
+static func npc_talk(it: Node3D, vis: CharacterVisual, by: Node) -> void:
+	if by is Node3D and it.is_inside_tree() and (by as Node3D).is_inside_tree():
+		var to := (by as Node3D).global_position - it.global_position
+		vis.face(it.global_transform.basis.inverse() * Vector3(to.x, 0.0, to.z))
+	if vis.has("Talk"):
+		vis.play("Talk", 1.0, 0.2, true)
 
 
 ## A quest item lying in the world (it floats and turns). Nothing is placed if the player holds it.
