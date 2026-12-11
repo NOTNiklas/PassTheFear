@@ -180,7 +180,7 @@ func _build_select() -> void:
 		b.focus_entered.connect(func(): preview(cid))  # gamepad browsing shows each class
 		class_box.add_child(b)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.05, 0.9)))
+	panel.add_theme_stylebox_override("panel", UIKit.panel_style())
 	UILayout.pin(panel, Vector2(330, 230), Vector2(0, 0))
 	panel.custom_minimum_size = Vector2(470, 470)
 	select_root.add_child(panel)

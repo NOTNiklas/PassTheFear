@@ -15,11 +15,12 @@ var owner_node: Object = null
 
 
 func _ready() -> void:
+	UITheme.install()  # game-wide chrome and fonts (VS-05d)
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel = PanelContainer.new()
 	panel.name = "Tooltip"
-	panel.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.03, 0.03, 0.035, 0.97)))
+	panel.add_theme_stylebox_override("panel", UITheme.box("tooltip"))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label = RichTextLabel.new()
 	label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # item icons in tooltip headers

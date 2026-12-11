@@ -68,7 +68,7 @@ func bind_player(p: Player) -> void:
 func _build() -> void:
 	# bottom bar background
 	var bar_bg := Panel.new()
-	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.045, 0.85)))
+	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style())
 	UILayout.pin(bar_bg, Vector2(470, 804), Vector2(0.5, 1))
 	bar_bg.size = Vector2(660, 92)
 	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,15 +106,11 @@ func _build() -> void:
 		row.add_child(f)
 	xp_bar = ProgressBar.new()
 	xp_bar.show_percentage = false
-	xp_bar.custom_minimum_size = Vector2(636, 8)
-	xp_bar.position = Vector2(12, 4)
-	xp_bar.size = Vector2(636, 8)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.75, 0.6, 0.25)
-	var bgs := StyleBoxFlat.new()
-	bgs.bg_color = Color(0.1, 0.09, 0.08)
-	xp_bar.add_theme_stylebox_override("fill", fill)
-	xp_bar.add_theme_stylebox_override("background", bgs)
+	xp_bar.custom_minimum_size = Vector2(636, 14)
+	xp_bar.position = Vector2(12, 3)
+	xp_bar.size = Vector2(636, 14)
+	xp_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#bf9940")))
+	xp_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_bg.add_child(xp_bar)
 	xp_label = UIKit.label("", 13, UIKit.DIM)
@@ -151,13 +147,8 @@ func _build() -> void:
 	boss_bar = ProgressBar.new()
 	boss_bar.show_percentage = false
 	boss_bar.custom_minimum_size = Vector2(640, 18)
-	var bf := StyleBoxFlat.new()
-	bf.bg_color = Color(0.65, 0.08, 0.1)
-	var bb := UIKit.panel_style(Color(0.08, 0.05, 0.05), UIKit.EDGE, 2, 2)
-	bb.content_margin_top = 0
-	bb.content_margin_bottom = 0
-	boss_bar.add_theme_stylebox_override("fill", bf)
-	boss_bar.add_theme_stylebox_override("background", bb)
+	boss_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#a8141b")))
+	boss_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	boss_box.add_child(boss_bar)
 
 	feed = VBoxContainer.new()
@@ -191,14 +182,10 @@ func _build() -> void:
 	add_child(points_label)
 	resource_bar = ProgressBar.new()
 	resource_bar.show_percentage = false
-	resource_bar.position = Vector2(12, -16)
-	resource_bar.size = Vector2(636, 10)
-	var rfill := StyleBoxFlat.new()
-	rfill.bg_color = Color(0.95, 0.55, 0.15)
-	var rbg := StyleBoxFlat.new()
-	rbg.bg_color = Color(0.1, 0.07, 0.05, 0.85)
-	resource_bar.add_theme_stylebox_override("fill", rfill)
-	resource_bar.add_theme_stylebox_override("background", rbg)
+	resource_bar.position = Vector2(12, -18)
+	resource_bar.size = Vector2(636, 14)
+	resource_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#f28c26")))
+	resource_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	resource_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resource_bar.visible = false
 	bar_bg.add_child(resource_bar)

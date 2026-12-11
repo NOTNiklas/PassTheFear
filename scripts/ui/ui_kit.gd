@@ -1,12 +1,13 @@
 class_name UIKit
 extends RefCounted
-## Shared look for all code-built UI: dark iron panels, warm gold accents.
+## Shared look for all code-built UI: soot panels in cast-bronze frames, warm gold accents.
+## Colours come from UIPalette, chrome and fonts from UITheme (documentation/art/STYLE_GUIDE.md).
 
-const GOLD := Color(0.86, 0.7, 0.42)
-const TEXT := Color(0.88, 0.85, 0.78)
-const DIM := Color(0.6, 0.58, 0.54)
-const BG := Color(0.06, 0.055, 0.06, 0.94)
-const EDGE := Color(0.42, 0.33, 0.22)
+const GOLD := UIPalette.GOLD_200
+const TEXT := UIPalette.BONE_200
+const DIM := UIPalette.ASH_300
+const BG := Color(0.0784, 0.0667, 0.0549, 0.94)  # soot_800
+const EDGE := UIPalette.BRONZE_500
 
 const STAT_NAMES := {
 	"life": "Maximum Life", "mana": "Maximum Mana", "armor": "Armour", "evasion": "Evasion",
@@ -27,7 +28,10 @@ const STAT_NAMES := {
 }
 
 
-static func panel_style(bg: Color = BG, edge: Color = EDGE, radius: int = 4, border: int = 2) -> StyleBoxFlat:
+## Default arguments give the framed panel chrome; explicit colours give a flat box (legacy callers).
+static func panel_style(bg: Color = BG, edge: Color = EDGE, radius: int = 4, border: int = 2) -> StyleBox:
+	if bg == BG and edge == EDGE:
+		return UITheme.box("panel")
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = edge
@@ -40,6 +44,20 @@ static func panel_style(bg: Color = BG, edge: Color = EDGE, radius: int = 4, bor
 	s.shadow_color = Color(0, 0, 0, 0.5)
 	s.shadow_size = 6
 	return s
+
+
+## Display face (Grenze 650) for window and section titles drawn with draw_string.
+static func display_font() -> Font:
+	return UITheme.font("display")
+
+
+## Panel title drawn in a custom _draw(): crimson header plate on the top frame plus the display face.
+static func draw_title(ci: CanvasItem, text: String, at: Vector2, size: int = 22) -> void:
+	var f := display_font()
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	ci.draw_style_box(UITheme.box("header", "header"), Rect2(at + Vector2(-18, -size - 5), Vector2(w + 36, size + 14)))
+	ci.draw_string_outline(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(UIPalette.SOOT_900, 0.8))
+	ci.draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, UIPalette.GOLD_200)
 
 
 static func panel(title: String = "", size: Vector2 = Vector2.ZERO) -> PanelContainer:
@@ -69,6 +87,8 @@ static func label(text: String, size: int = 16, col: Color = TEXT) -> Label:
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 4)
+	if size >= 20:
+		l.add_theme_font_override("font", display_font())
 	return l
 
 
@@ -78,11 +98,11 @@ static func button(text: String, cb: Callable, size: int = 18) -> Button:
 	b.add_theme_font_size_override("font_size", size)
 	b.add_theme_color_override("font_color", TEXT)
 	b.add_theme_color_override("font_hover_color", GOLD)
-	b.add_theme_stylebox_override("normal", panel_style(Color(0.1, 0.09, 0.09), EDGE, 3, 1))
-	b.add_theme_stylebox_override("hover", panel_style(Color(0.16, 0.13, 0.11), GOLD, 3, 1))
-	b.add_theme_stylebox_override("pressed", panel_style(Color(0.2, 0.15, 0.1), GOLD, 3, 2))
-	b.add_theme_stylebox_override("disabled", panel_style(Color(0.07, 0.07, 0.07), Color(0.2, 0.2, 0.2), 3, 1))
-	b.add_theme_stylebox_override("focus", panel_style(Color(0, 0, 0, 0), GOLD, 3, 2))
+	b.add_theme_stylebox_override("normal", UITheme.box("button_normal", "button"))
+	b.add_theme_stylebox_override("hover", UITheme.box("button_hover", "button"))
+	b.add_theme_stylebox_override("pressed", UITheme.box("button_pressed", "button"))
+	b.add_theme_stylebox_override("disabled", UITheme.box("button_disabled", "button"))
+	b.add_theme_stylebox_override("focus", UITheme.box("focus"))
 	b.focus_mode = Control.FOCUS_NONE  # in-game panels: no focus, so Space (dodge) never presses a button
 	b.pressed.connect(cb)
 	return b
@@ -117,7 +137,7 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 	var img := IconLibrary.bbcode(IconLibrary.item(b), 56 if b.footprint.y <= 1 else 72)
 	if img != "":
 		s += img + "\n"
-	s += "[color=#%s][font_size=20]%s[/font_size][/color]" % [col, it.display_name()]
+	s += "[color=#%s][font_size=22][b]%s[/b][/font_size][/color]" % [col, it.display_name()]
 	if it.rarity in [ItemInstance.Rarity.RARE, ItemInstance.Rarity.EPIC]:
 		s += "\n[color=#%s]%s[/color]" % [col, b.display_name]
 	var rn := (it.rarity_name() + " ") if it.is_equippable() else ""

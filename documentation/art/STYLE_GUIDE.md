@@ -217,11 +217,30 @@ python3 tools/art/palette.py                    # palette.json from the single s
 python3 tools/art/style_sheets.py               # palette + typography sheets (this document)
 .tools/bvenv/bin/python blender/icons/render_item_icons.py [base_id ...]   # item icons (all when no ids)
 python3 tools/art/contact_sheet.py              # item / ability icon sheets for this document
-python3 tools/art/build_ui_chrome.py            # 9-slice chrome textures
+python3 tools/art/build_ui_chrome.py sheet      # 9-slice chrome textures + chrome.json margins + style_chrome.png
 python3 tools/art/frame_icons.py                # grade + frame skill/support/status icons (scripted fallback for new ids)
 OUT=/tmp/ui TAG=after xvfb-run -a -s "-screen 0 1600x900x24" \
   .tools/godot --rendering-driver opengl3 --path . res://tools/preview/ui_gallery.tscn   # UI screenshots
 ```
+
+Godot side:
+- `scripts/ui/ui_palette.gd` (`UIPalette`) mirrors the palette; `UIKit.GOLD/TEXT/DIM/EDGE` point at it.
+- `scripts/ui/ui_theme.gd` (`UITheme`) builds the Theme in code from the chrome and fonts and installs it once
+  (Tooltips autoload): merged into the engine default theme, so Controls under CanvasLayers inherit it too, and
+  set as `ThemeDB.fallback_font`. No `.tres` to keep in sync and no `project.godot` change. `UITheme.box(piece)`
+  gives a 9-slice StyleBoxTexture for custom `_draw()` code, `UITheme.font(role)` the body/bold/italic/display
+  fonts with their fallback chain. In rich text, `[b]` is the display face (titles), `[i]` the body italic.
+- `scripts/ui/icon_library.gd` (`IconLibrary`) resolves and draws icons (§6, UI_AND_MENUS.md §9).
+
+Before / after (1600×900, same save and camera):
+
+![Inventory](img/before_after_inventory.jpg)
+![Item tooltip](img/before_after_tooltip.jpg)
+![Character](img/before_after_character.jpg)
+![Trader](img/before_after_vendor.jpg)
+![HUD](img/before_after_hud.jpg)
+![Settings, gamepad focus](img/before_after_settings.jpg)
+![Passive tree (after; the old gallery shot had no tree)](img/after_passives.jpg)
 
 Adding content:
 - **New item base:** run the item renderer with its id. Its `item_class` picks a model family; give it a

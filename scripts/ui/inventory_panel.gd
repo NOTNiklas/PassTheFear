@@ -227,14 +227,13 @@ func _draw_item(it: ItemInstance, r: Rect2, alpha: float = 1.0) -> void:
 func _draw() -> void:
 	draw_style_box(UIKit.panel_style(), Rect2(Vector2.ZERO, size))
 	var f := get_theme_default_font()
-	draw_string(f, Vector2(20, 32), "Equipment", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIKit.GOLD)
-	draw_string(f, Vector2(GRID_POS.x, 32), "Inventory", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIKit.GOLD)
+	UIKit.draw_title(self, "Equipment", Vector2(40, 36))
+	UIKit.draw_title(self, "Inventory", Vector2(GRID_POS.x + 16, 36))
 	var mp := get_local_mouse_position()
 	for s in SLOT_RECTS:
 		var r: Rect2 = SLOT_RECTS[s]
 		var hl := held != null and inv.slot_accepts(s, held)
-		draw_rect(r, Color(0.12, 0.1, 0.08) if hl else Color(0.07, 0.065, 0.06))
-		draw_rect(r, UIKit.GOLD if hl else UIKit.EDGE, false, 1.5)
+		draw_style_box(UITheme.box("slot_accept" if hl else ("slot_hover" if r.has_point(mp) else "slot")), r)
 		var it: ItemInstance = inv.equipment.get(s)
 		if it != null:
 			_draw_item(it, r, 0.4 if it == held else 1.0)
@@ -243,8 +242,7 @@ func _draw() -> void:
 	for x in Inventory.WIDTH:
 		for y in Inventory.HEIGHT:
 			var r := Rect2(GRID_POS + Vector2(x, y) * CELL, Vector2(CELL, CELL))
-			draw_rect(r.grow(-1), Color(0.07, 0.065, 0.06))
-			draw_rect(r.grow(-1), Color(0.22, 0.18, 0.13), false, 1.0)
+			draw_style_box(UITheme.box("slot_hover" if r.has_point(mp) else "slot"), r.grow(-1))
 	for e in inv.entries:
 		var it: ItemInstance = e["item"]
 		var pos: Vector2i = e["pos"]

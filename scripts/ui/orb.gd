@@ -11,7 +11,8 @@ var reserved_text := ""
 func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.5
 	var c := size * 0.5
-	draw_circle(c, r + 4, Color(0.25, 0.2, 0.15))
+	draw_circle(c, r + 6, UIPalette.SOOT_900)
+	draw_circle(c, r + 5, UIPalette.BRONZE_700)
 	draw_circle(c, r, Color(0.04, 0.03, 0.03))
 	# liquid: horizontal slices clipped to the circle
 	var top := c.y + r - 2.0 * r * clampf(fill, 0.0, 1.0)
@@ -22,7 +23,9 @@ func _draw() -> void:
 		var k := (y - (c.y - r)) / (2.0 * r)
 		draw_line(Vector2(c.x - half, y), Vector2(c.x + half, y), color.darkened(0.35 * k).lerp(color.lightened(0.15), 0.0), 1.5)
 		y += 1.0
-	draw_arc(c, r, 0, TAU, 48, Color(0.55, 0.43, 0.28), 2.5, true)
+	draw_arc(c, r + 2.5, PI * 0.75, PI * 1.75, 48, UIPalette.BRONZE_300, 2.0, true)  # lit top-left rim
+	draw_arc(c, r + 2.5, PI * 1.75, PI * 2.75, 48, UIPalette.BRONZE_500, 2.0, true)
+	draw_arc(c, r, 0, TAU, 64, UIPalette.SOOT_900, 1.5, true)
 	draw_arc(c + Vector2(-r * 0.25, -r * 0.3), r * 0.45, PI * 1.1, PI * 1.6, 16, Color(1, 1, 1, 0.18), 3.0, true)
 	if text != "":
 		var f := get_theme_default_font()

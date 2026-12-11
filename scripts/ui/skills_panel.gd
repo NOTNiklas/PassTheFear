@@ -37,7 +37,7 @@ func refresh() -> void:
 func _row(i: int) -> Control:
 	var sk := GameState.skill_in_slot(i)
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.08, 0.075, 0.07), Color(0.3, 0.25, 0.18), 3, 1))
+	p.add_theme_stylebox_override("panel", UITheme.box("slot", "slot"))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	p.add_child(h)

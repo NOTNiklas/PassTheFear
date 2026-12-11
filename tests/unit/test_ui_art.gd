@@ -99,3 +99,52 @@ func test_palette_json_is_the_single_source() -> void:
 	var dmg: Dictionary = data.get("damage", {})
 	for t in DamageService.TYPES:
 		runner.check(dmg.has(t), "palette has damage colour for %s" % t)
+
+
+func test_ui_palette_matches_json() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/palette.json"))
+	var core: Dictionary = data["core"]
+	var bad: PackedStringArray = []
+	for k in core:
+		if not UIPalette.CORE.has(k) or not (UIPalette.CORE[k] as Color).is_equal_approx(Color(String(core[k]))):
+			bad.append(k)
+	runner.check(bad.is_empty() and UIPalette.CORE.size() == core.size(), "UIPalette mirrors palette.json (%s)" % ", ".join(bad))
+	runner.check(UIKit.GOLD == UIPalette.GOLD_200 and UIKit.TEXT == UIPalette.BONE_200, "UIKit colours come from the palette")
+
+
+func test_chrome_and_theme() -> void:
+	var margins: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ui/chrome/chrome.json"))
+	runner.check(margins.size() == UITheme.MARGINS.size(), "every chrome piece has margins in UITheme")
+	for piece in margins:
+		var ok: bool = UITheme.MARGINS.has(piece)
+		if ok:
+			for i in 4:
+				ok = ok and int(UITheme.MARGINS[piece][i]) == int(margins[piece][i])
+		var tex := load(UITheme.CHROME + String(piece) + ".png") as Texture2D
+		ok = ok and tex != null
+		if ok:
+			var m: Array = margins[piece]
+			ok = int(m[0]) + int(m[2]) < tex.get_width() and int(m[1]) + int(m[3]) <= tex.get_height()
+		runner.check(ok, "chrome %s: texture loads, margins match chrome.json and fit" % piece)
+	var t := UITheme.build()
+	runner.check(t.get_stylebox("panel", "PanelContainer") is StyleBoxTexture, "theme panels use the chrome")
+	runner.check(t.get_stylebox("focus", "Button") is StyleBoxTexture, "theme has a focus ring for gamepad navigation")
+	var body := UITheme.font("body")
+	runner.check(body.fallbacks.size() == 2, "body font falls back to symbols and box drawing (B-08)")
+	for ch in ["♥", "◆", "✔", "★", "▲", "─", "→", "Ж"]:
+		runner.check(_font_chain_has(body, ch), "body font chain draws %s" % ch)
+	runner.check(_font_chain_has(UITheme.font("display"), "Ж"), "display font falls back for Cyrillic")
+
+
+func _font_chain_has(f: Font, ch: String) -> bool:
+	var c := ch.unicode_at(0)
+	if f is FontVariation:
+		var fv := f as FontVariation
+		if fv.base_font != null and fv.base_font.has_char(c):
+			return true
+	elif f.has_char(c):
+		return true
+	for fb in f.fallbacks:
+		if _font_chain_has(fb, ch):
+			return true
+	return false

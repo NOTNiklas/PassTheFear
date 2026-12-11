@@ -169,6 +169,10 @@ class _Driver extends Node:
 		await _shot("31_skills")
 		ui.skills.visible = false
 		ui.passives.visible = true
+		ui.passives.position = Vector2.ZERO
+		ui.passives.size = ui.passives.get_viewport_rect().size  # full-rect anchors resolve late off-tree
+		ui.passives.call("_center_on_start")
+		ui.passives.queue_redraw()
 		ui.relayout()
 		await _wait(0.3)
 		await _shot("32_passives")
