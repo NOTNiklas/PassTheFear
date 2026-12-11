@@ -1856,7 +1856,7 @@ The asset registry conflict (both sides appended entries) was resolved as the un
     `tests/integration/test_area_layout.gd`;
   - docs: REGION_ASHMARK §3.2, AREA_LAYOUT §3b, this log.
 - **Successful tests:**
-  - suite 192/192 before the merges, 212/212 after the VS-02 merge;
+  - suite 192/192 before the merges, 212/212 after the VS-02 merge, 215/215 after the characters merge;
   - smoke 0 failures, input 0 failures;
   - loop warden 700873 / sorcerer 186439: 0 failures;
   - perf fields: 0 budget warnings (3 420 nodes, 48 enemies, enemy AI 0.54 ms, process 4.61 ms,
