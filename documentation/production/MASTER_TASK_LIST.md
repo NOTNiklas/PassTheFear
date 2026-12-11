@@ -185,10 +185,29 @@ Last update: 2026-12-10 (Day 5)
 ## Vertical Slice (after Day 20)
 | ID | Task | Status |
 |---|---|---|
-| VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | NOT_STARTED |
+| VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | IN_PROGRESS |
+| VS-01a | Authored area layouts: layout markers with editor preview, porter, hub + crucible ported, tests (AREA_LAYOUT.md) | COMPLETED |
+| VS-01b | Static batching (MultiMesh) for repeated props, rendered draw-call measurement (A-06) | NOT_STARTED |
+| VS-01c | Ashmark hub (vendor, smithy, shrine, quest giver, stash, portals) | NOT_STARTED |
+| VS-01d | Ashmark outdoor area (packs, event, waypoint) | NOT_STARTED |
+| VS-01e | Ashmark dungeon (rooms, key/door or lever, mini-boss) | NOT_STARTED |
+| VS-01f | Ashmark elite area | NOT_STARTED |
+| VS-01g | Ashmark main boss with its own model | NOT_STARTED |
 | VS-02 | Classes Warden, Arcanist, Shadowblade | NOT_STARTED |
 | VS-03 | Quests, NPCs, dialogues | NOT_STARTED |
 | VS-04 | Controller support complete | NOT_STARTED |
+| VS-05 | Own art direction for the whole UI: style guide, item, skill, support, status and currency icons, UI frames and panels, own font (owner request, 2026-12-11) | NOT_STARTED |
+
+#### VS-05 – UI and icon art direction (added on the owner's request)
+The master plan only names an `Icon` data field; the owner asked that UI, icons, items – everything –
+get its own icons and its own style. Approach (recommendation, see DEVELOPMENT_LOG "VS-05 proposal"):
+| ID | Task | Status |
+|---|---|---|
+| VS-05a | Style guide: palette, materials (ash, ember, tarnished bronze), frame shapes, icon rules (silhouette, 3/4 view, light from top left, one accent colour per damage type), font choice (OFL licence, wide glyph coverage – also fixes B-08) | NOT_STARTED |
+| VS-05b | Item icons rendered from the item 3D models (Blender bpy: fixed camera, light rig, rim light, transparent background, 256 px); items without a model get a model or a generated icon | NOT_STARTED |
+| VS-05c | Skill, support, status and currency icons generated as 2D images (Meshy text-to-image, one fixed style prompt, a master style image, then image-to-image for the rest), graded to the palette and framed by script | NOT_STARTED |
+| VS-05d | UI chrome: panel, slot, button, bar and tooltip frames as 9-slice textures (generated base + scripted clean-up), theme resource replacing the flat UIKit colours | NOT_STARTED |
+| VS-05e | Integration: `icon` texture fields on item/skill/support data with letter-glyph fallback, icon atlas, tests (every data entry has an icon, texture size budget), web check | NOT_STARTED |
 
 ## Full production (after Vertical Slice)
 Shadowblade → Arcanist → Summoner → Ranger → Runeknight → Bloodbinder full builds; tree expansion;

@@ -16,11 +16,15 @@ func _ready() -> void:
 	await get_tree().process_frame
 	GameState.new_character("warrior", "Perf")
 	var areas: Array = [] if OS.get_environment("PERF_ONLY") == "mem" else ["hub", "forest", "throne", "crucible"]
+	if OS.get_environment("PERF_AREAS") != "":  # e.g. PERF_AREAS=hub,throne for slow rendered runs
+		areas = Array(OS.get_environment("PERF_AREAS").split(","))
+	var skip_rest := OS.get_environment("PERF_AREAS") != ""
 	for area in areas:
 		GameState.spawn_point = "default"
 		get_tree().change_scene_to_file(SceneRouter.AREAS[area]["scene"])
 		await get_tree().create_timer(2.0).timeout
 		var p: Node3D = get_tree().current_scene.get("player")
+		print("PERF %-7s static batch %s" % [area, StaticBatcher.last])
 		if area == "forest":
 			p.global_position = Vector3(0, 0.1, 30)  # in view of several packs
 		var frames := 0
@@ -59,9 +63,10 @@ func _ready() -> void:
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 			get_tree().get_nodes_in_group("enemy").size()])
-		if area == "forest":
+		if area == "forest" and not skip_rest:
 			await _vfx_stress(p)
-	await _memory_cycles()
+	if not skip_rest:
+		await _memory_cycles()
 	print("PERF RESULT: %d budget warnings" % warnings)
 	get_tree().quit(0)
 

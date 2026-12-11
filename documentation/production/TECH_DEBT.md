@@ -29,7 +29,7 @@ Fixed on Day 20 (were defects in the test infrastructure):
 | # | Item | Source | Prio | Effort | Slot |
 |---|---|---|---|---|---|
 | A-01 | Camera shake called from gameplay through the `camera_rig` group (Boss, SkillExecutor, AreaBase, Feedback). Replace with an EventBus `camera_shake` signal. | Day 20 review | P3 | S | production |
-| A-02 | Areas are code-built; designers cannot edit levels in the editor (R-17). `RegionData`/`DungeonData` and editable scenes are needed for VS-01. | Day 1 | P0 | L | VS-01 |
+| A-02 | Areas are code-built; designers cannot edit levels in the editor (R-17). **VS-01a: done for hub and crucible** (layout markers, AREA_LAYOUT.md); forest and throne stay code-built until the Ashmark replaces them. | Day 1 | P0 → closed for new areas | L | VS-01a |
 | A-03 | Projectiles, damage numbers and telegraphs are not pooled (R-05, partly open) | Day 16 | P2 | M | VS perf pass |
 | A-04 | Spatial hash for more than 60 enemies (R-03) | Day 11 | P2 | M | when a region needs > 60 enemies |
 | A-05 | `player.gd` holds flasks and interaction (about 350 lines). Split into components. | Day 3 | P3 | S | production |

@@ -1287,3 +1287,37 @@ The spike close conditions come first, then the region content:
 8. Then VS-02 (classes Warden, Arcanist, Shadowblade), VS-03 (quests, NPCs, dialogues), VS-04 (controller complete).
 
 Early fixes inside the block: B-05 (Save & quit must not leave when the save failed) and B-01 (the rendered input hang).
+
+### VS-05 proposal: own UI and icon style (owner request, 2026-12-11)
+The owner asked that the UI, icons and items get their own icons and style, generated with Meshy
+or with a better-suited tool. Recommendation:
+- **Item icons, rendered from the 3D models** (Blender bpy, already in the pipeline):
+  - they look exactly like the dropped item in the world, are consistent by construction and cost no credits;
+  - each new Meshy item model gets its icon automatically.
+- **Skill, support, status and currency icons, generated as 2D images with Meshy text-to-image** (Nano Banana models, 3–9 credits per image):
+  - one master style image is made first, the rest follow it via image-to-image so the set stays consistent;
+  - a Python/Blender post-pass grades every icon to the palette, crops it and adds the shared frame;
+  - about 60 abstract icons × about 4–6 credits ≈ 250–360 credits, inside the budget (2,997 left, 500 reserve).
+- **UI frames and panels:** generated texture bases, cleaned up by script into 9-slice frames, applied through one Godot `Theme`.
+- **Font:** an open-licence (OFL) display and body font bundled with the game, which also fixes the missing web glyphs (B-08).
+
+Why not Meshy alone: Meshy's image models are general image generators made to produce reference
+pictures for 3D, with no style lock. Rendering items from their own models is more consistent, and
+the post-pass makes the generated icons uniform. Slot: VS-05, after the region work in VS-01 has
+fixed the art direction of the Ashmark.
+
+### Asset sourcing assessment: how much can Meshy make? (owner question, 2026-12-11)
+Prices are from the Meshy balance call on 2026-12-11; balance is 2,997 credits with a 500 reserve.
+
+| Asset group | Meshy fit | Cost estimate | Limits |
+|---|---|---|---|
+| Skill, support, status and currency icons, UI frames | good | 60–80 images × 4–12 ≈ 400–700 | style only stays uniform with a master image plus image-to-image and a scripted post-pass; no text in images |
+| Item icons | better rendered from the item models | 0 where a model exists | generated 2D icons drift from the in-world item |
+| Class characters | good at the iso camera distance | about 50 each (image 9, geometry 5, texture 10, rig 5, about 8 animations × 3) → 350 for 7 | one mesh per character, so no per-item armour swaps (weapons attach as separate models); the stock animation library is generic for ARPG skills (text-to-motion helps); weak hands and faces in close-up |
+| Enemies, bosses | good | about 45 per enemy, about 60 per boss | few quadruped animations |
+| Hero props, weapons | good | about 15–30 each | – |
+| Level architecture (walls, floors, stairs, buildings) | poor | – | no exact tiling dimensions; large objects get blurry and lumpy at our triangle budget; this stays with modular Blender kits, and Meshy supplies the set dressing |
+
+The vertical slice needs about 2,500 credits (icons, 3 classes, its enemies and boss, about 30 props,
+weapons), which is nearly the whole balance. All 7 classes and the full game need more credits.
+Check Meshy's terms for commercial use on the owner's plan before release (new risk R-35).

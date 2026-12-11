@@ -191,12 +191,21 @@ func test_cinder_abbot_and_crucible_data() -> void:
 	runner.check(shards >= cheapest, "boss shards (%d) pay for the cheapest shard recipe (%d)" % [shards, cheapest])
 	# crucible: registered area, valid fixed encounters, one guaranteed rare elite
 	runner.check(SceneRouter.AREAS.has("crucible") and ResourceLoader.exists(SceneRouter.AREAS["crucible"]["scene"]), "crucible registered")
-	var crucible: GDScript = load("res://scripts/world/crucible.gd")
+	# VS-01a: the encounters are authored markers in the crucible scene
+	var scene: Node = (load(SceneRouter.AREAS["crucible"]["scene"]) as PackedScene).instantiate()
+	var lay := scene.get_node("Layout") as AreaLayout
 	var rares := 0
-	for enc in crucible.get_script_constant_map()["ENCOUNTERS"]:
-		for id in enc["enemies"]:
-			runner.check(DB.enemy(id) != null, "crucible enemy %s exists" % id)
-		if int(enc["rarity"]) == Enemy.Rarity.RARE:
-			rares += int(enc["count"])
+	var bosses := 0
+	for m in lay.markers():
+		if m is LayoutEncounter:
+			for id in m.enemies:
+				runner.check(DB.enemy(id) != null, "crucible enemy %s exists" % id)
+			if m.rarity == Enemy.Rarity.RARE:
+				rares += m.count
+		elif m is LayoutBoss:
+			bosses += 1
+			runner.check(m.enemy_id == "cinder_abbot" and DB.boss(m.enemy_id) != null, "crucible boss is the Abbot")
+	runner.check(bosses == 1, "crucible has one boss marker (%d)" % bosses)
+	scene.free()
 	runner.check(rares == 1, "exactly one guaranteed elite (%d)" % rares)
 	await _cleanup()
