@@ -5,14 +5,14 @@
   "role": "Gives the whole UI its own look: style guide, rendered item icons, generated skill and status icons, UI frames, theme and font.",
   "branch": "",
   "order": 10,
-  "status": "planned",
-  "current": "",
+  "status": "running",
+  "current": "VS-05a style guide: reading docs, setting up worktree",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "VS-05a",
       "title": "Style guide (palette, materials, frames, icon rules, OFL font)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-05b",
@@ -41,5 +41,5 @@
     "budget": 350,
     "spent": 0
   },
-  "updated": "2026-12-11 09:44 UTC"
+  "updated": "2026-12-11 13:23 UTC"
 }

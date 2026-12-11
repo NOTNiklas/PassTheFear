@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "VS-01c hub: layout composer and the camp layout",
+  "current": "VS-01c hub: layout composer, ground patches, Ashfall Camp layout",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -60,11 +60,15 @@
     {
       "time": "2026-12-11 09:46 UTC",
       "msg": "Started 3 agents in parallel worktrees: art (VS-05), chars (region characters), classes (VS-02)"
+    },
+    {
+      "time": "2026-12-11 13:23 UTC",
+      "msg": "Usage limit reset: art, chars and classes resumed (chars and classes in fresh worktrees from the lead branch)"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 0
   },
-  "updated": "2026-12-11 09:46 UTC"
+  "updated": "2026-12-11 13:23 UTC"
 }
