@@ -6,3 +6,6 @@ blender/source/*.blend1
 export/
 .tools/
 build/
+
+# agent dashboard lock
+documentation/production/agents/.lock

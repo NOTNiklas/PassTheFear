@@ -43,6 +43,7 @@ The existing layout is kept (ADR-0001). Every folder has one purpose and one own
 | `tests/regression/` | tests guarding fixed bugs and compatibility (saves) | |
 | `tests/performance/` | perf probe with budgets (`PERF=1`) | |
 | `tools/` | shell + Python tooling | |
+| `tools/dashboard/`, `DASHBOARD.md` | agent status CLI and the generated parallel-work dashboard (production/PARALLEL_WORK.md) | each agent writes only `documentation/production/agents/<id>.json` |
 | `documentation/` | all project documentation | |
 | `docs/PLAN.md` | prototype-era plan, kept as history | read-only |
 | `.tools/` | downloaded Godot + Blender venv (git-ignored) | `tools/setup_tools.sh` |

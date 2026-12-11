@@ -1,0 +1,45 @@
+{
+  "id": "art",
+  "name": "Art Director (VS-05)",
+  "work": "VS-05 UI and icon art direction",
+  "role": "Gives the whole UI its own look: style guide, rendered item icons, generated skill and status icons, UI frames, theme and font.",
+  "branch": "",
+  "order": 10,
+  "status": "planned",
+  "current": "",
+  "started": "2026-12-11 09:44 UTC",
+  "tasks": [
+    {
+      "id": "VS-05a",
+      "title": "Style guide (palette, materials, frames, icon rules, OFL font)",
+      "state": "todo"
+    },
+    {
+      "id": "VS-05b",
+      "title": "Item icons rendered in Blender for every item base, currency and flask",
+      "state": "todo"
+    },
+    {
+      "id": "VS-05e",
+      "title": "Integration: icon fields, letter fallback, tests (every entry has an icon)",
+      "state": "todo"
+    },
+    {
+      "id": "VS-05d",
+      "title": "UI chrome: 9-slice panel, slot, button, bar and tooltip frames; theme resource",
+      "state": "todo"
+    },
+    {
+      "id": "VS-05c",
+      "title": "Skill, support and status icons generated (Meshy text-to-image, one style)",
+      "state": "todo"
+    }
+  ],
+  "next": [],
+  "log": [],
+  "credits": {
+    "budget": 350,
+    "spent": 0
+  },
+  "updated": "2026-12-11 09:44 UTC"
+}
