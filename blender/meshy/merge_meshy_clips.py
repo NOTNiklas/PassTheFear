@@ -11,18 +11,22 @@ Attack, Hit, Death (+ Dodge, Attack2, Cast for playable characters). This script
   3. strips horizontal root motion from the hips (the game moves the body itself),
   4. removes Meshy helper objects (an "Icosphere" bound proxy),
   5. optionally downsizes the base-colour texture,
-  6. exports one GLB with every action.
+  6. optionally derives an emission map from the base colour (``--emissive``): the bright,
+     saturated ember-orange pixels Meshy paints for glowing cracks, eyes and embers become an
+     emissive texture, so they glow in the game instead of being flat paint,
+  7. exports one GLB with every action.
 
 Usage (bpy as a module, see tools/build_assets.sh):
   .tools/bvenv/bin/python blender/meshy/merge_meshy_clips.py -- \
       --rig rig.glb --clip Idle=idle.glb --clip Run=run.glb ... --out assets/x/y.glb \
-      [--texture 1024] [--keep-root Death]
+      [--texture 1024] [--keep-root Death] [--emissive 2.0]
 """
 import argparse
 import os
 import sys
 
 import bpy
+import numpy as np
 
 HIPS = "mixamorig:Hips"
 # Hips location channels in bone space on Meshy's Mixamo-style rig: 0 lateral, 1 vertical,
@@ -39,6 +43,8 @@ def parse() -> argparse.Namespace:
     p.add_argument("--texture", type=int, default=0, help="max texture edge, 0 keeps it")
     p.add_argument("--keep-root", action="append", default=[],
                    help="clip names that keep their horizontal root motion")
+    p.add_argument("--emissive", type=float, default=0.0,
+                   help="emission strength of the ember mask derived from the base colour, 0 = none")
     return p.parse_args(argv)
 
 
@@ -78,6 +84,53 @@ def strip_root_motion(action: bpy.types.Action) -> None:
                 k.handle_right[1] = first
 
 
+def ember_mask(rgba: np.ndarray) -> np.ndarray:
+    """Per-pixel glow weight 0..1 for ember-orange paint: red-orange hue, saturated and bright."""
+    r, g, b = rgba[:, 0], rgba[:, 1], rgba[:, 2]
+    mx = np.maximum(np.maximum(r, g), b)
+    mn = np.minimum(np.minimum(r, g), b)
+    sat = np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-4), 0.0)
+    # Hue in degrees for the red-to-orange range (r is the max channel there).
+    hue = np.where((mx == r) & (mx > mn), 60.0 * (g - b) / np.maximum(mx - mn, 1e-4), -1.0)
+    # Tuned on the Ashbound Knight: keeps visor slits and cracks, leaves bronze trim and the
+    # painted crimson cloth unlit.
+    w_hue = np.clip(1.0 - np.abs(hue - 25.0) / 18.0, 0.0, 1.0)
+    w_sat = np.clip((sat - 0.62) / 0.2, 0.0, 1.0)
+    w_val = np.clip((mx - 0.5) / 0.25, 0.0, 1.0)
+    return w_hue * w_sat * w_val
+
+
+def add_emission(strength: float) -> None:
+    """Adds an ember emission texture to every material that has a base-colour image."""
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or mat.users == 0:
+            continue
+        nodes = mat.node_tree.nodes
+        bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None or not bsdf.inputs["Base Color"].is_linked:
+            continue
+        src = bsdf.inputs["Base Color"].links[0].from_node
+        if src.type != "TEX_IMAGE" or src.image is None:
+            continue
+        img = src.image
+        w, h = img.size
+        px = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        px = px.reshape(-1, 4)
+        m = ember_mask(px)
+        out = np.zeros_like(px)
+        out[:, :3] = px[:, :3] * m[:, None]
+        out[:, 3] = 1.0
+        em = bpy.data.images.new(img.name + "_Emission", w, h)
+        em.pixels.foreach_set(out.ravel())
+        em.pack()
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = em
+        mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = strength
+        print("emission", mat.name, "glow pixels %.2f%%" % (100.0 * float((m > 0.1).mean())))
+
+
 def main() -> None:
     args = parse()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -106,6 +159,10 @@ def main() -> None:
         armature.animation_data_create()
     armature.animation_data.action = None
 
+    # The clip GLBs leave their duplicate materials and images behind; drop them before the
+    # texture steps so only the rig's own material is processed and exported.
+    bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+
     if args.texture > 0:
         for img in bpy.data.images:
             w, h = img.size
@@ -113,6 +170,9 @@ def main() -> None:
                 f = args.texture / max(w, h)
                 img.scale(int(w * f), int(h * f))
                 img.pack()
+
+    if args.emissive > 0.0:
+        add_emission(args.emissive)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     kwargs = dict(filepath=args.out, export_format="GLB", export_yup=True, export_apply=False,
