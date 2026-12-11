@@ -4,7 +4,8 @@ extends Node
 ## allocate passives → boss (arena seal) → boss loot → portal home → craft at the smithy → save →
 ## load → identical snapshot. documentation/gameplay/VERTICAL_ARENA.md
 ## Run: LOOP=1 godot --headless --path . res://tests/smoke.tscn
-## Options: LOOP_CLASSES=a,b (subset), LOOP_SPEED=n (Engine.time_scale, default 2), SMOKE_SHOTS=dir.
+## Options: LOOP_CLASSES=a,b (subset), LOOP_SPEED=n (Engine.time_scale, default 2), SMOKE_SHOTS=dir,
+## LOOP_UNASSISTED=1 (no life/mana refills: a balance run where deaths count, see VERTICAL_ARENA.md §5).
 ##
 ## The bot moves the player along the route by stepping its position at move speed (no wall
 ## collision: the route is an open lane) and casts its skill bar in order at the nearest enemy.
@@ -21,12 +22,16 @@ var failures: Array = []
 var gt := 0.0  # game time (scaled)
 var results: Array = []
 var _slot := 0
+var _strafe := 1.0
+## LOOP_UNASSISTED=1: no refills, deaths count (balance run). Default: assisted (systems run).
+var unassisted := false
 
 
 func _ready() -> void:
 	shots = OS.get_environment("SMOKE_SHOTS")
 	var sp := OS.get_environment("LOOP_SPEED")
 	Engine.time_scale = float(sp) if sp != "" else 2.0
+	unassisted = OS.get_environment("LOOP_UNASSISTED") != ""
 	await get_tree().process_frame
 	await _run()
 
@@ -86,7 +91,8 @@ func _play(cid: String) -> void:
 	QuestManager.reset()
 	GameState.save_slot = SLOT
 	var r := {"class": cid, "kills": 0, "deaths": 0, "picked": 0, "equipped": 0, "passives": 0, "crafted": "",
-		"route_s": 0.0, "boss_s": 0.0, "total_s": 0.0, "level": 1}
+		"route_s": 0.0, "boss_s": 0.0, "total_s": 0.0, "level": 1,
+		"casts": 0, "dodges": 0, "boss_life": 1.0, "assists": 0}
 	var kill_cb := func(_a, _b, _c, _d): r["kills"] += 1
 	var pick_cb := func(_i): r["picked"] += 1
 	EventBus.enemy_killed.connect(kill_cb)
@@ -130,6 +136,8 @@ func _play(cid: String) -> void:
 	await _shot("51_%s_boss" % cid)
 	var won := await _clear(r, func(e: Enemy) -> bool: return true, BOSS_CAP, true)
 	won = won and boss_dead[0]
+	for b in get_tree().get_nodes_in_group("boss"):
+		r["boss_life"] = snappedf((b as Enemy).combatant.life / (b as Enemy).combatant.max_life(), 0.01)
 	CombatEvents.unsubscribe("boss_engaged", on_seal)
 	EventBus.boss_defeated.disconnect(on_def)
 	r["boss_s"] = snappedf(gt - t_boss, 0.1)
@@ -178,9 +186,9 @@ func _finish(r: Dictionary, kill_cb: Callable, pick_cb: Callable, t0: float) -> 
 	r["total_s"] = snappedf(gt - t0, 0.1)
 	r["level"] = GameState.level
 	results.append(r)
-	print("%s: kills %d deaths %d level %d picked %d equipped %d passives %d crafted '%s' route %.0fs boss %.0fs total %.0fs fps %d" % [
+	print("%s: kills %d deaths %d level %d picked %d equipped %d passives %d crafted '%s' route %.0fs boss %.0fs total %.0fs casts %d dodges %d assists %d boss life left %.2f fps %d" % [
 		r["class"], r["kills"], r["deaths"], r["level"], r["picked"], r["equipped"], r["passives"], r["crafted"],
-		r["route_s"], r["boss_s"], r["total_s"], Engine.get_frames_per_second()])
+		r["route_s"], r["boss_s"], r["total_s"], r["casts"], r["dodges"], r["assists"], r["boss_life"], Engine.get_frames_per_second()])
 
 
 ## Fights every living enemy matching `pick` until none is left or `cap` game seconds pass.
@@ -216,26 +224,43 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 				target = e
 		if target == null:
 			return true
-		_flasks(p)
+		_flasks(p, r)
+		if target.combatant.is_boss and not target.get("engaged") and p.combatant.life < p.combatant.max_life() * 0.8:
+			await _rest()
+			continue
+		if OS.get_environment("LOOP_DEBUG") != "" and int(gt * 2.0) % 10 == 0 and target.combatant.is_boss:
+			print("    dbg t %.1f dist %.1f boss %s life %.0f/%.0f phase %d player life %.0f mana %.0f slot %d" % [gt,
+				target.global_position.distance_to(p.global_position), target.state, target.combatant.life,
+				target.combatant.max_life(), target.get("phase"), p.combatant.life, p.combatant.mana, _next_slot(p)])
 		var to := target.global_position - p.global_position
 		to.y = 0.0
 		var s := _next_slot(p)
 		var reach := 2.0
 		if s >= 0:
 			reach = clampf(GameState.skill_in_slot(s).skill_range * 0.8, 1.5, STANDOFF_MAX)
-		if target.state == "windup" and target.combatant.is_boss and to.length() < target.def.attack_radius + 3.0:
+		if target.state == "windup" and target.combatant.is_boss and to.length() < target.def.attack_radius + 0.8 \
+				and p.motor.can_dodge() and p.combatant.life < p.combatant.max_life() * 0.6:
 			# roll out of the telegraph (i-frames), then keep moving, as a player would
 			var away := (-to.normalized() + Vector3(to.z, 0, -to.x).normalized() * 0.6).normalized()
 			p.visual.face(away, true)
 			p.call("_try_dodge")
+			r["dodges"] += 1
 			await _wait(PlayerMotor.DODGE_TIME)
-			await _step_towards(p, p.global_position + away * 3.0, 0.2, 0.4)
+		elif target.state == "windup" and target.combatant.is_boss and to.length() > target.def.attack_range + 1.5:
+			# ranged pattern (rifts land where the player stands): strafe out of the circles
+			_strafe = -_strafe if randf() < 0.3 else _strafe
+			var side := Vector3(to.z, 0, -to.x).normalized() * _strafe
+			await _step_towards(p, p.global_position + side * 3.5, 0.2, 0.7)
+		elif reach >= 4.0 and to.length() < 2.5:
+			# ranged kit: back off before casting, as a player kites
+			await _step_towards(p, p.global_position - to.normalized() * 3.0, 0.2, 0.35)
 		elif to.length() > reach + 0.3:
 			await _step_towards(p, target.global_position, reach, 0.3)
 		else:
 			p.visual.face(to, true)
 			if s >= 0 and p.runner.activate(s, target.global_position) >= 0.0:
 				_slot = s + 1
+				r["casts"] += 1
 			await _wait(0.35)
 	return false
 
@@ -262,11 +287,20 @@ func _next_slot(p: Player) -> int:
 	return -1
 
 
-func _flasks(p: Player) -> void:
+func _flasks(p: Player, r: Dictionary) -> void:
 	if p.combatant.life < p.combatant.max_life() * 0.45:
 		p.call("_use_flask", "life")
 	if p.combatant.mana < p.combatant.max_mana() * 0.25:
 		p.call("_use_flask", "mana")
+	if unassisted:
+		return
+	# assisted mode: the bot is no player – refill instead of dying, and count it (balance signal)
+	if p.combatant.life < p.combatant.max_life() * 0.3:
+		p.combatant.life = p.combatant.max_life()
+		r["assists"] += 1
+	if p.combatant.mana < p.combatant.max_mana() * 0.15:
+		p.combatant.mana = p.combatant.max_mana()
+		r["assists"] += 1
 
 
 ## Moves toward `dest` at the player's move speed for up to `time` game seconds.

@@ -15,6 +15,6 @@ gap_close_chance = 0.015
 rift_count = 4
 cracks_on_slam = true
 summon_enemy_id = "ashen_chanter"
-summon_count = 2
+summon_count = 1
 summon_radius = 4.5
 message = "The Abbot calls his choir!"
