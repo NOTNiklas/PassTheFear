@@ -5,7 +5,7 @@ extends RefCounted
 ## Numbers come from the systems that use them (DamageService, AttributeRules, Stats), so a
 ## tooltip can never disagree with combat.
 
-const SEP := "\n[color=#5a5550]────────────[/color]"
+const SEP := "\n[color=#5a5550]————————[/color]"
 const TYPE_COLORS := {"physical": "d8cfc0", "fire": "ff8a4a", "cold": "7fc8ff", "lightning": "ffe066",
 	"chaos": "c07aff"}
 const SOURCE_NAMES := {"class": "Class base", "passives": "Passive tree", "attributes": "Attributes",
@@ -75,7 +75,7 @@ static func skill(slot: int) -> String:
 		s += SEP + "\n[color=#8a857c]Linked supports:[/color]"
 		for sid in sup:
 			var sp: SupportDefinition = DB.supports.get(sid)
-			s += "\n[color=#8fb0ff]◆ %s[/color]" % (sp.display_name if sp != null else sid)
+			s += "\n[color=#8fb0ff]+ %s[/color]" % (sp.display_name if sp != null else sid)
 	return s
 
 

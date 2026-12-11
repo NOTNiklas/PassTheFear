@@ -139,7 +139,7 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 		s += "\n[color=#%s]Requires Level %d[/color]" % ["8a857c" if ok else "ff5544", b.required_level]
 	var lines := it.affix_lines()
 	if not lines.is_empty():
-		s += "\n[color=#5a5550]────────────[/color]"
+		s += "\n[color=#5a5550]————————[/color]"
 		for l in lines:
 			s += "\n[color=#8fb0ff]%s[/color]" % l
 	for eid in b.legendary_effects:
@@ -150,7 +150,7 @@ static func item_bbcode(it: ItemInstance, compare: ItemInstance = null) -> Strin
 	if it.quantity > 1:
 		s += "\nStack: %d/%d" % [it.quantity, b.stack_size]
 	if compare != null and compare != it:
-		s += "\n[color=#5a5550]────────────[/color]\n[color=#8a857c]Compared to equipped %s:[/color]" % compare.display_name()
+		s += "\n[color=#5a5550]————————[/color]\n[color=#8a857c]Compared to equipped %s:[/color]" % compare.display_name()
 		s += compare_bbcode(ItemCompare.delta(it, compare))
 	return s
 

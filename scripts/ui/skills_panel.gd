@@ -68,7 +68,7 @@ func _row(i: int) -> Control:
 		var sp: SupportDefinition = DB.supports.get(sid)
 		var nm: String = sp.display_name if sp != null else sid
 		var fam: String = sp.family.capitalize() if sp != null and sp.family != "amplify" else ""
-		var b := UIKit.button("◆ " + nm + ("  [%s]" % fam if fam != "" else "") + "  ✕",
+		var b := UIKit.button("+ " + nm + ("  [%s]" % fam if fam != "" else "") + "  x",
 			func(): GameState.unsocket_support(i, sid), 13)
 		UIKit.tip(b, TooltipText.support(sid) + "\n[color=#8a857c]Click / A to remove.[/color]")
 		socks.add_child(b)

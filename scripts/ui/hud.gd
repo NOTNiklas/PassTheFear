@@ -91,7 +91,7 @@ func _build() -> void:
 		var f := SkillSlot.new()
 		f.key_text = str(i + 1)
 		f.empty = false
-		f.glyph = "♥" if i == 0 else "♦"
+		f.glyph = "L" if i == 0 else "M"  # ASCII: the web build has no system font fallback
 		f.color = Color(0.85, 0.15, 0.15) if i == 0 else Color(0.2, 0.35, 0.95)
 		f.custom_minimum_size = Vector2(52, 64)
 		var fid := "life_flask" if i == 0 else "mana_flask"
@@ -176,7 +176,7 @@ func _build() -> void:
 	UILayout.pin(radar, Vector2(1394, 16), Vector2(1, 0))
 	radar.size = Vector2(190, 190)
 	add_child(radar)
-	save_label = UIKit.label("✔ Game saved", 14, UIKit.GOLD)
+	save_label = UIKit.label("Game saved", 14, UIKit.GOLD)
 	save_label.modulate.a = 0.0
 	UILayout.pin(save_label, Vector2(1440, 204), Vector2(1, 0))
 	add_child(save_label)
