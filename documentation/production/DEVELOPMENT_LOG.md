@@ -1131,13 +1131,15 @@ Master Plan §72. Acceptance: a complete gameplay loop is playable.
 - **Successful tests:**
   - compile + 168/168;
   - headless smoke: 0 failures (kills 4/7/7/6/7/8/5);
-  - input driver: see below;
+  - input driver (headless): 22/22, `INPUT RESULT: 0 failures` (this also covers the Day 18 code, see the Day 18 correction below);
   - loop driver, assisted: 0 failures for all 7 classes, 75–143 game seconds each, every class equipped upgrades, allocated passives, crafted and reloaded identically.
 - **Failed tests:**
   - Unassisted loop: 5 of 7 classes fail (only Warden and Mercenary beat the boss). This is recorded as balance finding R-33, not as a defect: the bot cannot judge telegraphs or kite like a player.
   - The bot iterations above failed until the bot fought like a player.
 - **Fixed bugs:** none in game code. The first loop runs exposed only driver weaknesses (range, retreat, dodge loop, rest) and a loot-walk timeout that could cost up to 100 s per unreachable item (now 20 s).
 - **Open problems:**
+  - the rendered input run under Xvfb was stopped by its 20-minute timeout without a result line (headless passes) – Day 20 investigates;
+  - the input driver's shrine step writes the player's real save slot 0 (pre-existing) – Day 20 moves it to a test slot;
   - early survivability per class (R-33);
   - the Abbot reuses the cultist model;
   - the bot moves without collision;
@@ -1151,11 +1153,16 @@ Master Plan §72. Acceptance: a complete gameplay loop is playable.
 - **Next day block:** Day 20 – Technical spike close
 - **Acceptance status:** ACCEPTED. A complete gameplay loop (combat, elite, loot, inventory, skills, progression, crafting, boss, save/load) is playable and runs for every class. The difficulty spread is documented for the VS balance pass.
 
+**Correction to the Day 18 report:** "input driver 0 failures" was not confirmed. The Day 18 run was a
+combined smoke + input command, and the only result line in its output was the smoke result; no
+`INPUT RESULT` line was seen. The Day 19 headless input run on the same save code passes 22/22.
+
 ### Day 20 plan (technical spike close)
 Master Plan §73. Goal: confirm technical feasibility.
 1. **All systems:**
    - full test suite 5× in a row (catch flaky tests, R-32);
-   - smoke, input, loop (assisted) and a rendered smoke of all 7 classes;
+   - smoke, input (headless and rendered – find why the rendered input run under Xvfb did not finish in 20 min), loop (assisted) and a rendered smoke of all 7 classes;
+   - drivers must not touch the player's save slot 0 (input driver shrine step);
    - every driver result in one table.
 2. **Regression:**
    - list the regression tests per system;
