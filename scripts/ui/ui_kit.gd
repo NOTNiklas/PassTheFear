@@ -24,6 +24,12 @@ const STAT_NAMES := {
 	"status_duration": "% increased Duration of inflicted Statuses", "cooldown_recovery": "% increased Cooldown Recovery",
 	"damage_minion": "% increased Minion Damage", "damage_elemental": "% increased Elemental Damage",
 	"armor_inc": "% increased Armour", "life_leech": "% of Damage Leeched as Life",
+	# VS-02 class mechanic stats (passive class areas and masteries)
+	"focus_gain_inc": "% increased Combat Focus gained", "focus_on_block": "Combat Focus gained on Block",
+	"resonance_more": "% more Spell Damage per Resonance", "resonance_fire_energy": "Arcane Energy per resonant Fire spell",
+	"shadow_copy_damage": "% increased Shadow Copy Damage", "shadow_copy_add": "Shadow Copy on a full Blood Blade spend",
+	"damage_fire": "% increased Fire Damage", "damage_chaos": "% increased Chaos Damage",
+	"burn_chance": "% Chance to Burn", "poison_chance": "% Chance to Poison",
 }
 
 

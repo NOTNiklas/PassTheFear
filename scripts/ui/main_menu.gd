@@ -156,8 +156,8 @@ func preview(cid: String) -> void:
 				s += "• %s — [color=#a09a90]%s[/color]\n" % [sk.display_name, sk.description]
 		s += "\nStr %d · Dex %d · Int %d · Vit %d · Will %d" % [cdef.base_strength, cdef.base_dexterity,
 			cdef.base_intelligence, cdef.base_vitality, cdef.base_willpower]
-		if cdef.class_mechanic == "combat_focus":
-			s += "\n[color=#dcb36b]Class mechanic:[/color] Combat Focus – built by melee hits, hits taken and taunts; spent by Shattering Blow, Ironskin and Ground Breaker."
+		if cdef.mechanic_description != "":
+			s += "\n[color=#dcb36b]Class mechanic:[/color] " + cdef.mechanic_description
 		if cdef.roster == "legacy":
 			s += "\n[color=#7a746c](legacy class)[/color]"
 		info.text = s

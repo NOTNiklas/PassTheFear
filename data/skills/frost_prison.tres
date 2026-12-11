@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "frost_prison"
+display_name = "Frost Prison"
+description = "A ring of ice erupts at the target and locks every enemy inside in ice for 1.6 seconds (bosses briefly). A cold spell for Arcane Resonance."
+tags = PackedStringArray("spell", "area", "cold", "duration")
+behavior = "ground_target"
+damage_type = "cold"
+base_damage_min = 10.0
+base_damage_max = 15.0
+mana_cost = 12.0
+cooldown = 6.0
+cast_time = 0.5
+skill_range = 14.0
+area_radius = 2.8
+duration = 0.45
+status_effect = "freeze"
+status_chance = 100.0
+status_duration = 1.6
+animation = "Cast"
+vfx_color = Color(0.55, 0.88, 1.0, 1.0)
+icon_glyph = "P"
+vfx_style = "frost_prison"

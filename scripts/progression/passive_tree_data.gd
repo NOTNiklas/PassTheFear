@@ -56,9 +56,12 @@ func start_for_class(class_id: String) -> String:
 	return ""
 
 
-## A node can be allocated if it is adjacent to an allocated node.
+## A node can be allocated if it is adjacent to an allocated node. Class starts are never allocated
+## (a character owns only its own start), which also keeps the class areas behind them class-locked (VS-02).
 func can_allocate(id: String, allocated: Array) -> bool:
 	if allocated.has(id) or get_node_data(id).is_empty():
+		return false
+	if str(get_node_data(id).get("type", "")) == "start":
 		return false
 	for nb in neighbours(id):
 		if allocated.has(nb):

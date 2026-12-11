@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "arcane_missiles"
+display_name = "Arcane Missiles"
+description = "Three seeking bolts of storm-charged arcana (lightning). Chance to shock. A lightning spell for Arcane Resonance."
+tags = PackedStringArray("spell", "projectile", "lightning")
+behavior = "projectile"
+damage_type = "lightning"
+base_damage_min = 2.0
+base_damage_max = 4.0
+mana_cost = 4.0
+cast_time = 0.45
+skill_range = 20.0
+projectile_count = 3
+arc_degrees = 14.0
+projectile_speed = 22.0
+projectile_homing = 3.0
+status_effect = "shock"
+status_chance = 10.0
+animation = "Attack"
+vfx_color = Color(0.75, 0.6, 1.0, 1.0)
+icon_glyph = "A"
+vfx_style = "arcane_missiles"

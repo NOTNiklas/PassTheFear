@@ -232,12 +232,15 @@ func _process(_d: float) -> void:
 		f.queue_redraw()
 	if boss_c != null and is_instance_valid(boss_c):
 		boss_bar.value = boss_c.life_ratio() * 100.0
-	var res = player.class_resource
+	var res := player.class_resource
 	resource_bar.visible = res != null
 	resource_label.visible = res != null
 	if res != null:
-		resource_bar.value = float(res.value) / float(res.MAX) * 100.0
-		resource_label.text = "%s  %d" % [res.RESOURCE_NAME, int(res.value)]
+		resource_bar.value = res.ratio() * 100.0
+		resource_label.text = res.hud_text()
+		var fill := resource_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		if fill != null and fill.bg_color != res.bar_color():
+			fill.bg_color = res.bar_color()
 	var st: Array = player.combatant.status_list()
 	status_label.text = ", ".join(st.map(_status_text))
 	points_label.text = ("%d unspent passive point(s) — press P" % GameState.passive_points) \

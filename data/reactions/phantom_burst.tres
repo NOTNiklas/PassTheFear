@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ReactionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reactions/reaction_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+reaction_id = "phantom_burst"
+display_name = "Phantom Burst"
+description = "A critical hit detonates a Shadow Mark: shadow tears the target and the foes around it."
+trigger = "critical_hit"
+color = Color(0.6, 0.25, 0.95, 1.0)
+required_statuses = PackedStringArray("mark_shadow")
+priority = 25
+consumes = PackedStringArray("mark_shadow")
+effect = "burst"
+damage_type = "chaos"
+damage_mult = 0.6
+flat_damage = 8.0
+radius = 3.0
+cooldown = 1.5

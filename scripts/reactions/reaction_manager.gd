@@ -23,6 +23,7 @@ var last_zone: ReactionZone
 func _ready() -> void:
 	CombatEvents.subscribe("hit", _on_hit, -10)
 	CombatEvents.subscribe("status_applied", _on_status_applied, -10)
+	CombatEvents.subscribe("critical_hit", _on_crit, -10)
 
 
 func _ensure_loaded() -> void:
@@ -71,13 +72,24 @@ func _on_hit(ctx: Dictionary) -> void:
 	_evaluate("hit", ctx, total)
 
 
+## VS-02 (Phantom Burst): reactions can trigger on a critical hit (base = the crit's dealt damage).
+func _on_crit(ctx: Dictionary) -> void:
+	var dealt: Dictionary = ctx.get("dealt", {})
+	var total := 0.0
+	for v in dealt.values():
+		total += float(v)
+	_evaluate("critical_hit", ctx, total)
+
+
 func _on_status_applied(ctx: Dictionary) -> void:
 	_evaluate("status_applied", ctx, -1.0)
 
 
 func _matches_trigger(r: ReactionData, ctx: Dictionary) -> bool:
-	if r.trigger == "hit":
+	if r.trigger == "hit" or r.trigger == "critical_hit":
 		var dealt: Dictionary = ctx.get("dealt", {})
+		if r.trigger == "critical_hit" and r.trigger_damage_types.is_empty():
+			return true
 		for t in r.trigger_damage_types:
 			if float(dealt.get(t, 0.0)) > 0.0:
 				return true

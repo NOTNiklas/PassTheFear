@@ -44,14 +44,18 @@ func test_defaults_and_magnitudes() -> void:
 
 func test_marks_have_no_side_effects_and_expire() -> void:
 	var c := _dummy()
-	c.apply_status("mark_shadow", -1.0, 0.3)
-	runner.check(c.has_status("mark_shadow"), "mark applied")
+	c.apply_status("mark_blood", -1.0, 0.3)
+	runner.check(c.has_status("mark_blood"), "mark applied")
 	runner.expect_near(c.slow_factor(), 1.0, 0.001)
 	runner.expect_near(c.damage_taken_mult(), 1.0, 0.001)
 	runner.check(not c.is_disabled(), "mark does not disable")
+	# VS-02: the Shadowblade's Shadow Mark is the one mark with an effect: +10 % damage taken
+	c.apply_status("mark_shadow", -1.0, 0.3)
+	runner.expect_near(c.damage_taken_mult(), 1.1, 0.001, "Shadow Mark: 10 % increased damage taken")
+	runner.expect_near(c.slow_factor(), 1.0, 0.001)
 	for i in 5:
 		c.tick(0.1)
-	runner.check(not c.has_status("mark_shadow"), "mark expired")
+	runner.check(not c.has_status("mark_blood") and not c.has_status("mark_shadow"), "marks expired")
 	runner.expect_near(c.life, 1000.0, 0.001)
 	c.queue_free()
 

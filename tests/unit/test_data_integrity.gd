@@ -57,6 +57,11 @@ func test_class_references() -> void:
 		runner.check(not DB.passive_tree.get_node_data(c.passive_start).is_empty(),
 			"class %s: passive start %s exists" % [cid, c.passive_start])
 		runner.check(ResourceLoader.exists(c.model_path), "class %s: model exists" % cid)
+		runner.check(c.class_mechanic == "" or c.class_mechanic in ClassMechanic.IDS,
+			"class %s: mechanic '%s' known" % [cid, c.class_mechanic])
+		if c.roster == "core":
+			runner.check(c.class_mechanic != "", "core class %s has a class mechanic" % cid)
+			runner.check(c.mechanic_description != "", "core class %s describes its mechanic" % cid)
 	for cid in DB.class_order():
 		runner.check(DB.classes.has(cid), "class order entry %s exists" % cid)
 
@@ -66,6 +71,10 @@ func test_skill_references() -> void:
 		var s: SkillDefinition = DB.skills[sid]
 		runner.check(s.behavior in BEHAVIORS, "skill %s: behaviour %s known" % [sid, s.behavior])
 		runner.check(_status_ok(s.status_effect), "skill %s: status %s known" % [sid, s.status_effect])
+		runner.check(_status_ok(s.extra_status), "skill %s: extra status %s known" % [sid, s.extra_status])
+		runner.check(s.vfx_style in SkillVfx.STYLES, "skill %s: vfx style %s known" % [sid, s.vfx_style])
+		runner.check(s.ground_shape in ["circle", "line"], "skill %s: ground shape" % sid)
+		runner.check(s.ground_shape != "line" or s.line_length > 0.0, "skill %s: line length" % sid)
 		runner.check(s.damage_type in DAMAGE_TYPES, "skill %s: damage type %s known" % [sid, s.damage_type])
 		for t in s.tags:
 			runner.check(t in SkillDefinition.KNOWN_TAGS, "skill %s: tag %s known" % [sid, t])
@@ -151,7 +160,7 @@ func test_reaction_definitions() -> void:
 	runner.check(DB.reactions.size() >= 3, "at least three reactions (acceptance)")
 	for id in DB.reactions:
 		var r: ReactionData = DB.reactions[id]
-		runner.check(r.trigger in ["hit", "status_applied"], "reaction %s: trigger %s" % [id, r.trigger])
+		runner.check(r.trigger in ["hit", "status_applied", "critical_hit"], "reaction %s: trigger %s" % [id, r.trigger])
 		runner.check(r.effect in ["burst", "zone"], "reaction %s: effect" % id)
 		runner.check(r.damage_type in DAMAGE_TYPES, "reaction %s: damage type" % id)
 		runner.check(not r.required_statuses.is_empty(), "reaction %s: needs required statuses" % id)
@@ -159,7 +168,7 @@ func test_reaction_definitions() -> void:
 			runner.check(not r.trigger_damage_types.is_empty(), "reaction %s: hit trigger types" % id)
 			for t in r.trigger_damage_types:
 				runner.check(t in DAMAGE_TYPES, "reaction %s: trigger type %s" % [id, t])
-		else:
+		elif r.trigger == "status_applied":
 			runner.check(not r.trigger_statuses.is_empty(), "reaction %s: trigger statuses" % id)
 		for sid in r.required_statuses + r.trigger_statuses + r.consumes:
 			runner.check(DB.status_effects.has(sid), "reaction %s: status %s exists" % [id, sid])

@@ -15,6 +15,8 @@ var color := Color(1, 0.6, 0.2)
 ## Callable(target: Node3D) -> void ; applies the hit
 var on_hit: Callable
 var size := 1.0
+## Turn rate toward the nearest target ahead (radians/second, 0 = straight; Arcane Missiles).
+var homing := 0.0
 var _travelled := 0.0
 var _hit: Dictionary = {}
 var _light: OmniLight3D
@@ -65,6 +67,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if homing > 0.0:
+		_steer(delta)
 	var step := speed * delta
 	var from := global_position
 	var to := from + direction * step
@@ -89,6 +93,30 @@ func _physics_process(delta: float) -> void:
 			return
 	if _travelled >= max_range:
 		queue_free()
+
+
+## Homing: turns toward the closest not-yet-hit target within 9 m and a 100° cone ahead.
+func _steer(delta: float) -> void:
+	var best: Node3D = null
+	var bd := 9.0
+	for hb in HitQuery.hurtboxes_in_radius(self, global_position, bd, Hurtbox.layer_for(target_group)):
+		var a := hb.actor
+		if _hit.has(a.get_instance_id()):
+			continue
+		var to := a.global_position - global_position
+		to.y = 0.0
+		if to.length() < 0.01 or direction.angle_to(to.normalized()) > deg_to_rad(50.0):
+			continue
+		if to.length() < bd:
+			bd = to.length()
+			best = a
+	if best == null:
+		return
+	var want := best.global_position - global_position
+	want.y = 0.0
+	var ang := direction.signed_angle_to(want.normalized(), Vector3.UP)
+	direction = direction.rotated(Vector3.UP, clampf(ang, -homing * delta, homing * delta)).normalized()
+	look_at(global_position + direction, Vector3.UP)
 
 
 ## Returns true when the projectile is consumed.
