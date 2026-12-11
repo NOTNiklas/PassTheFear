@@ -8,8 +8,8 @@ extends Resource
 ## Small line under the name plate ("Captain of the Camp").
 @export var title: String = ""
 @export_multiline var greeting: String = ""
-## Appearance: a class id whose character model the NPC wears (until VS-03 brings own NPC models)
-## and a tint for the name plate.
+## Appearance: a class id whose character model the NPC wears when no own model is registered as
+## "npc:<npc_id>" in AssetRegistry (A-10), and a tint for the name plate.
 @export var look_class: String = "warrior"
 @export var plate_color: Color = Color(0.95, 0.85, 0.6)
 ## Lines keyed by quest id: {"q_id": {"offer": "...", "active": "...", "turn_in": "...", "done": "..."}}.
