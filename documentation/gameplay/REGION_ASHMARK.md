@@ -1,0 +1,195 @@
+# Region I – The Ashmark (Vertical Slice, VS-01)
+
+Master Plan §7 and §74–76. *Theme: a burned medieval land. Ruins, abandoned villages, cursed woods,
+old fortresses, mines, undead knights. Main boss: the Ash King.*
+
+This document is the build plan for the region:
+- area flow;
+- every area's layout, encounters and points of interest;
+- quests and NPCs;
+- the systems the region needs that do not exist yet;
+- the asset list with sources and credit budget;
+- acceptance checks.
+
+It is the reference for VS-01c–g and the region part of VS-03.
+
+## 1. Story frame (original)
+The Ashfall broke the world when an old civilisation tried to bind the seven primal powers. In the
+Ashmark it burned a kingdom down to its foundations:
+- its last king did not die; the fire hollowed him and left a crown of embers on a husk – **the Ash King**;
+- the dead of his realm rise wherever his ash falls;
+- the player, an **Ash-born** carrying one of the seven fragments, arrives at Ashfall Camp, the last refuge in the ruins of the chapel village below the old keep.
+
+## 2. Area flow
+
+```
+                        ┌──────────────────────┐
+                        │  Ashfall Camp (hub)  │  lvl 1   waypoint · trader · smith · shrine · stash · quest NPCs
+                        └──────────┬───────────┘
+                                   │
+                        ┌──────────▼───────────┐
+     side area  ◄───────┤   The Cinder Fields  │  lvl 2–3  outdoor: burned farms, Hollowbrook village,
+  The Cursed Forest     │      (outdoor)       │           bell event, waypoint, 3 exits
+     lvl 3 (existing)   └───┬──────────────┬───┘
+                            │              │
+              ┌─────────────▼───┐      ┌───▼──────────────────┐
+              │ Smoldering Mines│      │  The Broken Ramparts │  lvl 5   elite area: undead knights,
+              │   (dungeon)     │      │    (elite area)      │          3 Knight-Captains, beacon
+              │ lvl 4, levers,  │      └───┬──────────────────┘
+              │ Slag Overseer   │          │ needs the Keep Sigil (from the mines)
+              └─────────────────┘      ┌───▼──────────────────┐
+                                       │   The Ashen Keep     │  lvl 6   main boss: the Ash King
+                                       └──────────────────────┘
+```
+
+**Area ids:**
+- New areas: `fields`, `mines`, `ramparts`.
+- For save compatibility, the keep keeps the existing id `throne` (renamed "The Ashen Keep"), and the forest keeps `forest`.
+- `crucible` stays as the automated test arena. At VS acceptance the camp loses its portal to it, and only the drivers enter it.
+
+**Target time for a first play-through:** about 60–90 minutes.
+- camp 5;
+- fields 20;
+- forest 10 (optional);
+- mines 15;
+- ramparts 15;
+- keep 10.
+
+## 3. Areas
+
+### 3.1 Ashfall Camp (hub, VS-01c)
+The square of a ruined chapel village, ringed by a palisade, about 50 × 50 m.
+
+| Point | Content |
+|---|---|
+| Chapel ruin (north) | shrine; Brother Caddoc (lore, heals) |
+| Smithy (east) | Hesk the Smith: smithy service, quest "The Smoldering Deep" |
+| Trader's cart (west) | Old Tamsin: trader |
+| Command tent (south) | Captain Ysolde Marr: main quest giver; stash chest |
+| Waypoint stone (centre) | travel between discovered waypoints |
+| Gate (north-east) | exit to the Cinder Fields |
+
+Dev portals (crucible, old forest and throne portals) are removed. The forest and the keep are
+reached through the fields, as the flow above shows.
+
+### 3.2 The Cinder Fields (outdoor, VS-01d)
+About 110 × 150 m, the biggest area. Levels 2–3, about 45–55 enemies plus event waves.
+- **Road** from the camp gate south → north, through burned farmsteads (two farm clusters with packs and a chest each).
+- **Hollowbrook** (centre): an abandoned village of about 8 burned houses, a well, the bell tower; the **waypoint**.
+  - Event **"The Warning Bell"**: ringing the bell starts 3 waves of risen dead from the burning pyres around the square (about 20 enemies). Clearing them completes the event and opens a reward chest.
+- **Exits:**
+  - west to the Cursed Forest (side area);
+  - north-west to the mine entrance (cart track, waypoint);
+  - north-east to the ramparts (old road with a ruined gatehouse, waypoint).
+- **Look:** ash-grey ground with burned grass patches, a dirt road, charred trees, smouldering embers, low fog. Cliffs and dense dead woods mark the borders instead of invisible walls.
+
+### 3.3 The Smoldering Mines (dungeon, VS-01e)
+Narrow rock tunnels and timbered chambers, about 6 rooms connected by corridors. Level 4.
+
+| Room | Content |
+|---|---|
+| Entrance hall | waypoint, ore carts, first pack |
+| Lower gallery | 2 packs, lever A on a ledge |
+| Collapsed shaft | ambush (encounter wakes on entry), chest |
+| Ember pit | lever B; hazardous embers (burning ground) |
+| Flooded gate | iron gate: opens when levers A and B are pulled |
+| Overseer's forge | mini-boss **Slag Overseer** (2 phases, summons slag ghouls), drops the **Keep Sigil** (quest item) |
+
+### 3.4 The Broken Ramparts (elite area, VS-01f)
+The outer wall ring of the old fortress, about 60 × 120 m. Courtyards linked by gate passages. Level 5.
+- **Undead knights:** the new enemy *Ashbound Knight*, a heavy melee knight with shield block and a charge.
+- **Elite rules:** every pack has at least one magic monster. Three named **Knight-Captains** (rare, extra modifier) guard the courtyards.
+- **Beacon:** lighting it after the captains fall opens the inner gate to the keep, but only with the Keep Sigil.
+- **Waypoint** at the outer gatehouse.
+
+### 3.5 The Ashen Keep (main boss, VS-01g)
+The existing throne room (area id `throne`), rebuilt in the region kit. A short approach hall with 2
+packs leads to the sealed throne arena.
+
+**The Ash King** (new boss, own model):
+
+| Phase | Life | Behaviour |
+|---|---|---|
+| 1 | 100–66 % | sword combos, ember cleave, falling-ash rifts |
+| 2 | 66–33 % | summons two Ashbound Knights, ground cracks, gap-closer leap |
+| 3 | < 33 % | crown flares: faster attacks, an ember nova every 12 s, burning arena edge |
+
+Reward: guaranteed rare-or-better item, ash shards, a passive point via the quest. The return portal leads to the camp.
+
+## 4. Quests (VS-03 builds the dialogue; the region provides the objectives)
+
+| Quest | Giver | Objectives | Reward |
+|---|---|---|---|
+| Q1 Smoke over Hollowbrook | Captain Marr | reach Hollowbrook; ring the warning bell; survive the waves | xp, flask, waypoint unlocked |
+| Q2 The Smoldering Deep | Hesk | enter the mines; pull both levers; defeat the Slag Overseer; recover the Keep Sigil | xp, ash shards, crafting recipe |
+| Q3 Ramparts of the Fallen | Captain Marr | slay 3 Knight-Captains; light the beacon | xp, passive point |
+| Q4 The Ash King | Captain Marr | enter the keep (needs the Sigil); defeat the Ash King | xp, passive point, unique item |
+| S1 Echoes in the Pines (side) | Brother Caddoc | the Cursed Forest: slay the risen dead, reach the old shrine (existing q_mist, reframed) | xp, shard |
+
+New objective types:
+- `talk` (NPC);
+- `interact` (bell, lever, beacon);
+- `event` (an event completed);
+- `item` (holding a quest item).
+
+`kill`, `kill_boss`, `reach` and `collect` stay. Quest items live in a quest bag: they cannot be dropped or sold.
+
+## 5. New systems the region needs
+
+| System | Purpose | Layout marker |
+|---|---|---|
+| Ground tiles | large walkable ground: big flat tiles (2 triangles each), not 16-slab floor tiles; batched | `LayoutGround` (material, rectangle) |
+| Random packs | outdoor packs with magic/rare chance (as `AreaBase.pack`) | `LayoutEncounter.mode = PACK` |
+| Waypoints | discover by walking up; travel menu at any discovered waypoint; saved in `GameState.world` | `LayoutPoint.Kind.WAYPOINT` |
+| Interact objects | bell, lever, beacon: one-shot or toggle, emit a world flag and a quest `interact` event | `LayoutPoint.Kind.LEVER` (+ id) |
+| Doors and gates | blocking body that opens on a world flag (lever, sigil, event); navigation link opens with it | `LayoutDoor` (flag id) |
+| Requirements | portals and doors that need a world flag or quest item | `requires_flag` on points |
+| Events | trigger zone → waves of encounters → completion flag and reward chest | `LayoutEvent` (+ wave encounters as children) |
+| Hazards | burning ground in the ember pit (status burn) | `LayoutHazard` |
+| NPCs | idle character with a name plate, talk interaction, quest offer and turn-in | `LayoutNPC` (npc id) |
+| Region boundary | cliffs and dense woods as walls with colliders | kit props |
+
+## 6. Assets
+
+### 6.1 Procedural (Blender scripts, modular, exact sizes, free)
+- **Ground:** ash, burned grass, dirt road, cobble (8 × 8 m tiles, tiling textures).
+- **Village kit:**
+  - timber-frame house walls (plain, window, door; intact and burned);
+  - roof pieces and a chimney;
+  - palisade;
+  - well;
+  - bell tower;
+  - fences, haystacks, carts.
+- **Fortress kit:** rampart wall with crenellations, tower, gatehouse with gate, stairs (decor), banners.
+- **Mine kit:** rock tunnel walls, timber supports, rails, ore cart, lanterns, ember crystals.
+- **Nature:** cliffs (border), charred trees, stumps, dead shrubs, ember patches.
+
+### 6.2 Generated (Meshy: characters and hero pieces)
+
+| Asset | Kind | Pipeline | Credits (estimate) |
+|---|---|---|---|
+| Ashbound Knight | enemy | text-to-image reference → t2.5 geometry (t-pose) → texture → rig → 5 clips | ~45 |
+| Slag Overseer | mini-boss | same, 7 clips | ~55 |
+| The Ash King | boss | same, 7 clips; geometry 7.1 if the t2.5 result lacks detail | ~60–75 |
+| 4 NPCs (Marr, Hesk, Tamsin, Caddoc) | character, idle + talk | image → t2.5 → texture → rig → 2 clips | ~4 × 32 = 128 |
+| Hero props: Ash King statue, altar, pyre, hay cart | environment | image → 7.1 geometry → texture | ~4 × 30 = 120 |
+| **Region total** | | | **~350–420** |
+
+Together with VS-02 (Arcanist, Shadowblade: about 100) and VS-05 (icons and UI: about 400–700), the
+vertical slice needs about 900–1,200 credits. That fits the current balance of 2,997 with the 500 reserve.
+
+## 7. Performance budget per area
+- ≤ 60 spawned enemies at once (event waves count when spawned);
+- ≤ 2,000 draw calls rendered (static batching), ≤ 5,000 nodes;
+- enemy AI ≤ 2 ms per physics frame;
+- area load ≤ 2 s headless.
+
+The perf driver measures every new area (`PERF_AREAS`).
+
+## 8. Acceptance (region part of Master Plan §76)
+- [ ] All five areas authored as layouts. Tests check the marker references; every area passes the perf driver.
+- [ ] The main quest line Q1–Q4 can be completed from a new character by a driver (region loop driver), for every vertical-slice class.
+- [ ] The dungeon is fully playable: levers, gate, mini-boss, sigil.
+- [ ] The boss fight works: all 3 phases, seal, reward, return.
+- [ ] Waypoints, doors, events, quest items and NPCs are saved and restored (save round trip).
+- [ ] No critical bugs open. Visual check of every area rendered and in the web build.

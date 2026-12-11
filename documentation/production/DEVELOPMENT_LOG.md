@@ -1397,3 +1397,101 @@ Check Meshy's terms for commercial use on the owner's plan before release (new r
   3. Occluders keep their own node, with the flattened mesh, so the camera can still fade them.
   4. Measure rendered draw calls before and after (`STATIC_BATCH=0/1`, `PERF_AREAS`).
   5. Run tests, smoke, input and loop.
+
+## VS-01b – Static batching (vertical slice, block VS-01)
+
+### Work steps
+1. **Flatten** (`scripts/world/static_batcher.gd`, `StaticBatcher.flatten`):
+   - Each kit model becomes one `ArrayMesh` with one surface per material (`SurfaceTool.append_from`, grouped by material).
+   - Models with a skin, a `material_override` or non-mesh children are left alone.
+2. **Offline bake with LODs** (`tools/batching/bake_flat_meshes.gd`):
+   - The first version flattened at runtime and lost the import LODs, so rendered triangles went up (hub 237k → 442k).
+   - The flattened meshes are now baked offline: `ImporterMesh.generate_lods(25°, 60°)`, saved compressed to `assets/environment/flat/ENV_*.res`.
+   - 22 meshes, 508 KB. The textures stay the shared kit PNGs.
+   - Runtime flattening is only a logged fallback for an unbaked model.
+3. **Batch pass** (`StaticBatcher.batch(area)`):
+   - Runs in `AreaBase._ready` after the navigation bake and before the player, UI and populate pass.
+   - Plain props and floor tiles become one `MultiMeshInstance3D` per model and 32 m cell. A 16 m cell was also measured and was worse.
+   - Occluders keep their own node with the flattened mesh, so the camera fade still works.
+   - Interactables are never touched. Colliders stay where they are.
+4. **Measurement:** `perf_driver.gd` gained:
+   - `PERF_AREAS` (only these areas, no stress or memory phase);
+   - `PERF_ONLY=mem`;
+   - `PERF_SHOTS` (screenshots per area and batch mode);
+   - the batch stats and rendered primitives in each PERF row.
+
+   `STATIC_BATCH=0` switches batching off for A/B runs; `STATIC_BATCH_CELL` sets the cell size.
+5. **Tests:** new `test_static_batcher.gd`, 5 tests:
+   - flatten keeps vertices and materials;
+   - batch instances props and keeps colliders;
+   - the switch works;
+   - baked meshes are present, current, with LODs and shared textures;
+   - a batched occluder still fades.
+6. **Docs:**
+   - PERFORMANCE_BUDGETS: "Static batching (VS-01b)" section and budget rows;
+   - RISK_REGISTER: R-04 CLOSED;
+   - TECH_DEBT: A-06 closed;
+   - TESTING (perf options);
+   - PROJECT_STRUCTURE;
+   - ASSET_STANDARDS (rebake rule);
+   - AREA_LAYOUT §6.
+7. **Region plan:** new `documentation/gameplay/REGION_ASHMARK.md` with the story frame, area flow, areas, quests, NPCs, new systems, assets, budgets and acceptance. MASTER_TASK_LIST gained VS-01s (region systems) and VS-01k (Blender kits).
+
+### DEVELOPMENT REPORT
+- **Date:** 2026-12-11
+- **Day block:** VS-01b – Static batching
+- **Implemented systems:** StaticBatcher (flatten, MultiMesh per model and cell, occluder flattening), offline flat-mesh bake with LODs, perf-driver area selection, screenshots and A/B switch
+- **New files:**
+  - `scripts/world/static_batcher.gd`
+  - `tools/batching/bake_flat_meshes.gd`
+  - `assets/environment/flat/ENV_*.res` (22)
+  - `tests/integration/test_static_batcher.gd`
+  - `documentation/gameplay/REGION_ASHMARK.md`
+- **Changed files:**
+  - `scripts/world/area_base.gd`
+  - `tests/performance/perf_driver.gd`
+  - docs listed above
+- **Successful tests:**
+  - suite 176/176;
+  - smoke: 0 failures;
+  - input driver: 0 failures;
+  - loop driver: 7/7 (0 failures; the sorcerer died once on the route and still won).
+  - Rendered A/B runs (software GL, same camera), draw calls before → after:
+
+    | Area | Draw calls | Triangles | Nodes |
+    |---|---|---|---|
+    | hub | 754 → 326 | 236,679 → 107,551 | 1,165 → 599 |
+    | forest | 842 → 418 | 515,749 → 398,431 | 2,332 → 1,402 |
+    | throne | 2,988 → 448 | 523,163 → 373,235 | 4,346 → 758 |
+    | crucible | 1,901 → 347 | 411,149 → 309,255 | 3,542 → 931 |
+
+  - Batch time at area load: 1.6–4.8 ms.
+  - Stills: static geometry identical; the only differences are moving enemies and hits.
+  - Web export rebuilt; the camp renders correctly in WebGL 2.
+- **Failed tests:** none.
+- **Fixed bugs:** the lost-LOD triangle increase of the first runtime-only version (see step 2).
+- **Open problems:**
+  - Static memory went from 75.5 to 85.9 MB, because the flat-mesh cache keeps one mesh per kit model. It stays flat over 4 area cycles.
+  - A rebake is needed whenever a kit model changes; the test fails if a baked mesh is stale.
+- **Technical risks:** R-04 (draw calls) closed. R-15 (real GPU numbers) is still open.
+- **Architecture changes:** areas are batched in one place after the navigation bake. Content code never deals with batching.
+- **Performance:**
+  - draw-call budget (≤ 1,500) now PASS in every area; the throne fell from 2,988 to 448;
+  - headless CPU unchanged (forest 2.78 vs 2.79 ms, 3 runs each).
+- **Next day block:** VS-01s – region systems
+- **Acceptance status:** ACCEPTED
+
+### VS-01s plan: region systems
+REGION_ASHMARK.md §5. The new areas need these systems before they can be built:
+- World state: world flags, waypoints and a quest bag in `GameState.world` (saved, validated on load).
+- Quests: givers and turn-in NPCs (statuses locked → available → active → ready → done), new objective types `talk`, `interact`, `event`, `item`.
+- Layout markers:
+  - `LayoutGround` (large ground tiles);
+  - `LayoutEncounter` PACK mode;
+  - `LayoutPoint` WAYPOINT, LEVER and QUEST_ITEM, plus requirements on portals;
+  - `LayoutDoor` (flag-opened gate with a navigation link);
+  - `LayoutEvent` (trigger → waves → flag and reward chest);
+  - `LayoutHazard` (burning ground);
+  - `LayoutNPC`.
+- UI: waypoint travel panel, dialogue panel, quest bag in the quest log.
+- Tests for every marker on a stub area, a save round trip, and docs.
