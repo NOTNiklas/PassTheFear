@@ -368,6 +368,35 @@ func marker(m: LayoutNode, base_name: String, pos: Vector3, rot_deg: float = 0.0
 	return m
 
 
+## An event wave (VS-01d): a LayoutEncounter under the event `ev`, at world position `pos`. Waves spawn in
+## child order when the event reaches them.
+func wave(ev: LayoutEvent, pos: Vector3, values: Dictionary) -> LayoutEncounter:
+	var e := LayoutEncounter.new()
+	for k: String in values:
+		e.set(k, values[k])
+	var k: int = _names.get("Wave", 0) + 1
+	_names["Wave"] = k
+	e.name = "Wave_%d" % k
+	ev.add_child(e)
+	e.position = pos - ev.position
+	return e
+
+
+## A pack of monsters (LayoutEncounter PACK) at `pos`.
+func pack(encounter_id: String, pos: Vector3, enemies: Array[String], count: int, spread: float = 3.0,
+		values: Dictionary = {}) -> LayoutEncounter:
+	var e := LayoutEncounter.new()
+	e.mode = LayoutEncounter.Mode.PACK
+	e.encounter_id = encounter_id
+	e.enemies = enemies
+	e.count = count
+	e.spread = Vector2(spread, spread)
+	for k: String in values:
+		e.set(k, values[k])
+	_add(e, "Pack_" + encounter_id, pos, 0.0)
+	return e
+
+
 # ----------------------------------------------------------------- output
 ## Owns every node to the scene root and saves the scene. Returns the error code.
 func save(path: String) -> Error:

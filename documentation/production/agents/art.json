@@ -18,17 +18,17 @@
     {
       "id": "VS-05b",
       "title": "Item icons rendered in Blender for every item base, currency and flask",
-      "state": "doing"
+      "state": "done"
     },
     {
       "id": "VS-05e",
       "title": "Integration: icon fields, letter fallback, tests (every entry has an icon)",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-05d",
       "title": "UI chrome: 9-slice panel, slot, button, bar and tooltip frames; theme resource",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-05c",
@@ -50,11 +50,27 @@
     {
       "time": "2026-12-11 13:34 UTC",
       "msg": "VS-05a done: style guide, OFL font stack (fixes B-08 once wired), palette single source, UI gallery tool (before shots taken)"
+    },
+    {
+      "time": "2026-12-11 18:36 UTC",
+      "msg": "Finished VS-05b Item icons rendered in Blender for every item base, currency and flask"
+    },
+    {
+      "time": "2026-12-11 18:36 UTC",
+      "msg": "VS-05b committed: 67 Blender-rendered item icons + contact sheet; starting VS-05e icon integration"
+    },
+    {
+      "time": "2026-12-11 18:41 UTC",
+      "msg": "Finished VS-05e Integration: icon fields, letter fallback, tests (every entry has an icon)"
+    },
+    {
+      "time": "2026-12-11 18:41 UTC",
+      "msg": "VS-05e committed: icons in inventory/stash/tooltips/HUD/loot labels, test_ui_art (193 tests green); starting VS-05d UI chrome"
     }
   ],
   "credits": {
     "budget": 350,
     "spent": 0
   },
-  "updated": "2026-12-11 13:34 UTC"
+  "updated": "2026-12-11 18:41 UTC"
 }

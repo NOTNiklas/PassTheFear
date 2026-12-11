@@ -202,12 +202,12 @@ static func sparks(from: Node, pos: Vector3, color: Color, amount: int = 16, spe
 		n.explosiveness = 0.95
 		n.direction = Vector3.UP
 		n.spread = 80.0
-		n.scale_amount_min = 0.05
-		n.scale_amount_max = 0.12
+		n.scale_amount_min = 0.45
+		n.scale_amount_max = 1.0
 		var qm := QuadMesh.new()
-		qm.size = Vector2(1, 1)
+		qm.size = Vector2(0.12, 0.12)  # size in the mesh, not the particle scale (see Hazard)
 		var m := mat(Color.WHITE).duplicate() as StandardMaterial3D
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		qm.material = m
 		n.mesh = qm
 		return n) as CPUParticles3D

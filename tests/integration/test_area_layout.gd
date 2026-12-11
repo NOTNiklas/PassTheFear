@@ -63,7 +63,7 @@ func _portals(a: AreaBase) -> Array:
 
 
 func test_markers_reference_existing_content() -> void:
-	for area_id in ["hub", "crucible"]:
+	for area_id in ["hub", "crucible", "fields"]:
 		var lay := _layout_of(area_id)
 		var bad: Array = []
 		var n := 0
@@ -127,7 +127,8 @@ func test_hub_layout_builds_camp_and_locks_throne_portal() -> void:
 		runner.check(npcs.has(id), "camp NPC " + id)
 	runner.check(shrine_look, "the shrine is the chapel altar (LayoutPoint.model)")
 	var doors: Array = a.layout_result.get("doors", [])
-	runner.check(doors.size() == 1 and (doors[0] as Door).flags.has("camp_gate_open"), "the camp gate is a door")
+	runner.check(doors.size() == 1 and (doors[0] as Door).is_open, "the camp gate is an open door")
+	runner.check(_portals(a).has("fields"), "the gate road leads to the Cinder Fields")
 	var names: Array = []
 	for c in a.props.get_children():
 		names.append(String(c.name))
@@ -163,4 +164,44 @@ func test_crucible_layout_spawns_encounters_boss_and_seal() -> void:
 		if c is Interactable:
 			kinds.append(c.kind)
 	runner.check(kinds.has("chest") and kinds.has("smithy") and kinds.has("shrine") and kinds.has("portal"), "camp and chest points %s" % str(kinds))
+	await _cleanup()
+
+
+## VS-01d: the Cinder Fields – exits, Hollowbrook (waypoint, bell, event with three waves), ten packs.
+func test_fields_layout_builds_road_village_and_bell_event() -> void:
+	GameState.new_character("warden", "Layout")
+	var a := _stub("fields")
+	a.layout.apply_spawns(a)
+	for sp in ["default", "from_camp", "from_forest", "from_mines", "from_ramparts", "waypoint"]:
+		runner.check(a.spawns.has(sp), "fields spawn point " + sp)
+	a.layout.apply_build(a)
+	var holders := 0
+	for c in a.props.get_children():
+		if not (c is StaticBody3D) and c.get_child_count() > 0 and c.get_child(0).scene_file_path != "":
+			holders += 1
+	runner.check(holders >= 250, "fields props built (%d)" % holders)
+	var res := a.layout.apply_populate(a)
+	var p := _portals(a)
+	runner.check(p.has("hub") and p.has("forest"), "exits to the camp and the forest %s" % str(p))
+	var kinds: Array = []
+	var bell := false
+	for c in a.props.get_children():
+		if c is Interactable:
+			kinds.append(c.kind)
+			if c.kind == "switch" and c.style == "bell" and c.flag == "fields_bell_rung":
+				bell = true
+	runner.check(kinds.has("waypoint"), "Hollowbrook waypoint")
+	runner.check(kinds.count("chest") >= 2, "farmstead chests (%d)" % kinds.count("chest"))
+	runner.check(kinds.count("sign") >= 2, "mine and rampart signs (%d)" % kinds.count("sign"))
+	runner.check(bell, "the warning bell sets fields_bell_rung")
+	var ev: AreaEvent = res["events"].get("warning_bell")
+	runner.check(ev != null and ev.start_flag == "fields_bell_rung", "the Warning Bell event waits for the bell")
+	if ev != null:
+		runner.check(ev.waves.size() == 6, "three waves from two pyres each (%d)" % ev.waves.size())
+	var enemies := 0
+	for id in res["encounters"]:
+		if not String(id).begins_with("bell_wave"):
+			enemies += (res["encounters"][id] as Array).size()
+	runner.check(enemies >= 45 and enemies <= 55, "about fifty monsters in packs (%d)" % enemies)
+	runner.check(res["hazards"].size() >= 1, "the burning barn is a hazard")
 	await _cleanup()

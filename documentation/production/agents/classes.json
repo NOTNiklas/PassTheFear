@@ -6,13 +6,14 @@
   "branch": "worktree-agent-classes",
   "order": 30,
   "status": "running",
-  "current": "Class tests + design docs; Meshy texturing",
+  "current": "Meshy clips for Arcanist/Shadowblade; loop driver",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "VS-02a",
       "title": "Design docs ARCANIST.md and SHADOWBLADE.md (skills, mechanic, passives, gear)",
-      "state": "doing"
+      "state": "done",
+      "note": "ARCANIST.md, SHADOWBLADE.md"
     },
     {
       "id": "VS-02b",
@@ -32,7 +33,8 @@
     {
       "id": "VS-02e",
       "title": "Tests, loop and balance driver coverage for the new classes",
-      "state": "todo"
+      "state": "doing",
+      "note": "19 class tests + Warden counter test"
     },
     {
       "id": "VS-02f",
@@ -49,11 +51,19 @@
     {
       "time": "2026-12-11 18:22 UTC",
       "msg": "Meshy drafts approved; texturing both (20 credits)"
+    },
+    {
+      "time": "2026-12-11 18:31 UTC",
+      "msg": "Finished VS-02a Design docs ARCANIST.md and SHADOWBLADE.md (skills, mechanic, passives, gear)"
+    },
+    {
+      "time": "2026-12-11 18:31 UTC",
+      "msg": "Tests + docs committed (7c1eb5a-amend); Meshy rigged both characters, 14 clips running (84 credits total)"
     }
   ],
   "credits": {
     "budget": 160,
     "spent": 84
   },
-  "updated": "2026-12-11 18:29 UTC"
+  "updated": "2026-12-11 18:31 UTC"
 }

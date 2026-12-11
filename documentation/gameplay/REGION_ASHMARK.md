@@ -98,6 +98,46 @@ About 110 × 150 m, the biggest area. Levels 2–3, about 45–55 enemies plus e
   - north-east to the ramparts (old road with a ruined gatehouse, waypoint).
 - **Look:** ash-grey ground with burned grass patches, a dirt road, charred trees, smouldering embers, low fog. Cliffs and dense dead woods mark the borders instead of invisible walls.
 
+#### Built in VS-01d
+Composed by `tools/layout/areas/fields.gd` (extends `RegionComposition`, seed 5309; about 570 markers).
+The playable rectangle is 110 × 150 screen metres, turned 45° so that north is up the screen
+(`AreaLayout.bounds_yaw` / `ground_yaw`).
+- **South:** spawn `from_camp`, exit to Ashfall Camp (the camp gate is open now and leads here; the hub
+  gets spawn `from_fields`).
+- **Road:** two farmsteads.
+  - West: long house, haystacks, fences, a cart, a pack, a chest.
+  - East: two burned houses, a stall, a pack, a chest, and the smouldering barn, which is a hazard with
+    fallen beams.
+- **Hollowbrook** (centre):
+  - eight burned houses round a sett-paved square, walls and a chimney between them, the well;
+  - the bell tower with the **warning bell** (switch, flag `fields_bell_rung`);
+  - the waypoint;
+  - four pyres.
+- **Event `warning_bell`** (radius 16 m): three waves rise from two pyres each.
+  - Wave 1: skeleton / ghoul, 6.
+  - Wave 2: skeleton / archer / ghoul, 7.
+  - Wave 3: cultist / skeleton / chanter, 7, led by a magic monster.
+  - Clearing them opens the reward chest.
+- **Ten packs, 48 monsters:** road, the two farms, both sides of the village, the forest road, the north
+  road (cultists and a chanter), the mine road and the rampart road (6, with a higher rare chance).
+- **Exits:**
+  - West: the Cursed Forest (portal).
+  - North-west: the mine entrance with the cart and rails, sealed by a rockfall (sign; VS-01e opens it;
+    spawn `from_mines`).
+  - North-east: the ruined outer gatehouse with a breached wall, choked with rubble (sign; VS-01f;
+    spawn `from_ramparts`).
+- **Borders and dressing:**
+  - cliffs to the west and north, charred woods to the east and south, all set with sideways jitter
+    (`RegionComposition.border(depth)`);
+  - outside the borders, more woods and rocks;
+  - in the fields, charred trees, rocks, stumps, logs, dead shrubs, bones, broken fences, carts, sacks and
+    barrels, and a small grave field.
+- **Ground:** ash base, scorch and earth patches, ember patches, earth under the village and farms, setts
+  on the square, dirt roads (soft edges).
+
+![Cinder Fields from above](img/cinder_fields_top.jpg)
+![The warning bell in Hollowbrook](img/cinder_fields_bell.jpg)
+
 ### 3.3 The Smoldering Mines (dungeon, VS-01e)
 Narrow rock tunnels and timbered chambers, about 6 rooms connected by corridors. Level 4.
 

@@ -22,394 +22,401 @@ sun_color = Color(1, 0.8, 0.62, 1)
 sun_energy = 1.0
 sun_rotation = Vector3(-38, -50, 0)
 ground_size = Vector2(64, 64)
-bounds = Rect2(-27, -27, 54, 54)
+bounds = Rect2(-27, -30.5, 54, 57.5)
 
-[node name="Composed" type="Node3D" parent="Layout" unique_id=957798986]
+[node name="Composed" type="Node3D" parent="Layout" unique_id=1919149017]
 
-[node name="Palisade" type="Node3D" parent="Layout/Composed" unique_id=1960475604]
+[node name="Palisade" type="Node3D" parent="Layout/Composed" unique_id=172761971]
 
-[node name="Village_Palisade_Gate_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=824998632]
+[node name="Village_Palisade_Gate_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1047052919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -25.274296)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade_Gate"
 collider = 3
 
-[node name="Door_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=418465496]
+[node name="Door_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=2010045233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -25.274296)
 script = ExtResource("4_wmk6e")
-flags = Array[String](["camp_gate_open"])
-locked_text = "The gate is barred. Captain Marr will not open it until the road to the Cinder Fields is scouted."
-open_text = "The camp gate swings open."
+locked_text = "The gate is barred."
 
-[node name="Light_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=2069804976]
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=604759460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5121479e-15, 0, -28.5)
+script = ExtResource("6_3avw4")
+kind = 1
+target_area = "fields"
+target_spawn = "from_camp"
+label = "The Cinder Fields"
+model = "none"
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=838255964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 3.1, -24.324295)
 script = ExtResource("5_rf45f")
 energy = 1.7
 light_range = 6.5
 
-[node name="Light_2" type="Node3D" parent="Layout/Composed/Palisade" unique_id=272470688]
+[node name="Light_2" type="Node3D" parent="Layout/Composed/Palisade" unique_id=663498600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 3.1, -24.324295)
 script = ExtResource("5_rf45f")
 energy = 1.7
 light_range = 6.5
 
-[node name="Village_Palisade_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1747871274]
+[node name="Village_Palisade_1" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1517971797]
 transform = Transform3D(0.950694, 0, 0.3101304, 0, 1, 0, -0.3101304, 0, 0.950694, -8.038554, 0, -24.64191)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_2" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1085424142]
+[node name="Village_Palisade_2" type="Node3D" parent="Layout/Composed/Palisade" unique_id=931556639]
 transform = Transform3D(0.89050394, 0, 0.45497558, 0, 1, 0, -0.45497558, 0, 0.89050394, -11.792929, 0, -23.081787)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_3" type="Node3D" parent="Layout/Composed/Palisade" unique_id=677447274]
+[node name="Village_Palisade_3" type="Node3D" parent="Layout/Composed/Palisade" unique_id=868931020]
 transform = Transform3D(0.80840474, 0, 0.588627, 0, 1, 0, -0.588627, 0, 0.80840474, -15.257162, 0, -20.953785)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_4" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1314601153]
+[node name="Village_Palisade_4" type="Node3D" parent="Layout/Composed/Palisade" unique_id=2068750843]
 transform = Transform3D(0.7064165, 0, 0.7077964, 0, 1, 0, -0.7077964, 0, 0.7064165, -18.346024, 0, -18.310257)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_5" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1351508293]
+[node name="Village_Palisade_5" type="Node3D" parent="Layout/Composed/Palisade" unique_id=236680562]
 transform = Transform3D(0.58704823, 0, 0.80955195, 0, 1, 0, -0.80955195, 0, 0.58704823, -20.98352, 0, -15.216242)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_6" type="Node3D" parent="Layout/Composed/Palisade" unique_id=353457722]
+[node name="Village_Palisade_6" type="Node3D" parent="Layout/Composed/Palisade" unique_id=2125164183]
 transform = Transform3D(0.45323688, 0, 0.89139014, 0, 1, 0, -0.89139014, 0, 0.45323688, -23.10476, 0, -11.747862)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_7" type="Node3D" parent="Layout/Composed/Palisade" unique_id=420447010]
+[node name="Village_Palisade_7" type="Node3D" parent="Layout/Composed/Palisade" unique_id=842304829]
 transform = Transform3D(0.30827448, 0, 0.95129746, 0, 1, 0, -0.95129746, 0, 0.30827448, -24.65755, 0, -7.9904494)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_8" type="Node3D" parent="Layout/Composed/Palisade" unique_id=37417788]
+[node name="Village_Palisade_8" type="Node3D" parent="Layout/Composed/Palisade" unique_id=895614691]
 transform = Transform3D(0.15572764, 0, 0.9878, 0, 1, 0, -0.9878, 0, 0.15572764, -25.603695, 0, -4.0364485)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_9" type="Node3D" parent="Layout/Composed/Palisade" unique_id=392230876]
+[node name="Village_Palisade_9" type="Node3D" parent="Layout/Composed/Palisade" unique_id=2070318236]
 transform = Transform3D(-0.00065044954, 0, 0.99999976, 0, 1, 0, -0.99999976, 0, -0.00065044954, -25.91991, 0, 0.016861081)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_10" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1721044196]
+[node name="Village_Palisade_10" type="Node3D" parent="Layout/Composed/Palisade" unique_id=407849518]
 transform = Transform3D(-0.15701266, 0, 0.9875966, 0, 1, 0, -0.9875966, 0, -0.15701266, -25.598421, 0, 4.0697556)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_11" type="Node3D" parent="Layout/Composed/Palisade" unique_id=594427649]
+[node name="Village_Palisade_11" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1879761082]
 transform = Transform3D(-0.30951187, 0, 0.95089555, 0, 1, 0, -0.95089555, 0, -0.30951187, -24.647133, 0, 8.022522)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_12" type="Node3D" parent="Layout/Composed/Palisade" unique_id=343697414]
+[node name="Village_Palisade_12" type="Node3D" parent="Layout/Composed/Palisade" unique_id=60218238]
 transform = Transform3D(-0.4543961, 0, 0.89079976, 0, 1, 0, -0.89079976, 0, -0.4543961, -23.089455, 0, 11.77791)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_13" type="Node3D" parent="Layout/Composed/Palisade" unique_id=627108922]
+[node name="Village_Palisade_13" type="Node3D" parent="Layout/Composed/Palisade" unique_id=989581847]
 transform = Transform3D(-0.5881009, 0, 0.8087876, 0, 1, 0, -0.8087876, 0, -0.5881009, -20.963705, 0, 15.243528)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_14" type="Node3D" parent="Layout/Composed/Palisade" unique_id=524539722]
+[node name="Village_Palisade_14" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1174772171]
 transform = Transform3D(-0.7073367, 0, 0.70687675, 0, 1, 0, -0.70687675, 0, -0.7073367, -18.322186, 0, 18.33411)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_15" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1042172235]
+[node name="Village_Palisade_15" type="Node3D" parent="Layout/Composed/Palisade" unique_id=126717533]
 transform = Transform3D(-0.8091699, 0, 0.5875747, 0, 1, 0, -0.5875747, 0, -0.8091699, -15.229887, 0, 20.973618)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_16" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1990785780]
+[node name="Village_Palisade_16" type="Node3D" parent="Layout/Composed/Palisade" unique_id=172640429]
 transform = Transform3D(-0.8910951, 0, 0.4538166, 0, 1, 0, -0.4538166, 0, -0.8910951, -11.762889, 0, 23.09711)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_17" type="Node3D" parent="Layout/Composed/Palisade" unique_id=216993414]
+[node name="Village_Palisade_17" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1724942849]
 transform = Transform3D(-0.9510967, 0, 0.30889323, 0, 1, 0, -0.30889323, 0, -0.9510967, -8.006488, 0, 24.652348)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_18" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1820008561]
+[node name="Village_Palisade_18" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1046712104]
 transform = Transform3D(-0.9876985, 0, 0.15637015, 0, 1, 0, -0.15637015, 0, -0.9876985, -4.053103, 0, 25.601063)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_19" type="Node3D" parent="Layout/Composed/Palisade" unique_id=26182987]
+[node name="Village_Palisade_19" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1354545122]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 25.919916)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_20" type="Node3D" parent="Layout/Composed/Palisade" unique_id=88530692]
+[node name="Village_Palisade_20" type="Node3D" parent="Layout/Composed/Palisade" unique_id=443530610]
 transform = Transform3D(-0.9876985, 0, -0.15637015, 0, 1, 0, 0.15637015, 0, -0.9876985, 4.053103, 0, 25.601063)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_21" type="Node3D" parent="Layout/Composed/Palisade" unique_id=58657968]
+[node name="Village_Palisade_21" type="Node3D" parent="Layout/Composed/Palisade" unique_id=964296817]
 transform = Transform3D(-0.9510967, 0, -0.30889323, 0, 1, 0, 0.30889323, 0, -0.9510967, 8.006488, 0, 24.652348)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_22" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1299725606]
+[node name="Village_Palisade_22" type="Node3D" parent="Layout/Composed/Palisade" unique_id=881907146]
 transform = Transform3D(-0.8910951, 0, -0.4538166, 0, 1, 0, 0.4538166, 0, -0.8910951, 11.762889, 0, 23.09711)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_23" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1536059396]
+[node name="Village_Palisade_23" type="Node3D" parent="Layout/Composed/Palisade" unique_id=252887129]
 transform = Transform3D(-0.8091699, 0, -0.5875747, 0, 1, 0, 0.5875747, 0, -0.8091699, 15.229887, 0, 20.973618)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_24" type="Node3D" parent="Layout/Composed/Palisade" unique_id=602446118]
+[node name="Village_Palisade_24" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1380103629]
 transform = Transform3D(-0.7073367, 0, -0.70687675, 0, 1, 0, 0.70687675, 0, -0.7073367, 18.322186, 0, 18.33411)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_25" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1628807873]
+[node name="Village_Palisade_25" type="Node3D" parent="Layout/Composed/Palisade" unique_id=71806372]
 transform = Transform3D(-0.5881009, 0, -0.8087876, 0, 1, 0, 0.8087876, 0, -0.5881009, 20.963705, 0, 15.243528)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_26" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1817460290]
+[node name="Village_Palisade_26" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1240612847]
 transform = Transform3D(-0.4543961, 0, -0.89079976, 0, 1, 0, 0.89079976, 0, -0.4543961, 23.089455, 0, 11.77791)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_27" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1415051725]
+[node name="Village_Palisade_27" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1587504985]
 transform = Transform3D(-0.30951187, 0, -0.95089555, 0, 1, 0, 0.95089555, 0, -0.30951187, 24.647133, 0, 8.022522)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_28" type="Node3D" parent="Layout/Composed/Palisade" unique_id=2105590196]
+[node name="Village_Palisade_28" type="Node3D" parent="Layout/Composed/Palisade" unique_id=977016861]
 transform = Transform3D(-0.15701266, 0, -0.9875966, 0, 1, 0, 0.9875966, 0, -0.15701266, 25.598421, 0, 4.0697556)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_29" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1848415191]
+[node name="Village_Palisade_29" type="Node3D" parent="Layout/Composed/Palisade" unique_id=873145820]
 transform = Transform3D(-0.00065044954, 0, -0.99999976, 0, 1, 0, 0.99999976, 0, -0.00065044954, 25.91991, 0, 0.016861081)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_30" type="Node3D" parent="Layout/Composed/Palisade" unique_id=664758644]
+[node name="Village_Palisade_30" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1022837147]
 transform = Transform3D(0.15572764, 0, -0.9878, 0, 1, 0, 0.9878, 0, 0.15572764, 25.603695, 0, -4.0364485)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_31" type="Node3D" parent="Layout/Composed/Palisade" unique_id=69427853]
+[node name="Village_Palisade_31" type="Node3D" parent="Layout/Composed/Palisade" unique_id=432753001]
 transform = Transform3D(0.30827448, 0, -0.95129746, 0, 1, 0, 0.95129746, 0, 0.30827448, 24.65755, 0, -7.9904494)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_32" type="Node3D" parent="Layout/Composed/Palisade" unique_id=2020515489]
+[node name="Village_Palisade_32" type="Node3D" parent="Layout/Composed/Palisade" unique_id=985621504]
 transform = Transform3D(0.45323688, 0, -0.89139014, 0, 1, 0, 0.89139014, 0, 0.45323688, 23.10476, 0, -11.747862)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_33" type="Node3D" parent="Layout/Composed/Palisade" unique_id=191308958]
+[node name="Village_Palisade_33" type="Node3D" parent="Layout/Composed/Palisade" unique_id=159456334]
 transform = Transform3D(0.58704823, 0, -0.80955195, 0, 1, 0, 0.80955195, 0, 0.58704823, 20.98352, 0, -15.216242)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_34" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1962889080]
+[node name="Village_Palisade_34" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1231862343]
 transform = Transform3D(0.7064165, 0, -0.7077964, 0, 1, 0, 0.7077964, 0, 0.7064165, 18.346024, 0, -18.310257)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_35" type="Node3D" parent="Layout/Composed/Palisade" unique_id=233714717]
+[node name="Village_Palisade_35" type="Node3D" parent="Layout/Composed/Palisade" unique_id=815860285]
 transform = Transform3D(0.80840474, 0, -0.588627, 0, 1, 0, 0.588627, 0, 0.80840474, 15.257162, 0, -20.953785)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_36" type="Node3D" parent="Layout/Composed/Palisade" unique_id=937459630]
+[node name="Village_Palisade_36" type="Node3D" parent="Layout/Composed/Palisade" unique_id=946779703]
 transform = Transform3D(0.89050394, 0, -0.45497558, 0, 1, 0, 0.45497558, 0, 0.89050394, 11.792929, 0, -23.081787)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Village_Palisade_37" type="Node3D" parent="Layout/Composed/Palisade" unique_id=849378571]
+[node name="Village_Palisade_37" type="Node3D" parent="Layout/Composed/Palisade" unique_id=1240013277]
 transform = Transform3D(0.950694, 0, -0.3101304, 0, 1, 0, 0.3101304, 0, 0.950694, 8.038554, 0, -24.64191)
 script = ExtResource("3_7njw7")
 env_name = "Village_Palisade"
 collider = 3
 
-[node name="Towers" type="Node3D" parent="Layout/Composed" unique_id=1382158035]
+[node name="Towers" type="Node3D" parent="Layout/Composed" unique_id=1710852084]
 
-[node name="Village_Watchtower_1" type="Node3D" parent="Layout/Composed/Towers" unique_id=1633270357]
+[node name="Village_Watchtower_1" type="Node3D" parent="Layout/Composed/Towers" unique_id=1699858224]
 transform = Transform3D(-0.08715577, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715577, -21.717045, 0, 1.8999952)
 script = ExtResource("3_7njw7")
 env_name = "Village_Watchtower"
 collider = 3
 
-[node name="Village_Watchtower_2" type="Node3D" parent="Layout/Composed/Towers" unique_id=274625372]
+[node name="Village_Watchtower_2" type="Node3D" parent="Layout/Composed/Towers" unique_id=248316649]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 21.8, 0, -1.2560739e-15)
 script = ExtResource("3_7njw7")
 env_name = "Village_Watchtower"
 collider = 3
 
-[node name="Chapel" type="Node3D" parent="Layout/Composed" unique_id=949853340]
+[node name="Chapel" type="Node3D" parent="Layout/Composed" unique_id=2053400993]
 
-[node name="Village_Chapel_Ruin_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=245281278]
+[node name="Village_Chapel_Ruin_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=1360430249]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -10.606602, 0, -7.7781744)
 script = ExtResource("3_7njw7")
 env_name = "Village_Chapel_Ruin"
 collider = 3
 
-[node name="Shrine_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=891276974]
+[node name="Shrine_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=63791679]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -14.990664, 0, -3.3941126)
 script = ExtResource("6_3avw4")
 kind = 3
 model = "Village_Shrine_Altar"
 
-[node name="NPC_caddoc_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=659782956]
+[node name="NPC_caddoc_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=94971600]
 transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, -12.3036585, 0, -3.2526908)
 script = ExtResource("7_chw1s")
 npc_id = "caddoc"
 
-[node name="Nature_Rock_Ash_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=1262181727]
+[node name="Nature_Rock_Ash_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=1571038902]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -11.737972, 0, -14.000713)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 0.55
 collider = 3
 
-[node name="Village_Crate_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=1437616925]
+[node name="Village_Crate_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=1236434638]
 transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -1.4142141, 0, -10.46518)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 collider = 3
 
-[node name="Village_Sacks_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=1594160468]
+[node name="Village_Sacks_1" type="Node3D" parent="Layout/Composed/Chapel" unique_id=1576494476]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -1.5556355, 0, -9.475231)
 script = ExtResource("3_7njw7")
 env_name = "Village_Sacks"
 collider = 3
 
-[node name="Smithy" type="Node3D" parent="Layout/Composed" unique_id=1168596635]
+[node name="Smithy" type="Node3D" parent="Layout/Composed" unique_id=738462298]
 
-[node name="Village_Smithy_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1186488734]
+[node name="Village_Smithy_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=515798372]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 13.081475, 0, -10.9601555)
 script = ExtResource("3_7njw7")
 env_name = "Village_Smithy"
 collider = 3
 
-[node name="Smithy_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=708167247]
+[node name="Smithy_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=468387848]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 15.202795, 0, -9.192389)
 script = ExtResource("6_3avw4")
 kind = 6
 model = "none"
 
-[node name="NPC_hesk_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1194862567]
+[node name="NPC_hesk_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=598086799]
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 13.116831, 0, -9.510587)
 script = ExtResource("7_chw1s")
 npc_id = "hesk"
 
-[node name="Light_3" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1697188543]
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1762142775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.399673, 1.25, -12.692567)
 script = ExtResource("5_rf45f")
 energy = 2.4
 light_range = 7.5
 
-[node name="Village_Woodpile_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1827257081]
+[node name="Village_Woodpile_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=422999838]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 8.697413, 0, -7.4246216)
 script = ExtResource("3_7njw7")
 env_name = "Village_Woodpile"
 collider = 3
 
-[node name="Village_Barrel_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=2059943426]
+[node name="Village_Barrel_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=559405824]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 17.182693, 0, -13.081476)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 collider = 3
 
-[node name="Village_Barrel_2" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1738193322]
+[node name="Village_Barrel_2" type="Node3D" parent="Layout/Composed/Smithy" unique_id=367342072]
 transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, 16.899853, 0, -14.071425)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 model_scale = 0.95
 collider = 3
 
-[node name="Village_Crate_2" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1919774959]
+[node name="Village_Crate_2" type="Node3D" parent="Layout/Composed/Smithy" unique_id=615842058]
 transform = Transform3D(0.60181504, 0, 0.79863554, 0, 1, 0, -0.79863554, 0, 0.60181504, 15.909903, 0, -14.637111)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 collider = 3
 
-[node name="Village_Crate_3" type="Node3D" parent="Layout/Composed/Smithy" unique_id=480938704]
+[node name="Village_Crate_3" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1093324025]
 transform = Transform3D(0.8571673, 0, 0.5150381, 0, 1, 0, -0.5150381, 0, 0.8571673, 15.909903, 0.82, -14.637111)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 model_scale = 0.92
 
-[node name="Mine_Ore_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1671001043]
+[node name="Mine_Ore_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=64830858]
 transform = Transform3D(0.087155804, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155804, 11.384419, 0, -6.1518297)
 script = ExtResource("3_7njw7")
 env_name = "Mine_Ore"
 model_scale = 0.8
 collider = 3
 
-[node name="Trader" type="Node3D" parent="Layout/Composed" unique_id=1082164769]
+[node name="Trader" type="Node3D" parent="Layout/Composed" unique_id=320253169]
 
-[node name="Village_Wagon_Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=1301011589]
+[node name="Village_Wagon_Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=856862490]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -10.606602, 0, 13.435029)
 script = ExtResource("3_7njw7")
 env_name = "Village_Wagon_Trader"
 collider = 3
 
-[node name="Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=936733450]
+[node name="Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=2135378428]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -8.838835, 0, 11.667262)
 script = ExtResource("6_3avw4")
 kind = 5
 model = "none"
 
-[node name="NPC_tamsin_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=1795090548]
+[node name="NPC_tamsin_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=2012319027]
 transform = Transform3D(-0.42261833, 0, 0.90630776, 0, 1, 0, -0.90630776, 0, -0.42261833, -7.990307, 0, 13.57645)
 script = ExtResource("7_chw1s")
 npc_id = "tamsin"
 
-[node name="Light_4" type="Node3D" parent="Layout/Composed/Trader" unique_id=474267004]
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Trader" unique_id=1449827712]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.909546, 1.9, 13.788583)
 script = ExtResource("5_rf45f")
 energy = 1.3
@@ -417,56 +424,56 @@ light_range = 5.5
 color = Color(1, 0.72, 0.42, 1)
 flicker = false
 
-[node name="Village_Stall_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=1199862194]
+[node name="Village_Stall_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=1873646285]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -11.030866, 0, 9.33381)
 script = ExtResource("3_7njw7")
 env_name = "Village_Stall"
 collider = 3
 
-[node name="Village_Crate_4" type="Node3D" parent="Layout/Composed/Trader" unique_id=130578689]
+[node name="Village_Crate_4" type="Node3D" parent="Layout/Composed/Trader" unique_id=298331124]
 transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, -11.808683, 0, 15.485639)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 collider = 3
 
-[node name="Village_Crate_5" type="Node3D" parent="Layout/Composed/Trader" unique_id=2029539064]
+[node name="Village_Crate_5" type="Node3D" parent="Layout/Composed/Trader" unique_id=240056647]
 transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -11.242998, 0, 16.192745)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 model_scale = 0.9
 collider = 3
 
-[node name="Village_Sacks_2" type="Node3D" parent="Layout/Composed/Trader" unique_id=970795057]
+[node name="Village_Sacks_2" type="Node3D" parent="Layout/Composed/Trader" unique_id=1349188938]
 transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -12.586501, 0, 14.5664)
 script = ExtResource("3_7njw7")
 env_name = "Village_Sacks"
 collider = 3
 
-[node name="Village_Barrel_3" type="Node3D" parent="Layout/Composed/Trader" unique_id=1494376959]
+[node name="Village_Barrel_3" type="Node3D" parent="Layout/Composed/Trader" unique_id=564853875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.081475, 0, 11.808683)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 collider = 3
 
-[node name="Command" type="Node3D" parent="Layout/Composed" unique_id=166136012]
+[node name="Command" type="Node3D" parent="Layout/Composed" unique_id=368795033]
 
-[node name="Village_Tent_Command_1" type="Node3D" parent="Layout/Composed/Command" unique_id=28201783]
+[node name="Village_Tent_Command_1" type="Node3D" parent="Layout/Composed/Command" unique_id=1398319170]
 transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 12.727922, 0, 9.899495)
 script = ExtResource("3_7njw7")
 env_name = "Village_Tent_Command"
 collider = 3
 
-[node name="NPC_captain_marr_1" type="Node3D" parent="Layout/Composed/Command" unique_id=856384775]
+[node name="NPC_captain_marr_1" type="Node3D" parent="Layout/Composed/Command" unique_id=1675204635]
 transform = Transform3D(-0.81915206, 0, -0.5735764, 0, 1, 0, 0.5735764, 0, -0.81915206, 6.6468043, 0, 7.071068)
 script = ExtResource("7_chw1s")
 npc_id = "captain_marr"
 
-[node name="Stash_1" type="Node3D" parent="Layout/Composed/Command" unique_id=1480424891]
+[node name="Stash_1" type="Node3D" parent="Layout/Composed/Command" unique_id=162300616]
 transform = Transform3D(-0.60181516, 0, -0.7986354, 0, 1, 0, 0.7986354, 0, -0.60181516, 10.253049, 0, 3.8890877)
 script = ExtResource("6_3avw4")
 kind = 4
 
-[node name="Light_5" type="Node3D" parent="Layout/Composed/Command" unique_id=1738716335]
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Command" unique_id=1876714028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.020816, 1.6, 9.192389)
 script = ExtResource("5_rf45f")
 energy = 1.2
@@ -474,50 +481,50 @@ light_range = 5.0
 color = Color(1, 0.72, 0.42, 1)
 flicker = false
 
-[node name="Village_Barrel_4" type="Node3D" parent="Layout/Composed/Command" unique_id=1553038321]
+[node name="Village_Barrel_4" type="Node3D" parent="Layout/Composed/Command" unique_id=499416282]
 transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 13.010765, 0, 4.242641)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 collider = 3
 
-[node name="Village_Crate_6" type="Node3D" parent="Layout/Composed/Command" unique_id=1773892887]
+[node name="Village_Crate_6" type="Node3D" parent="Layout/Composed/Command" unique_id=2039261134]
 transform = Transform3D(-0.656059, 0, -0.7547096, 0, 1, 0, 0.7547096, 0, -0.656059, 13.930004, 0, 4.879037)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 collider = 3
 
-[node name="Village_Sacks_3" type="Node3D" parent="Layout/Composed/Command" unique_id=769127578]
+[node name="Village_Sacks_3" type="Node3D" parent="Layout/Composed/Command" unique_id=1085561889]
 transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, 7.3539104, 0, 10.748023)
 script = ExtResource("3_7njw7")
 env_name = "Village_Sacks"
 collider = 3
 
-[node name="Square" type="Node3D" parent="Layout/Composed" unique_id=1494387175]
+[node name="Square" type="Node3D" parent="Layout/Composed" unique_id=1927945225]
 
-[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1910741833]
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1205277248]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -1.0606601, 0, -1.0606601)
 script = ExtResource("6_3avw4")
 kind = 7
 
-[node name="Village_Well_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1633050512]
+[node name="Village_Well_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1585469451]
 transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, -7.495332, 0, 2.6870058)
 script = ExtResource("3_7njw7")
 env_name = "Village_Well"
 collider = 3
 
-[node name="Village_Signpost_1" type="Node3D" parent="Layout/Composed/Square" unique_id=2100351993]
+[node name="Village_Signpost_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1601042463]
 transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, 1.4142135, 0, -10.182338)
 script = ExtResource("3_7njw7")
 env_name = "Village_Signpost"
 collider = 3
 
-[node name="Mine_Lantern_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1350225558]
+[node name="Mine_Lantern_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1503758915]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -2.8, 0, -10.559797)
 script = ExtResource("3_7njw7")
 env_name = "Mine_Lantern"
 collider = 3
 
-[node name="Light_6" type="Node3D" parent="Layout/Composed/Square" unique_id=1726591504]
+[node name="Light_6" type="Node3D" parent="Layout/Composed/Square" unique_id=79114679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.2, -10.559797)
 script = ExtResource("5_rf45f")
 energy = 1.0
@@ -525,13 +532,13 @@ light_range = 5.0
 color = Color(1, 0.72, 0.42, 1)
 flicker = false
 
-[node name="Mine_Lantern_2" type="Node3D" parent="Layout/Composed/Square" unique_id=1135235634]
+[node name="Mine_Lantern_2" type="Node3D" parent="Layout/Composed/Square" unique_id=389067588]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -2.8, 0, -14.645584)
 script = ExtResource("3_7njw7")
 env_name = "Mine_Lantern"
 collider = 3
 
-[node name="Light_7" type="Node3D" parent="Layout/Composed/Square" unique_id=246909348]
+[node name="Light_7" type="Node3D" parent="Layout/Composed/Square" unique_id=1161350117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.2, -14.645584)
 script = ExtResource("5_rf45f")
 energy = 1.0
@@ -539,13 +546,13 @@ light_range = 5.0
 color = Color(1, 0.72, 0.42, 1)
 flicker = false
 
-[node name="Mine_Lantern_3" type="Node3D" parent="Layout/Composed/Square" unique_id=1063790688]
+[node name="Mine_Lantern_3" type="Node3D" parent="Layout/Composed/Square" unique_id=2048380429]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -2.8, 0, -18.73137)
 script = ExtResource("3_7njw7")
 env_name = "Mine_Lantern"
 collider = 3
 
-[node name="Light_8" type="Node3D" parent="Layout/Composed/Square" unique_id=1941993618]
+[node name="Light_8" type="Node3D" parent="Layout/Composed/Square" unique_id=1786696384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.2, -18.73137)
 script = ExtResource("5_rf45f")
 energy = 1.0
@@ -553,52 +560,52 @@ light_range = 5.0
 color = Color(1, 0.72, 0.42, 1)
 flicker = false
 
-[node name="Village_Cart_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1934753563]
+[node name="Village_Cart_1" type="Node3D" parent="Layout/Composed/Square" unique_id=30858638]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 6.363961, 0, -21.213203)
 script = ExtResource("3_7njw7")
 env_name = "Village_Cart"
 collider = 3
 
-[node name="Village_Haystack_1" type="Node3D" parent="Layout/Composed/Square" unique_id=1652954839]
+[node name="Village_Haystack_1" type="Node3D" parent="Layout/Composed/Square" unique_id=2010126985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.879037, 0, -17.041273)
 script = ExtResource("3_7njw7")
 env_name = "Village_Haystack"
 collider = 3
 
-[node name="Village_Barrel_5" type="Node3D" parent="Layout/Composed/Square" unique_id=1122229194]
+[node name="Village_Barrel_5" type="Node3D" parent="Layout/Composed/Square" unique_id=851006184]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5455844, 0, -19.79899)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 collider = 3
 
-[node name="Village_Barrel_6" type="Node3D" parent="Layout/Composed/Square" unique_id=1186003574]
+[node name="Village_Barrel_6" type="Node3D" parent="Layout/Composed/Square" unique_id=761271861]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5455844, 0, -20.788939)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 model_scale = 0.92
 collider = 3
 
-[node name="Village_Crate_7" type="Node3D" parent="Layout/Composed/Square" unique_id=1758087775]
+[node name="Village_Crate_7" type="Node3D" parent="Layout/Composed/Square" unique_id=1493984905]
 transform = Transform3D(0.83867055, 0, 0.54463905, 0, 1, 0, -0.54463905, 0, 0.83867055, -3.6769552, 0, -19.79899)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 collider = 3
 
-[node name="Soldiers" type="Node3D" parent="Layout/Composed" unique_id=133842488]
+[node name="Soldiers" type="Node3D" parent="Layout/Composed" unique_id=1611815639]
 
-[node name="Village_Campfire_1" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=50046044]
+[node name="Village_Campfire_1" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1040037804]
 transform = Transform3D(0.97822154, 0, 0.20756343, 0, 1, 0, -0.20756343, 0, 0.97822154, 13.293608, 0, 0)
 script = ExtResource("3_7njw7")
 env_name = "Village_Campfire"
 collider = 3
 
-[node name="Light_9" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1391206795]
+[node name="Light_9" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1081373711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.293608, 1, 0)
 script = ExtResource("5_rf45f")
 energy = 2.6
 light_range = 9.0
 
-[node name="Nature_Log_1" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=415370932]
+[node name="Nature_Log_1" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1766183284]
 transform = Transform3D(-0.050510764, 0, 0.9987235, 0, 1, 0, -0.9987235, 0, -0.050510764, 15.390927, 0, -0.10607254)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
@@ -607,7 +614,7 @@ collider = 2
 box_size = Vector3(3.2, 0.6, 0.6)
 box_y = 0.3
 
-[node name="Nature_Log_2" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=483407237]
+[node name="Nature_Log_2" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1982919559]
 transform = Transform3D(0.82576764, 0, -0.56401044, 0, 1, 0, 0.56401044, 0, 0.82576764, 12.109186, 0, 1.7341119)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
@@ -616,7 +623,7 @@ collider = 2
 box_size = Vector3(3.2, 0.6, 0.6)
 box_y = 0.3
 
-[node name="Nature_Log_3" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=449880642]
+[node name="Nature_Log_3" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=399114301]
 transform = Transform3D(-0.88669574, 0, -0.46235338, 0, 1, 0, 0.46235338, 0, -0.88669574, 12.322665, 0, -1.862061)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
@@ -625,52 +632,52 @@ collider = 2
 box_size = Vector3(3.2, 0.6, 0.6)
 box_y = 0.3
 
-[node name="Village_Tent_1" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1847453833]
+[node name="Village_Tent_1" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=491084462]
 transform = Transform3D(0.52409756, 0, -0.8516582, 0, 1, 0, 0.8516582, 0, 0.52409756, 16.970562, 0, -2.2627418)
 script = ExtResource("3_7njw7")
 env_name = "Village_Tent"
 collider = 3
 
-[node name="Village_Tent_2" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1904790265]
+[node name="Village_Tent_2" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=1079869567]
 transform = Transform3D(-0.76338637, 0, -0.64594215, 0, 1, 0, 0.64594215, 0, -0.76338637, 16.404877, 0, 3.6769552)
 script = ExtResource("3_7njw7")
 env_name = "Village_Tent"
 collider = 3
 
-[node name="Village_Crate_8" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=2096295298]
+[node name="Village_Crate_8" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=933686378]
 transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 13.717872, 0, -4.101219)
 script = ExtResource("3_7njw7")
 env_name = "Village_Crate"
 collider = 3
 
-[node name="Village_Barrel_7" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=967120891]
+[node name="Village_Barrel_7" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=319642133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.152186, 0, 4.101219)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 collider = 3
 
-[node name="Village_Barrel_8" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=851015746]
+[node name="Village_Barrel_8" type="Node3D" parent="Layout/Composed/Soldiers" unique_id=361683149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.930003, 0, 4.17193)
 script = ExtResource("3_7njw7")
 env_name = "Village_Barrel"
 model_scale = 0.9
 collider = 3
 
-[node name="Refugees" type="Node3D" parent="Layout/Composed" unique_id=681041879]
+[node name="Refugees" type="Node3D" parent="Layout/Composed" unique_id=1916683383]
 
-[node name="Village_Campfire_2" type="Node3D" parent="Layout/Composed/Refugees" unique_id=925581887]
+[node name="Village_Campfire_2" type="Node3D" parent="Layout/Composed/Refugees" unique_id=292274812]
 transform = Transform3D(-0.8065855, 0, -0.59111744, 0, 1, 0, 0.59111744, 0, -0.8065855, 0.35355338, 0, 12.374369)
 script = ExtResource("3_7njw7")
 env_name = "Village_Campfire"
 collider = 3
 
-[node name="Light_10" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1177745051]
+[node name="Light_10" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1758592601]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35355338, 1, 12.374369)
 script = ExtResource("5_rf45f")
 energy = 2.6
 light_range = 9.0
 
-[node name="Nature_Log_4" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1916313641]
+[node name="Nature_Log_4" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1355033167]
 transform = Transform3D(0.1270301, 0, 0.99189883, 0, 1, 0, -0.99189883, 0, 0.1270301, 2.4365408, 0, 12.641132)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
@@ -679,7 +686,7 @@ collider = 2
 box_size = Vector3(3.2, 0.6, 0.6)
 box_y = 0.3
 
-[node name="Nature_Log_5" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1563238217]
+[node name="Nature_Log_5" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1501925082]
 transform = Transform3D(0.2478771, 0, -0.9687915, 0, 1, 0, 0.9687915, 0, 0.2478771, -1.6809086, 0, 12.894911)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
@@ -688,105 +695,105 @@ collider = 2
 box_size = Vector3(3.2, 0.6, 0.6)
 box_y = 0.3
 
-[node name="Village_Tent_3" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1999484175]
+[node name="Village_Tent_3" type="Node3D" parent="Layout/Composed/Refugees" unique_id=772677015]
 transform = Transform3D(-0.9296815, 0, 0.36836445, 0, 1, 0, -0.36836445, 0, -0.9296815, -1.1313709, 0, 16.122034)
 script = ExtResource("3_7njw7")
 env_name = "Village_Tent"
 collider = 3
 
-[node name="Village_Tent_4" type="Node3D" parent="Layout/Composed/Refugees" unique_id=415517379]
+[node name="Village_Tent_4" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1888091215]
 transform = Transform3D(-0.280567, 0, -0.95983446, 0, 1, 0, 0.95983446, 0, -0.280567, 4.9497476, 0, 13.717872)
 script = ExtResource("3_7njw7")
 env_name = "Village_Tent"
 collider = 3
 
-[node name="Village_Sacks_4" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1757494265]
+[node name="Village_Sacks_4" type="Node3D" parent="Layout/Composed/Refugees" unique_id=52144727]
 transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -2.828427, 0, 12.162236)
 script = ExtResource("3_7njw7")
 env_name = "Village_Sacks"
 collider = 3
 
-[node name="Village_Sacks_5" type="Node3D" parent="Layout/Composed/Refugees" unique_id=118811515]
+[node name="Village_Sacks_5" type="Node3D" parent="Layout/Composed/Refugees" unique_id=618875250]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, -3.040559, 0, 12.940054)
 script = ExtResource("3_7njw7")
 env_name = "Village_Sacks"
 model_scale = 0.9
 collider = 3
 
-[node name="Village_Fence_Broken_1" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1572386486]
+[node name="Village_Fence_Broken_1" type="Node3D" parent="Layout/Composed/Refugees" unique_id=1925381900]
 transform = Transform3D(-0.5446391, 0, -0.83867055, 0, 1, 0, 0.83867055, 0, -0.5446391, -6.363961, 0, 12.869344)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 collider = 3
 
-[node name="Graves" type="Node3D" parent="Layout/Composed" unique_id=1868347428]
+[node name="Graves" type="Node3D" parent="Layout/Composed" unique_id=1714855806]
 
-[node name="Village_Grave_1" type="Node3D" parent="Layout/Composed/Graves" unique_id=1291297638]
+[node name="Village_Grave_1" type="Node3D" parent="Layout/Composed/Graves" unique_id=1153499023]
 transform = Transform3D(0.6320198, 0, 0.77495223, 0, 1, 0, -0.77495223, 0, 0.6320198, -16.26076, 0, 9.472533)
 script = ExtResource("3_7njw7")
 env_name = "Village_Grave"
 collider = 3
 
-[node name="Village_Grave_2" type="Node3D" parent="Layout/Composed/Graves" unique_id=886936672]
+[node name="Village_Grave_2" type="Node3D" parent="Layout/Composed/Graves" unique_id=644596931]
 transform = Transform3D(0.71982884, 0, 0.69415164, 0, 1, 0, -0.69415164, 0, 0.71982884, -14.155544, 0, 7.367319)
 script = ExtResource("3_7njw7")
 env_name = "Village_Grave"
 collider = 3
 
-[node name="Village_Grave_3" type="Node3D" parent="Layout/Composed/Graves" unique_id=1453234454]
+[node name="Village_Grave_3" type="Node3D" parent="Layout/Composed/Graves" unique_id=1765750848]
 transform = Transform3D(0.66463983, 0, 0.7471639, 0, 1, 0, -0.7471639, 0, 0.66463983, -12.574619, 0, 5.786394)
 script = ExtResource("3_7njw7")
 env_name = "Village_Grave"
 collider = 3
 
-[node name="Village_Grave_4" type="Node3D" parent="Layout/Composed/Graves" unique_id=1624951343]
+[node name="Village_Grave_4" type="Node3D" parent="Layout/Composed/Graves" unique_id=2074933878]
 transform = Transform3D(0.71005934, 0, 0.70414186, 0, 1, 0, -0.70414186, 0, 0.71005934, -17.828554, 0, 7.2219534)
 script = ExtResource("3_7njw7")
 env_name = "Village_Grave"
 collider = 3
 
-[node name="Village_Grave_5" type="Node3D" parent="Layout/Composed/Graves" unique_id=1204711455]
+[node name="Village_Grave_5" type="Node3D" parent="Layout/Composed/Graves" unique_id=336238091]
 transform = Transform3D(0.69962823, 0, 0.7145071, 0, 1, 0, -0.7145071, 0, 0.69962823, -14.147312, 0, 3.54071)
 script = ExtResource("3_7njw7")
 env_name = "Village_Grave"
 collider = 3
 
-[node name="Nature_Tree_Charred_B_1" type="Node3D" parent="Layout/Composed/Graves" unique_id=667036570]
+[node name="Nature_Tree_Charred_B_1" type="Node3D" parent="Layout/Composed/Graves" unique_id=1630828606]
 transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -18.950462, 0, 10.182338)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 0.85
 collider = 3
 
-[node name="Nature_Shrub_Dead_1" type="Node3D" parent="Layout/Composed/Graves" unique_id=1475392923]
+[node name="Nature_Shrub_Dead_1" type="Node3D" parent="Layout/Composed/Graves" unique_id=1417254929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.526197, 0, 4.9497476)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 collider = 3
 
-[node name="Village_Fence_Broken_2" type="Node3D" parent="Layout/Composed/Graves" unique_id=1520407746]
+[node name="Village_Fence_Broken_2" type="Node3D" parent="Layout/Composed/Graves" unique_id=1110284070]
 transform = Transform3D(0.656059, 0, 0.75470954, 0, 1, 0, -0.75470954, 0, 0.656059, -13.081475, 0, 8.697413)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 collider = 3
 
-[node name="DevPortals" type="Node3D" parent="Layout/Composed" unique_id=2095726343]
+[node name="DevPortals" type="Node3D" parent="Layout/Composed" unique_id=305431786]
 
-[node name="Portal_1" type="Node3D" parent="Layout/Composed/DevPortals" unique_id=1627063082]
+[node name="Portal_2" type="Node3D" parent="Layout/Composed/DevPortals" unique_id=1607962792]
 transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, -7.250827, 0, 19.921484)
 script = ExtResource("6_3avw4")
 kind = 1
 target_area = "forest"
 label = "The Cursed Forest"
 
-[node name="Portal_2" type="Node3D" parent="Layout/Composed/DevPortals" unique_id=2125643433]
+[node name="Portal_3" type="Node3D" parent="Layout/Composed/DevPortals" unique_id=1787296941]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.5121479e-15, 0, 21.2)
 script = ExtResource("6_3avw4")
 kind = 1
 target_area = "crucible"
 label = "The Ember Crucible"
 
-[node name="Portal_3" type="Node3D" parent="Layout/Composed/DevPortals" unique_id=2116388689]
+[node name="Portal_4" type="Node3D" parent="Layout/Composed/DevPortals" unique_id=1166638155]
 transform = Transform3D(-0.9396926, 0, -0.3420202, 0, 1, 0, 0.3420202, 0, -0.9396926, 7.250827, 0, 19.921484)
 script = ExtResource("6_3avw4")
 kind = 1
@@ -794,623 +801,623 @@ target_area = "throne"
 label = "The Hollow Throne"
 requires_unlock = "throne"
 
-[node name="Spawns" type="Node3D" parent="Layout/Composed" unique_id=16946327]
+[node name="Spawns" type="Node3D" parent="Layout/Composed" unique_id=1883231966]
 
-[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=1724290841]
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=544709556]
 transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 4.9497476, 0, 0)
 script = ExtResource("6_3avw4")
 
-[node name="Spawn_from_forest_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=982455365]
+[node name="Spawn_from_forest_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=686318787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2247667, 0, 17.102406)
 script = ExtResource("6_3avw4")
 spawn_name = "from_forest"
 
-[node name="Spawn_from_crucible_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=1002479400]
+[node name="Spawn_from_crucible_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=411619663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7682217e-15, 0, 18.2)
 script = ExtResource("6_3avw4")
 spawn_name = "from_crucible"
 
-[node name="Spawn_from_throne_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=78608682]
+[node name="Spawn_from_throne_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=697818770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2247667, 0, 17.102406)
 script = ExtResource("6_3avw4")
 spawn_name = "from_throne"
 
-[node name="Spawn_from_fields_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=566563903]
+[node name="Spawn_from_fields_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=1582550239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5121479e-15, 0, -20.5)
 script = ExtResource("6_3avw4")
 spawn_name = "from_fields"
 
-[node name="Outside" type="Node3D" parent="Layout/Composed" unique_id=1285733620]
+[node name="Outside" type="Node3D" parent="Layout/Composed" unique_id=558403487]
 
-[node name="Village_House_Burned_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=489500472]
+[node name="Village_House_Burned_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=40523948]
 transform = Transform3D(0.66829807, 0, 0.7438936, 0, 1, 0, -0.7438936, 0, 0.66829807, -28.750877, 0, -21.66534)
 script = ExtResource("3_7njw7")
 env_name = "Village_House_Burned"
 
-[node name="Village_House_Burned_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=292301098]
+[node name="Village_House_Burned_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=956267189]
 transform = Transform3D(-0.5113724, 0, 0.85935926, 0, 1, 0, -0.85935926, 0, -0.5113724, -34.10295, 0, 7.8732867)
 script = ExtResource("3_7njw7")
 env_name = "Village_House_Burned"
 
-[node name="Village_House_Burned_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=531402387]
+[node name="Village_House_Burned_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=596480973]
 transform = Transform3D(-0.5124661, 0, -0.8587075, 0, 1, 0, 0.8587075, 0, -0.5124661, 19.501598, 0, 27.85117)
 script = ExtResource("3_7njw7")
 env_name = "Village_House_Burned"
 
-[node name="Village_House_Burned_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1357501256]
+[node name="Village_House_Burned_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1005738592]
 transform = Transform3D(0.5768404, 0, -0.81685686, 0, 1, 0, 0.81685686, 0, 0.5768404, 20.151644, 0, -31.030811)
 script = ExtResource("3_7njw7")
 env_name = "Village_House_Burned"
 
-[node name="Village_House_Burned_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1028130172]
+[node name="Village_House_Burned_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=903374335]
 transform = Transform3D(-0.7461694, 0, 0.66575617, 0, 1, 0, -0.66575617, 0, -0.7461694, -28.157118, 0, 26.256937)
 script = ExtResource("3_7njw7")
 env_name = "Village_House_Burned"
 
-[node name="Village_House_Burned_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=1589697332]
+[node name="Village_House_Burned_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=2137637662]
 transform = Transform3D(0.19170007, 0, -0.98145354, 0, 1, 0, 0.98145354, 0, 0.19170007, 38.4075, 0, 6.772279)
 script = ExtResource("3_7njw7")
 env_name = "Village_House_Burned"
 
-[node name="Village_Wall_Burned_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=2051702471]
+[node name="Village_Wall_Burned_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=727874486]
 transform = Transform3D(-0.99098766, 0, 0.13395302, 0, 1, 0, -0.13395302, 0, -0.99098766, -31.875553, 0, -8.541028)
 script = ExtResource("3_7njw7")
 env_name = "Village_Wall_Burned"
 
-[node name="Village_Wall_Burned_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1358545618]
+[node name="Village_Wall_Burned_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=713236983]
 transform = Transform3D(0.9635447, 0, -0.26754734, 0, 1, 0, 0.26754734, 0, 0.9635447, 29.01185, 0, 16.75)
 script = ExtResource("3_7njw7")
 env_name = "Village_Wall_Burned"
 
-[node name="Village_Wall_Burned_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1458465355]
+[node name="Village_Wall_Burned_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=2019026226]
 transform = Transform3D(0.46407402, 0, 0.8857964, 0, 1, 0, -0.8857964, 0, 0.46407402, 8.541028, 0, -31.875553)
 script = ExtResource("3_7njw7")
 env_name = "Village_Wall_Burned"
 
-[node name="Village_Wall_Burned_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1353815335]
+[node name="Village_Wall_Burned_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=754802016]
 transform = Transform3D(-0.5096444, 0, -0.8603851, 0, 1, 0, 0.8603851, 0, -0.5096444, -13.946403, 0, 29.908157)
 script = ExtResource("3_7njw7")
 env_name = "Village_Wall_Burned"
 
-[node name="Village_Chimney_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1043365864]
+[node name="Village_Chimney_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=189240188]
 transform = Transform3D(-0.99601704, 0, 0.08916338, 0, 1, 0, -0.08916338, 0, -0.99601704, -40.94381, 0, -2.1457741)
 script = ExtResource("3_7njw7")
 env_name = "Village_Chimney"
 
-[node name="Village_Chimney_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1923523983]
+[node name="Village_Chimney_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=111638288]
 transform = Transform3D(0.9490965, 0, 0.3149854, 0, 1, 0, -0.3149854, 0, 0.9490965, 38.064926, 0, -17.749968)
 script = ExtResource("3_7njw7")
 env_name = "Village_Chimney"
 
-[node name="Nature_Cliff_B_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1655371620]
+[node name="Nature_Cliff_B_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=2056514128]
 transform = Transform3D(0.9063078, 0, 0.42261824, 0, 1, 0, -0.42261824, 0, 0.9063078, -21.666819, 0, -46.464645)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Cliff_B"
 model_scale = 1.15
 
-[node name="Nature_Cliff_A_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1031763177]
+[node name="Nature_Cliff_A_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=269701492]
 transform = Transform3D(0.68199843, 0, 0.73135364, 0, 1, 0, -0.73135364, 0, 0.68199843, -37.755165, 0, -35.207264)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Cliff_A"
 model_scale = 1.15
 
-[node name="Nature_Cliff_B_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=801152342]
+[node name="Nature_Cliff_B_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=600579074]
 transform = Transform3D(0.35836798, 0, 0.9335804, 0, 1, 0, -0.9335804, 0, 0.35836798, -49.30958, 0, -18.928175)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Cliff_B"
 model_scale = 1.15
 
-[node name="Nature_Cliff_B_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=781859664]
+[node name="Nature_Cliff_B_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=403049685]
 transform = Transform3D(-0.017452352, 0, 0.9998477, 0, 1, 0, -0.9998477, 0, -0.017452352, -52.49044, 0, 0.91622406)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Cliff_B"
 model_scale = 1.15
 
-[node name="Nature_Cliff_A_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1214000380]
+[node name="Nature_Cliff_A_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1316553661]
 transform = Transform3D(-0.39073116, 0, 0.92050487, 0, 1, 0, -0.92050487, 0, -0.39073116, -48.005005, 0, 20.376915)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Cliff_A"
 model_scale = 1.15
 
-[node name="Nature_Cliff_A_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=784466064]
+[node name="Nature_Cliff_A_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=87663641]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -34.920776, 0, 34.920776)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Cliff_A"
 model_scale = 1.15
 
-[node name="Nature_Cliff_B_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=2101220322]
+[node name="Nature_Cliff_B_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=950321197]
 transform = Transform3D(0.92050487, 0, -0.39073113, 0, 1, 0, 0.39073113, 0, 0.92050487, 19.71934, 0, -46.455853)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Cliff_B"
 model_scale = 1.15
 
-[node name="Nature_Tree_Charred_A_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1983848685]
+[node name="Nature_Tree_Charred_A_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=2003043769]
 transform = Transform3D(-0.13303442, 0, -0.9911114, 0, 1, 0, 0.9911114, 0, -0.13303442, -23.297127, 0, -30.77411)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.1860193
 
-[node name="Nature_Tree_Charred_B_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1120998727]
+[node name="Nature_Tree_Charred_B_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1351655414]
 transform = Transform3D(-0.9986158, 0, -0.052596934, 0, 1, 0, 0.052596934, 0, -0.9986158, 40.880222, 0, 31.518867)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.1809928
 
-[node name="Nature_Tree_Charred_B_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=882839986]
+[node name="Nature_Tree_Charred_B_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1404542258]
 transform = Transform3D(-0.87223035, 0, 0.48909536, 0, 1, 0, -0.48909536, 0, -0.87223035, 40.900707, 0, -28.651901)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.0293132
 
-[node name="Nature_Tree_Charred_A_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1189739879]
+[node name="Nature_Tree_Charred_A_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=120268950]
 transform = Transform3D(-0.33932284, 0, 0.94066995, 0, 1, 0, -0.94066995, 0, -0.33932284, -20.05733, 0, 33.748302)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.1853983
 
-[node name="Nature_Tree_Charred_B_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1368003355]
+[node name="Nature_Tree_Charred_B_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1480196595]
 transform = Transform3D(0.90595037, 0, 0.42338386, 0, 1, 0, -0.42338386, 0, 0.90595037, 32.647743, 0, 37.441605)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.2242185
 
-[node name="Nature_Tree_Charred_A_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=296557567]
+[node name="Nature_Tree_Charred_A_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1208574389]
 transform = Transform3D(-0.45153826, 0, 0.89225173, 0, 1, 0, -0.89225173, 0, -0.45153826, -2.544616, 0, 46.68017)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.2011054
 
-[node name="Nature_Tree_Charred_B_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1485905497]
+[node name="Nature_Tree_Charred_B_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1156106429]
 transform = Transform3D(-0.8743058, 0, -0.48537552, 0, 1, 0, 0.48537552, 0, -0.8743058, -14.271212, 0, 38.975025)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 0.9556652
 
-[node name="Nature_Tree_Charred_B_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=1435698484]
+[node name="Nature_Tree_Charred_B_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=450674436]
 transform = Transform3D(-0.986722, 0, -0.16241816, 0, 1, 0, 0.16241816, 0, -0.986722, 24.074738, 0, -20.955544)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.2165043
 
-[node name="Nature_Tree_Charred_A_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=744027399]
+[node name="Nature_Tree_Charred_A_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1168017426]
 transform = Transform3D(0.2587177, 0, -0.965953, 0, 1, 0, 0.965953, 0, 0.2587177, -36.89033, 0, -23.283619)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.0256805
 
-[node name="Nature_Tree_Charred_A_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=562394822]
+[node name="Nature_Tree_Charred_A_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=818377688]
 transform = Transform3D(0.18562153, 0, 0.9826213, 0, 1, 0, -0.9826213, 0, 0.18562153, 36.453236, 0, -6.674488)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.0846738
 
-[node name="Nature_Tree_Charred_B_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=371087159]
+[node name="Nature_Tree_Charred_B_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=41193197]
 transform = Transform3D(-0.8661377, 0, 0.4998055, 0, 1, 0, -0.4998055, 0, -0.8661377, 3.2876265, 0, -50.976353)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 0.92686814
 
-[node name="Nature_Tree_Charred_A_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=1291732766]
+[node name="Nature_Tree_Charred_A_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=802022120]
 transform = Transform3D(-0.7855367, 0, -0.618815, 0, 1, 0, 0.618815, 0, -0.7855367, -30.80581, 0, -29.873632)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.0322169
 
-[node name="Nature_Tree_Charred_A_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=1087527070]
+[node name="Nature_Tree_Charred_A_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=2121544655]
 transform = Transform3D(0.89694816, 0, 0.4421357, 0, 1, 0, -0.4421357, 0, 0.89694816, 32.60103, 0, -14.017594)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.0279568
 
-[node name="Nature_Tree_Charred_B_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=369570882]
+[node name="Nature_Tree_Charred_B_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=1481238144]
 transform = Transform3D(-0.67772156, 0, 0.73531866, 0, 1, 0, -0.73531866, 0, -0.67772156, -27.994766, 0, 41.76801)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.2108862
 
-[node name="Nature_Tree_Charred_B_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=806061887]
+[node name="Nature_Tree_Charred_B_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1478197805]
 transform = Transform3D(-0.5135194, 0, 0.85807794, 0, 1, 0, -0.85807794, 0, -0.5135194, 9.303152, 0, 34.114594)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.2242613
 
-[node name="Nature_Tree_Charred_B_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=771734103]
+[node name="Nature_Tree_Charred_B_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=895447374]
 transform = Transform3D(0.98435974, 0, 0.17616999, 0, 1, 0, -0.17616999, 0, 0.98435974, -47.727303, 0, 9.538507)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.0746449
 
-[node name="Nature_Tree_Charred_B_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=994440734]
+[node name="Nature_Tree_Charred_B_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=676281428]
 transform = Transform3D(-0.9875723, 0, 0.15716511, 0, 1, 0, -0.15716511, 0, -0.9875723, -6.720589, 0, 49.583126)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 0.85684603
 
-[node name="Nature_Tree_Charred_A_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=1349745517]
+[node name="Nature_Tree_Charred_A_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=44395484]
 transform = Transform3D(0.0028563263, 0, 0.99999595, 0, 1, 0, -0.99999595, 0, 0.0028563263, -33.763985, 0, -15.312494)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 0.9377581
 
-[node name="Nature_Tree_Charred_A_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1525948305]
+[node name="Nature_Tree_Charred_A_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1935112566]
 transform = Transform3D(0.84717876, 0, 0.531308, 0, 1, 0, -0.531308, 0, 0.84717876, 29.627047, 0, 4.938603)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.0277933
 
-[node name="Nature_Tree_Charred_B_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=1543183894]
+[node name="Nature_Tree_Charred_B_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=1473261458]
 transform = Transform3D(-0.56699157, 0, -0.8237236, 0, 1, 0, 0.8237236, 0, -0.56699157, 39.874146, 0, 19.154345)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.0282594
 
-[node name="Nature_Tree_Charred_B_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=71123218]
+[node name="Nature_Tree_Charred_B_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=2111743878]
 transform = Transform3D(0.12028822, 0, -0.992739, 0, 1, 0, 0.992739, 0, 0.12028822, 37.139824, 0, -33.803135)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 1.238479
 
-[node name="Nature_Tree_Charred_A_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=1134865778]
+[node name="Nature_Tree_Charred_A_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=332656066]
 transform = Transform3D(0.721245, 0, 0.69268, 0, 1, 0, -0.69268, 0, 0.721245, 46.486023, 0, 0.02364744)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 0.8525533
 
-[node name="Nature_Tree_Charred_B_14" type="Node3D" parent="Layout/Composed/Outside" unique_id=1318987968]
+[node name="Nature_Tree_Charred_B_14" type="Node3D" parent="Layout/Composed/Outside" unique_id=958413982]
 transform = Transform3D(0.4777297, 0, 0.87850684, 0, 1, 0, -0.87850684, 0, 0.4777297, -27.713406, 0, 35.501865)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_B"
 model_scale = 0.9712781
 
-[node name="Nature_Tree_Charred_A_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=74833615]
+[node name="Nature_Tree_Charred_A_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=484857413]
 transform = Transform3D(0.020150263, 0, -0.999797, 0, 1, 0, 0.999797, 0, 0.020150263, 10.500465, 0, -48.187622)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 0.92180693
 
-[node name="Nature_Tree_Charred_A_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=1717450790]
+[node name="Nature_Tree_Charred_A_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=1601827232]
 transform = Transform3D(-0.1299704, 0, -0.9915179, 0, 1, 0, 0.9915179, 0, -0.1299704, -12.644282, 0, -37.07267)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 1.0766397
 
-[node name="Nature_Tree_Charred_A_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=468898531]
+[node name="Nature_Tree_Charred_A_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=2146337439]
 transform = Transform3D(0.8883351, 0, 0.45919573, 0, 1, 0, -0.45919573, 0, 0.8883351, -8.229082, 0, 30.73141)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Tree_Charred_A"
 model_scale = 0.896516
 
-[node name="Nature_Rock_Ash_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1065618337]
+[node name="Nature_Rock_Ash_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1136922254]
 transform = Transform3D(-0.83050877, 0, -0.5570055, 0, 1, 0, 0.5570055, 0, -0.83050877, -3.7598135, 0, -40.720047)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 0.81677127
 
-[node name="Nature_Rock_Ash_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=982880550]
+[node name="Nature_Rock_Ash_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1962400147]
 transform = Transform3D(-0.59414923, 0, -0.8043548, 0, 1, 0, 0.8043548, 0, -0.59414923, 29.399433, 0, 32.951668)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 1.0170724
 
-[node name="Nature_Rock_Ash_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1032439594]
+[node name="Nature_Rock_Ash_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1322701317]
 transform = Transform3D(-0.939341, 0, -0.3429847, 0, 1, 0, 0.3429847, 0, -0.939341, 34.08822, 0, -24.05803)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 0.83010626
 
-[node name="Nature_Rock_Ash_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1537274234]
+[node name="Nature_Rock_Ash_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1479975452]
 transform = Transform3D(-0.9833465, 0, 0.18174046, 0, 1, 0, -0.18174046, 0, -0.9833465, -34.946976, 0, 23.97373)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 1.1811737
 
-[node name="Nature_Rock_Ash_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=222470562]
+[node name="Nature_Rock_Ash_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=1391030805]
 transform = Transform3D(0.46370888, 0, -0.88598764, 0, 1, 0, 0.88598764, 0, 0.46370888, -13.674191, 0, 48.116158)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 0.71536314
 
-[node name="Nature_Rock_Ash_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=1260638164]
+[node name="Nature_Rock_Ash_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=616412286]
 transform = Transform3D(0.9983887, 0, 0.05674513, 0, 1, 0, -0.05674513, 0, 0.9983887, -19.493956, 0, -35.345604)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 1.0802639
 
-[node name="Nature_Rock_Ash_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=1627458774]
+[node name="Nature_Rock_Ash_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=172843324]
 transform = Transform3D(0.088911586, 0, 0.9960395, 0, 1, 0, -0.9960395, 0, 0.088911586, 2.3613772, 0, 29.771452)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 0.73380536
 
-[node name="Nature_Rock_Ash_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1413779128]
+[node name="Nature_Rock_Ash_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=208256541]
 transform = Transform3D(-0.44872096, 0, 0.89367193, 0, 1, 0, -0.89367193, 0, -0.44872096, 48.83009, 0, -10.588411)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 0.9120883
 
-[node name="Nature_Rock_Ash_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=1200683778]
+[node name="Nature_Rock_Ash_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=1433995652]
 transform = Transform3D(0.53258896, 0, -0.84637403, 0, 1, 0, 0.84637403, 0, 0.53258896, -12.843985, 0, -43.366932)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 1.3422651
 
-[node name="Nature_Rock_Ash_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=1167160760]
+[node name="Nature_Rock_Ash_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=147914768]
 transform = Transform3D(-0.78627145, 0, 0.6178812, 0, 1, 0, -0.6178812, 0, -0.78627145, 38.746094, 0, -0.5790339)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 0.80161244
 
-[node name="Nature_Rock_Ash_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=871356117]
+[node name="Nature_Rock_Ash_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=1315955387]
 transform = Transform3D(-0.9756583, 0, 0.21929623, 0, 1, 0, -0.21929623, 0, -0.9756583, -46.62697, 0, -5.28557)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 1.0024312
 
-[node name="Nature_Rock_Ash_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=641746854]
+[node name="Nature_Rock_Ash_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=595927432]
 transform = Transform3D(-0.67420685, 0, 0.73854256, 0, 1, 0, -0.73854256, 0, -0.67420685, -49.314457, 0, -8.464078)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Rock_Ash"
 model_scale = 1.0397784
 
-[node name="Nature_Stump_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1189110245]
+[node name="Nature_Stump_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1647737475]
 transform = Transform3D(-0.15308404, 0, 0.9882132, 0, 1, 0, -0.9882132, 0, -0.15308404, -27.427053, 0, -37.45178)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Stump"
 model_scale = 0.88967973
 
-[node name="Nature_Stump_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=228401133]
+[node name="Nature_Stump_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1279709438]
 transform = Transform3D(0.6134403, 0, 0.7897411, 0, 1, 0, -0.7897411, 0, 0.6134403, 12.145941, 0, -44.717815)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Stump"
 model_scale = 1.0407585
 
-[node name="Nature_Log_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=2034968944]
+[node name="Nature_Log_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=886904898]
 transform = Transform3D(-0.62422866, 0, -0.7812417, 0, 1, 0, 0.7812417, 0, -0.62422866, 10.917094, 0, 42.082256)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
 model_scale = 0.90441716
 
-[node name="Nature_Log_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=1887706567]
+[node name="Nature_Log_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=487293951]
 transform = Transform3D(-0.97369206, 0, 0.22786789, 0, 1, 0, -0.22786789, 0, -0.97369206, -40.628735, 0, -7.1321173)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
 model_scale = 1.098211
 
-[node name="Nature_Log_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=462996688]
+[node name="Nature_Log_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=416083356]
 transform = Transform3D(0.6031768, 0, 0.79760754, 0, 1, 0, -0.79760754, 0, 0.6031768, 50.693413, 0, -1.4428728)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
 model_scale = 0.98297143
 
-[node name="Nature_Stump_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1474268184]
+[node name="Nature_Stump_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1281462124]
 transform = Transform3D(-0.34224516, 0, 0.9396107, 0, 1, 0, -0.9396107, 0, -0.34224516, 34.054688, 0, 13.067426)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Stump"
 model_scale = 0.9972902
 
-[node name="Nature_Log_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1728086568]
+[node name="Nature_Log_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1364598673]
 transform = Transform3D(0.99455184, 0, 0.10424298, 0, 1, 0, -0.10424298, 0, 0.99455184, -28.119284, 0, -15.343352)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
 model_scale = 0.9712191
 
-[node name="Nature_Stump_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1042175097]
+[node name="Nature_Stump_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=979251729]
 transform = Transform3D(-0.4950624, 0, -0.86885744, 0, 1, 0, 0.86885744, 0, -0.4950624, 12.411728, 0, -27.428682)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Stump"
 model_scale = 1.0585276
 
-[node name="Nature_Stump_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=983358058]
+[node name="Nature_Stump_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1410799130]
 transform = Transform3D(0.8957468, 0, 0.44456455, 0, 1, 0, -0.44456455, 0, 0.8957468, 32.487247, 0, 7.289475)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Stump"
 model_scale = 1.105788
 
-[node name="Nature_Stump_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=47834016]
+[node name="Nature_Stump_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=155306042]
 transform = Transform3D(-0.18449065, 0, 0.9828343, 0, 1, 0, -0.9828343, 0, -0.18449065, -39.96789, 0, -15.295903)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Stump"
 model_scale = 1.1228285
 
-[node name="Nature_Log_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=1875124610]
+[node name="Nature_Log_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=1626552628]
 transform = Transform3D(-0.5029302, 0, -0.864327, 0, 1, 0, 0.864327, 0, -0.5029302, -41.308025, 0, 8.274862)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Log"
 model_scale = 0.93155503
 
-[node name="Nature_Stump_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=46370163]
+[node name="Nature_Stump_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=996583392]
 transform = Transform3D(-0.5666472, 0, 0.82396054, 0, 1, 0, -0.82396054, 0, -0.5666472, -4.5627007, 0, 35.05509)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Stump"
 model_scale = 0.96596396
 
-[node name="Nature_Shrub_Dead_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=2035658929]
+[node name="Nature_Shrub_Dead_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1367555956]
 transform = Transform3D(0.87047625, 0, -0.49221045, 0, 1, 0, 0.49221045, 0, 0.87047625, -42.765892, 0, -11.982749)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 1.007555
 
-[node name="Nature_Shrub_Dead_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=276214393]
+[node name="Nature_Shrub_Dead_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=926460115]
 transform = Transform3D(-0.99356735, 0, -0.11324269, 0, 1, 0, 0.11324269, 0, -0.99356735, 32.797306, 0, -31.573519)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.97832453
 
-[node name="Nature_Shrub_Dead_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=407875342]
+[node name="Nature_Shrub_Dead_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1070310428]
 transform = Transform3D(0.9954445, 0, -0.09534285, 0, 1, 0, 0.09534285, 0, 0.9954445, 8.386478, 0, 43.41725)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 1.0533211
 
-[node name="Nature_Shrub_Dead_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1604837640]
+[node name="Nature_Shrub_Dead_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=811431202]
 transform = Transform3D(0.7514443, 0, -0.65979654, 0, 1, 0, 0.65979654, 0, 0.7514443, 15.691436, 0, 44.954735)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 1.0429845
 
-[node name="Nature_Shrub_Dead_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=1674047882]
+[node name="Nature_Shrub_Dead_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=1208129890]
 transform = Transform3D(-0.48537168, 0, -0.87430793, 0, 1, 0, 0.87430793, 0, -0.48537168, 41.006794, 0, 0.9323706)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.9201955
 
-[node name="Nature_Shrub_Dead_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=233640834]
+[node name="Nature_Shrub_Dead_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=838631789]
 transform = Transform3D(-0.71834046, 0, 0.6956917, 0, 1, 0, -0.6956917, 0, -0.71834046, -40.301895, 0, 21.12948)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.8813492
 
-[node name="Nature_Shrub_Dead_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=79651261]
+[node name="Nature_Shrub_Dead_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=2021803776]
 transform = Transform3D(-0.9195206, 0, -0.3930417, 0, 1, 0, 0.3930417, 0, -0.9195206, 8.476742, 0, -37.387844)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.98605937
 
-[node name="Nature_Shrub_Dead_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1867516289]
+[node name="Nature_Shrub_Dead_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1614025633]
 transform = Transform3D(-0.0073179426, 0, -0.99997324, 0, 1, 0, 0.99997324, 0, -0.0073179426, -42.032276, 0, 29.510767)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.9832336
 
-[node name="Nature_Shrub_Dead_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=990258478]
+[node name="Nature_Shrub_Dead_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=1048335321]
 transform = Transform3D(-0.065081805, 0, -0.9978799, 0, 1, 0, 0.9978799, 0, -0.065081805, -13.831619, 0, -31.087505)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.9237923
 
-[node name="Nature_Shrub_Dead_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=1152338790]
+[node name="Nature_Shrub_Dead_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=1285621209]
 transform = Transform3D(-0.7364202, 0, -0.6765244, 0, 1, 0, 0.6765244, 0, -0.7364202, -32.074955, 0, 30.161388)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.9239439
 
-[node name="Nature_Shrub_Dead_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=521475229]
+[node name="Nature_Shrub_Dead_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=848526821]
 transform = Transform3D(0.9903034, 0, 0.13892142, 0, 1, 0, -0.13892142, 0, 0.9903034, 33.253773, 0, -8.9223)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.94946074
 
-[node name="Nature_Shrub_Dead_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=539255726]
+[node name="Nature_Shrub_Dead_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=640745014]
 transform = Transform3D(0.66027707, 0, -0.7510221, 0, 1, 0, 0.7510221, 0, 0.66027707, 18.43192, 0, 37.995987)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.99211055
 
-[node name="Nature_Shrub_Dead_14" type="Node3D" parent="Layout/Composed/Outside" unique_id=2067953341]
+[node name="Nature_Shrub_Dead_14" type="Node3D" parent="Layout/Composed/Outside" unique_id=390359042]
 transform = Transform3D(0.66796833, 0, -0.74418974, 0, 1, 0, 0.74418974, 0, 0.66796833, -6.946626, 0, 38.315372)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.8567364
 
-[node name="Nature_Shrub_Dead_15" type="Node3D" parent="Layout/Composed/Outside" unique_id=2069759971]
+[node name="Nature_Shrub_Dead_15" type="Node3D" parent="Layout/Composed/Outside" unique_id=1907078874]
 transform = Transform3D(0.5624302, 0, -0.82684475, 0, 1, 0, 0.82684475, 0, 0.5624302, 30.79634, 0, -36.460514)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.94592404
 
-[node name="Nature_Shrub_Dead_16" type="Node3D" parent="Layout/Composed/Outside" unique_id=581428845]
+[node name="Nature_Shrub_Dead_16" type="Node3D" parent="Layout/Composed/Outside" unique_id=1680809392]
 transform = Transform3D(-0.6483872, 0, 0.76131076, 0, 1, 0, -0.76131076, 0, -0.6483872, 24.33551, 0, -37.605396)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 1.0978438
 
-[node name="Nature_Shrub_Dead_17" type="Node3D" parent="Layout/Composed/Outside" unique_id=859885407]
+[node name="Nature_Shrub_Dead_17" type="Node3D" parent="Layout/Composed/Outside" unique_id=1156118142]
 transform = Transform3D(-0.27587366, 0, 0.9611939, 0, 1, 0, -0.9611939, 0, -0.27587366, 24.96953, 0, 27.958677)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 1.0121051
 
-[node name="Nature_Shrub_Dead_18" type="Node3D" parent="Layout/Composed/Outside" unique_id=1026759806]
+[node name="Nature_Shrub_Dead_18" type="Node3D" parent="Layout/Composed/Outside" unique_id=2054401330]
 transform = Transform3D(0.9234218, 0, 0.3837866, 0, 1, 0, -0.3837866, 0, 0.9234218, -41.049294, 0, -23.25631)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.8880236
 
-[node name="Nature_Shrub_Dead_19" type="Node3D" parent="Layout/Composed/Outside" unique_id=1263252613]
+[node name="Nature_Shrub_Dead_19" type="Node3D" parent="Layout/Composed/Outside" unique_id=1360875907]
 transform = Transform3D(-0.9932395, 0, -0.11608319, 0, 1, 0, 0.11608319, 0, -0.9932395, 26.594439, 0, -28.869219)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.94128954
 
-[node name="Nature_Shrub_Dead_20" type="Node3D" parent="Layout/Composed/Outside" unique_id=727559025]
+[node name="Nature_Shrub_Dead_20" type="Node3D" parent="Layout/Composed/Outside" unique_id=66987737]
 transform = Transform3D(0.806411, 0, 0.5913554, 0, 1, 0, -0.5913554, 0, 0.806411, 38.696064, 0, -13.844398)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.8941151
 
-[node name="Nature_Shrub_Dead_21" type="Node3D" parent="Layout/Composed/Outside" unique_id=394073755]
+[node name="Nature_Shrub_Dead_21" type="Node3D" parent="Layout/Composed/Outside" unique_id=712393487]
 transform = Transform3D(-0.014800473, 0, -0.99989045, 0, 1, 0, 0.99989045, 0, -0.014800473, -30.455107, 0, 31.80381)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 1.0045412
 
-[node name="Nature_Shrub_Dead_22" type="Node3D" parent="Layout/Composed/Outside" unique_id=1096722661]
+[node name="Nature_Shrub_Dead_22" type="Node3D" parent="Layout/Composed/Outside" unique_id=1825105163]
 transform = Transform3D(-0.98327667, 0, 0.18211815, 0, 1, 0, -0.18211815, 0, -0.98327667, 8.947268, 0, 40.66908)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 0.9213592
 
-[node name="Nature_Shrub_Dead_23" type="Node3D" parent="Layout/Composed/Outside" unique_id=1815801921]
+[node name="Nature_Shrub_Dead_23" type="Node3D" parent="Layout/Composed/Outside" unique_id=1605924063]
 transform = Transform3D(-0.851847, 0, -0.5237907, 0, 1, 0, 0.5237907, 0, -0.851847, -27.221687, 0, -12.415911)
 script = ExtResource("3_7njw7")
 env_name = "Nature_Shrub_Dead"
 model_scale = 1.1292925
 
-[node name="Village_Fence_Broken_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=2021590565]
+[node name="Village_Fence_Broken_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1658160995]
 transform = Transform3D(0.991394, 0, -0.13091199, 0, 1, 0, 0.13091199, 0, 0.991394, 3.1936142, 0, 37.747234)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 model_scale = 0.93406427
 
-[node name="Village_Fence_Broken_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1959673397]
+[node name="Village_Fence_Broken_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=2068105579]
 transform = Transform3D(0.38724065, 0, 0.92197865, 0, 1, 0, -0.92197865, 0, 0.38724065, -15.932385, 0, -35.512356)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 model_scale = 0.8720406
 
-[node name="Village_Fence_Broken_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1633262687]
+[node name="Village_Fence_Broken_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=138327651]
 transform = Transform3D(-0.7832908, 0, -0.62165546, 0, 1, 0, 0.62165546, 0, -0.7832908, -23.4917, 0, 18.76175)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 model_scale = 1.0755016
 
-[node name="Village_Fence_Broken_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=900692284]
+[node name="Village_Fence_Broken_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=131501702]
 transform = Transform3D(0.77806413, 0, -0.62818485, 0, 1, 0, 0.62818485, 0, 0.77806413, -38.46276, 0, 3.48552)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 model_scale = 1.0050647
 
-[node name="Village_Fence_Broken_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=770691653]
+[node name="Village_Fence_Broken_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=1771563312]
 transform = Transform3D(-0.14849707, 0, -0.9889128, 0, 1, 0, 0.9889128, 0, -0.14849707, -23.54238, 0, 32.187122)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 model_scale = 1.0702314
 
-[node name="Village_Fence_Broken_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=1885998540]
+[node name="Village_Fence_Broken_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=585042152]
 transform = Transform3D(-0.8726339, 0, -0.48837498, 0, 1, 0, 0.48837498, 0, -0.8726339, 33.645313, 0, -20.585922)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 model_scale = 1.00678
 
-[node name="Village_Fence_Broken_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1696816033]
+[node name="Village_Fence_Broken_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=267134108]
 transform = Transform3D(-0.0019982285, 0, 0.99999803, 0, 1, 0, -0.99999803, 0, -0.0019982285, -20.075136, 0, 27.155777)
 script = ExtResource("3_7njw7")
 env_name = "Village_Fence_Broken"
 model_scale = 0.97807
 
-[node name="Village_Cart_Broken_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1604279315]
+[node name="Village_Cart_Broken_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=319105577]
 transform = Transform3D(0.43374816, 0, -0.9010342, 0, 1, 0, 0.9010342, 0, 0.43374816, -6.1105866, 0, -30.455597)
 script = ExtResource("3_7njw7")
 env_name = "Village_Cart_Broken"
 model_scale = 0.9707213
 
-[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=438328148]
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=1419450316]
 
-[node name="Ground_ash_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1747752455]
+[node name="Ground_ash_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=177161461]
 script = ExtResource("8_w2bw2")
 size = Vector2(140, 140)
 
-[node name="Ground_earth_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=88890784]
+[node name="Ground_earth_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=159470144]
 transform = Transform3D(0.544639, 0, 0.8386706, 0, 1, 0, -0.8386706, 0, 0.544639, 0, 0, 0)
 script = ExtResource("8_w2bw2")
 ground = "earth"
@@ -1418,7 +1425,7 @@ size = Vector2(56, 56)
 layer = 1
 edge = 7.0
 
-[node name="Ground_scorch_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=2088628405]
+[node name="Ground_scorch_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1870432349]
 transform = Transform3D(0.79722786, 0, 0.6036785, 0, 1, 0, -0.6036785, 0, 0.79722786, 20.733593, 0, -27.423254)
 script = ExtResource("8_w2bw2")
 ground = "scorch"
@@ -1426,7 +1433,7 @@ size = Vector2(20.016191, 20.473265)
 layer = 1
 edge = 5.0
 
-[node name="Ground_scorch_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1898921904]
+[node name="Ground_scorch_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=700290774]
 transform = Transform3D(0.8126528, 0, 0.5827482, 0, 1, 0, -0.5827482, 0, 0.8126528, -16.0241, 0, -38.489414)
 script = ExtResource("8_w2bw2")
 ground = "scorch"
@@ -1434,7 +1441,7 @@ size = Vector2(19.198494, 14.445663)
 layer = 1
 edge = 5.0
 
-[node name="Ground_scorch_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=575098469]
+[node name="Ground_scorch_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1852567508]
 transform = Transform3D(0.3227424, 0, 0.94648683, 0, 1, 0, -0.94648683, 0, 0.3227424, -39.12927, 0, 1.1051282)
 script = ExtResource("8_w2bw2")
 ground = "scorch"
@@ -1442,7 +1449,7 @@ size = Vector2(23.634827, 19.155525)
 layer = 1
 edge = 5.0
 
-[node name="Ground_scorch_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=902182692]
+[node name="Ground_scorch_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=178698973]
 transform = Transform3D(0.72991043, 0, 0.6835428, 0, 1, 0, -0.6835428, 0, 0.72991043, -23.453457, 0, 33.62472)
 script = ExtResource("8_w2bw2")
 ground = "scorch"
@@ -1450,7 +1457,7 @@ size = Vector2(17.499561, 15.030332)
 layer = 1
 edge = 5.0
 
-[node name="Ground_scorch_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=575481843]
+[node name="Ground_scorch_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=1448175618]
 transform = Transform3D(0.96145165, 0, 0.27497408, 0, 1, 0, -0.27497408, 0, 0.96145165, 15.721908, 0, 40.78547)
 script = ExtResource("8_w2bw2")
 ground = "scorch"
@@ -1458,7 +1465,7 @@ size = Vector2(16.347878, 17.152012)
 layer = 1
 edge = 5.0
 
-[node name="Ground_scorch_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=536230000]
+[node name="Ground_scorch_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=172527552]
 transform = Transform3D(0.43007296, 0, 0.9027941, 0, 1, 0, -0.9027941, 0, 0.43007296, 40.696945, 0, 8.663311)
 script = ExtResource("8_w2bw2")
 ground = "scorch"
@@ -1466,7 +1473,7 @@ size = Vector2(17.402788, 15.727215)
 layer = 1
 edge = 5.0
 
-[node name="Ground_embers_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1492061611]
+[node name="Ground_embers_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=919537064]
 transform = Transform3D(0.6382332, 0, 0.7698431, 0, 1, 0, -0.7698431, 0, 0.6382332, -29.709482, 0, -21.786558)
 script = ExtResource("8_w2bw2")
 ground = "embers"
@@ -1474,7 +1481,7 @@ size = Vector2(7, 6)
 layer = 2
 edge = 2.4
 
-[node name="Ground_embers_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=271002440]
+[node name="Ground_embers_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=351995162]
 transform = Transform3D(0.47401723, 0, 0.8805156, 0, 1, 0, -0.8805156, 0, 0.47401723, -37.03196, 0, 8.27381)
 script = ExtResource("8_w2bw2")
 ground = "embers"
@@ -1482,7 +1489,7 @@ size = Vector2(7, 6)
 layer = 2
 edge = 2.4
 
-[node name="Ground_embers_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1466072311]
+[node name="Ground_embers_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=893671730]
 transform = Transform3D(0.69216245, 0, 0.72174174, 0, 1, 0, -0.72174174, 0, 0.69216245, 20.359547, 0, 28.366428)
 script = ExtResource("8_w2bw2")
 ground = "embers"
@@ -1490,7 +1497,7 @@ size = Vector2(7, 6)
 layer = 2
 edge = 2.4
 
-[node name="Ground_setts_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=666614343]
+[node name="Ground_setts_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=692549614]
 transform = Transform3D(0.4694716, 0, 0.88294756, 0, 1, 0, -0.88294756, 0, 0.4694716, -0.70710677, 0, -0.70710677)
 script = ExtResource("8_w2bw2")
 ground = "setts"
@@ -1498,7 +1505,7 @@ size = Vector2(13, 11)
 layer = 3
 edge = 3.8
 
-[node name="Ground_flagstone_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1355838692]
+[node name="Ground_flagstone_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1787002736]
 transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -11.030866, 0, -7.3539104)
 script = ExtResource("8_w2bw2")
 ground = "flagstone"
@@ -1506,7 +1513,7 @@ size = Vector2(7.6, 16.5)
 layer = 3
 edge = 1.2
 
-[node name="Ground_gravel_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=858719996]
+[node name="Ground_gravel_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1710045432]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 13.081475, 0, -10.9601555)
 script = ExtResource("8_w2bw2")
 ground = "gravel"
@@ -1514,7 +1521,7 @@ size = Vector2(9, 7.5)
 layer = 2
 edge = 1.6
 
-[node name="Ground_road_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1228233278]
+[node name="Ground_road_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1172125650]
 transform = Transform3D(0.99916506, 0, -0.04085588, 0, 1, 0, 0.04085588, 0, 0.99916506, -0.53033006, 0, -14.03033)
 script = ExtResource("8_w2bw2")
 ground = "road"
@@ -1522,7 +1529,7 @@ size = Vector2(4.6, 28.261015)
 layer = 2
 edge = 1.6
 
-[node name="Ground_road_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1067899218]
+[node name="Ground_road_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1762099898]
 transform = Transform3D(-0.9980904, 0, -0.06177058, 0, 1, 0, 0.06177058, 0, -0.9980904, -1.0818844, 0, -44.481117)
 script = ExtResource("8_w2bw2")
 ground = "road"
@@ -1530,7 +1537,7 @@ size = Vector2(4.6, 37.32912)
 layer = 2
 edge = 1.6
 
-[node name="Ground_road_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=378401562]
+[node name="Ground_road_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=900293659]
 transform = Transform3D(-0.529999, 0, 0.84799826, 0, 1, 0, -0.84799826, 0, -0.529999, 4.596194, 0, -4.5961943)
 script = ExtResource("8_w2bw2")
 ground = "road"
@@ -1538,7 +1545,7 @@ size = Vector2(3.4, 15.041664)
 layer = 2
 edge = 1.4
 
-[node name="Ground_road_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=256027462]
+[node name="Ground_road_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=157951471]
 transform = Transform3D(0.86857086, 0, -0.49556494, 0, 1, 0, 0.49556494, 0, 0.86857086, -4.3487067, 0, 4.70226)
 script = ExtResource("8_w2bw2")
 ground = "road"
@@ -1546,7 +1553,7 @@ size = Vector2(3.4, 14.969891)
 layer = 2
 edge = 1.4
 
-[node name="Ground_road_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=2028642358]
+[node name="Ground_road_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=990282442]
 transform = Transform3D(0.56920993, 0, 0.8221922, 0, 1, 0, -0.8221922, 0, 0.56920993, 3.535534, 0, 2.1213202)
 script = ExtResource("8_w2bw2")
 ground = "road"
@@ -1554,7 +1561,7 @@ size = Vector2(3.4, 12.880341)
 layer = 2
 edge = 1.4
 
-[node name="Ground_road_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=191860363]
+[node name="Ground_road_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1557022723]
 transform = Transform3D(-0.95466244, 0, -0.29769042, 0, 1, 0, 0.29769042, 0, -0.95466244, -3.5001788, 0, -10.005561)
 script = ExtResource("8_w2bw2")
 ground = "road"

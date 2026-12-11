@@ -112,9 +112,24 @@ survive. `--fresh` starts from an empty scene. One seeded RNG makes every run re
 | `point()`, `spawn()`, `npc()`, `light()`, `door()`, `marker()` | the other markers, exports set from a dictionary |
 | `ground(id, centre, size, yaw°, layer, edge)`, `path(id, a, b, width)` | ground patches and soft-edged roads |
 | `at(origin, yaw°, offset)`, `face(from, to)` | a point in a building's own frame (+Z = its front); the yaw that faces a target |
+| `pack(id, pos, enemies, count, spread, values)` (VS-01d) | a PACK encounter |
+| `wave(event, pos, values)` (VS-01d) | an event wave: a LayoutEncounter under a LayoutEvent at a world position; waves run in child order |
 
 Directions in compositions are screen directions (the camera looks at yaw 45°): `S(right, up)` turns
 screen metres into world space, so "north" is up the screen.
+
+`RegionComposition` (`tools/layout/region_composition.gd`, VS-01d) is the base of the Ashmark compositions.
+It provides:
+- `S()` and `P(screen°, radius, origin)`;
+- the screen yaws DOWN / RIGHT / UP / LEFT;
+- the Ashmark look;
+- `screen_bounds(rect)`: a screen rectangle as ground and bounds turned 45° through
+  `AreaLayout.ground_yaw` / `bounds_yaw`, so the walkable space lines up with the screen;
+- `campfire()`;
+- `border(points, step, names, fade, depth)`: cliffs or trees along a screen polyline, with sideways jitter.
+
+A PORTAL point with `model = "none"` is only a labelled trigger, used at road exits where the road itself
+shows the way.
 
 Review stills: `AREA=hub OUT=<dir> xvfb-run -a -s "-screen 0 1600x900x24" .tools/godot --rendering-driver opengl3
 --path . res://tools/preview/area_shots.tscn` renders a top-down overview and a game-camera still at every

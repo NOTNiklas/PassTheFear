@@ -206,7 +206,8 @@ func _prop_shape(sh: Dictionary, scl: float) -> CollisionShape3D:
 	return cs
 
 
-func ground(size: Vector2, center: Vector3 = Vector3.ZERO) -> void:
+## Walkable ground box (VS-01d: `yaw` in radians turns it about `center`).
+func ground(size: Vector2, center: Vector3 = Vector3.ZERO, yaw: float = 0.0) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = 1 | (1 << 6)
 	var cs := CollisionShape3D.new()
@@ -214,12 +215,14 @@ func ground(size: Vector2, center: Vector3 = Vector3.ZERO) -> void:
 	bs.size = Vector3(size.x, 1.0, size.y)
 	cs.shape = bs
 	cs.position = center + Vector3(0, -0.5, 0)
+	cs.rotation.y = yaw
 	body.add_child(cs)
 	props.add_child(body)
 
 
-## Invisible walls around a rectangle (x/z in metres).
-func bounds(rect: Rect2) -> void:
+## Invisible walls around a rectangle (x/z in metres). VS-01d: `yaw` (radians) turns the rectangle about
+## its centre (region areas laid out in screen directions).
+func bounds(rect: Rect2, yaw: float = 0.0) -> void:
 	var c := rect.get_center()
 	var sides := [
 		[Vector3(c.x, 2, rect.position.y - 0.5), Vector3(rect.size.x + 2, 4, 1)],
@@ -235,7 +238,9 @@ func bounds(rect: Rect2) -> void:
 		cs.shape = bs
 		body.add_child(cs)
 		props.add_child(body)
-		body.position = sd[0]
+		var local: Vector3 = sd[0] - Vector3(c.x, 0, c.y)
+		body.position = Vector3(c.x, 0, c.y) + local.rotated(Vector3.UP, yaw)
+		body.rotation.y = yaw
 
 
 ## Fills a rectangle with 4 m floor tiles (visual only; pair with ground()).
@@ -335,7 +340,9 @@ func drop_item(item: ItemInstance, pos: Vector3) -> void:
 	WorldItem.spawn(actors, item, p)
 
 
-func portal(pos: Vector3, target: String, label: String, spawn: String = "default") -> Interactable:
+## A portal to another area. VS-01d: `look` "none" makes a road exit (no arch, glow or light; only the
+## floating name), e.g. outside the camp gate or at the end of a road.
+func portal(pos: Vector3, target: String, label: String, spawn: String = "default", look: String = "") -> Interactable:
 	var it := Interactable.new()
 	it.kind = "portal"
 	it.target_area = target
@@ -343,6 +350,17 @@ func portal(pos: Vector3, target: String, label: String, spawn: String = "defaul
 	it.prompt_text = label
 	props.add_child(it)
 	it.position = pos
+	if look == "none":
+		var tag := Label3D.new()
+		tag.text = label
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.pixel_size = 0.008
+		tag.font_size = 28
+		tag.outline_size = 8
+		tag.position.y = 2.6
+		tag.modulate = Color(0.95, 0.85, 0.6)
+		it.add_child(tag)
+		return it
 	var arch := model("Arch")
 	it.add_child(arch)
 	var glow := MeshInstance3D.new()

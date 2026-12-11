@@ -7,7 +7,7 @@ extends RefCounted
 ## right, metres up the screen" into world space, so north is up the screen.
 ##
 ##   north      the chapel ruin, door to the east; the altar (save shrine) and Brother Caddoc inside
-##   north-east the palisade gate: the road to the Cinder Fields (shut until VS-01d)
+##   north-east the palisade gate (open): the road exit to the Cinder Fields
 ##   east       Hesk's smithy, open towards the square
 ##   south      Captain Marr's command tent and the stash chest
 ##   west       Old Tamsin's trading wagon with a stall
@@ -66,7 +66,7 @@ func compose(comp: LayoutComposer) -> void:
 		"sun_rotation": Vector3(-38, -50, 0),
 		"ground_size": Vector2(64, 64),
 		"ground_center": Vector3.ZERO,
-		"bounds": Rect2(-27, -27, 54, 54),
+		"bounds": Rect2(-27, -30.5, 54, 57.5),  # the gate road leads 4 m out to the exit
 	})
 	# buildings first: they claim their ground, the dressing scatters around them
 	_gate_and_palisade()
@@ -91,9 +91,10 @@ func _gate_and_palisade() -> void:
 	var gate := P(GATE_AT, inset)
 	var gyaw := LayoutComposer.face(gate, Vector3.ZERO)
 	c.prop("Village_Palisade_Gate", gate, gyaw)
-	c.door(LayoutDoor.Model.WOOD, gate, gyaw, ["camp_gate_open"],
-		"The gate is barred. Captain Marr will not open it until the road to the Cinder Fields is scouted.",
-		"The camp gate swings open.")
+	# VS-01d: the gate stands open by day; the road beyond leads to the Cinder Fields
+	c.door(LayoutDoor.Model.WOOD, gate, gyaw, [], "The gate is barred.", "")
+	c.point(LayoutPoint.Kind.PORTAL, P(GATE_AT, R + 2.5), gyaw,
+		{"target_area": "fields", "target_spawn": "from_camp", "label": "The Cinder Fields", "model": "none"})
 	for s in [-1.0, 1.0]:
 		c.light(LayoutComposer.at(gate, gyaw, Vector3(s * 2.95, 3.1, 0.95)), 1.7, 6.5)
 	# the ring of modules from one wing stub round to the other

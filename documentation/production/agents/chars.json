@@ -57,11 +57,15 @@
     {
       "time": "2026-12-11 13:39 UTC",
       "msg": "Weapon drafts: knight sword + king greatsword approved (texturing); shield (round, on legs) and hammer (two heads) rejected, redrafted"
+    },
+    {
+      "time": "2026-12-11 18:37 UTC",
+      "msg": "CH-1..CH-3 done: knight, Slag Overseer, Ash King + 4 weapons registered, 0 AssetCheck failures, 188 tests green"
     }
   ],
   "credits": {
     "budget": 420,
-    "spent": 334
+    "spent": 391
   },
-  "updated": "2026-12-11 18:24 UTC"
+  "updated": "2026-12-11 23:25 UTC"
 }

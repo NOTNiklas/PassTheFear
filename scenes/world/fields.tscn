@@ -1,0 +1,3999 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/fields.gd" id="1_fmwdl"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_c65fq"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="3_ttfhj"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="4_dxgf1"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_event.gd" id="5_mem4k"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="6_7isl4"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="7_pykcs"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_hazard.gd" id="8_dycsf"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="9_xyusa"]
+
+[node name="Fields" type="Node3D" unique_id=1932396236]
+script = ExtResource("1_fmwdl")
+
+[node name="Layout" type="Node3D" parent="." unique_id=1465850227]
+script = ExtResource("2_c65fq")
+background_color = Color(0.05, 0.04, 0.035, 1)
+fog_color = Color(0.16, 0.12, 0.1, 1)
+fog_density = 0.016
+ambient_color = Color(0.36, 0.33, 0.38, 1)
+ambient_energy = 0.5
+sun_color = Color(1, 0.8, 0.62, 1)
+sun_energy = 1.0
+sun_rotation = Vector3(-38, -50, 0)
+ground_size = Vector2(114, 154)
+ground_yaw = 45.0
+bounds = Rect2(-55, -75, 110, 150)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=388845306]
+
+[node name="Hollowbrook" type="Node3D" parent="Layout/Composed" unique_id=760930713]
+
+[node name="Village_BellTower_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1919479624]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -6.0104074, 0, -13.081475)
+script = ExtResource("3_ttfhj")
+env_name = "Village_BellTower"
+collider = 3
+
+[node name="Switch_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=788416466]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -5.515433, 0, -8.626702)
+script = ExtResource("4_dxgf1")
+kind = 8
+label = "Ring the warning bell"
+style = 1
+flag = "fields_bell_rung"
+text = "The bell's voice rolls over the dead fields. The pyres flare, and the ash begins to move."
+
+[node name="Village_Well_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=969619929]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -5.656854, 0, -1.4142135)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Well"
+collider = 3
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=101194729]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -2.828427, 0, 6.363961)
+script = ExtResource("4_dxgf1")
+kind = 7
+
+[node name="Village_House_Burned_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1025095427]
+transform = Transform3D(0.93678, 0, -0.34991896, 0, 1, 0, 0.34991896, 0, 0.93678, 4.3560834, 0, -18.235659)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Burned"
+collider = 3
+
+[node name="Village_House_Burned_2" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=324979753]
+transform = Transform3D(0.9268434, 0, 0.3754482, 0, 1, 0, -0.3754482, 0, 0.9268434, -7.745989, 0, -21.181017)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Burned"
+collider = 3
+
+[node name="Village_House_Burned_3" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1599242614]
+transform = Transform3D(0.32833052, 0, 0.9445629, 0, 1, 0, -0.9445629, 0, 0.32833052, -19.397514, 0, -9.861588)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Burned"
+collider = 3
+
+[node name="Village_House_Small_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=466700619]
+transform = Transform3D(-0.1344734, 0, 0.9909172, 0, 1, 0, -0.9909172, 0, -0.1344734, -19.732128, 0, 1.7009062)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Small"
+collider = 3
+
+[node name="Village_House_Small_2" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=858210519]
+transform = Transform3D(-0.98672384, 0, 0.16240694, 0, 1, 0, -0.16240694, 0, -0.98672384, -9.1558, 0, 14.555886)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Small"
+collider = 3
+
+[node name="Village_House_Small_3" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=330627972]
+transform = Transform3D(-0.9800546, 0, -0.19872841, 0, 1, 0, 0.19872841, 0, -0.9800546, 1.5714966, 0, 13.592312)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Small"
+collider = 3
+
+[node name="Village_House_Burned_4" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=870899470]
+transform = Transform3D(-0.39705727, 0, -0.9177938, 0, 1, 0, 0.9177938, 0, -0.39705727, 14.558238, 0, 1.8303157)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Burned"
+collider = 3
+
+[node name="Village_House_Burned_5" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1755220323]
+transform = Transform3D(0.47522545, 0, -0.87986404, 0, 1, 0, 0.87986404, 0, 0.47522545, 13.280408, 0, -9.666222)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Burned"
+collider = 3
+
+[node name="Village_Wall_Window_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1818728585]
+transform = Transform3D(0.087155685, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155685, -1.1288902, 0, -22.254223)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Window"
+collider = 3
+
+[node name="Village_Wall_Window_2" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=458806646]
+transform = Transform3D(-0.9961947, 0, 0.08715564, 0, 1, 0, -0.08715564, 0, -0.9961947, -22.752321, 0, -4.571542)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Window"
+collider = 3
+
+[node name="Village_Wall_Window_3" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1153985648]
+transform = Transform3D(-0.052336123, 0, -0.9986295, 0, 1, 0, 0.9986295, 0, -0.052336123, -3.8751462, 0, 17.144163)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Window"
+collider = 3
+
+[node name="Village_Wall_Window_4" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=2115397194]
+transform = Transform3D(0.9986295, 0, 0.052335966, 0, 1, 0, -0.052335966, 0, 0.9986295, 16.644848, 0, -3.8489783)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Window"
+collider = 3
+
+[node name="Village_Chimney_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1804554588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.432037, 0, 11.604872)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Chimney"
+
+[node name="Event_WarningBell_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=675997620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 0, -2.828427)
+script = ExtResource("5_mem4k")
+event_id = "warning_bell"
+start_flag = "fields_bell_rung"
+radius = 16.0
+wave_delay = 2.5
+start_text = "The dead answer the bell!"
+done_text = "Hollowbrook falls silent again."
+
+[node name="Wave_1" type="Node3D" parent="Layout/Composed/Hollowbrook/Event_WarningBell_1" unique_id=1588379225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+script = ExtResource("6_7isl4")
+encounter_id = "bell_wave_1"
+enemies = Array[String](["skeleton", "ghoul"])
+spread = Vector2(2, 2)
+
+[node name="Wave_2" type="Node3D" parent="Layout/Composed/Hollowbrook/Event_WarningBell_1" unique_id=1405581250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+script = ExtResource("6_7isl4")
+encounter_id = "bell_wave_1"
+enemies = Array[String](["skeleton", "ghoul"])
+spread = Vector2(2, 2)
+
+[node name="Wave_3" type="Node3D" parent="Layout/Composed/Hollowbrook/Event_WarningBell_1" unique_id=1823407156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+script = ExtResource("6_7isl4")
+encounter_id = "bell_wave_2"
+enemies = Array[String](["skeleton", "skeleton_archer", "ghoul"])
+count = 4
+spread = Vector2(2, 2)
+
+[node name="Wave_4" type="Node3D" parent="Layout/Composed/Hollowbrook/Event_WarningBell_1" unique_id=442943479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+script = ExtResource("6_7isl4")
+encounter_id = "bell_wave_2"
+enemies = Array[String](["skeleton", "skeleton_archer", "ghoul"])
+spread = Vector2(2, 2)
+
+[node name="Wave_5" type="Node3D" parent="Layout/Composed/Hollowbrook/Event_WarningBell_1" unique_id=1368934132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+script = ExtResource("6_7isl4")
+encounter_id = "bell_wave_3"
+enemies = Array[String](["cultist", "skeleton", "ashen_chanter"])
+count = 4
+rarity = 1
+spread = Vector2(2, 2)
+
+[node name="Wave_6" type="Node3D" parent="Layout/Composed/Hollowbrook/Event_WarningBell_1" unique_id=1038431037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+script = ExtResource("6_7isl4")
+encounter_id = "bell_wave_3"
+enemies = Array[String](["cultist", "skeleton", "ashen_chanter"])
+spread = Vector2(2, 2)
+
+[node name="Village_Campfire_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=232951774]
+transform = Transform3D(0.9844219, 0, 0.17582221, 0, 1, 0, -0.17582221, 0, 0.9844219, -2.828427, 0, -12.828427)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Campfire"
+model_scale = 1.35
+collider = 3
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=395660907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 1, -12.828427)
+script = ExtResource("7_pykcs")
+energy = 3.5100000000000002
+light_range = 12.15
+
+[node name="Nature_Log_1" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1982784006]
+transform = Transform3D(-0.4137562, 0, -0.91038775, 0, 1, 0, 0.91038775, 0, -0.4137562, -1.9284271, 0, -12.428428)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.8
+
+[node name="Village_Campfire_2" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1985930374]
+transform = Transform3D(0.48809698, 0, 0.8727894, 0, 1, 0, -0.8727894, 0, 0.48809698, -12.828427, 0, -2.828427)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Campfire"
+model_scale = 1.35
+collider = 3
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1122623085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.828427, 1, -2.828427)
+script = ExtResource("7_pykcs")
+energy = 3.5100000000000002
+light_range = 12.15
+
+[node name="Nature_Log_2" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1065066461]
+transform = Transform3D(0.09272595, 0, 0.99569166, 0, 1, 0, -0.99569166, 0, 0.09272595, -11.928428, 0, -2.428427)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.8
+
+[node name="Village_Campfire_3" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1954637578]
+transform = Transform3D(-0.66775763, 0, 0.7443788, 0, 1, 0, -0.7443788, 0, -0.66775763, -2.828427, 0, 7.1715727)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Campfire"
+model_scale = 1.35
+collider = 3
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1673717419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 1, 7.1715727)
+script = ExtResource("7_pykcs")
+energy = 3.5100000000000002
+light_range = 12.15
+
+[node name="Nature_Log_3" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=817561683]
+transform = Transform3D(-0.9960649, 0, 0.08862669, 0, 1, 0, -0.08862669, 0, -0.9960649, -1.9284271, 0, 7.571573)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.8
+
+[node name="Village_Campfire_4" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=832543559]
+transform = Transform3D(-0.60935867, 0, -0.7928947, 0, 1, 0, 0.7928947, 0, -0.60935867, 7.1715727, 0, -2.828427)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Campfire"
+model_scale = 1.35
+collider = 3
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=584343727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1715727, 1, -2.828427)
+script = ExtResource("7_pykcs")
+energy = 3.5100000000000002
+light_range = 12.15
+
+[node name="Nature_Log_4" type="Node3D" parent="Layout/Composed/Hollowbrook" unique_id=1483391664]
+transform = Transform3D(0.5757723, 0, 0.8176101, 0, 1, 0, -0.8176101, 0, 0.5757723, 8.071572, 0, -2.428427)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.8
+
+[node name="FarmWest" type="Node3D" parent="Layout/Composed" unique_id=1257418363]
+
+[node name="Village_House_Long_1" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1315695541]
+transform = Transform3D(-0.7986355, 0, 0.6018151, 0, 1, 0, -0.6018151, 0, -0.7986355, 3.535534, 0, 48.790367)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Long"
+collider = 3
+
+[node name="Village_Haystack_1" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=942564185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7781744, 0, 38.890873)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Haystack"
+collider = 3
+
+[node name="Village_Haystack_2" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1332965968]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 11.667262, 0, 39.244427)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Haystack"
+model_scale = 0.85
+collider = 3
+
+[node name="Village_Cart_Broken_1" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1666531422]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, 16.263456, 0, 45.96194)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Cart_Broken"
+collider = 3
+
+[node name="Village_Woodpile_1" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=417692975]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 10.253048, 0, 54.09367)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Woodpile"
+collider = 3
+
+[node name="Village_Fence_Broken_1" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1458689819]
+transform = Transform3D(-0.70562494, 0, -0.70858556, 0, 1, 0, 0.70858556, 0, -0.70562494, 7.071068, 0, 63.63961)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_2" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=174346647]
+transform = Transform3D(-0.7806564, 0, -0.6249604, 0, 1, 0, 0.6249604, 0, -0.7806564, 8.956686, 0, 61.753994)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_3" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=508806860]
+transform = Transform3D(-0.7695807, 0, -0.6385495, 0, 1, 0, 0.6385495, 0, -0.7695807, 10.842304, 0, 59.868374)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_4" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1858397784]
+transform = Transform3D(-0.7042948, 0, -0.70990765, 0, 1, 0, 0.70990765, 0, -0.7042948, 14.61354, 0, 56.097137)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_5" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=526226033]
+transform = Transform3D(-0.7275613, 0, -0.6860427, 0, 1, 0, 0.6860427, 0, -0.7275613, 16.499157, 0, 54.21152)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_6" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=588078319]
+transform = Transform3D(-0.68558127, 0, -0.7279961, 0, 1, 0, 0.7279961, 0, -0.68558127, 18.384777, 0, 52.3259)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_7" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=114742844]
+transform = Transform3D(0.7085401, 0, -0.7056706, 0, 1, 0, 0.7056706, 0, 0.7085401, 21.566757, 0, 42.77996)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_8" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1047583330]
+transform = Transform3D(0.60339636, 0, -0.7974414, 0, 1, 0, 0.7974414, 0, 0.60339636, 19.79899, 0, 41.01219)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_9" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1474849491]
+transform = Transform3D(0.7622148, 0, -0.6473242, 0, 1, 0, 0.6473242, 0, 0.7622148, 16.263456, 0, 37.476658)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_10" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=1772440407]
+transform = Transform3D(0.63449126, 0, -0.77293, 0, 1, 0, 0.77293, 0, 0.63449126, 14.495689, 0, 35.708893)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_11" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=893096017]
+transform = Transform3D(0.79677266, 0, -0.60427916, 0, 1, 0, 0.60427916, 0, 0.79677266, 10.9601555, 0, 32.17336)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Chest_1" type="Node3D" parent="Layout/Composed/FarmWest" unique_id=506851910]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 3.8890872, 0, 40.658638)
+script = ExtResource("4_dxgf1")
+kind = 2
+
+[node name="FarmEast" type="Node3D" parent="Layout/Composed" unique_id=1334745668]
+
+[node name="Village_House_Burned_6" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1253589522]
+transform = Transform3D(0.57357645, 0, -0.81915206, 0, 1, 0, 0.81915206, 0, 0.57357645, 36.062447, 0, -10.606602)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Burned"
+collider = 3
+
+[node name="Village_House_Burned_7" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=148429706]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 27.577164, 0, -6.363961)
+script = ExtResource("3_ttfhj")
+env_name = "Village_House_Burned"
+collider = 3
+
+[node name="Village_Haystack_3" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=818623965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.890873, 0, -0.70710677)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Haystack"
+model_scale = 0.9
+collider = 3
+
+[node name="Village_Stall_1" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1929648842]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 44.547726, 0, -7.7781744)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Stall"
+collider = 3
+
+[node name="Village_Fence_Broken_12" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=798135139]
+transform = Transform3D(-0.7915886, 0, -0.61105436, 0, 1, 0, 0.61105436, 0, -0.7915886, 34.64823, 0, 9.192389)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_13" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1821992608]
+transform = Transform3D(-0.760463, 0, -0.6493813, 0, 1, 0, 0.6493813, 0, -0.760463, 36.76955, 0, 7.4246216)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_14" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=659707316]
+transform = Transform3D(-0.6625875, 0, -0.7489845, 0, 1, 0, 0.7489845, 0, -0.6625875, 38.890873, 0, 5.6568546)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_15" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1397155314]
+transform = Transform3D(-0.6996134, 0, -0.7145216, 0, 1, 0, 0.7145216, 0, -0.6996134, 41.01219, 0, 3.8890877)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_16" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1624516377]
+transform = Transform3D(-0.8096558, 0, -0.58690506, 0, 1, 0, 0.58690506, 0, -0.8096558, 43.133514, 0, 2.1213207)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Village_Fence_Broken_17" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1928861184]
+transform = Transform3D(-0.70775914, 0, -0.7064538, 0, 1, 0, 0.7064538, 0, -0.70775914, 49.497475, 0, -3.1819801)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+collider = 3
+
+[node name="Chest_2" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1658576956]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 35.708893, 0, -5.303301)
+script = ExtResource("4_dxgf1")
+kind = 2
+
+[node name="Hazard_Embers_1" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1575582612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.769554, 0, -18.384777)
+script = ExtResource("8_dycsf")
+size = Vector2(5, 5)
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=662111735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.769554, 0.8, -18.384777)
+script = ExtResource("7_pykcs")
+energy = 1.6
+light_range = 6.0
+
+[node name="Ground_embers_1" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=155846343]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 36.769554, 0, -18.384777)
+script = ExtResource("9_xyusa")
+ground = "embers"
+size = Vector2(7, 6)
+layer = 3
+edge = 1.6
+
+[node name="Nature_Log_5" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=2031561192]
+transform = Transform3D(0.105881885, 0, 0.9943787, 0, 1, 0, -0.9943787, 0, 0.105881885, 40.04012, 0, -17.455582)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+
+[node name="Nature_Log_6" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1439456948]
+transform = Transform3D(0.9570388, 0, 0.28995982, 0, 1, 0, -0.28995982, 0, 0.9570388, 36.38167, 0, -15.006975)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+
+[node name="Nature_Log_7" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=2077540293]
+transform = Transform3D(-0.4857074, 0, -0.8741214, 0, 1, 0, 0.8741214, 0, -0.4857074, 33.369556, 0, -18.386635)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+
+[node name="Nature_Log_8" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1062319634]
+transform = Transform3D(-0.9997318, 0, 0.023160143, 0, 1, 0, -0.023160143, 0, -0.9997318, 36.3937, 0, -21.763939)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+
+[node name="Village_Wall_Burned_1" type="Node3D" parent="Layout/Composed/FarmEast" unique_id=1303546794]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 34.769554, 0, -21.984777)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Burned"
+collider = 3
+
+[node name="Exits" type="Node3D" parent="Layout/Composed" unique_id=2116045766]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=1408302958]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 46.66905, 0, 46.66905)
+script = ExtResource("4_dxgf1")
+
+[node name="Spawn_from_camp_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=1913119456]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 46.66905, 0, 46.66905)
+script = ExtResource("4_dxgf1")
+spawn_name = "from_camp"
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=620168909]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 51.618793, 0, 51.618793)
+script = ExtResource("4_dxgf1")
+kind = 1
+target_spawn = "from_fields"
+label = "Ashfall Camp"
+model = "none"
+
+[node name="Village_Signpost_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=742915597]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 46.81047, 0, 42.284985)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Signpost"
+collider = 3
+
+[node name="Spawn_from_forest_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=1962746915]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -39.951534, 0, 27.930717)
+script = ExtResource("4_dxgf1")
+spawn_name = "from_forest"
+
+[node name="Portal_2" type="Node3D" parent="Layout/Composed/Exits" unique_id=1239347691]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -43.48707, 0, 32.17336)
+script = ExtResource("4_dxgf1")
+kind = 1
+target_area = "forest"
+label = "The Cursed Forest"
+model = "none"
+
+[node name="Village_Signpost_2" type="Node3D" parent="Layout/Composed/Exits" unique_id=1932902085]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -39.244427, 0, 22.98097)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Signpost"
+collider = 3
+
+[node name="Mine_Entrance_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=951923863]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -74.24621, 0, -23.334524)
+script = ExtResource("3_ttfhj")
+env_name = "Mine_Entrance"
+collider = 3
+
+[node name="Sign_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=1396932665]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -67.88225, 0, -21.213203)
+script = ExtResource("4_dxgf1")
+kind = 10
+label = "Read the warning"
+text = "A rockfall seals the old ember mine. Hesk in the camp swears there is another way down."
+
+[node name="Nature_Rock_Ash_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=1823844151]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -71.417786, 0, -21.920311)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2
+collider = 3
+
+[node name="Nature_Rock_Ash_2" type="Node3D" parent="Layout/Composed/Exits" unique_id=1573917330]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -72.832, 0, -19.79899)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9
+collider = 3
+
+[node name="Mine_Cart_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=890319419]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -64.34672, 0, -21.920311)
+script = ExtResource("3_ttfhj")
+env_name = "Mine_Cart"
+collider = 3
+
+[node name="Mine_Rails_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=629395070]
+transform = Transform3D(-0.31622776, 0, -0.9486833, 0, 1, 0, 0.9486833, 0, -0.31622776, -61.51829, 0, -19.091883)
+script = ExtResource("3_ttfhj")
+env_name = "Mine_Rails"
+
+[node name="Mine_Rails_2" type="Node3D" parent="Layout/Composed/Exits" unique_id=1568806675]
+transform = Transform3D(-0.31622776, 0, -0.9486833, 0, 1, 0, 0.9486833, 0, -0.31622776, -64.70027, 0, -20.152542)
+script = ExtResource("3_ttfhj")
+env_name = "Mine_Rails"
+
+[node name="Mine_Rails_3" type="Node3D" parent="Layout/Composed/Exits" unique_id=711840901]
+transform = Transform3D(-0.31622776, 0, -0.9486833, 0, 1, 0, 0.9486833, 0, -0.31622776, -67.88225, 0, -21.213203)
+script = ExtResource("3_ttfhj")
+env_name = "Mine_Rails"
+
+[node name="Mine_Rails_4" type="Node3D" parent="Layout/Composed/Exits" unique_id=526401253]
+transform = Transform3D(-0.31622776, 0, -0.9486833, 0, 1, 0, 0.9486833, 0, -0.31622776, -71.06423, 0, -22.273863)
+script = ExtResource("3_ttfhj")
+env_name = "Mine_Rails"
+
+[node name="Mine_Lantern_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=588713193]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -66.46804, 0, -24.748737)
+script = ExtResource("3_ttfhj")
+env_name = "Mine_Lantern"
+collider = 3
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/Exits" unique_id=1467009079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.46804, 2.2, -24.748737)
+script = ExtResource("7_pykcs")
+energy = 1.2
+light_range = 5.0
+color = Color(1, 0.72, 0.42, 1)
+flicker = false
+
+[node name="Spawn_from_mines_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=1816818179]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -62.225395, 0, -18.384777)
+script = ExtResource("4_dxgf1")
+spawn_name = "from_mines"
+
+[node name="Fort_Gatehouse_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=946289060]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -24.04163, 0, -74.953316)
+script = ExtResource("3_ttfhj")
+env_name = "Fort_Gatehouse"
+collider = 3
+
+[node name="Fort_Wall_Breach_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=505547652]
+transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, -32.526913, 0, -69.29646)
+script = ExtResource("3_ttfhj")
+env_name = "Fort_Wall_Breach"
+collider = 3
+
+[node name="Fort_Wall_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=418897666]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -14.142136, 0, -79.19596)
+script = ExtResource("3_ttfhj")
+env_name = "Fort_Wall"
+collider = 3
+
+[node name="Nature_Rock_Ash_3" type="Node3D" parent="Layout/Composed/Exits" unique_id=1327471232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.273863, 0, -71.77134)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.3
+collider = 3
+
+[node name="Nature_Rock_Ash_4" type="Node3D" parent="Layout/Composed/Exits" unique_id=1071593086]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -20.85965, 0, -73.89266)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1
+collider = 3
+
+[node name="Sign_2" type="Node3D" parent="Layout/Composed/Exits" unique_id=1320505347]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -20.506096, 0, -67.17514)
+script = ExtResource("4_dxgf1")
+kind = 10
+label = "Read the marker"
+text = "Rubble fills the old gate. Beyond it the Broken Ramparts climb towards the Ashen Keep."
+
+[node name="Spawn_from_ramparts_1" type="Node3D" parent="Layout/Composed/Exits" unique_id=448034146]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -19.091883, 0, -62.932503)
+script = ExtResource("4_dxgf1")
+spawn_name = "from_ramparts"
+
+[node name="Borders" type="Node3D" parent="Layout/Composed" unique_id=1274993531]
+
+[node name="Nature_Cliff_A_1" type="Node3D" parent="Layout/Composed/Borders" unique_id=1310816270]
+transform = Transform3D(0.7750361, 0, 0.631917, 0, 1, 0, -0.631917, 0, 0.7750361, -94.632774, 0, -17.483088)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.0353708
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_2" type="Node3D" parent="Layout/Composed/Borders" unique_id=246358070]
+transform = Transform3D(0.6830725, 0, 0.73035055, 0, 1, 0, -0.73035055, 0, 0.6830725, -68.880775, 0, -39.24722)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.0717198
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_3" type="Node3D" parent="Layout/Composed/Borders" unique_id=1319373149]
+transform = Transform3D(-0.72910804, 0, -0.6843986, 0, 1, 0, 0.6843986, 0, -0.72910804, -67.1454, 0, -46.98841)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.0167865
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_1" type="Node3D" parent="Layout/Composed/Borders" unique_id=1362998344]
+transform = Transform3D(-0.55616105, 0, -0.83107454, 0, 1, 0, 0.83107454, 0, -0.55616105, -59.98464, 0, -54.021915)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 1.1473565
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_4" type="Node3D" parent="Layout/Composed/Borders" unique_id=2023749821]
+transform = Transform3D(0.74163336, 0, 0.67080545, 0, 1, 0, -0.67080545, 0, 0.74163336, -55.23369, 0, -60.466087)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 0.95341563
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_2" type="Node3D" parent="Layout/Composed/Borders" unique_id=1057431826]
+transform = Transform3D(-0.7739266, 0, -0.63327533, 0, 1, 0, 0.63327533, 0, -0.7739266, -48.597866, 0, -66.2287)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 0.9803679
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_5" type="Node3D" parent="Layout/Composed/Borders" unique_id=1598344067]
+transform = Transform3D(0.7474949, 0, 0.6642676, 0, 1, 0, -0.6642676, 0, 0.7474949, -40.04243, 0, -69.430626)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.131017
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_6" type="Node3D" parent="Layout/Composed/Borders" unique_id=2083588748]
+transform = Transform3D(0.5644812, 0, -0.82544595, 0, 1, 0, 0.82544595, 0, 0.5644812, -92.5412, 0, -13.461202)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.1868962
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_3" type="Node3D" parent="Layout/Composed/Borders" unique_id=1938532646]
+transform = Transform3D(0.80141145, 0, -0.5981134, 0, 1, 0, 0.5981134, 0, 0.80141145, -85.55464, 0, -4.3023314)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 1.0946995
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_7" type="Node3D" parent="Layout/Composed/Borders" unique_id=559256669]
+transform = Transform3D(0.59003204, 0, -0.80737984, 0, 1, 0, 0.80737984, 0, 0.59003204, -80.28882, 0, -0.43029976)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 0.9919963
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_4" type="Node3D" parent="Layout/Composed/Borders" unique_id=1268545162]
+transform = Transform3D(-0.58557504, 0, 0.81061816, 0, 1, 0, -0.81061816, 0, -0.58557504, -73.14529, 0, 7.4840045)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 1.0732042
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_5" type="Node3D" parent="Layout/Composed/Borders" unique_id=2069647051]
+transform = Transform3D(0.63082564, 0, -0.7759246, 0, 1, 0, 0.7759246, 0, 0.63082564, -68.55243, 0, 15.32922)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 1.2460191
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_8" type="Node3D" parent="Layout/Composed/Borders" unique_id=1881156307]
+transform = Transform3D(0.57821625, 0, -0.8158835, 0, 1, 0, 0.8158835, 0, 0.57821625, -62.384163, 0, 18.96103)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.2031208
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_9" type="Node3D" parent="Layout/Composed/Borders" unique_id=1273086543]
+transform = Transform3D(-0.70072055, 0, 0.7134359, 0, 1, 0, -0.7134359, 0, -0.70072055, -54.371296, 0, 26.48268)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.0437773
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_6" type="Node3D" parent="Layout/Composed/Borders" unique_id=1637188198]
+transform = Transform3D(-0.55543697, 0, 0.83155864, 0, 1, 0, -0.83155864, 0, -0.55543697, -37.778328, 0, 46.20138)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 0.9842276
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_10" type="Node3D" parent="Layout/Composed/Borders" unique_id=788293417]
+transform = Transform3D(-0.761087, 0, 0.6486498, 0, 1, 0, -0.6486498, 0, -0.761087, -31.586245, 0, 52.199528)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 0.97699136
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_7" type="Node3D" parent="Layout/Composed/Borders" unique_id=47237981]
+transform = Transform3D(-0.82979655, 0, 0.558066, 0, 1, 0, -0.558066, 0, -0.82979655, -25.904005, 0, 52.29446)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 0.96737814
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_11" type="Node3D" parent="Layout/Composed/Borders" unique_id=775774805]
+transform = Transform3D(0.65383047, 0, -0.7566411, 0, 1, 0, 0.7566411, 0, 0.65383047, -18.584309, 0, 61.770863)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.2290512
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_12" type="Node3D" parent="Layout/Composed/Borders" unique_id=57974329]
+transform = Transform3D(-0.6638649, 0, 0.74785256, 0, 1, 0, -0.74785256, 0, -0.6638649, -15.579736, 0, 69.19398)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.093904
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_8" type="Node3D" parent="Layout/Composed/Borders" unique_id=1122955099]
+transform = Transform3D(0.6414946, 0, -0.7671276, 0, 1, 0, 0.7671276, 0, 0.6414946, -5.353203, 0, 75.57575)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 1.0070437
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_9" type="Node3D" parent="Layout/Composed/Borders" unique_id=626926345]
+transform = Transform3D(-0.66056937, 0, 0.750765, 0, 1, 0, -0.750765, 0, -0.66056937, -2.377951, 0, 81.90471)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 1.0181464
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_B_10" type="Node3D" parent="Layout/Composed/Borders" unique_id=982296943]
+transform = Transform3D(0.692486, 0, -0.7214314, 0, 1, 0, 0.7214314, 0, 0.692486, 3.2104568, 0, 86.995605)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_B"
+model_scale = 1.070827
+collider = 3
+occluder = true
+
+[node name="Nature_Cliff_A_13" type="Node3D" parent="Layout/Composed/Borders" unique_id=54671017]
+transform = Transform3D(0.5853945, 0, -0.8107486, 0, 1, 0, 0.8107486, 0, 0.5853945, 11.2633505, 0, 94.71689)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Cliff_A"
+model_scale = 1.0099736
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_1" type="Node3D" parent="Layout/Composed/Borders" unique_id=2077362611]
+transform = Transform3D(0.70969003, 0, -0.7045141, 0, 1, 0, 0.7045141, 0, 0.70969003, -14.4705305, 0, -94.07596)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1393887
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_1" type="Node3D" parent="Layout/Composed/Borders" unique_id=632739391]
+transform = Transform3D(-0.55525273, 0, 0.83168167, 0, 1, 0, -0.83168167, 0, -0.55525273, -10.230736, 0, -93.98606)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.96202374
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_2" type="Node3D" parent="Layout/Composed/Borders" unique_id=1146707807]
+transform = Transform3D(-0.8100268, 0, 0.5863929, 0, 1, 0, -0.5863929, 0, -0.8100268, -8.855993, 0, -92.0827)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0119197
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_3" type="Node3D" parent="Layout/Composed/Borders" unique_id=1573922482]
+transform = Transform3D(-0.59278524, 0, 0.80536056, 0, 1, 0, -0.80536056, 0, -0.59278524, -7.1788588, 0, -88.258484)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1384109
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_2" type="Node3D" parent="Layout/Composed/Borders" unique_id=1992537271]
+transform = Transform3D(-0.55033624, 0, 0.8349431, 0, 1, 0, -0.8349431, 0, -0.55033624, -5.593328, 0, -86.300896)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0576708
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_5" type="Node3D" parent="Layout/Composed/Borders" unique_id=413957022]
+transform = Transform3D(0.59531957, 0, -0.803489, 0, 1, 0, 0.803489, 0, 0.59531957, -2.7409208, 0, -84.369736)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9609504
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_3" type="Node3D" parent="Layout/Composed/Borders" unique_id=367043528]
+transform = Transform3D(-0.76047784, 0, 0.6493639, 0, 1, 0, -0.6493639, 0, -0.76047784, -1.7315732, 0, -80.82134)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1700599
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_4" type="Node3D" parent="Layout/Composed/Borders" unique_id=1799932509]
+transform = Transform3D(-0.6946507, 0, 0.7193472, 0, 1, 0, -0.7193472, 0, -0.6946507, 1.031005, 0, -80.67194)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.97068334
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_4" type="Node3D" parent="Layout/Composed/Borders" unique_id=1159160446]
+transform = Transform3D(0.6111909, 0, -0.7914832, 0, 1, 0, 0.7914832, 0, 0.6111909, 2.3679488, 0, -76.865364)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.98615444
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_6" type="Node3D" parent="Layout/Composed/Borders" unique_id=44829492]
+transform = Transform3D(-0.7423648, 0, 0.6699959, 0, 1, 0, -0.6699959, 0, -0.7423648, 6.417604, 0, -75.97787)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0760164
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_7" type="Node3D" parent="Layout/Composed/Borders" unique_id=1482335509]
+transform = Transform3D(-0.8209397, 0, 0.5710148, 0, 1, 0, -0.5710148, 0, -0.8209397, 6.510627, 0, -72.957504)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1382402
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_5" type="Node3D" parent="Layout/Composed/Borders" unique_id=2033975070]
+transform = Transform3D(-0.65878737, 0, 0.7523292, 0, 1, 0, -0.7523292, 0, -0.65878737, 9.3364725, 0, -70.74749)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1463112
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_5" type="Node3D" parent="Layout/Composed/Borders" unique_id=293406855]
+transform = Transform3D(0.6788745, 0, -0.73425436, 0, 1, 0, 0.73425436, 0, 0.6788745, 12.383691, 0, -69.72548)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.148882
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_6" type="Node3D" parent="Layout/Composed/Borders" unique_id=1222954316]
+transform = Transform3D(-0.6131822, 0, 0.7899415, 0, 1, 0, -0.7899415, 0, -0.6131822, 15.641665, 0, -69.66989)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0770359
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_8" type="Node3D" parent="Layout/Composed/Borders" unique_id=1807212669]
+transform = Transform3D(-0.70581526, 0, 0.70839596, 0, 1, 0, -0.70839596, 0, -0.70581526, 17.576485, 0, -67.32134)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1170427
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_9" type="Node3D" parent="Layout/Composed/Borders" unique_id=403655877]
+transform = Transform3D(0.7561157, 0, -0.654438, 0, 1, 0, 0.654438, 0, 0.7561157, 18.72335, 0, -62.47981)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0478476
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_10" type="Node3D" parent="Layout/Composed/Borders" unique_id=830130326]
+transform = Transform3D(-0.5857345, 0, 0.810503, 0, 1, 0, -0.810503, 0, -0.5857345, 21.427456, 0, -61.26256)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2184235
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_11" type="Node3D" parent="Layout/Composed/Borders" unique_id=48355717]
+transform = Transform3D(-0.6766593, 0, 0.73629624, 0, 1, 0, -0.73629624, 0, -0.6766593, 21.357952, 0, -57.237724)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.98989177
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_12" type="Node3D" parent="Layout/Composed/Borders" unique_id=1937272377]
+transform = Transform3D(-0.6765803, 0, 0.73636883, 0, 1, 0, -0.73636883, 0, -0.6765803, 25.383163, 0, -56.989006)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0944886
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_6" type="Node3D" parent="Layout/Composed/Borders" unique_id=1520449063]
+transform = Transform3D(-0.5574132, 0, 0.83023524, 0, 1, 0, -0.83023524, 0, -0.5574132, 28.49843, 0, -56.81489)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1059874
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_7" type="Node3D" parent="Layout/Composed/Borders" unique_id=274792633]
+transform = Transform3D(0.8292886, 0, -0.55882055, 0, 1, 0, 0.55882055, 0, 0.8292886, 29.995567, 0, -53.766216)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.2226362
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_7" type="Node3D" parent="Layout/Composed/Borders" unique_id=2022054335]
+transform = Transform3D(0.771157, 0, -0.636645, 0, 1, 0, 0.636645, 0, 0.771157, 32.60137, 0, -50.574306)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1947883
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_8" type="Node3D" parent="Layout/Composed/Borders" unique_id=1275848966]
+transform = Transform3D(0.62268734, 0, -0.78247076, 0, 1, 0, 0.78247076, 0, 0.62268734, 35.078976, 0, -48.66535)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.98071617
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_9" type="Node3D" parent="Layout/Composed/Borders" unique_id=2131220393]
+transform = Transform3D(0.55127066, 0, -0.83432645, 0, 1, 0, 0.83432645, 0, 0.55127066, 34.06165, 0, -45.285698)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0804701
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_10" type="Node3D" parent="Layout/Composed/Borders" unique_id=1197362244]
+transform = Transform3D(-0.7676478, 0, 0.64087194, 0, 1, 0, -0.64087194, 0, -0.7676478, 38.894314, 0, -44.310925)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.223039
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_8" type="Node3D" parent="Layout/Composed/Borders" unique_id=1812728584]
+transform = Transform3D(0.74771345, 0, -0.66402155, 0, 1, 0, 0.66402155, 0, 0.74771345, 41.24111, 0, -42.531322)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0974411
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_11" type="Node3D" parent="Layout/Composed/Borders" unique_id=1583528297]
+transform = Transform3D(0.7802666, 0, -0.6254471, 0, 1, 0, 0.6254471, 0, 0.7802666, 42.530724, 0, -40.238235)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9730963
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_12" type="Node3D" parent="Layout/Composed/Borders" unique_id=1091088990]
+transform = Transform3D(-0.56821966, 0, 0.8228769, 0, 1, 0, -0.8228769, 0, -0.56821966, 44.864223, 0, -38.006584)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1804295
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_13" type="Node3D" parent="Layout/Composed/Borders" unique_id=2058090534]
+transform = Transform3D(0.82853574, 0, -0.55993617, 0, 1, 0, 0.55993617, 0, 0.82853574, 44.795975, 0, -33.789066)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1154474
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_9" type="Node3D" parent="Layout/Composed/Borders" unique_id=1721449839]
+transform = Transform3D(-0.6607902, 0, 0.75057065, 0, 1, 0, -0.75057065, 0, -0.6607902, 47.742252, 0, -32.94276)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1542585
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_13" type="Node3D" parent="Layout/Composed/Borders" unique_id=1890985921]
+transform = Transform3D(-0.6379902, 0, 0.7700445, 0, 1, 0, -0.7700445, 0, -0.6379902, 50.57745, 0, -30.529427)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1002522
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_10" type="Node3D" parent="Layout/Composed/Borders" unique_id=2059022175]
+transform = Transform3D(-0.7923962, 0, 0.6100068, 0, 1, 0, -0.6100068, 0, -0.7923962, 54.68806, 0, -30.671558)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9833407
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_14" type="Node3D" parent="Layout/Composed/Borders" unique_id=389998664]
+transform = Transform3D(-0.6851357, 0, 0.7284154, 0, 1, 0, -0.7284154, 0, -0.6851357, 56.22588, 0, -29.2988)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.99524957
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_14" type="Node3D" parent="Layout/Composed/Borders" unique_id=688590385]
+transform = Transform3D(0.55982333, 0, -0.828612, 0, 1, 0, 0.828612, 0, 0.55982333, 57.286736, 0, -25.443377)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1226358
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_15" type="Node3D" parent="Layout/Composed/Borders" unique_id=430363589]
+transform = Transform3D(0.5680573, 0, -0.822989, 0, 1, 0, 0.822989, 0, 0.5680573, 59.50134, 0, -24.412407)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0560572
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_16" type="Node3D" parent="Layout/Composed/Borders" unique_id=700703510]
+transform = Transform3D(0.7745592, 0, -0.6325014, 0, 1, 0, 0.6325014, 0, 0.7745592, 60.22955, 0, -19.822954)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0313216
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_11" type="Node3D" parent="Layout/Composed/Borders" unique_id=1129623849]
+transform = Transform3D(0.62298435, 0, -0.7822343, 0, 1, 0, 0.7822343, 0, 0.62298435, 62.65135, 0, -17.091557)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0785979
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_12" type="Node3D" parent="Layout/Composed/Borders" unique_id=605676069]
+transform = Transform3D(-0.76937073, 0, 0.6388025, 0, 1, 0, -0.6388025, 0, -0.76937073, 65.87409, 0, -16.381182)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.067291
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_17" type="Node3D" parent="Layout/Composed/Borders" unique_id=2091890330]
+transform = Transform3D(0.70391136, 0, -0.7102878, 0, 1, 0, 0.7102878, 0, 0.70391136, 69.01844, 0, -16.496258)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1575779
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_18" type="Node3D" parent="Layout/Composed/Borders" unique_id=1135704187]
+transform = Transform3D(0.71871644, 0, -0.69530326, 0, 1, 0, 0.69530326, 0, 0.71871644, 69.4982, 0, -11.689987)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1341571
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_19" type="Node3D" parent="Layout/Composed/Borders" unique_id=466654738]
+transform = Transform3D(0.6143881, 0, -0.78900397, 0, 1, 0, 0.78900397, 0, 0.6143881, 72.30214, 0, -10.224111)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1579812
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_20" type="Node3D" parent="Layout/Composed/Borders" unique_id=1783630472]
+transform = Transform3D(-0.7589332, 0, 0.65116847, 0, 1, 0, -0.65116847, 0, -0.7589332, 73.003296, 0, -6.0390377)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.105998
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_21" type="Node3D" parent="Layout/Composed/Borders" unique_id=1742561863]
+transform = Transform3D(-0.6282823, 0, 0.77798545, 0, 1, 0, -0.77798545, 0, -0.6282823, 74.26093, 0, -4.9382806)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2365093
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_13" type="Node3D" parent="Layout/Composed/Borders" unique_id=317071196]
+transform = Transform3D(-0.5624114, 0, 0.82685757, 0, 1, 0, -0.82685757, 0, -0.5624114, 77.450325, 0, -3.1854656)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0165185
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_22" type="Node3D" parent="Layout/Composed/Borders" unique_id=1011482883]
+transform = Transform3D(-0.6073481, 0, 0.7944358, 0, 1, 0, -0.7944358, 0, -0.6073481, 78.60719, 0, -0.9714329)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1184397
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_15" type="Node3D" parent="Layout/Composed/Borders" unique_id=1885450988]
+transform = Transform3D(-0.8377167, 0, 0.546105, 0, 1, 0, -0.546105, 0, -0.8377167, 81.22054, 0, 1.1909742)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9984814
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_23" type="Node3D" parent="Layout/Composed/Borders" unique_id=1944035240]
+transform = Transform3D(-0.5660571, 0, 0.82436603, 0, 1, 0, -0.82436603, 0, -0.5660571, 83.67189, 0, 3.4326901)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2489096
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_16" type="Node3D" parent="Layout/Composed/Borders" unique_id=1604387446]
+transform = Transform3D(0.82065105, 0, -0.5714296, 0, 1, 0, 0.5714296, 0, 0.82065105, 85.959816, 0, 5.21829)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0393302
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_14" type="Node3D" parent="Layout/Composed/Borders" unique_id=1155494457]
+transform = Transform3D(0.70564055, 0, -0.70856994, 0, 1, 0, 0.70856994, 0, 0.70564055, 90.04905, 0, 4.8651276)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0971524
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_24" type="Node3D" parent="Layout/Composed/Borders" unique_id=1801436177]
+transform = Transform3D(-0.8151744, 0, 0.5792155, 0, 1, 0, -0.5792155, 0, -0.8151744, 91.661156, 0, 8.7383375)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0418502
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_17" type="Node3D" parent="Layout/Composed/Borders" unique_id=1192171630]
+transform = Transform3D(-0.7482435, 0, 0.6634242, 0, 1, 0, -0.6634242, 0, -0.7482435, 92.74627, 0, 10.394494)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2209064
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_18" type="Node3D" parent="Layout/Composed/Borders" unique_id=1001606493]
+transform = Transform3D(0.7993936, 0, -0.60080767, 0, 1, 0, 0.60080767, 0, 0.7993936, 94.27259, 0, 13.045519)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1783593
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_15" type="Node3D" parent="Layout/Composed/Borders" unique_id=15907457]
+transform = Transform3D(-0.64966756, 0, 0.76021844, 0, 1, 0, -0.76021844, 0, -0.64966756, -14.155914, 0, -87.0098)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1544052
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_25" type="Node3D" parent="Layout/Composed/Borders" unique_id=8871961]
+transform = Transform3D(0.6805854, 0, -0.7326688, 0, 1, 0, 0.7326688, 0, 0.6805854, -10.318409, 0, -82.67037)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1536736
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_26" type="Node3D" parent="Layout/Composed/Borders" unique_id=1184469873]
+transform = Transform3D(0.69551224, 0, -0.71851426, 0, 1, 0, 0.71851426, 0, 0.69551224, -4.751629, 0, -75.05268)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0669501
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_27" type="Node3D" parent="Layout/Composed/Borders" unique_id=582212742]
+transform = Transform3D(-0.54387456, 0, 0.8391665, 0, 1, 0, -0.8391665, 0, -0.54387456, -1.0144267, 0, -71.55424)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0213037
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_16" type="Node3D" parent="Layout/Composed/Borders" unique_id=1167001251]
+transform = Transform3D(0.78301513, 0, -0.62200266, 0, 1, 0, 0.62200266, 0, 0.78301513, 4.7851334, 0, -65.73842)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.97249186
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_28" type="Node3D" parent="Layout/Composed/Borders" unique_id=1017125459]
+transform = Transform3D(0.63908637, 0, -0.769135, 0, 1, 0, 0.769135, 0, 0.63908637, 10.143054, 0, -62.119614)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0782387
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_17" type="Node3D" parent="Layout/Composed/Borders" unique_id=957342640]
+transform = Transform3D(-0.51728225, 0, 0.8558149, 0, 1, 0, -0.8558149, 0, -0.51728225, 12.44114, 0, -57.860542)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9606859
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_29" type="Node3D" parent="Layout/Composed/Borders" unique_id=1505494997]
+transform = Transform3D(0.6256354, 0, -0.7801156, 0, 1, 0, 0.7801156, 0, 0.6256354, 18.463676, 0, -51.86021)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2211851
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_30" type="Node3D" parent="Layout/Composed/Borders" unique_id=286232939]
+transform = Transform3D(-0.63577706, 0, 0.77187276, 0, 1, 0, -0.77187276, 0, -0.63577706, 22.289848, 0, -48.292397)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1159494
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_18" type="Node3D" parent="Layout/Composed/Borders" unique_id=114198836]
+transform = Transform3D(-0.7294703, 0, 0.6840125, 0, 1, 0, -0.6840125, 0, -0.7294703, 30.082712, 0, -42.80779)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0122203
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_19" type="Node3D" parent="Layout/Composed/Borders" unique_id=1925705686]
+transform = Transform3D(0.84403616, 0, -0.5362863, 0, 1, 0, 0.5362863, 0, 0.84403616, 32.676807, 0, -36.013546)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0141969
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_31" type="Node3D" parent="Layout/Composed/Borders" unique_id=1131731644]
+transform = Transform3D(0.57828665, 0, -0.8158337, 0, 1, 0, 0.8158337, 0, 0.57828665, 36.83496, 0, -32.72612)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0189466
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_19" type="Node3D" parent="Layout/Composed/Borders" unique_id=823222554]
+transform = Transform3D(-0.71518964, 0, 0.69893044, 0, 1, 0, -0.69893044, 0, -0.71518964, 44.000854, 0, -31.46317)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0879947
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_20" type="Node3D" parent="Layout/Composed/Borders" unique_id=763938099]
+transform = Transform3D(0.58576363, 0, -0.8104819, 0, 1, 0, 0.8104819, 0, 0.58576363, 48.741577, 0, -22.87372)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1950039
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_20" type="Node3D" parent="Layout/Composed/Borders" unique_id=824820140]
+transform = Transform3D(0.77437234, 0, -0.6327302, 0, 1, 0, 0.6327302, 0, 0.77437234, 54.767105, 0, -21.905628)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.103805
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_32" type="Node3D" parent="Layout/Composed/Borders" unique_id=318244421]
+transform = Transform3D(0.8521712, 0, -0.52326316, 0, 1, 0, 0.52326316, 0, 0.8521712, 60.685093, 0, -16.026125)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9601516
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_21" type="Node3D" parent="Layout/Composed/Borders" unique_id=34373556]
+transform = Transform3D(-0.8549201, 0, 0.5187597, 0, 1, 0, -0.5187597, 0, -0.8549201, 63.12999, 0, -8.630933)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2334244
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_33" type="Node3D" parent="Layout/Composed/Borders" unique_id=1378861219]
+transform = Transform3D(0.7885296, 0, -0.61499685, 0, 1, 0, 0.61499685, 0, 0.7885296, 67.216995, 0, -4.203097)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1845775
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_34" type="Node3D" parent="Layout/Composed/Borders" unique_id=1025451001]
+transform = Transform3D(-0.5751158, 0, 0.818072, 0, 1, 0, -0.818072, 0, -0.5751158, 73.878105, 0, -0.8523023)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0941824
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_22" type="Node3D" parent="Layout/Composed/Borders" unique_id=2023922046]
+transform = Transform3D(-0.76404357, 0, 0.64516467, 0, 1, 0, -0.64516467, 0, -0.76404357, 78.40234, 0, 0.14264922)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2386343
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_35" type="Node3D" parent="Layout/Composed/Borders" unique_id=1110789215]
+transform = Transform3D(-0.6638285, 0, 0.7478848, 0, 1, 0, -0.7478848, 0, -0.6638285, 81.205505, 0, 7.0797696)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9724658
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_21" type="Node3D" parent="Layout/Composed/Borders" unique_id=1470656886]
+transform = Transform3D(-0.803409, 0, 0.5954276, 0, 1, 0, -0.5954276, 0, -0.803409, 86.49804, 0, 12.389639)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1865916
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_23" type="Node3D" parent="Layout/Composed/Borders" unique_id=292975617]
+transform = Transform3D(0.83073616, 0, 0.5566664, 0, 1, 0, -0.5566664, 0, 0.83073616, 14.744039, 0, 95.49528)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9737878
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_36" type="Node3D" parent="Layout/Composed/Borders" unique_id=1269854632]
+transform = Transform3D(-0.7240369, 0, -0.6897613, 0, 1, 0, 0.6897613, 0, -0.7240369, 16.980791, 0, 91.49598)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2053734
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_37" type="Node3D" parent="Layout/Composed/Borders" unique_id=905602467]
+transform = Transform3D(-0.80324316, 0, -0.5956512, 0, 1, 0, 0.5956512, 0, -0.80324316, 19.619387, 0, 91.20305)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1737957
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_24" type="Node3D" parent="Layout/Composed/Borders" unique_id=73309648]
+transform = Transform3D(-0.8170294, 0, -0.57659596, 0, 1, 0, 0.57659596, 0, -0.8170294, 19.883251, 0, 86.917404)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.97876227
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_38" type="Node3D" parent="Layout/Composed/Borders" unique_id=1973103703]
+transform = Transform3D(-0.7474306, 0, -0.6643399, 0, 1, 0, 0.6643399, 0, -0.7474306, 25.014465, 0, 87.74924)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0935061
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_39" type="Node3D" parent="Layout/Composed/Borders" unique_id=1722211845]
+transform = Transform3D(0.6921321, 0, 0.7217708, 0, 1, 0, -0.7217708, 0, 0.6921321, 27.110325, 0, 85.65199)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0613065
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_22" type="Node3D" parent="Layout/Composed/Borders" unique_id=1196598256]
+transform = Transform3D(-0.8110776, 0, -0.5849386, 0, 1, 0, 0.5849386, 0, -0.8110776, 29.284323, 0, 83.15823)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.98320955
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_25" type="Node3D" parent="Layout/Composed/Borders" unique_id=1290281180]
+transform = Transform3D(0.6621052, 0, 0.7494109, 0, 1, 0, -0.7494109, 0, 0.6621052, 30.027395, 0, 80.82574)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1852527
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_40" type="Node3D" parent="Layout/Composed/Borders" unique_id=1173578466]
+transform = Transform3D(-0.5743073, 0, -0.8186398, 0, 1, 0, 0.8186398, 0, -0.5743073, 31.199133, 0, 77.89264)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1867709
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_41" type="Node3D" parent="Layout/Composed/Borders" unique_id=1626343390]
+transform = Transform3D(0.78079355, 0, 0.62478906, 0, 1, 0, -0.62478906, 0, 0.78079355, 33.422466, 0, 75.193405)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9640461
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_42" type="Node3D" parent="Layout/Composed/Borders" unique_id=504873468]
+transform = Transform3D(0.8016523, 0, 0.5977906, 0, 1, 0, -0.5977906, 0, 0.8016523, 36.361942, 0, 74.7054)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.014627
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_23" type="Node3D" parent="Layout/Composed/Borders" unique_id=1558288786]
+transform = Transform3D(-0.6490584, 0, -0.7607386, 0, 1, 0, 0.7607386, 0, -0.6490584, 37.484756, 0, 69.58166)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0622323
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_24" type="Node3D" parent="Layout/Composed/Borders" unique_id=1125380236]
+transform = Transform3D(-0.8319068, 0, -0.55491537, 0, 1, 0, 0.55491537, 0, -0.8319068, 38.967014, 0, 68.66999)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.2183819
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_43" type="Node3D" parent="Layout/Composed/Borders" unique_id=818599997]
+transform = Transform3D(0.77175283, 0, 0.6359226, 0, 1, 0, -0.6359226, 0, 0.77175283, 41.94642, 0, 67.82693)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.114825
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_26" type="Node3D" parent="Layout/Composed/Borders" unique_id=1465923069]
+transform = Transform3D(-0.7293257, 0, -0.68416667, 0, 1, 0, 0.68416667, 0, -0.7293257, 44.43812, 0, 64.14756)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0832312
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_44" type="Node3D" parent="Layout/Composed/Borders" unique_id=2111944705]
+transform = Transform3D(0.65148443, 0, 0.758662, 0, 1, 0, -0.758662, 0, 0.65148443, 48.332016, 0, 64.84095)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1865646
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_25" type="Node3D" parent="Layout/Composed/Borders" unique_id=280324189]
+transform = Transform3D(0.5646437, 0, 0.8253348, 0, 1, 0, -0.8253348, 0, 0.5646437, 47.92471, 0, 59.91952)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0306422
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_45" type="Node3D" parent="Layout/Composed/Borders" unique_id=93564648]
+transform = Transform3D(-0.804297, 0, -0.59422755, 0, 1, 0, 0.59422755, 0, -0.804297, 60.812885, 0, 48.483288)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2488558
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_27" type="Node3D" parent="Layout/Composed/Borders" unique_id=855457268]
+transform = Transform3D(0.7439708, 0, 0.6682122, 0, 1, 0, -0.6682122, 0, 0.7439708, 63.615875, 0, 47.294334)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9612218
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_46" type="Node3D" parent="Layout/Composed/Borders" unique_id=838826109]
+transform = Transform3D(0.76889616, 0, 0.63937366, 0, 1, 0, -0.63937366, 0, 0.76889616, 64.03102, 0, 44.237736)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.95072895
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_47" type="Node3D" parent="Layout/Composed/Borders" unique_id=583026056]
+transform = Transform3D(-0.7335193, 0, -0.6796686, 0, 1, 0, 0.6796686, 0, -0.7335193, 67.9219, 0, 42.534306)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1585987
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_28" type="Node3D" parent="Layout/Composed/Borders" unique_id=1387564162]
+transform = Transform3D(-0.83457047, 0, -0.55090123, 0, 1, 0, 0.55090123, 0, -0.83457047, 69.47628, 0, 39.222332)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0878837
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_29" type="Node3D" parent="Layout/Composed/Borders" unique_id=184811876]
+transform = Transform3D(-0.5719687, 0, -0.8202755, 0, 1, 0, 0.8202755, 0, -0.5719687, 70.59702, 0, 36.31768)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0130115
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_B_26" type="Node3D" parent="Layout/Composed/Borders" unique_id=1190767070]
+transform = Transform3D(0.83532643, 0, 0.54975426, 0, 1, 0, -0.54975426, 0, 0.83532643, 75.84873, 0, 37.42198)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0159256
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_48" type="Node3D" parent="Layout/Composed/Borders" unique_id=1154482343]
+transform = Transform3D(0.629699, 0, 0.77683926, 0, 1, 0, -0.77683926, 0, 0.629699, 75.705185, 0, 34.799805)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0446249
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_49" type="Node3D" parent="Layout/Composed/Borders" unique_id=518133521]
+transform = Transform3D(-0.7003364, 0, -0.71381295, 0, 1, 0, 0.71381295, 0, -0.7003364, 79.47822, 0, 32.389008)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2260511
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_50" type="Node3D" parent="Layout/Composed/Borders" unique_id=2044722417]
+transform = Transform3D(-0.6558584, 0, -0.75488394, 0, 1, 0, 0.75488394, 0, -0.6558584, 78.8984, 0, 28.93392)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2134745
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_30" type="Node3D" parent="Layout/Composed/Borders" unique_id=1134570165]
+transform = Transform3D(-0.5666537, 0, -0.8239561, 0, 1, 0, 0.8239561, 0, -0.5666537, 83.625565, 0, 30.00683)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0515212
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_31" type="Node3D" parent="Layout/Composed/Borders" unique_id=1467724927]
+transform = Transform3D(-0.61864996, 0, -0.78566676, 0, 1, 0, 0.78566676, 0, -0.61864996, 86.543495, 0, 27.18647)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2131604
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_51" type="Node3D" parent="Layout/Composed/Borders" unique_id=2054165365]
+transform = Transform3D(-0.5948126, 0, -0.8038644, 0, 1, 0, 0.8038644, 0, -0.5948126, 85.32115, 0, 21.612068)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.98493236
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_52" type="Node3D" parent="Layout/Composed/Borders" unique_id=1363935945]
+transform = Transform3D(-0.6836655, 0, -0.7297955, 0, 1, 0, 0.7297955, 0, -0.6836655, 88.22225, 0, 21.722038)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1203139
+collider = 3
+occluder = true
+
+[node name="Nature_Rock_Ash_32" type="Node3D" parent="Layout/Composed/Borders" unique_id=1431958575]
+transform = Transform3D(0.60295784, 0, 0.79777306, 0, 1, 0, -0.79777306, 0, 0.60295784, 89.865685, 0, 18.83231)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1531762
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_53" type="Node3D" parent="Layout/Composed/Borders" unique_id=1323633294]
+transform = Transform3D(0.7836562, 0, 0.62119484, 0, 1, 0, -0.62119484, 0, 0.7836562, 91.494354, 0, 16.435574)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.97455966
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_54" type="Node3D" parent="Layout/Composed/Borders" unique_id=2105772864]
+transform = Transform3D(0.62601787, 0, 0.7798087, 0, 1, 0, -0.7798087, 0, 0.62601787, 97.06147, 0, 16.686941)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1858032
+collider = 3
+occluder = true
+
+[node name="Nature_Tree_Charred_A_55" type="Node3D" parent="Layout/Composed/Borders" unique_id=250476707]
+transform = Transform3D(0.3792363, 0, 0.9252999, 0, 1, 0, -0.9252999, 0, 0.3792363, 90.24372, 0, -16.548004)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.237329
+
+[node name="Nature_Tree_Charred_B_27" type="Node3D" parent="Layout/Composed/Borders" unique_id=1813784645]
+transform = Transform3D(-0.67255586, 0, -0.7400463, 0, 1, 0, 0.7400463, 0, -0.67255586, 104.197174, 0, -0.9456539)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1848816
+
+[node name="Nature_Rock_Ash_33" type="Node3D" parent="Layout/Composed/Borders" unique_id=655132446]
+transform = Transform3D(0.051681925, 0, 0.9986636, 0, 1, 0, -0.9986636, 0, 0.051681925, 65.28641, 0, -30.275772)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.998702
+
+[node name="Nature_Tree_Charred_B_28" type="Node3D" parent="Layout/Composed/Borders" unique_id=1479853296]
+transform = Transform3D(0.2376865, 0, 0.9713419, 0, 1, 0, -0.9713419, 0, 0.2376865, 73.62003, 0, -19.322474)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.105384
+
+[node name="Nature_Rock_Ash_34" type="Node3D" parent="Layout/Composed/Borders" unique_id=667903155]
+transform = Transform3D(0.8268104, 0, 0.5624806, 0, 1, 0, -0.5624806, 0, 0.8268104, 81.93332, 0, -14.810205)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9300561
+
+[node name="Nature_Tree_Charred_A_56" type="Node3D" parent="Layout/Composed/Borders" unique_id=1483728795]
+transform = Transform3D(0.89368165, 0, 0.44870156, 0, 1, 0, -0.44870156, 0, 0.89368165, 19.43344, 0, -85.17959)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9833549
+
+[node name="Nature_Tree_Charred_B_29" type="Node3D" parent="Layout/Composed/Borders" unique_id=446823141]
+transform = Transform3D(0.57156694, 0, -0.82055545, 0, 1, 0, 0.82055545, 0, 0.57156694, 91.16573, 0, -1.2721632)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9861553
+
+[node name="Nature_Rock_Ash_35" type="Node3D" parent="Layout/Composed/Borders" unique_id=1753518156]
+transform = Transform3D(-0.7886877, 0, 0.614794, 0, 1, 0, -0.614794, 0, -0.7886877, 59.707424, 0, -44.40624)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.96604955
+
+[node name="Nature_Tree_Charred_A_57" type="Node3D" parent="Layout/Composed/Borders" unique_id=1956958676]
+transform = Transform3D(0.1754115, 0, 0.9844952, 0, 1, 0, -0.9844952, 0, 0.1754115, 27.719759, 0, -66.93255)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.91784996
+
+[node name="Nature_Rock_Ash_36" type="Node3D" parent="Layout/Composed/Borders" unique_id=482661708]
+transform = Transform3D(-0.9179913, 0, -0.3966006, 0, 1, 0, 0.3966006, 0, -0.9179913, 97.252556, 0, -2.4436703)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.078944
+
+[node name="Nature_Rock_Ash_37" type="Node3D" parent="Layout/Composed/Borders" unique_id=1802044488]
+transform = Transform3D(0.6434653, 0, 0.76547533, 0, 1, 0, -0.76547533, 0, 0.6434653, 44.20997, 0, -64.090355)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2080882
+
+[node name="Nature_Tree_Charred_B_30" type="Node3D" parent="Layout/Composed/Borders" unique_id=1168444082]
+transform = Transform3D(-0.7980626, 0, -0.60257447, 0, 1, 0, 0.60257447, 0, -0.7980626, -7.2120013, 0, -101.52151)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.91046983
+
+[node name="Nature_Rock_Ash_38" type="Node3D" parent="Layout/Composed/Borders" unique_id=1047128569]
+transform = Transform3D(-0.5482831, 0, -0.8362928, 0, 1, 0, 0.8362928, 0, -0.5482831, 95.86408, 0, 6.169619)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.91363263
+
+[node name="Nature_Tree_Charred_A_58" type="Node3D" parent="Layout/Composed/Borders" unique_id=724959660]
+transform = Transform3D(0.22104636, 0, 0.9752633, 0, 1, 0, -0.9752633, 0, 0.22104636, 2.920171, 0, -95.1346)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0746888
+
+[node name="Nature_Rock_Ash_39" type="Node3D" parent="Layout/Composed/Borders" unique_id=1639508634]
+transform = Transform3D(-0.067278236, 0, 0.99773425, 0, 1, 0, -0.99773425, 0, -0.067278236, 72.53538, 0, -37.061466)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9050031
+
+[node name="Nature_Rock_Ash_40" type="Node3D" parent="Layout/Composed/Borders" unique_id=208397767]
+transform = Transform3D(0.49157333, 0, -0.8708362, 0, 1, 0, 0.8708362, 0, 0.49157333, 22.757292, 0, -80.2969)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.89815885
+
+[node name="Nature_Rock_Ash_41" type="Node3D" parent="Layout/Composed/Borders" unique_id=1326709017]
+transform = Transform3D(-0.84712994, 0, 0.53138584, 0, 1, 0, -0.53138584, 0, -0.84712994, -5.063065, 0, -113.6497)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.91129464
+
+[node name="Nature_Tree_Charred_A_59" type="Node3D" parent="Layout/Composed/Borders" unique_id=876272771]
+transform = Transform3D(0.8280764, 0, 0.5606152, 0, 1, 0, -0.5606152, 0, 0.8280764, 72.34821, 0, -28.518383)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0074756
+
+[node name="Nature_Rock_Ash_42" type="Node3D" parent="Layout/Composed/Borders" unique_id=1286897098]
+transform = Transform3D(0.6087466, 0, 0.7933647, 0, 1, 0, -0.7933647, 0, 0.6087466, 109.37828, 0, 8.179558)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1990657
+
+[node name="Nature_Tree_Charred_A_60" type="Node3D" parent="Layout/Composed/Borders" unique_id=3184802]
+transform = Transform3D(-0.81647766, 0, 0.5773771, 0, 1, 0, -0.5773771, 0, -0.81647766, 49.71618, 0, -54.32135)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.8871286
+
+[node name="Nature_Rock_Ash_43" type="Node3D" parent="Layout/Composed/Borders" unique_id=1699523736]
+transform = Transform3D(-0.9424623, 0, -0.33431232, 0, 1, 0, 0.33431232, 0, -0.9424623, 31.595743, 0, -73.461815)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9425599
+
+[node name="Nature_Tree_Charred_A_61" type="Node3D" parent="Layout/Composed/Borders" unique_id=97138683]
+transform = Transform3D(0.4724746, 0, -0.88134426, 0, 1, 0, 0.88134426, 0, 0.4724746, 105.19384, 0, 15.567206)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9518568
+
+[node name="Nature_Tree_Charred_A_62" type="Node3D" parent="Layout/Composed/Borders" unique_id=577377841]
+transform = Transform3D(-0.27347025, 0, -0.96188045, 0, 1, 0, 0.96188045, 0, -0.27347025, 15.112325, 0, -91.48322)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.8693119
+
+[node name="Nature_Tree_Charred_A_63" type="Node3D" parent="Layout/Composed/Borders" unique_id=2084817191]
+transform = Transform3D(0.9955344, 0, 0.09439935, 0, 1, 0, -0.09439935, 0, 0.9955344, -16.246494, 0, -105.15667)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.195715
+
+[node name="Nature_Tree_Charred_A_64" type="Node3D" parent="Layout/Composed/Borders" unique_id=1881627445]
+transform = Transform3D(0.7284774, 0, 0.6850698, 0, 1, 0, -0.6850698, 0, 0.7284774, 89.929955, 0, -10.887377)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0386924
+
+[node name="Nature_Tree_Charred_A_65" type="Node3D" parent="Layout/Composed/Borders" unique_id=1729512306]
+transform = Transform3D(0.6129928, 0, -0.7900885, 0, 1, 0, 0.7900885, 0, 0.6129928, 105.86506, 0, 4.245619)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9513167
+
+[node name="Nature_Rock_Ash_44" type="Node3D" parent="Layout/Composed/Borders" unique_id=1311969099]
+transform = Transform3D(-0.6774474, 0, -0.73557127, 0, 1, 0, 0.73557127, 0, -0.6774474, 111.50554, 0, 1.4640291)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1292503
+
+[node name="Nature_Tree_Charred_B_31" type="Node3D" parent="Layout/Composed/Borders" unique_id=257560175]
+transform = Transform3D(0.8378583, 0, 0.5458877, 0, 1, 0, -0.5458877, 0, 0.8378583, 9.272404, 0, -90.40268)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9149439
+
+[node name="Nature_Rock_Ash_45" type="Node3D" parent="Layout/Composed/Borders" unique_id=1786272914]
+transform = Transform3D(-0.73135877, 0, 0.68199295, 0, 1, 0, -0.68199295, 0, -0.73135877, 101.15389, 0, 9.465667)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0131642
+
+[node name="Nature_Tree_Charred_A_66" type="Node3D" parent="Layout/Composed/Borders" unique_id=981832339]
+transform = Transform3D(0.9108225, 0, -0.41279817, 0, 1, 0, 0.41279817, 0, 0.9108225, 96.503586, 0, -8.820527)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0412619
+
+[node name="Nature_Tree_Charred_B_32" type="Node3D" parent="Layout/Composed/Borders" unique_id=1906096412]
+transform = Transform3D(-0.8417938, 0, -0.5397993, 0, 1, 0, 0.5397993, 0, -0.8417938, 50.666016, 0, 75.70079)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1843841
+
+[node name="Nature_Tree_Charred_B_33" type="Node3D" parent="Layout/Composed/Borders" unique_id=1824007344]
+transform = Transform3D(0.95173776, 0, -0.30691242, 0, 1, 0, 0.30691242, 0, 0.95173776, 35.722084, 0, 83.54673)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0725867
+
+[node name="Nature_Tree_Charred_A_67" type="Node3D" parent="Layout/Composed/Borders" unique_id=221918307]
+transform = Transform3D(0.5935949, 0, -0.804764, 0, 1, 0, 0.804764, 0, 0.5935949, 88.486206, 0, 43.01712)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9362654
+
+[node name="Nature_Tree_Charred_A_68" type="Node3D" parent="Layout/Composed/Borders" unique_id=634993329]
+transform = Transform3D(0.6192741, 0, 0.7851749, 0, 1, 0, -0.7851749, 0, 0.6192741, 115.559395, 0, 13.232492)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.8816233
+
+[node name="Nature_Tree_Charred_B_34" type="Node3D" parent="Layout/Composed/Borders" unique_id=1386073098]
+transform = Transform3D(0.13746732, 0, 0.9905063, 0, 1, 0, -0.9905063, 0, 0.13746732, 64.534515, 0, 61.338226)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9630023
+
+[node name="Nature_Rock_Ash_46" type="Node3D" parent="Layout/Composed/Borders" unique_id=1938399172]
+transform = Transform3D(-0.44240972, 0, -0.89681304, 0, 1, 0, 0.89681304, 0, -0.44240972, 48.94705, 0, 69.714714)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.88544184
+
+[node name="Nature_Tree_Charred_B_35" type="Node3D" parent="Layout/Composed/Borders" unique_id=604294350]
+transform = Transform3D(0.48782492, 0, -0.8729415, 0, 1, 0, 0.8729415, 0, 0.48782492, 57.053703, 0, 68.497154)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1216898
+
+[node name="Nature_Rock_Ash_47" type="Node3D" parent="Layout/Composed/Borders" unique_id=1119759604]
+transform = Transform3D(-0.17649014, 0, 0.9843024, 0, 1, 0, -0.9843024, 0, -0.17649014, 92.8207, 0, 28.036337)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1276827
+
+[node name="Nature_Tree_Charred_B_36" type="Node3D" parent="Layout/Composed/Borders" unique_id=1196731913]
+transform = Transform3D(-0.8333713, 0, -0.55271363, 0, 1, 0, 0.55271363, 0, -0.8333713, 24.4071, 0, 103.28911)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0378813
+
+[node name="Nature_Tree_Charred_B_37" type="Node3D" parent="Layout/Composed/Borders" unique_id=1349805707]
+transform = Transform3D(0.39780423, 0, 0.91747034, 0, 1, 0, -0.91747034, 0, 0.39780423, 53.567226, 0, 82.0112)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0434965
+
+[node name="Nature_Rock_Ash_48" type="Node3D" parent="Layout/Composed/Borders" unique_id=2115564852]
+transform = Transform3D(0.46573874, 0, 0.88492227, 0, 1, 0, -0.88492227, 0, 0.46573874, 80.57949, 0, 50.316322)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9729437
+
+[node name="Nature_Tree_Charred_B_38" type="Node3D" parent="Layout/Composed/Borders" unique_id=1818054128]
+transform = Transform3D(-0.7662729, 0, 0.64251524, 0, 1, 0, -0.64251524, 0, -0.7662729, 27.731106, 0, 94.80902)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0822203
+
+[node name="Nature_Rock_Ash_49" type="Node3D" parent="Layout/Composed/Borders" unique_id=1456080377]
+transform = Transform3D(0.06825573, 0, -0.99766785, 0, 1, 0, 0.99766785, 0, 0.06825573, 103.9491, 0, 25.86162)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9388159
+
+[node name="Nature_Tree_Charred_A_69" type="Node3D" parent="Layout/Composed/Borders" unique_id=80056261]
+transform = Transform3D(-0.8005237, 0, -0.5993011, 0, 1, 0, 0.5993011, 0, -0.8005237, 80.60172, 0, 43.188496)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0173174
+
+[node name="Nature_Tree_Charred_A_70" type="Node3D" parent="Layout/Composed/Borders" unique_id=1978818564]
+transform = Transform3D(-0.22199154, 0, 0.9750486, 0, 1, 0, -0.9750486, 0, -0.22199154, 39.532333, 0, 88.34394)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1118978
+
+[node name="Nature_Tree_Charred_A_71" type="Node3D" parent="Layout/Composed/Borders" unique_id=2017358084]
+transform = Transform3D(-0.03442512, 0, -0.9994073, 0, 1, 0, 0.9994073, 0, -0.03442512, 11.274866, 0, 109.25548)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.8700424
+
+[node name="Nature_Tree_Charred_A_72" type="Node3D" parent="Layout/Composed/Borders" unique_id=1180329768]
+transform = Transform3D(0.6689594, 0, 0.74329895, 0, 1, 0, -0.74329895, 0, 0.6689594, 58.461052, 0, 61.125587)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1580727
+
+[node name="Nature_Rock_Ash_50" type="Node3D" parent="Layout/Composed/Borders" unique_id=2086762263]
+transform = Transform3D(-0.2549192, 0, 0.96696234, 0, 1, 0, -0.96696234, 0, -0.2549192, 72.37463, 0, 59.45991)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0934464
+
+[node name="Nature_Tree_Charred_A_73" type="Node3D" parent="Layout/Composed/Borders" unique_id=154969193]
+transform = Transform3D(0.9944558, 0, -0.10515508, 0, 1, 0, 0.10515508, 0, 0.9944558, 90.9831, 0, 34.735027)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0395081
+
+[node name="Nature_Rock_Ash_51" type="Node3D" parent="Layout/Composed/Borders" unique_id=1063262959]
+transform = Transform3D(0.5509436, 0, 0.83454245, 0, 1, 0, -0.83454245, 0, 0.5509436, 34.722332, 0, 90.16529)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.8923814
+
+[node name="Nature_Tree_Charred_A_74" type="Node3D" parent="Layout/Composed/Borders" unique_id=1549520297]
+transform = Transform3D(0.96914387, 0, 0.24649575, 0, 1, 0, -0.24649575, 0, 0.96914387, 98.00582, 0, 24.086466)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2374859
+
+[node name="Nature_Tree_Charred_B_39" type="Node3D" parent="Layout/Composed/Borders" unique_id=1120769502]
+transform = Transform3D(-0.21199468, 0, 0.97727084, 0, 1, 0, -0.97727084, 0, -0.21199468, 19.235743, 0, 102.80339)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.98675066
+
+[node name="Nature_Rock_Ash_52" type="Node3D" parent="Layout/Composed/Borders" unique_id=815972011]
+transform = Transform3D(0.48116624, 0, -0.87662935, 0, 1, 0, 0.87662935, 0, 0.48116624, 23.070944, 0, 97.58836)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1998633
+
+[node name="Nature_Tree_Charred_A_75" type="Node3D" parent="Layout/Composed/Borders" unique_id=406742646]
+transform = Transform3D(0.0042089853, 0, 0.9999911, 0, 1, 0, -0.9999911, 0, 0.0042089853, 18.735643, 0, 111.877045)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0761552
+
+[node name="Nature_Tree_Charred_B_40" type="Node3D" parent="Layout/Composed/Borders" unique_id=2136165335]
+transform = Transform3D(-0.9989278, 0, 0.046295214, 0, 1, 0, -0.046295214, 0, -0.9989278, 67.71735, 0, 67.001656)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1130527
+
+[node name="Nature_Tree_Charred_B_41" type="Node3D" parent="Layout/Composed/Borders" unique_id=1086492997]
+transform = Transform3D(0.7616219, 0, -0.64802164, 0, 1, 0, 0.64802164, 0, 0.7616219, 63.625385, 0, 52.610126)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0748521
+
+[node name="Nature_Tree_Charred_B_42" type="Node3D" parent="Layout/Composed/Borders" unique_id=660172764]
+transform = Transform3D(-0.17035396, 0, 0.9853829, 0, 1, 0, -0.9853829, 0, -0.17035396, 77.466576, 0, 55.887756)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.86946607
+
+[node name="Nature_Tree_Charred_B_43" type="Node3D" parent="Layout/Composed/Borders" unique_id=500194536]
+transform = Transform3D(0.07131807, 0, 0.99745363, 0, 1, 0, -0.99745363, 0, 0.07131807, 7.04568, 0, 112.047066)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1388593
+
+[node name="Nature_Tree_Charred_A_76" type="Node3D" parent="Layout/Composed/Borders" unique_id=908944495]
+transform = Transform3D(0.42515662, 0, 0.9051198, 0, 1, 0, -0.9051198, 0, 0.42515662, 59.189713, 0, 74.21041)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0363312
+
+[node name="Nature_Rock_Ash_53" type="Node3D" parent="Layout/Composed/Borders" unique_id=1635305168]
+transform = Transform3D(0.8054734, 0, -0.59263194, 0, 1, 0, 0.59263194, 0, 0.8054734, 117.465454, 0, 18.295197)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9883887
+
+[node name="Nature_Tree_Charred_B_44" type="Node3D" parent="Layout/Composed/Borders" unique_id=1136276524]
+transform = Transform3D(0.37112457, 0, 0.9285831, 0, 1, 0, -0.9285831, 0, 0.37112457, -92.68559, 0, 12.441447)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0558107
+
+[node name="Nature_Tree_Charred_B_45" type="Node3D" parent="Layout/Composed/Borders" unique_id=1121521036]
+transform = Transform3D(0.9693632, 0, 0.24563174, 0, 1, 0, -0.24563174, 0, 0.9693632, -29.685581, 0, 68.26791)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1200551
+
+[node name="Nature_Tree_Charred_B_46" type="Node3D" parent="Layout/Composed/Borders" unique_id=1247397021]
+transform = Transform3D(0.99339956, 0, -0.11470508, 0, 1, 0, 0.11470508, 0, 0.99339956, -83.77949, 0, 12.03659)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0257645
+
+[node name="Nature_Tree_Charred_B_47" type="Node3D" parent="Layout/Composed/Borders" unique_id=1913844181]
+transform = Transform3D(-0.9092765, 0, 0.41619256, 0, 1, 0, -0.41619256, 0, -0.9092765, -16.307276, 0, 78.911255)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.97780955
+
+[node name="Nature_Rock_Ash_54" type="Node3D" parent="Layout/Composed/Borders" unique_id=1641438379]
+transform = Transform3D(-0.7744086, 0, 0.63268584, 0, 1, 0, -0.63268584, 0, -0.7744086, -12.160996, 0, 88.24812)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0469267
+
+[node name="Nature_Rock_Ash_55" type="Node3D" parent="Layout/Composed/Borders" unique_id=441435415]
+transform = Transform3D(-0.8687022, 0, 0.4953347, 0, 1, 0, -0.4953347, 0, -0.8687022, -31.182285, 0, 61.993675)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.91685975
+
+[node name="Nature_Tree_Charred_B_48" type="Node3D" parent="Layout/Composed/Borders" unique_id=620323436]
+transform = Transform3D(0.11951185, 0, -0.9928328, 0, 1, 0, 0.9928328, 0, 0.11951185, -96.734886, 0, -4.2714596)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1415635
+
+[node name="Nature_Rock_Ash_56" type="Node3D" parent="Layout/Composed/Borders" unique_id=1742743873]
+transform = Transform3D(-0.32751295, 0, -0.9448467, 0, 1, 0, 0.9448467, 0, -0.32751295, -94.96202, 0, 6.023231)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1539581
+
+[node name="Nature_Tree_Charred_B_49" type="Node3D" parent="Layout/Composed/Borders" unique_id=567339011]
+transform = Transform3D(0.10382126, 0, -0.99459594, 0, 1, 0, 0.99459594, 0, 0.10382126, -47.131706, 0, 53.40416)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9328071
+
+[node name="Nature_Tree_Charred_B_50" type="Node3D" parent="Layout/Composed/Borders" unique_id=436542584]
+transform = Transform3D(-0.11267524, 0, -0.99363184, 0, 1, 0, 0.99363184, 0, -0.11267524, -35.99629, 0, 59.77989)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9098049
+
+[node name="Nature_Tree_Charred_B_51" type="Node3D" parent="Layout/Composed/Borders" unique_id=351877601]
+transform = Transform3D(0.06692507, 0, -0.99775803, 0, 1, 0, 0.99775803, 0, 0.06692507, -57.836605, 0, 37.29325)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9979695
+
+[node name="Nature_Rock_Ash_57" type="Node3D" parent="Layout/Composed/Borders" unique_id=81302731]
+transform = Transform3D(-0.7755232, 0, -0.63131905, 0, 1, 0, 0.63131905, 0, -0.7755232, -62.60075, 0, 30.142698)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1083119
+
+[node name="Nature_Rock_Ash_58" type="Node3D" parent="Layout/Composed/Borders" unique_id=1547622591]
+transform = Transform3D(-0.1565174, 0, -0.9876752, 0, 1, 0, 0.9876752, 0, -0.1565174, -71.73072, 0, 31.71171)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.96506935
+
+[node name="Nature_Rock_Ash_59" type="Node3D" parent="Layout/Composed/Borders" unique_id=513646158]
+transform = Transform3D(-0.36902988, 0, 0.92941755, 0, 1, 0, -0.92941755, 0, -0.36902988, -25.965359, 0, 73.90027)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.157925
+
+[node name="Nature_Rock_Ash_60" type="Node3D" parent="Layout/Composed/Borders" unique_id=804164264]
+transform = Transform3D(-0.4018121, 0, 0.91572213, 0, 1, 0, -0.91572213, 0, -0.4018121, 6.58108, 0, 100.28915)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.96261
+
+[node name="Nature_Rock_Ash_61" type="Node3D" parent="Layout/Composed/Borders" unique_id=2050998947]
+transform = Transform3D(0.37794322, 0, -0.92582875, 0, 1, 0, 0.92582875, 0, 0.37794322, 0.29484183, 0, 101.79892)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9736856
+
+[node name="Nature_Tree_Charred_B_52" type="Node3D" parent="Layout/Composed/Borders" unique_id=132048996]
+transform = Transform3D(-0.6317493, 0, 0.77517277, 0, 1, 0, -0.77517277, 0, -0.6317493, -85.926125, 0, 4.776666)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.032258
+
+[node name="Nature_Rock_Ash_62" type="Node3D" parent="Layout/Composed/Borders" unique_id=1743839688]
+transform = Transform3D(-0.26718524, 0, 0.96364516, 0, 1, 0, -0.96364516, 0, -0.26718524, -38.45979, 0, 64.520256)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.8716729
+
+[node name="Nature_Rock_Ash_63" type="Node3D" parent="Layout/Composed/Borders" unique_id=1429478917]
+transform = Transform3D(0.8931601, 0, 0.4497389, 0, 1, 0, -0.4497389, 0, 0.8931601, -72.84008, 0, 25.187302)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9409822
+
+[node name="Nature_Rock_Ash_64" type="Node3D" parent="Layout/Composed/Borders" unique_id=560091034]
+transform = Transform3D(0.9840613, 0, -0.17782953, 0, 1, 0, 0.17782953, 0, 0.9840613, -53.4796, 0, 34.5841)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1839612
+
+[node name="Nature_Tree_Charred_A_77" type="Node3D" parent="Layout/Composed/Borders" unique_id=1281623710]
+transform = Transform3D(-0.80833435, 0, -0.5887237, 0, 1, 0, 0.5887237, 0, -0.80833435, -30.588373, 0, -93.571945)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9240021
+
+[node name="Nature_Tree_Charred_A_78" type="Node3D" parent="Layout/Composed/Borders" unique_id=336226855]
+transform = Transform3D(-0.7350103, 0, -0.67805594, 0, 1, 0, 0.67805594, 0, -0.7350103, -78.775894, 0, -46.69387)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.90578485
+
+[node name="Nature_Tree_Charred_A_79" type="Node3D" parent="Layout/Composed/Borders" unique_id=687860144]
+transform = Transform3D(-0.8929552, 0, 0.4501456, 0, 1, 0, -0.4501456, 0, -0.8929552, -72.43578, 0, -58.317955)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1919311
+
+[node name="Nature_Rock_Ash_65" type="Node3D" parent="Layout/Composed/Borders" unique_id=1806717986]
+transform = Transform3D(0.7662552, 0, -0.6425364, 0, 1, 0, 0.6425364, 0, 0.7662552, -35.754833, 0, -94.73909)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.8963295
+
+[node name="Nature_Tree_Charred_A_80" type="Node3D" parent="Layout/Composed/Borders" unique_id=1752249330]
+transform = Transform3D(0.2449302, 0, 0.9695407, 0, 1, 0, -0.9695407, 0, 0.2449302, -28.376522, 0, -99.187164)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9817902
+
+[node name="Nature_Tree_Charred_A_81" type="Node3D" parent="Layout/Composed/Borders" unique_id=991030707]
+transform = Transform3D(-0.0021343096, 0, -0.99999774, 0, 1, 0, 0.99999774, 0, -0.0021343096, -20.38084, 0, -101.10346)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0722992
+
+[node name="Nature_Rock_Ash_66" type="Node3D" parent="Layout/Composed/Borders" unique_id=547932771]
+transform = Transform3D(-0.6817851, 0, -0.73155254, 0, 1, 0, 0.73155254, 0, -0.6817851, -80.17275, 0, -36.63491)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0103658
+
+[node name="Nature_Rock_Ash_67" type="Node3D" parent="Layout/Composed/Borders" unique_id=1274420269]
+transform = Transform3D(-0.98740655, 0, -0.15820332, 0, 1, 0, 0.15820332, 0, -0.98740655, -51.608135, 0, -81.825554)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0237759
+
+[node name="Nature_Tree_Charred_A_82" type="Node3D" parent="Layout/Composed/Borders" unique_id=80446958]
+transform = Transform3D(-0.22274601, 0, -0.9748765, 0, 1, 0, 0.9748765, 0, -0.22274601, -57.34567, 0, -74.93272)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2302008
+
+[node name="Nature_Tree_Charred_A_83" type="Node3D" parent="Layout/Composed/Borders" unique_id=1473713328]
+transform = Transform3D(0.7142516, 0, 0.69988906, 0, 1, 0, -0.69988906, 0, 0.7142516, -91.86988, 0, -38.073193)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1212543
+
+[node name="Nature_Rock_Ash_68" type="Node3D" parent="Layout/Composed/Borders" unique_id=1271845031]
+transform = Transform3D(-0.8069685, 0, 0.5905945, 0, 1, 0, -0.5905945, 0, -0.8069685, -87.64272, 0, -31.789854)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0405148
+
+[node name="Nature_Tree_Charred_A_84" type="Node3D" parent="Layout/Composed/Borders" unique_id=277600581]
+transform = Transform3D(-0.95057833, 0, -0.3104848, 0, 1, 0, 0.3104848, 0, -0.95057833, -103.51058, 0, -30.455532)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1138439
+
+[node name="Nature_Rock_Ash_69" type="Node3D" parent="Layout/Composed/Borders" unique_id=1019456221]
+transform = Transform3D(-0.9129018, 0, -0.4081792, 0, 1, 0, 0.4081792, 0, -0.9129018, -31.984621, 0, -86.01073)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1497698
+
+[node name="Nature_Tree_Charred_A_85" type="Node3D" parent="Layout/Composed/Borders" unique_id=336391265]
+transform = Transform3D(-0.98041743, 0, 0.1969305, 0, 1, 0, -0.1969305, 0, -0.98041743, -83.187294, 0, -49.968952)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0815467
+
+[node name="Nature_Rock_Ash_70" type="Node3D" parent="Layout/Composed/Borders" unique_id=1914415187]
+transform = Transform3D(-0.7181273, 0, 0.69591177, 0, 1, 0, -0.69591177, 0, -0.7181273, -41.779083, 0, -84.54505)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.96443766
+
+[node name="Nature_Tree_Charred_A_86" type="Node3D" parent="Layout/Composed/Borders" unique_id=1877814116]
+transform = Transform3D(-0.99211264, 0, -0.12534946, 0, 1, 0, 0.12534946, 0, -0.99211264, -68.356705, 0, -62.718487)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1028384
+
+[node name="Nature_Tree_Charred_A_87" type="Node3D" parent="Layout/Composed/Borders" unique_id=652583925]
+transform = Transform3D(0.9530467, 0, -0.30282336, 0, 1, 0, 0.30282336, 0, 0.9530467, -95.84721, 0, -26.408663)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1375695
+
+[node name="Nature_Rock_Ash_71" type="Node3D" parent="Layout/Composed/Borders" unique_id=427365957]
+transform = Transform3D(0.49307472, 0, 0.86998695, 0, 1, 0, -0.86998695, 0, 0.49307472, -44.655506, 0, -78.491165)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0780959
+
+[node name="Nature_Tree_Charred_A_88" type="Node3D" parent="Layout/Composed/Borders" unique_id=2089859225]
+transform = Transform3D(-0.939135, 0, -0.34354833, 0, 1, 0, 0.34354833, 0, -0.939135, -96.630455, 0, -33.298042)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.868935
+
+[node name="Nature_Tree_Charred_A_89" type="Node3D" parent="Layout/Composed/Borders" unique_id=89677636]
+transform = Transform3D(0.16875058, 0, 0.98565876, 0, 1, 0, -0.98565876, 0, 0.16875058, -61.860687, 0, -71.89457)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9118358
+
+[node name="Packs" type="Node3D" parent="Layout/Composed" unique_id=1800685664]
+
+[node name="Pack_road_south_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=917347142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.23402, 0, 37.476658)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "road_south"
+count = 4
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_farm_west_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=1578475551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.485281, 0, 42.426407)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "farm_west"
+enemies = Array[String](["skeleton", "ghoul"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_farm_east_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=496350761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.23402, 0, -4.9497476)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "farm_east"
+enemies = Array[String](["cultist", "skeleton"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_road_mid_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=2058017643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.213203, 0, 18.384777)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "road_mid"
+enemies = Array[String](["skeleton_archer", "skeleton"])
+count = 4
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_hb_west_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=315762612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.213203, 0, 8.485281)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "hb_west"
+enemies = Array[String](["ghoul"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_hb_east_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=1847277202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.363961, 0, -23.334524)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "hb_east"
+enemies = Array[String](["skeleton", "skeleton_archer"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_forest_road_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=1897107637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.769554, 0, 19.79899)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "forest_road"
+enemies = Array[String](["ghoul", "skeleton"])
+count = 4
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_north_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=1311894861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.16295, 0, -20.506096)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "north"
+enemies = Array[String](["cultist", "ashen_chanter"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_mine_road_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=1440292536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.740116, 0, -19.79899)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "mine_road"
+enemies = Array[String](["skeleton", "skeleton_archer"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.06
+
+[node name="Pack_rampart_road_1" type="Node3D" parent="Layout/Composed/Packs" unique_id=240993054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.79899, 0, -50.91169)
+script = ExtResource("6_7isl4")
+mode = 1
+encounter_id = "rampart_road"
+enemies = Array[String](["skeleton", "cultist"])
+count = 6
+spread = Vector2(3, 3)
+rare_chance = 0.12
+
+[node name="Dressing" type="Node3D" parent="Layout/Composed" unique_id=305623948]
+
+[node name="Nature_Tree_Charred_A_90" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1123304657]
+transform = Transform3D(0.7643637, 0, 0.64478534, 0, 1, 0, -0.64478534, 0, 0.7643637, 41.74561, 0, 55.75369)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9789536
+collider = 3
+
+[node name="Nature_Tree_Charred_B_53" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1966270509]
+transform = Transform3D(-0.9826568, 0, 0.1854336, 0, 1, 0, -0.1854336, 0, -0.9826568, 69.57482, 0, 20.339352)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1942265
+collider = 3
+
+[node name="Nature_Tree_Charred_A_91" type="Node3D" parent="Layout/Composed/Dressing" unique_id=685106120]
+transform = Transform3D(-0.07571268, 0, 0.9971297, 0, 1, 0, -0.9971297, 0, -0.07571268, -7.8621664, 0, -38.800484)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0014111
+collider = 3
+
+[node name="Nature_Tree_Charred_B_54" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1963226034]
+transform = Transform3D(0.706877, 0, -0.7073365, 0, 1, 0, 0.7073365, 0, 0.706877, 60.08474, 0, 9.841501)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.89881104
+collider = 3
+
+[node name="Nature_Tree_Charred_B_55" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1200039021]
+transform = Transform3D(0.207323, 0, 0.97827256, 0, 1, 0, -0.97827256, 0, 0.207323, -38.917484, 0, -36.819225)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.86485
+collider = 3
+
+[node name="Nature_Tree_Charred_B_56" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1686617418]
+transform = Transform3D(0.67756146, 0, 0.7354662, 0, 1, 0, -0.7354662, 0, 0.67756146, 21.569466, 0, -28.006773)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.92128664
+collider = 3
+
+[node name="Nature_Tree_Charred_B_57" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1857149409]
+transform = Transform3D(0.85641235, 0, -0.5162924, 0, 1, 0, 0.5162924, 0, 0.85641235, 36.9446, 0, 17.684559)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.001102
+collider = 3
+
+[node name="Nature_Tree_Charred_A_92" type="Node3D" parent="Layout/Composed/Dressing" unique_id=558480150]
+transform = Transform3D(-0.85589, 0, -0.5171579, 0, 1, 0, 0.5171579, 0, -0.85589, 21.69257, 0, 77.96226)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.8584017
+collider = 3
+
+[node name="Nature_Tree_Charred_A_93" type="Node3D" parent="Layout/Composed/Dressing" unique_id=167650098]
+transform = Transform3D(0.9134564, 0, 0.4069366, 0, 1, 0, -0.4069366, 0, 0.9134564, 7.5313463, 0, -52.875076)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0494962
+collider = 3
+
+[node name="Nature_Tree_Charred_A_94" type="Node3D" parent="Layout/Composed/Dressing" unique_id=315472456]
+transform = Transform3D(0.8799235, 0, -0.4751153, 0, 1, 0, 0.4751153, 0, 0.8799235, 14.528501, 0, -23.327877)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0843536
+collider = 3
+
+[node name="Nature_Tree_Charred_A_95" type="Node3D" parent="Layout/Composed/Dressing" unique_id=207356401]
+transform = Transform3D(0.21431677, 0, 0.9767642, 0, 1, 0, -0.9767642, 0, 0.21431677, -67.75629, 0, -7.9617434)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0212426
+collider = 3
+
+[node name="Nature_Tree_Charred_B_58" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1906242449]
+transform = Transform3D(0.87282735, 0, -0.48802912, 0, 1, 0, 0.48802912, 0, 0.87282735, 8.575709, 0, 74.61231)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.99107623
+collider = 3
+
+[node name="Nature_Tree_Charred_A_96" type="Node3D" parent="Layout/Composed/Dressing" unique_id=188275435]
+transform = Transform3D(0.8453163, 0, -0.53426623, 0, 1, 0, 0.53426623, 0, 0.8453163, -47.88175, 0, 20.199148)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9461855
+collider = 3
+
+[node name="Nature_Tree_Charred_A_97" type="Node3D" parent="Layout/Composed/Dressing" unique_id=980572683]
+transform = Transform3D(0.76141363, 0, -0.6482664, 0, 1, 0, 0.6482664, 0, 0.76141363, 51.63424, 0, 26.69512)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0763161
+collider = 3
+
+[node name="Nature_Tree_Charred_A_98" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1017774142]
+transform = Transform3D(-0.12474953, 0, 0.9921883, 0, 1, 0, -0.9921883, 0, -0.12474953, 52.755344, 0, 18.358606)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.86830264
+collider = 3
+
+[node name="Nature_Tree_Charred_A_99" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1183406652]
+transform = Transform3D(-0.8118673, 0, -0.583842, 0, 1, 0, 0.583842, 0, -0.8118673, 21.489786, 0, -1.044786)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1456034
+collider = 3
+
+[node name="Nature_Tree_Charred_B_59" type="Node3D" parent="Layout/Composed/Dressing" unique_id=89177907]
+transform = Transform3D(-0.08050921, 0, -0.9967539, 0, 1, 0, 0.9967539, 0, -0.08050921, 57.04615, 0, 43.30721)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.87567455
+collider = 3
+
+[node name="Nature_Tree_Charred_B_60" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1905832283]
+transform = Transform3D(-0.2873414, 0, -0.9578282, 0, 1, 0, 0.9578282, 0, -0.2873414, -37.234684, 0, -11.219437)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.93905157
+collider = 3
+
+[node name="Nature_Tree_Charred_B_61" type="Node3D" parent="Layout/Composed/Dressing" unique_id=15295594]
+transform = Transform3D(0.12325723, 0, 0.9923748, 0, 1, 0, -0.9923748, 0, 0.12325723, -10.341345, 0, 48.456947)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1306162
+collider = 3
+
+[node name="Nature_Tree_Charred_B_62" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1671057606]
+transform = Transform3D(-0.90601486, 0, -0.42324588, 0, 1, 0, 0.42324588, 0, -0.90601486, 25.175531, 0, 52.73064)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.89400506
+collider = 3
+
+[node name="Nature_Tree_Charred_B_63" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1060841564]
+transform = Transform3D(-0.9431999, 0, -0.33222583, 0, 1, 0, 0.33222583, 0, -0.9431999, -8.195192, 0, 55.871166)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 0.9337346
+collider = 3
+
+[node name="Nature_Tree_Charred_B_64" type="Node3D" parent="Layout/Composed/Dressing" unique_id=491617564]
+transform = Transform3D(-0.839687, 0, 0.5430706, 0, 1, 0, -0.5430706, 0, -0.839687, 14.9461975, 0, 29.757574)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.2197938
+collider = 3
+
+[node name="Nature_Tree_Charred_A_100" type="Node3D" parent="Layout/Composed/Dressing" unique_id=272877878]
+transform = Transform3D(-0.019370286, 0, -0.99981236, 0, 1, 0, 0.99981236, 0, -0.019370286, -22.787697, 0, 43.888336)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0386672
+collider = 3
+
+[node name="Nature_Tree_Charred_B_65" type="Node3D" parent="Layout/Composed/Dressing" unique_id=566079276]
+transform = Transform3D(0.48819202, 0, -0.8727362, 0, 1, 0, 0.8727362, 0, 0.48819202, 0.39124414, 0, 35.50338)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0922563
+collider = 3
+
+[node name="Nature_Tree_Charred_A_101" type="Node3D" parent="Layout/Composed/Dressing" unique_id=585747121]
+transform = Transform3D(-0.93360364, 0, 0.3583074, 0, 1, 0, -0.3583074, 0, -0.93360364, 48.95501, 0, 5.4118466)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.017896
+collider = 3
+
+[node name="Nature_Tree_Charred_B_66" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2129368489]
+transform = Transform3D(-0.3739404, 0, -0.92745274, 0, 1, 0, 0.92745274, 0, -0.3739404, 59.03806, 0, 0.23444168)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.1236074
+collider = 3
+
+[node name="Nature_Tree_Charred_B_67" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1436815003]
+transform = Transform3D(0.45905238, 0, -0.8884092, 0, 1, 0, 0.8884092, 0, 0.45905238, -48.735107, 0, 7.1052976)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.2182031
+collider = 3
+
+[node name="Nature_Tree_Charred_A_102" type="Node3D" parent="Layout/Composed/Dressing" unique_id=209934198]
+transform = Transform3D(-0.023846198, 0, 0.9997156, 0, 1, 0, -0.9997156, 0, -0.023846198, 31.726543, 0, 66.39257)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.8755063
+collider = 3
+
+[node name="Nature_Tree_Charred_B_68" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1778672875]
+transform = Transform3D(-0.32424858, 0, 0.9459719, 0, 1, 0, -0.9459719, 0, -0.32424858, -11.839906, 0, -69.92862)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0091903
+collider = 3
+
+[node name="Nature_Tree_Charred_A_103" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1689212030]
+transform = Transform3D(0.64712226, 0, 0.7623862, 0, 1, 0, -0.7623862, 0, 0.64712226, -75.281876, 0, -12.030575)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1598094
+collider = 3
+
+[node name="Nature_Tree_Charred_B_69" type="Node3D" parent="Layout/Composed/Dressing" unique_id=494184094]
+transform = Transform3D(0.86439514, 0, 0.50281316, 0, 1, 0, -0.50281316, 0, 0.86439514, 52.129387, 0, -14.301803)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0501895
+collider = 3
+
+[node name="Nature_Tree_Charred_A_104" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1185720915]
+transform = Transform3D(0.9833088, 0, -0.18194458, 0, 1, 0, 0.18194458, 0, 0.9833088, -11.583436, 0, 28.105831)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.93678284
+collider = 3
+
+[node name="Nature_Tree_Charred_A_105" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2024668480]
+transform = Transform3D(0.578776, 0, 0.8154866, 0, 1, 0, -0.8154866, 0, 0.578776, 43.76143, 0, 27.770792)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.1228485
+collider = 3
+
+[node name="Nature_Tree_Charred_B_70" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1770006151]
+transform = Transform3D(-0.63053656, 0, -0.7761596, 0, 1, 0, 0.7761596, 0, -0.63053656, -8.108827, 0, -28.752113)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Tree_Charred_B"
+model_scale = 1.0478754
+collider = 3
+
+[node name="Nature_Rock_Ash_72" type="Node3D" parent="Layout/Composed/Dressing" unique_id=640918490]
+transform = Transform3D(-0.11614561, 0, -0.9932322, 0, 1, 0, 0.9932322, 0, -0.11614561, -33.93767, 0, 6.7451763)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0103681
+collider = 3
+
+[node name="Nature_Rock_Ash_73" type="Node3D" parent="Layout/Composed/Dressing" unique_id=959155083]
+transform = Transform3D(0.4813928, 0, -0.87650496, 0, 1, 0, 0.87650496, 0, 0.4813928, -59.955627, 0, 8.412943)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0861762
+collider = 3
+
+[node name="Nature_Rock_Ash_74" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1120438419]
+transform = Transform3D(0.88070506, 0, -0.47366503, 0, 1, 0, 0.47366503, 0, 0.88070506, 79.0481, 0, 12.152918)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.8523425
+collider = 3
+
+[node name="Nature_Rock_Ash_75" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2080863830]
+transform = Transform3D(-0.48701587, 0, 0.8733931, 0, 1, 0, -0.8733931, 0, -0.48701587, -15.586671, 0, 44.000584)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2468144
+collider = 3
+
+[node name="Nature_Rock_Ash_76" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1102889731]
+transform = Transform3D(0.5379362, 0, -0.8429856, 0, 1, 0, 0.8429856, 0, 0.5379362, -10.913905, 0, -48.18294)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1145096
+collider = 3
+
+[node name="Nature_Rock_Ash_77" type="Node3D" parent="Layout/Composed/Dressing" unique_id=9845268]
+transform = Transform3D(-0.9880998, 0, -0.15381408, 0, 1, 0, 0.15381408, 0, -0.9880998, -41.36789, 0, 6.396748)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0264539
+collider = 3
+
+[node name="Nature_Rock_Ash_78" type="Node3D" parent="Layout/Composed/Dressing" unique_id=873832034]
+transform = Transform3D(-0.28127265, 0, 0.95962787, 0, 1, 0, -0.95962787, 0, -0.28127265, -1.337656, 0, -34.27906)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2280571
+collider = 3
+
+[node name="Nature_Rock_Ash_79" type="Node3D" parent="Layout/Composed/Dressing" unique_id=687269203]
+transform = Transform3D(-0.2343606, 0, -0.9721497, 0, 1, 0, 0.9721497, 0, -0.2343606, -43.040398, 0, 0.6629099)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9445074
+collider = 3
+
+[node name="Nature_Rock_Ash_80" type="Node3D" parent="Layout/Composed/Dressing" unique_id=847187394]
+transform = Transform3D(-0.876536, 0, 0.4813363, 0, 1, 0, -0.4813363, 0, -0.876536, -67.520584, 0, 0.64325124)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1038337
+collider = 3
+
+[node name="Nature_Rock_Ash_81" type="Node3D" parent="Layout/Composed/Dressing" unique_id=7819523]
+transform = Transform3D(-0.3329594, 0, -0.9429412, 0, 1, 0, 0.9429412, 0, -0.3329594, -13.817084, 0, 21.518578)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1910157
+collider = 3
+
+[node name="Nature_Rock_Ash_82" type="Node3D" parent="Layout/Composed/Dressing" unique_id=804650213]
+transform = Transform3D(-0.47374034, 0, -0.8806646, 0, 1, 0, 0.8806646, 0, -0.47374034, -36.212208, 0, -49.073204)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1712115
+collider = 3
+
+[node name="Nature_Rock_Ash_83" type="Node3D" parent="Layout/Composed/Dressing" unique_id=712156072]
+transform = Transform3D(-0.4468531, 0, 0.89460737, 0, 1, 0, -0.89460737, 0, -0.4468531, 18.995274, 0, 34.962894)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.98848057
+collider = 3
+
+[node name="Nature_Rock_Ash_84" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1806821362]
+transform = Transform3D(-0.56410366, 0, 0.825704, 0, 1, 0, -0.825704, 0, -0.56410366, 48.164864, 0, -9.506633)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.86694956
+collider = 3
+
+[node name="Nature_Rock_Ash_85" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1829371600]
+transform = Transform3D(0.22127166, 0, 0.9752122, 0, 1, 0, -0.9752122, 0, 0.22127166, -54.864388, 0, -4.168411)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1421511
+collider = 3
+
+[node name="Nature_Rock_Ash_86" type="Node3D" parent="Layout/Composed/Dressing" unique_id=985285897]
+transform = Transform3D(-0.9868411, 0, 0.16169313, 0, 1, 0, -0.16169313, 0, -0.9868411, 14.115717, 0, -40.389023)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.8994198
+collider = 3
+
+[node name="Nature_Rock_Ash_87" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2127454721]
+transform = Transform3D(-0.88987774, 0, -0.45619908, 0, 1, 0, 0.45619908, 0, -0.88987774, -18.404184, 0, 38.333683)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2399398
+collider = 3
+
+[node name="Nature_Rock_Ash_88" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2012587432]
+transform = Transform3D(-0.86338276, 0, -0.50454956, 0, 1, 0, 0.50454956, 0, -0.86338276, 46.923626, 0, 38.545338)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2241087
+collider = 3
+
+[node name="Nature_Rock_Ash_89" type="Node3D" parent="Layout/Composed/Dressing" unique_id=326177878]
+transform = Transform3D(0.9958098, 0, -0.09144893, 0, 1, 0, 0.09144893, 0, 0.9958098, -62.273506, 0, -11.205963)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1172357
+collider = 3
+
+[node name="Nature_Stump_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1869545100]
+transform = Transform3D(0.9793583, 0, 0.20213175, 0, 1, 0, -0.20213175, 0, 0.9793583, 15.594418, 0, 63.30341)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 0.8535934
+collider = 3
+
+[node name="Nature_Stump_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1272364207]
+transform = Transform3D(0.9073518, 0, -0.4203721, 0, 1, 0, 0.4203721, 0, 0.9073518, -10.703867, 0, 33.545765)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.1469239
+collider = 3
+
+[node name="Nature_Log_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=936275813]
+transform = Transform3D(0.88926584, 0, 0.45739073, 0, 1, 0, -0.45739073, 0, 0.88926584, 54.021366, 0, 8.238124)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 1.1230053
+collider = 3
+
+[node name="Nature_Stump_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1575858268]
+transform = Transform3D(0.47804192, 0, -0.878337, 0, 1, 0, 0.878337, 0, 0.47804192, 9.513756, 0, -33.64292)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.2459348
+collider = 3
+
+[node name="Nature_Stump_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=553565459]
+transform = Transform3D(0.22744824, 0, -0.97379017, 0, 1, 0, 0.97379017, 0, 0.22744824, -49.427788, 0, -17.68662)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 0.9031105
+collider = 3
+
+[node name="Nature_Log_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1839792316]
+transform = Transform3D(0.15868671, 0, 0.987329, 0, 1, 0, -0.987329, 0, 0.15868671, 11.911964, 0, -16.804138)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.8744077
+collider = 3
+
+[node name="Nature_Stump_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1519791401]
+transform = Transform3D(0.057904217, 0, 0.9983221, 0, 1, 0, -0.9983221, 0, 0.057904217, -3.5633657, 0, -48.236176)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.1191468
+collider = 3
+
+[node name="Nature_Log_11" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1261120421]
+transform = Transform3D(0.9149492, 0, 0.40356913, 0, 1, 0, -0.40356913, 0, 0.9149492, -16.039505, 0, 49.50931)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.9505739
+collider = 3
+
+[node name="Nature_Log_12" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1970550750]
+transform = Transform3D(-0.86177605, 0, -0.5072889, 0, 1, 0, 0.5072889, 0, -0.86177605, 8.993331, 0, -47.283245)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 1.0157852
+collider = 3
+
+[node name="Nature_Stump_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=727256481]
+transform = Transform3D(0.86504525, 0, 0.5016938, 0, 1, 0, -0.5016938, 0, 0.86504525, -0.06477263, 0, 60.174397)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.127936
+collider = 3
+
+[node name="Nature_Stump_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1688165437]
+transform = Transform3D(0.18289351, 0, 0.9831327, 0, 1, 0, -0.9831327, 0, 0.18289351, 60.3929, 0, 20.55511)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 0.98074955
+collider = 3
+
+[node name="Nature_Log_13" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2063337944]
+transform = Transform3D(-0.6882987, 0, -0.7254274, 0, 1, 0, 0.7254274, 0, -0.6882987, 60.49342, 0, -11.322294)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.922604
+collider = 3
+
+[node name="Nature_Stump_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=599130595]
+transform = Transform3D(-0.864512, 0, -0.5026121, 0, 1, 0, 0.5026121, 0, -0.864512, -56.92793, 0, -32.213123)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.1374599
+collider = 3
+
+[node name="Nature_Log_14" type="Node3D" parent="Layout/Composed/Dressing" unique_id=970247701]
+transform = Transform3D(0.9885588, 0, -0.15083586, 0, 1, 0, 0.15083586, 0, 0.9885588, -46.00141, 0, 13.240927)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 1.1935347
+collider = 3
+
+[node name="Nature_Log_15" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1621493968]
+transform = Transform3D(0.19580123, 0, -0.98064363, 0, 1, 0, 0.98064363, 0, 0.19580123, -7.3884435, 0, -59.798817)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.96414566
+collider = 3
+
+[node name="Nature_Stump_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1585629226]
+transform = Transform3D(-0.02302013, 0, -0.999735, 0, 1, 0, 0.999735, 0, -0.02302013, -53.29047, 0, -28.66605)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.0672653
+collider = 3
+
+[node name="Nature_Log_16" type="Node3D" parent="Layout/Composed/Dressing" unique_id=325945646]
+transform = Transform3D(-0.998178, 0, -0.060337912, 0, 1, 0, 0.060337912, 0, -0.998178, 30.437418, 0, 1.1820512)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 1.1431909
+collider = 3
+
+[node name="Nature_Log_17" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2010918103]
+transform = Transform3D(0.21547274, 0, 0.97650987, 0, 1, 0, -0.97650987, 0, 0.21547274, -32.921818, 0, -55.48647)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.98260486
+collider = 3
+
+[node name="Nature_Stump_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=940432401]
+transform = Transform3D(0.94285434, 0, -0.3332052, 0, 1, 0, 0.3332052, 0, 0.94285434, -17.577202, 0, 30.778858)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.2109811
+collider = 3
+
+[node name="Nature_Log_18" type="Node3D" parent="Layout/Composed/Dressing" unique_id=815296337]
+transform = Transform3D(-0.9999228, 0, 0.012423108, 0, 1, 0, -0.012423108, 0, -0.9999228, -60.97961, 0, -2.3268514)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 1.0830193
+collider = 3
+
+[node name="Nature_Log_19" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1930695156]
+transform = Transform3D(0.99848855, 0, -0.0549605, 0, 1, 0, 0.0549605, 0, 0.99848855, -23.61394, 0, 6.087518)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Log"
+model_scale = 0.98516965
+collider = 3
+
+[node name="Nature_Stump_11" type="Node3D" parent="Layout/Composed/Dressing" unique_id=342184347]
+transform = Transform3D(-0.53954184, 0, -0.84195876, 0, 1, 0, 0.84195876, 0, -0.53954184, -32.430405, 0, -5.128505)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 0.93966174
+collider = 3
+
+[node name="Nature_Shrub_Dead_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1559936731]
+transform = Transform3D(-0.2254836, 0, -0.974247, 0, 1, 0, 0.974247, 0, -0.2254836, 9.249519, 0, 35.72724)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.8529364
+
+[node name="Nature_Shrub_Dead_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=927760536]
+transform = Transform3D(0.68141407, 0, -0.7318981, 0, 1, 0, 0.7318981, 0, 0.68141407, 7.415461, 0, 30.237204)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.8503398
+
+[node name="Nature_Shrub_Dead_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=371499430]
+transform = Transform3D(-0.9756036, 0, -0.21953972, 0, 1, 0, 0.21953972, 0, -0.9756036, -19.7046, 0, 48.724636)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.95038134
+
+[node name="Nature_Shrub_Dead_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=536906085]
+transform = Transform3D(0.7653994, 0, 0.6435555, 0, 1, 0, -0.6435555, 0, 0.7653994, 19.949575, 0, -42.73877)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.2234138
+
+[node name="Nature_Shrub_Dead_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=667852142]
+transform = Transform3D(-0.098100625, 0, 0.9951765, 0, 1, 0, -0.9951765, 0, -0.098100625, -37.34618, 0, -62.41651)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0600383
+
+[node name="Nature_Shrub_Dead_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1461085541]
+transform = Transform3D(-0.99380857, 0, -0.11110573, 0, 1, 0, 0.11110573, 0, -0.99380857, -14.63949, 0, -23.062952)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.91080934
+
+[node name="Nature_Shrub_Dead_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1637329102]
+transform = Transform3D(-0.27593055, 0, -0.9611776, 0, 1, 0, 0.9611776, 0, -0.27593055, -16.627954, 0, -61.73823)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.958516
+
+[node name="Nature_Shrub_Dead_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1099222435]
+transform = Transform3D(-0.75951594, 0, -0.65048873, 0, 1, 0, 0.65048873, 0, -0.75951594, -18.767117, 0, -80.141884)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0305669
+
+[node name="Nature_Shrub_Dead_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=93472451]
+transform = Transform3D(-0.083980754, 0, 0.99646735, 0, 1, 0, -0.99646735, 0, -0.083980754, 32.588963, 0, -24.007277)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1854144
+
+[node name="Nature_Shrub_Dead_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=469009013]
+transform = Transform3D(-0.85701233, 0, 0.5152959, 0, 1, 0, -0.5152959, 0, -0.85701233, 33.61206, 0, -1.1138906)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.88231444
+
+[node name="Nature_Shrub_Dead_11" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1420925604]
+transform = Transform3D(-0.4826975, 0, -0.87578714, 0, 1, 0, 0.87578714, 0, -0.4826975, 1.2253363, 0, -59.591717)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1642874
+
+[node name="Nature_Shrub_Dead_12" type="Node3D" parent="Layout/Composed/Dressing" unique_id=952470975]
+transform = Transform3D(-0.99746525, 0, -0.071155295, 0, 1, 0, 0.071155295, 0, -0.99746525, 57.41944, 0, 31.695452)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1009033
+
+[node name="Nature_Shrub_Dead_13" type="Node3D" parent="Layout/Composed/Dressing" unique_id=862608785]
+transform = Transform3D(0.47047785, 0, 0.8824118, 0, 1, 0, -0.8824118, 0, 0.47047785, 22.24513, 0, -16.860767)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.93776464
+
+[node name="Nature_Shrub_Dead_14" type="Node3D" parent="Layout/Composed/Dressing" unique_id=918486030]
+transform = Transform3D(0.9710869, 0, -0.23872617, 0, 1, 0, 0.23872617, 0, 0.9710869, 41.233807, 0, -3.892772)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.2432935
+
+[node name="Nature_Shrub_Dead_15" type="Node3D" parent="Layout/Composed/Dressing" unique_id=882850148]
+transform = Transform3D(-0.43533364, 0, 0.9002692, 0, 1, 0, -0.9002692, 0, -0.43533364, 17.129103, 0, 72.70299)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0761974
+
+[node name="Nature_Shrub_Dead_16" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1246989139]
+transform = Transform3D(0.9975842, 0, -0.069467165, 0, 1, 0, 0.069467165, 0, 0.9975842, 70.650154, 0, 3.5150714)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.92340153
+
+[node name="Nature_Shrub_Dead_17" type="Node3D" parent="Layout/Composed/Dressing" unique_id=766965147]
+transform = Transform3D(-0.18831228, 0, 0.9821092, 0, 1, 0, -0.9821092, 0, -0.18831228, -9.800972, 0, 39.676605)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.2180474
+
+[node name="Nature_Shrub_Dead_18" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1048628385]
+transform = Transform3D(0.97362036, 0, 0.22817412, 0, 1, 0, -0.22817412, 0, 0.97362036, 38.373386, 0, 10.527326)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.9639315
+
+[node name="Nature_Shrub_Dead_19" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1634431496]
+transform = Transform3D(-0.97685856, 0, 0.21388645, 0, 1, 0, -0.21388645, 0, -0.97685856, -41.131096, 0, -14.63812)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.9371369
+
+[node name="Nature_Shrub_Dead_20" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1157192602]
+transform = Transform3D(0.7303305, 0, 0.6830939, 0, 1, 0, -0.6830939, 0, 0.7303305, 16.979332, 0, 66.048676)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.9797464
+
+[node name="Nature_Shrub_Dead_21" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1000394809]
+transform = Transform3D(0.9349507, 0, 0.35477757, 0, 1, 0, -0.35477757, 0, 0.9349507, -31.143028, 0, -0.583976)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0547712
+
+[node name="Nature_Shrub_Dead_22" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2111586836]
+transform = Transform3D(-0.96191204, 0, -0.27335915, 0, 1, 0, 0.27335915, 0, -0.96191204, 41.557076, 0, -20.939344)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1394153
+
+[node name="Nature_Shrub_Dead_23" type="Node3D" parent="Layout/Composed/Dressing" unique_id=592504817]
+transform = Transform3D(0.8753241, 0, 0.48353678, 0, 1, 0, -0.48353678, 0, 0.8753241, -58.810707, 0, 12.882688)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.8908536
+
+[node name="Nature_Shrub_Dead_24" type="Node3D" parent="Layout/Composed/Dressing" unique_id=128582551]
+transform = Transform3D(0.9982321, 0, 0.059435636, 0, 1, 0, -0.059435636, 0, 0.9982321, -1.2089388, 0, 54.486923)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0125364
+
+[node name="Nature_Shrub_Dead_25" type="Node3D" parent="Layout/Composed/Dressing" unique_id=954784821]
+transform = Transform3D(-0.994556, 0, -0.10420358, 0, 1, 0, 0.10420358, 0, -0.994556, 44.55271, 0, 20.053625)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1329894
+
+[node name="Nature_Shrub_Dead_26" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1096039518]
+transform = Transform3D(-0.36916456, 0, -0.929364, 0, 1, 0, 0.929364, 0, -0.36916456, 46.61525, 0, -4.5547295)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.8656009
+
+[node name="Nature_Shrub_Dead_27" type="Node3D" parent="Layout/Composed/Dressing" unique_id=886292075]
+transform = Transform3D(-0.2505782, 0, 0.9680964, 0, 1, 0, -0.9680964, 0, -0.2505782, -31.870306, 0, -63.743572)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.91053957
+
+[node name="Nature_Shrub_Dead_28" type="Node3D" parent="Layout/Composed/Dressing" unique_id=911249823]
+transform = Transform3D(0.96340257, 0, -0.26805866, 0, 1, 0, 0.26805866, 0, 0.96340257, -27.116655, 0, 8.165048)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1738098
+
+[node name="Nature_Shrub_Dead_29" type="Node3D" parent="Layout/Composed/Dressing" unique_id=713997280]
+transform = Transform3D(0.9338514, 0, 0.35766125, 0, 1, 0, -0.35766125, 0, 0.9338514, 40.338295, 0, -31.428003)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1881616
+
+[node name="Nature_Shrub_Dead_30" type="Node3D" parent="Layout/Composed/Dressing" unique_id=565502265]
+transform = Transform3D(-0.9605392, 0, -0.27814454, 0, 1, 0, 0.27814454, 0, -0.9605392, 66.89525, 0, 2.6057515)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1572539
+
+[node name="Nature_Shrub_Dead_31" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1758014203]
+transform = Transform3D(-0.9590424, 0, 0.28326267, 0, 1, 0, -0.28326267, 0, -0.9590424, -37.087185, 0, -42.009026)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.166684
+
+[node name="Nature_Shrub_Dead_32" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1825586866]
+transform = Transform3D(-0.98981214, 0, 0.1423796, 0, 1, 0, -0.1423796, 0, -0.98981214, -24.026474, 0, 30.04916)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.97197187
+
+[node name="Nature_Shrub_Dead_33" type="Node3D" parent="Layout/Composed/Dressing" unique_id=82208927]
+transform = Transform3D(-0.6265552, 0, 0.77937704, 0, 1, 0, -0.77937704, 0, -0.6265552, 13.918624, 0, 25.201593)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.87855387
+
+[node name="Nature_Shrub_Dead_34" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1575671998]
+transform = Transform3D(-0.65852743, 0, 0.75255674, 0, 1, 0, -0.75255674, 0, -0.65852743, 32.98014, 0, 56.1405)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1960545
+
+[node name="Nature_Shrub_Dead_35" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1777402957]
+transform = Transform3D(-0.23104882, 0, 0.9729422, 0, 1, 0, -0.9729422, 0, -0.23104882, 6.9331875, 0, 20.987398)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0317723
+
+[node name="Nature_Shrub_Dead_36" type="Node3D" parent="Layout/Composed/Dressing" unique_id=497915868]
+transform = Transform3D(-0.28477624, 0, 0.958594, 0, 1, 0, -0.958594, 0, -0.28477624, -0.52477884, 0, 65.54446)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.201017
+
+[node name="Nature_Shrub_Dead_37" type="Node3D" parent="Layout/Composed/Dressing" unique_id=834151914]
+transform = Transform3D(0.5418263, 0, -0.8404905, 0, 1, 0, 0.8404905, 0, 0.5418263, -16.216705, 0, -68.7147)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0022514
+
+[node name="Nature_Shrub_Dead_38" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1157862724]
+transform = Transform3D(0.56250316, 0, 0.82679516, 0, 1, 0, -0.82679516, 0, 0.56250316, -3.2354524, 0, 24.141045)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1344311
+
+[node name="Nature_Shrub_Dead_39" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1079384888]
+transform = Transform3D(-0.3953657, 0, 0.9185238, 0, 1, 0, -0.9185238, 0, -0.3953657, 22.312393, 0, -21.285591)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1979748
+
+[node name="Nature_Shrub_Dead_40" type="Node3D" parent="Layout/Composed/Dressing" unique_id=505056428]
+transform = Transform3D(0.9986968, 0, 0.05103641, 0, 1, 0, -0.05103641, 0, 0.9986968, 11.892473, 0, 71.44903)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0849977
+
+[node name="Nature_Shrub_Dead_41" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1510080740]
+transform = Transform3D(0.8109287, 0, 0.58514494, 0, 1, 0, -0.58514494, 0, 0.8109287, -27.230478, 0, -43.574577)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1188838
+
+[node name="Nature_Shrub_Dead_42" type="Node3D" parent="Layout/Composed/Dressing" unique_id=904073670]
+transform = Transform3D(-0.26881948, 0, -0.96319056, 0, 1, 0, 0.96319056, 0, -0.26881948, 26.269188, 0, 44.645943)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.1858991
+
+[node name="Nature_Shrub_Dead_43" type="Node3D" parent="Layout/Composed/Dressing" unique_id=456482741]
+transform = Transform3D(0.66025573, 0, 0.7510408, 0, 1, 0, -0.7510408, 0, 0.66025573, -53.404903, 0, 16.904142)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.0177289
+
+[node name="Nature_Shrub_Dead_44" type="Node3D" parent="Layout/Composed/Dressing" unique_id=306924312]
+transform = Transform3D(0.5256635, 0, 0.8506926, 0, 1, 0, -0.8506926, 0, 0.5256635, 12.340039, 0, 20.431904)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 0.9721152
+
+[node name="Nature_Shrub_Dead_45" type="Node3D" parent="Layout/Composed/Dressing" unique_id=90039193]
+transform = Transform3D(0.9993897, 0, -0.03493153, 0, 1, 0, 0.03493153, 0, 0.9993897, 42.72922, 0, 32.168907)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Shrub_Dead"
+model_scale = 1.2289549
+
+[node name="Village_Fence_Broken_18" type="Node3D" parent="Layout/Composed/Dressing" unique_id=741250804]
+transform = Transform3D(-0.6150894, 0, 0.7884574, 0, 1, 0, -0.7884574, 0, -0.6150894, -27.973898, 0, -63.929935)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 0.98829496
+
+[node name="Village_Fence_Broken_19" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1112339693]
+transform = Transform3D(-0.9886405, 0, 0.15029971, 0, 1, 0, -0.15029971, 0, -0.9886405, 33.31491, 0, 50.388866)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 1.1821253
+
+[node name="Village_Fence_Broken_20" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1481300241]
+transform = Transform3D(0.7666594, 0, 0.642054, 0, 1, 0, -0.642054, 0, 0.7666594, -34.038395, 0, 29.202595)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 1.1792926
+
+[node name="Village_Fence_Broken_21" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1436374480]
+transform = Transform3D(-0.69627106, 0, 0.7177789, 0, 1, 0, -0.7177789, 0, -0.69627106, -66.091774, 0, -33.01524)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 0.853942
+
+[node name="Village_Fence_Broken_22" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1629254598]
+transform = Transform3D(-0.90865064, 0, 0.4175572, 0, 1, 0, -0.4175572, 0, -0.90865064, 6.4362326, 0, 67.64393)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 0.96776426
+
+[node name="Village_Fence_Broken_23" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2106350145]
+transform = Transform3D(0.36661732, 0, 0.9303718, 0, 1, 0, -0.9303718, 0, 0.36661732, -28.47311, 0, -12.795605)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 1.0380105
+
+[node name="Village_Fence_Broken_24" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1144954870]
+transform = Transform3D(0.90284956, 0, 0.42995656, 0, 1, 0, -0.42995656, 0, 0.90284956, 29.974485, 0, 18.818121)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 0.91306126
+
+[node name="Village_Fence_Broken_25" type="Node3D" parent="Layout/Composed/Dressing" unique_id=200107877]
+transform = Transform3D(-0.8843306, 0, -0.46686122, 0, 1, 0, 0.46686122, 0, -0.8843306, 5.6553435, 0, -36.595993)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 1.2253588
+
+[node name="Village_Fence_Broken_26" type="Node3D" parent="Layout/Composed/Dressing" unique_id=685902840]
+transform = Transform3D(0.9895513, 0, 0.14418112, 0, 1, 0, -0.14418112, 0, 0.9895513, -31.568172, 0, -44.18227)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 0.99404496
+
+[node name="Village_Fence_Broken_27" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1599698171]
+transform = Transform3D(-0.98066837, 0, -0.19567715, 0, 1, 0, 0.19567715, 0, -0.98066837, 8.764451, 0, -27.242859)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Fence_Broken"
+model_scale = 1.1944833
+
+[node name="Village_Grave_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1364044789]
+transform = Transform3D(0.9222208, 0, 0.38666362, 0, 1, 0, -0.38666362, 0, 0.9222208, -28.014275, 0, -4.467203)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Grave"
+model_scale = 1.0587999
+collider = 3
+
+[node name="Village_Grave_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1274238342]
+transform = Transform3D(-0.96954644, 0, -0.24490766, 0, 1, 0, 0.24490766, 0, -0.96954644, -26.0487, 0, -8.393005)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Grave"
+model_scale = 0.8673965
+collider = 3
+
+[node name="Village_Grave_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1685156873]
+transform = Transform3D(0.92085904, 0, -0.38989562, 0, 1, 0, 0.38989562, 0, 0.92085904, -30.658905, 0, -9.148521)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Grave"
+model_scale = 1.1767853
+collider = 3
+
+[node name="Village_Grave_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1872465985]
+transform = Transform3D(0.4118287, 0, -0.91126126, 0, 1, 0, 0.91126126, 0, 0.4118287, -33.255695, 0, -8.119952)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Grave"
+model_scale = 1.0619305
+collider = 3
+
+[node name="Village_Grave_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=184638122]
+transform = Transform3D(0.9664713, 0, -0.2567746, 0, 1, 0, 0.2567746, 0, 0.9664713, -24.604254, 0, -12.0339985)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Grave"
+model_scale = 1.15893
+collider = 3
+
+[node name="Village_Grave_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1505033683]
+transform = Transform3D(0.5509605, 0, -0.83453137, 0, 1, 0, 0.83453137, 0, 0.5509605, -25.527296, 0, -5.9047656)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Grave"
+model_scale = 1.221052
+collider = 3
+
+[node name="Village_Haystack_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=727906041]
+transform = Transform3D(-0.9983496, 0, -0.057428543, 0, 1, 0, 0.057428543, 0, -0.9983496, -44.50823, 0, -44.837807)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Haystack"
+model_scale = 1.0928396
+collider = 3
+
+[node name="Village_Haystack_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2012358875]
+transform = Transform3D(-0.5503423, 0, -0.8349391, 0, 1, 0, 0.8349391, 0, -0.5503423, -54.394676, 0, -12.475489)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Haystack"
+model_scale = 0.9536003
+collider = 3
+
+[node name="Village_Haystack_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1103630454]
+transform = Transform3D(-0.76399064, 0, 0.6452273, 0, 1, 0, -0.6452273, 0, -0.76399064, -34.296124, 0, -29.529682)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Haystack"
+model_scale = 1.2321148
+collider = 3
+
+[node name="Village_Haystack_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2139503371]
+transform = Transform3D(0.24933152, 0, 0.9684182, 0, 1, 0, -0.9684182, 0, 0.24933152, 20.240301, 0, 58.451546)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Haystack"
+model_scale = 1.1896797
+collider = 3
+
+[node name="Village_Cart_Broken_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1342757699]
+transform = Transform3D(-0.7052227, 0, -0.7089858, 0, 1, 0, 0.7089858, 0, -0.7052227, 67.99637, 0, 8.337124)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Cart_Broken"
+model_scale = 1.1068153
+collider = 3
+
+[node name="Village_Cart_Broken_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=170506356]
+transform = Transform3D(-0.9836484, 0, -0.18009947, 0, 1, 0, 0.18009947, 0, -0.9836484, -45.637924, 0, -6.970041)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Cart_Broken"
+model_scale = 1.1410767
+collider = 3
+
+[node name="Village_Wall_Burned_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=979355147]
+transform = Transform3D(0.9971433, 0, 0.07553291, 0, 1, 0, -0.07553291, 0, 0.9971433, -45.84726, 0, -32.628246)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Burned"
+model_scale = 0.96833014
+collider = 3
+
+[node name="Village_Wall_Burned_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1146328682]
+transform = Transform3D(-0.38136244, 0, -0.9244256, 0, 1, 0, 0.9244256, 0, -0.38136244, -22.728996, 0, 23.29738)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Burned"
+model_scale = 1.1508229
+collider = 3
+
+[node name="Village_Wall_Burned_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1014152636]
+transform = Transform3D(0.7216098, 0, 0.6923, 0, 1, 0, -0.6923, 0, 0.7216098, -51.7225, 0, -39.72442)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Burned"
+model_scale = 1.1393605
+collider = 3
+
+[node name="Village_Wall_Burned_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1617637354]
+transform = Transform3D(-0.9792318, 0, 0.20274387, 0, 1, 0, -0.20274387, 0, -0.9792318, 34.46584, 0, 26.433527)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Wall_Burned"
+model_scale = 1.1957712
+collider = 3
+
+[node name="Bones_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=80530298]
+transform = Transform3D(-0.9556067, 0, -0.29464525, 0, 1, 0, 0.29464525, 0, -0.9556067, 3.3165429, 0, -12.863866)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.91446954
+
+[node name="Bones_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1275927091]
+transform = Transform3D(0.68007064, 0, -0.73314655, 0, 1, 0, 0.73314655, 0, 0.68007064, -13.287114, 0, -35.085945)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.9267841
+
+[node name="Bones_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1810243738]
+transform = Transform3D(-0.37452614, 0, 0.92721635, 0, 1, 0, -0.92721635, 0, -0.37452614, -75.83893, 0, -5.3277283)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.106907
+
+[node name="Bones_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1042022495]
+transform = Transform3D(-0.33466476, 0, -0.9423373, 0, 1, 0, 0.9423373, 0, -0.33466476, 35.738384, 0, -2.7521636)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.1440644
+
+[node name="Bones_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1300802089]
+transform = Transform3D(0.39641124, 0, 0.91807306, 0, 1, 0, -0.91807306, 0, 0.39641124, 20.523235, 0, -11.812182)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.0095273
+
+[node name="Bones_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1591612226]
+transform = Transform3D(-0.9977584, 0, -0.0669192, 0, 1, 0, 0.0669192, 0, -0.9977584, 1.084257, 0, -46.105778)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.9829503
+
+[node name="Bones_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1746356734]
+transform = Transform3D(0.9944444, 0, -0.105263196, 0, 1, 0, 0.105263196, 0, 0.9944444, -61.40795, 0, -37.545586)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.2250521
+
+[node name="Bones_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=318732648]
+transform = Transform3D(0.7444344, 0, -0.6676956, 0, 1, 0, 0.6676956, 0, 0.7444344, -83.35265, 0, -15.619641)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.0649775
+
+[node name="Bones_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1155991578]
+transform = Transform3D(0.7064941, 0, -0.7077189, 0, 1, 0, 0.7077189, 0, 0.7064941, 4.851762, 0, -46.779938)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.8684495
+
+[node name="Bones_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1688820821]
+transform = Transform3D(0.93094665, 0, 0.36515522, 0, 1, 0, -0.36515522, 0, 0.93094665, -40.924793, 0, -55.438034)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.94949746
+
+[node name="Bones_11" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1045770587]
+transform = Transform3D(0.86680865, 0, -0.49864092, 0, 1, 0, 0.49864092, 0, 0.86680865, -38.336124, 0, 10.853508)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.9740567
+
+[node name="Bones_12" type="Node3D" parent="Layout/Composed/Dressing" unique_id=396063209]
+transform = Transform3D(-0.9395782, 0, -0.34233448, 0, 1, 0, 0.34233448, 0, -0.9395782, 51.402546, 0, -6.840896)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.9566239
+
+[node name="Bones_13" type="Node3D" parent="Layout/Composed/Dressing" unique_id=323212453]
+transform = Transform3D(0.5150254, 0, 0.85717493, 0, 1, 0, -0.85717493, 0, 0.5150254, 25.684784, 0, -34.062794)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.1237832
+
+[node name="Bones_14" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2050223080]
+transform = Transform3D(0.9283976, 0, 0.37158832, 0, 1, 0, -0.37158832, 0, 0.9283976, 26.198103, 0, -21.222029)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.9916629
+
+[node name="Bones_15" type="Node3D" parent="Layout/Composed/Dressing" unique_id=698262898]
+transform = Transform3D(-0.9999865, 0, 0.0051890695, 0, 1, 0, -0.0051890695, 0, -0.9999865, -57.607452, 0, 0.37724733)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.8571496
+
+[node name="Bones_16" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1661795299]
+transform = Transform3D(-0.8728593, 0, -0.48797193, 0, 1, 0, 0.48797193, 0, -0.8728593, -59.118904, 0, -7.464551)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.90840906
+
+[node name="Bones_17" type="Node3D" parent="Layout/Composed/Dressing" unique_id=151265803]
+transform = Transform3D(-0.7831029, 0, 0.6218921, 0, 1, 0, -0.6218921, 0, -0.7831029, -39.188114, 0, 18.757492)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.9047672
+
+[node name="Bones_18" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1071306732]
+transform = Transform3D(0.46959543, 0, -0.8828817, 0, 1, 0, 0.8828817, 0, 0.46959543, -29.085884, 0, -54.37063)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.106185
+
+[node name="Bones_19" type="Node3D" parent="Layout/Composed/Dressing" unique_id=41727878]
+transform = Transform3D(0.05549203, 0, -0.9984591, 0, 1, 0, 0.9984591, 0, 0.05549203, -27.874887, 0, 3.7781866)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.9666442
+
+[node name="Bones_20" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2025242138]
+transform = Transform3D(0.9824494, 0, 0.1865293, 0, 1, 0, -0.1865293, 0, 0.9824494, 13.706441, 0, -48.89657)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.0880237
+
+[node name="Bones_21" type="Node3D" parent="Layout/Composed/Dressing" unique_id=947653412]
+transform = Transform3D(-0.57900506, 0, 0.81532395, 0, 1, 0, -0.81532395, 0, -0.57900506, 25.823124, 0, 73.616325)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.91477656
+
+[node name="Bones_22" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1043822334]
+transform = Transform3D(0.8454915, 0, 0.5339889, 0, 1, 0, -0.5339889, 0, 0.8454915, 51.38267, 0, 35.18138)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.0815725
+
+[node name="Bones_23" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1521586052]
+transform = Transform3D(0.77102053, 0, -0.6368103, 0, 1, 0, 0.6368103, 0, 0.77102053, 30.997744, 0, 13.337461)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.98256165
+
+[node name="Bones_24" type="Node3D" parent="Layout/Composed/Dressing" unique_id=278311240]
+transform = Transform3D(0.7338581, 0, -0.6793028, 0, 1, 0, 0.6793028, 0, 0.7338581, 3.928774, 0, 20.490503)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.0624609
+
+[node name="Bones_25" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1846599972]
+transform = Transform3D(0.30988228, 0, -0.9507749, 0, 1, 0, 0.9507749, 0, 0.30988228, 41.65436, 0, 6.894434)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 0.8702894
+
+[node name="Bones_26" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1868690864]
+transform = Transform3D(0.5592858, 0, 0.8289749, 0, 1, 0, -0.8289749, 0, 0.5592858, 10.917078, 0, 79.51215)
+script = ExtResource("3_ttfhj")
+env_name = "Bones"
+model_scale = 1.178581
+
+[node name="Nature_Rock_Ash_90" type="Node3D" parent="Layout/Composed/Dressing" unique_id=984469312]
+transform = Transform3D(-0.14931144, 0, 0.9887902, 0, 1, 0, -0.9887902, 0, -0.14931144, -28.87166, 0, -38.063038)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.98346674
+collider = 3
+
+[node name="Nature_Rock_Ash_91" type="Node3D" parent="Layout/Composed/Dressing" unique_id=265722218]
+transform = Transform3D(0.94463176, 0, 0.32813236, 0, 1, 0, -0.32813236, 0, 0.94463176, 33.41996, 0, -5.5771055)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.21209
+collider = 3
+
+[node name="Nature_Rock_Ash_92" type="Node3D" parent="Layout/Composed/Dressing" unique_id=496730463]
+transform = Transform3D(-0.19798076, 0, 0.9802059, 0, 1, 0, -0.9802059, 0, -0.19798076, -52.154907, 0, 0.21967612)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1806757
+collider = 3
+
+[node name="Nature_Stump_12" type="Node3D" parent="Layout/Composed/Dressing" unique_id=326669315]
+transform = Transform3D(-0.9999191, 0, 0.01271634, 0, 1, 0, -0.01271634, 0, -0.9999191, -0.95750624, 0, 69.21386)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.1762711
+collider = 3
+
+[node name="Nature_Rock_Ash_93" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1217885761]
+transform = Transform3D(-0.9028927, 0, -0.42986602, 0, 1, 0, 0.42986602, 0, -0.9028927, 80.70166, 0, 17.751583)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.8549981
+collider = 3
+
+[node name="Nature_Rock_Ash_94" type="Node3D" parent="Layout/Composed/Dressing" unique_id=95630225]
+transform = Transform3D(0.1858592, 0, 0.9825764, 0, 1, 0, -0.9825764, 0, 0.1858592, 37.976902, 0, -23.69639)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1770736
+collider = 3
+
+[node name="Nature_Rock_Ash_95" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1528422517]
+transform = Transform3D(0.9274895, 0, 0.37384915, 0, 1, 0, -0.37384915, 0, 0.9274895, 34.119926, 0, -28.089708)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.014262
+collider = 3
+
+[node name="Nature_Rock_Ash_96" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1978971910]
+transform = Transform3D(-0.9600675, 0, 0.27976835, 0, 1, 0, -0.27976835, 0, -0.9600675, -4.3189716, 0, -51.994873)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1861669
+collider = 3
+
+[node name="Nature_Stump_13" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1147650932]
+transform = Transform3D(-0.0048733, 0, 0.99998814, 0, 1, 0, -0.99998814, 0, -0.0048733, -2.3410707, 0, 41.255466)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 0.9540577
+collider = 3
+
+[node name="Nature_Rock_Ash_97" type="Node3D" parent="Layout/Composed/Dressing" unique_id=332008018]
+transform = Transform3D(0.68553174, 0, 0.7280428, 0, 1, 0, -0.7280428, 0, 0.68553174, 42.443596, 0, 10.803188)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0619482
+collider = 3
+
+[node name="Nature_Rock_Ash_98" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1645934238]
+transform = Transform3D(0.7319522, 0, -0.68135595, 0, 1, 0, 0.68135595, 0, 0.7319522, -16.650705, 0, -39.96911)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1782708
+collider = 3
+
+[node name="Nature_Rock_Ash_99" type="Node3D" parent="Layout/Composed/Dressing" unique_id=293836708]
+transform = Transform3D(0.32074007, 0, 0.9471673, 0, 1, 0, -0.9471673, 0, 0.32074007, -32.556625, 0, 38.538)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0861884
+collider = 3
+
+[node name="Nature_Rock_Ash_100" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1659432673]
+transform = Transform3D(0.36742362, 0, 0.9300537, 0, 1, 0, -0.9300537, 0, 0.36742362, 21.6423, 0, 66.718544)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9854678
+collider = 3
+
+[node name="Nature_Stump_14" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1600734534]
+transform = Transform3D(-0.060479112, 0, 0.9981695, 0, 1, 0, -0.9981695, 0, -0.060479112, 15.149377, 0, 69.13514)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 1.011472
+collider = 3
+
+[node name="Nature_Stump_15" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1872548627]
+transform = Transform3D(-0.92150956, 0, 0.38835567, 0, 1, 0, -0.38835567, 0, -0.92150956, 16.84985, 0, -33.987984)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Stump"
+model_scale = 0.9328908
+collider = 3
+
+[node name="Nature_Rock_Ash_101" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1382396930]
+transform = Transform3D(-0.18643749, 0, -0.9824668, 0, 1, 0, 0.9824668, 0, -0.18643749, 18.22938, 0, 7.3766937)
+script = ExtResource("3_ttfhj")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.1074717
+collider = 3
+
+[node name="Village_Crate_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1013287152]
+transform = Transform3D(0.37671146, 0, 0.9263306, 0, 1, 0, -0.9263306, 0, 0.37671146, -8.201154, 0, -64.88069)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Crate"
+model_scale = 1.0014881
+collider = 3
+
+[node name="Village_Crate_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=136449329]
+transform = Transform3D(-0.58179307, 0, 0.81333685, 0, 1, 0, -0.81333685, 0, -0.58179307, 0.6632525, 0, -28.004438)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Crate"
+model_scale = 1.123552
+collider = 3
+
+[node name="Village_Barrel_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1980345777]
+transform = Transform3D(-0.7690464, 0, -0.63919294, 0, 1, 0, 0.63919294, 0, -0.7690464, 59.866917, 0, 37.89991)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Barrel"
+model_scale = 1.1283644
+collider = 3
+
+[node name="Village_Crate_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1901355736]
+transform = Transform3D(0.93967915, 0, -0.3420571, 0, 1, 0, 0.3420571, 0, 0.93967915, 11.081321, 0, 44.613403)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Crate"
+model_scale = 1.247928
+collider = 3
+
+[node name="Village_Barrel_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=802943961]
+transform = Transform3D(-0.9280305, 0, -0.37250432, 0, 1, 0, 0.37250432, 0, -0.9280305, -49.012997, 0, -49.653)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Barrel"
+model_scale = 1.040083
+collider = 3
+
+[node name="Village_Crate_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1437023986]
+transform = Transform3D(-0.519093, 0, 0.8547178, 0, 1, 0, -0.8547178, 0, -0.519093, 64.93371, 0, 24.18793)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Crate"
+model_scale = 0.8702375
+collider = 3
+
+[node name="Village_Crate_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=413131907]
+transform = Transform3D(0.6682439, 0, 0.7439423, 0, 1, 0, -0.7439423, 0, 0.6682439, 70.54818, 0, 27.475689)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Crate"
+model_scale = 1.2279367
+collider = 3
+
+[node name="Village_Barrel_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=236712561]
+transform = Transform3D(0.7566483, 0, -0.6538221, 0, 1, 0, 0.6538221, 0, 0.7566483, -16.60275, 0, -29.745457)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Barrel"
+model_scale = 0.9931205
+collider = 3
+
+[node name="Village_Barrel_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1824070571]
+transform = Transform3D(-0.6748835, 0, -0.7379243, 0, 1, 0, 0.7379243, 0, -0.6748835, 29.892956, 0, 7.1902604)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Barrel"
+model_scale = 1.079626
+collider = 3
+
+[node name="Village_Sacks_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=980257906]
+transform = Transform3D(0.99454606, 0, 0.104298525, 0, 1, 0, -0.104298525, 0, 0.99454606, 27.539858, 0, 58.667713)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Sacks"
+model_scale = 1.1049188
+collider = 3
+
+[node name="Village_Barrel_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1253704037]
+transform = Transform3D(-0.45691466, 0, -0.8895105, 0, 1, 0, 0.8895105, 0, -0.45691466, -16.196993, 0, -53.317226)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Barrel"
+model_scale = 0.9581126
+collider = 3
+
+[node name="Village_Sacks_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1374987208]
+transform = Transform3D(-0.33890584, 0, -0.9408203, 0, 1, 0, 0.9408203, 0, -0.33890584, 24.676754, 0, -41.13545)
+script = ExtResource("3_ttfhj")
+env_name = "Village_Sacks"
+model_scale = 0.9574764
+collider = 3
+
+[node name="Gravestone_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1772578416]
+transform = Transform3D(0.15299831, 0, 0.9882265, 0, 1, 0, -0.9882265, 0, 0.15299831, -28.163486, 0, -7.0323553)
+script = ExtResource("3_ttfhj")
+env_name = "Gravestone"
+model_scale = 0.98466843
+
+[node name="Gravestone_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1180117495]
+transform = Transform3D(0.96703017, 0, -0.25466192, 0, 1, 0, 0.25466192, 0, 0.96703017, -25.724365, 0, -14.764343)
+script = ExtResource("3_ttfhj")
+env_name = "Gravestone"
+model_scale = 0.996827
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=423955607]
+
+[node name="Ground_ash_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=537800954]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("9_xyusa")
+size = Vector2(150, 190)
+
+[node name="Ground_scorch_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=2137771577]
+transform = Transform3D(0.79673284, 0, 0.6043317, 0, 1, 0, -0.6043317, 0, 0.79673284, -14.243607, 0, -53.066742)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(20.466805, 18.982363)
+layer = 1
+edge = 5.0
+
+[node name="Ground_earth_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1317288878]
+transform = Transform3D(0.90379333, 0, 0.42796922, 0, 1, 0, -0.42796922, 0, 0.90379333, -12.042707, 0, -56.239548)
+script = ExtResource("9_xyusa")
+ground = "earth"
+size = Vector2(22.620068, 15.889034)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=431405336]
+transform = Transform3D(0.9433678, 0, 0.3317488, 0, 1, 0, -0.3317488, 0, 0.9433678, -35.939877, 0, -35.426746)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(22.829706, 21.385273)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1317541509]
+transform = Transform3D(0.77392536, 0, 0.6332768, 0, 1, 0, -0.6332768, 0, 0.77392536, 6.659779, 0, 17.729097)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(19.83264, 21.49781)
+layer = 1
+edge = 5.0
+
+[node name="Ground_earth_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=964906004]
+transform = Transform3D(0.9999682, 0, 0.00797855, 0, 1, 0, -0.00797855, 0, 0.9999682, -49.363934, 0, -6.3495126)
+script = ExtResource("9_xyusa")
+ground = "earth"
+size = Vector2(27.269123, 21.197174)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=378595694]
+transform = Transform3D(0.65813327, 0, 0.75290143, 0, 1, 0, -0.75290143, 0, 0.65813327, -16.07738, 0, 26.88825)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(22.20449, 16.138227)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=789751843]
+transform = Transform3D(0.5720989, 0, 0.82018465, 0, 1, 0, -0.82018465, 0, 0.5720989, -38.67732, 0, -10.365344)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(20.173906, 20.081734)
+layer = 1
+edge = 5.0
+
+[node name="Ground_earth_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1016686327]
+transform = Transform3D(0.42806724, 0, 0.9037469, 0, 1, 0, -0.9037469, 0, 0.42806724, 13.649502, 0, 50.6034)
+script = ExtResource("9_xyusa")
+ground = "earth"
+size = Vector2(22.320213, 23.893646)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1818658981]
+transform = Transform3D(0.9987974, 0, 0.0490277, 0, 1, 0, -0.0490277, 0, 0.9987974, 57.09337, 0, 35.141243)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(27.710968, 14.797134)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=529310148]
+transform = Transform3D(0.14069742, 0, 0.99005264, 0, 1, 0, -0.99005264, 0, 0.14069742, -13.763645, 0, -15.423575)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(27.950474, 18.868395)
+layer = 1
+edge = 5.0
+
+[node name="Ground_earth_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=1110117337]
+transform = Transform3D(0.62796587, 0, 0.7782409, 0, 1, 0, -0.7782409, 0, 0.62796587, -50.91303, 0, 10.389323)
+script = ExtResource("9_xyusa")
+ground = "earth"
+size = Vector2(24.740046, 19.975477)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_8" type="Node3D" parent="Layout/Composed/Ground" unique_id=1483202008]
+transform = Transform3D(0.9877187, 0, 0.15624265, 0, 1, 0, -0.15624265, 0, 0.9877187, 46.07389, 0, -18.433138)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(27.372475, 18.469263)
+layer = 1
+edge = 5.0
+
+[node name="Ground_scorch_9" type="Node3D" parent="Layout/Composed/Ground" unique_id=1768077311]
+transform = Transform3D(0.5014564, 0, 0.86518294, 0, 1, 0, -0.86518294, 0, 0.5014564, -46.263023, 0, -23.20644)
+script = ExtResource("9_xyusa")
+ground = "scorch"
+size = Vector2(15.824654, 16.869371)
+layer = 1
+edge = 5.0
+
+[node name="Ground_earth_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=413813748]
+transform = Transform3D(0.9543492, 0, 0.2986931, 0, 1, 0, -0.2986931, 0, 0.9543492, 34.507584, 0, 35.22229)
+script = ExtResource("9_xyusa")
+ground = "earth"
+size = Vector2(16.135672, 20.389162)
+layer = 1
+edge = 5.0
+
+[node name="Ground_embers_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1020191094]
+transform = Transform3D(0.20629756, 0, 0.9784893, 0, 1, 0, -0.9784893, 0, 0.20629756, -4.958049, 0, 45.559128)
+script = ExtResource("9_xyusa")
+ground = "embers"
+size = Vector2(6.409163, 5.3488817)
+layer = 2
+edge = 1.8
+
+[node name="Ground_embers_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1392381003]
+transform = Transform3D(0.030620394, 0, 0.9995311, 0, 1, 0, -0.9995311, 0, 0.030620394, -21.14652, 0, -4.0951495)
+script = ExtResource("9_xyusa")
+ground = "embers"
+size = Vector2(4.9288673, 4.0341907)
+layer = 2
+edge = 1.8
+
+[node name="Ground_embers_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=493529380]
+transform = Transform3D(0.21499252, 0, 0.97661567, 0, 1, 0, -0.97661567, 0, 0.21499252, -18.194555, 0, 4.3036666)
+script = ExtResource("9_xyusa")
+ground = "embers"
+size = Vector2(5.8709984, 5.5675554)
+layer = 2
+edge = 1.8
+
+[node name="Ground_embers_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=932784929]
+transform = Transform3D(0.30931443, 0, 0.9509598, 0, 1, 0, -0.9509598, 0, 0.30931443, -60.770653, 0, -8.389116)
+script = ExtResource("9_xyusa")
+ground = "embers"
+size = Vector2(6.249519, 5.1196256)
+layer = 2
+edge = 1.8
+
+[node name="Ground_embers_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1735580472]
+transform = Transform3D(0.33620214, 0, 0.94178987, 0, 1, 0, -0.94178987, 0, 0.33620214, -32.145622, 0, 12.908262)
+script = ExtResource("9_xyusa")
+ground = "embers"
+size = Vector2(6.1328216, 4.9809923)
+layer = 2
+edge = 1.8
+
+[node name="Ground_embers_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=372023011]
+transform = Transform3D(0.9937592, 0, 0.1115467, 0, 1, 0, -0.1115467, 0, 0.9937592, 30.265667, 0, 39.027653)
+script = ExtResource("9_xyusa")
+ground = "embers"
+size = Vector2(5.2282915, 5.8752384)
+layer = 2
+edge = 1.8
+
+[node name="Ground_earth_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=981970219]
+transform = Transform3D(0.57357645, 0, 0.81915206, 0, 1, 0, -0.81915206, 0, 0.57357645, -2.828427, 0, -2.828427)
+script = ExtResource("9_xyusa")
+ground = "earth"
+layer = 2
+edge = 7.0
+
+[node name="Ground_setts_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=338659243]
+transform = Transform3D(0.83867055, 0, 0.54463905, 0, 1, 0, -0.54463905, 0, 0.83867055, -2.828427, 0, -2.828427)
+script = ExtResource("9_xyusa")
+ground = "setts"
+size = Vector2(17, 15)
+layer = 4
+edge = 3.6
+
+[node name="Ground_earth_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=1811210866]
+transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, 7.071068, 0, 46.66905)
+script = ExtResource("9_xyusa")
+ground = "earth"
+size = Vector2(24, 22)
+layer = 2
+edge = 5.0
+
+[node name="Ground_earth_8" type="Node3D" parent="Layout/Composed/Ground" unique_id=1845664396]
+transform = Transform3D(0.79863554, 0, 0.601815, 0, 1, 0, -0.601815, 0, 0.79863554, 34.64823, 0, -7.7781744)
+script = ExtResource("9_xyusa")
+ground = "earth"
+size = Vector2(22, 20)
+layer = 2
+edge = 5.0
+
+[node name="Ground_road_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1305550]
+transform = Transform3D(-0.5913636, 0, -0.806405, 0, 1, 0, 0.806405, 0, -0.5913636, 43.133514, 0, 45.96194)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 28.705894)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=461649349]
+transform = Transform3D(-0.86662245, 0, -0.4989644, 0, 1, 0, 0.4989644, 0, -0.86662245, 25.809399, 0, 26.516504)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 29.325823)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1771583690]
+transform = Transform3D(-0.58123815, 0, -0.8137335, 0, 1, 0, 0.8137335, 0, -0.58123815, 11.667261, 0, 9.545941)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 20.648287)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=421946178]
+transform = Transform3D(-0.56468385, 0, -0.8253073, 0, 1, 0, 0.8253073, 0, -0.56468385, -16.61701, 0, -14.495689)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 18.67882)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=1959558435]
+transform = Transform3D(-0.23464052, 0, -0.9720822, 0, 1, 0, 0.9720822, 0, -0.23464052, -33.587574, 0, -21.566757)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 23.495024)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=2004808079]
+transform = Transform3D(0.052558824, 0, -0.9986178, 0, 1, 0, 0.9986178, 0, 0.052558824, -57.27565, 0, -23.334522)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 29.307247)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=1482527062]
+transform = Transform3D(-0.99954116, 0, 0.030289222, 0, 1, 0, -0.030289222, 0, -0.99954116, -22.98097, 0, -30.759144)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 25.745235)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_8" type="Node3D" parent="Layout/Composed/Ground" unique_id=458266023]
+transform = Transform3D(-0.99886817, 0, 0.04756506, 0, 1, 0, -0.04756506, 0, -0.99886817, -21.920311, 0, -57.27565)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 32.132137)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_9" type="Node3D" parent="Layout/Composed/Ground" unique_id=569431112]
+transform = Transform3D(0.47409973, 0, -0.88047117, 0, 1, 0, 0.88047117, 0, 0.47409973, -20.506096, 0, 10.606602)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 23.280613)
+layer = 3
+edge = 1.6
+
+[node name="Ground_road_10" type="Node3D" parent="Layout/Composed/Ground" unique_id=1212267558]
+transform = Transform3D(0.76338625, 0, -0.6459423, 0, 1, 0, 0.6459423, 0, 0.76338625, -37.476658, 0, 24.748737)
+script = ExtResource("9_xyusa")
+ground = "road"
+size = Vector2(4.8, 26.483187)
+layer = 3
+edge = 1.6

@@ -67,12 +67,15 @@ func build() -> void:
 	_embers.gravity = Vector3(0, 0.6, 0)
 	_embers.initial_velocity_min = 0.4
 	_embers.initial_velocity_max = 1.2
-	_embers.scale_amount_min = 0.03
-	_embers.scale_amount_max = 0.07
+	# Small quads and a scale near 1: the Compatibility renderer does not apply the particle scale to
+	# billboards reliably, so the size lives in the mesh (VS-01d fix: embers drew as 1 m squares).
+	_embers.scale_amount_min = 0.5
+	_embers.scale_amount_max = 1.0
 	var qm := QuadMesh.new()
-	qm.size = Vector2(1, 1)
-	qm.material = Vfx.mat(Color(1.0, 0.55, 0.15))
-	(qm.material as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	qm.size = Vector2(0.09, 0.09)
+	var em := Vfx.mat(Color(1.0, 0.55, 0.15)).duplicate() as StandardMaterial3D
+	em.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.material = em
 	_embers.mesh = qm
 	add_child(_embers)
 	if off_flag != "" and GameState.has_flag(off_flag):

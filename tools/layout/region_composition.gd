@@ -1,0 +1,75 @@
+class_name RegionComposition
+extends RefCounted
+## VS-01d: shared helpers for the Ashmark area compositions (tools/layout/areas/*.gd).
+## Directions are screen directions (the camera looks at yaw 45°): S(right, up) turns screen metres into
+## world space, so "north" is up the screen. Yaws turn a marker's front (+Z) to a screen direction.
+
+const DOWN := 45.0
+const RIGHT := 135.0
+const UP := 225.0
+const LEFT := -45.0
+const WARM := Color(1.0, 0.62, 0.3)
+const LANTERN := Color(1.0, 0.72, 0.42)
+## The Ashmark look (KIT_REFERENCE.md §3).
+const ASHMARK := {
+	"background_color": Color(0.05, 0.04, 0.035),
+	"fog_color": Color(0.16, 0.12, 0.1),
+	"fog_density": 0.012,
+	"ambient_color": Color(0.36, 0.33, 0.38),
+	"ambient_energy": 0.5,
+	"sun_color": Color(1.0, 0.8, 0.62),
+	"sun_energy": 1.0,
+	"sun_rotation": Vector3(-38, -50, 0),
+}
+
+var c: LayoutComposer
+
+
+## Screen metres (right, up) → world position.
+static func S(sx: float, sy: float) -> Vector3:
+	return Vector3((sx - sy) * 0.70710678, 0.0, (-sx - sy) * 0.70710678)
+
+
+## Screen polar position (angle in degrees, 0 = right, 90 = up; radius) around screen point `o`.
+static func P(screen_deg: float, radius: float, o: Vector2 = Vector2.ZERO) -> Vector3:
+	var a := deg_to_rad(screen_deg)
+	return S(o.x + cos(a) * radius, o.y + sin(a) * radius)
+
+
+## A screen rectangle (Rect2 in screen metres) as the layout's ground box and bounds, turned into world space.
+func screen_bounds(rect: Rect2, margin: float = 0.0) -> Dictionary:
+	var c2 := rect.get_center()
+	var centre := S(c2.x, c2.y)
+	var half := rect.size * 0.5
+	return {
+		"ground_size": rect.size + Vector2.ONE * margin * 2.0, "ground_center": centre, "ground_yaw": 45.0,
+		"bounds": Rect2(Vector2(centre.x, centre.z) - half, rect.size), "bounds_yaw": 45.0,
+	}
+
+
+## A campfire with its light and `seats` logs round it.
+func campfire(pos: Vector3, seats: int, scl: float = 1.0) -> void:
+	c.prop("Village_Campfire", pos, c.rng.randf() * 360.0, scl)
+	c.light(pos + Vector3(0, 1.0, 0), 2.6 * scl, 9.0 * scl)
+	for i in seats:
+		var ang := TAU * float(i) / float(seats) + c.rng.randf_range(-0.3, 0.3)
+		var p := pos + Vector3(cos(ang), 0, sin(ang)) * 2.1 * scl
+		c.prop("Nature_Log", p, rad_to_deg(-ang) + 90.0, 0.7, {"box": Vector3(3.2, 0.6, 0.6), "y": 0.3})
+
+
+## A dense, blocking border along the screen polyline `pts`: cliffs or charred trees every `step` metres,
+## pushed `out` metres outward (screen direction) so the walkable edge looks natural.
+## `depth`: random sideways offset (± metres) so the edge does not read as a ruled line.
+func border(pts: Array, step: float, names: Array, fade: bool = true, depth: float = 0.0) -> void:
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var n := maxi(1, int(round(a.distance_to(b) / step)))
+		for k in n:
+			var p := a.lerp(b, (float(k) + c.rng.randf_range(0.2, 0.8)) / float(n))
+			p += (b - a).normalized().orthogonal() * c.rng.randf_range(-depth, depth)
+			var name: String = names[c.rng.randi() % names.size()]
+			var w := S(b.x - a.x, b.y - a.y)  # the line's direction in world space; the piece's +X runs along it
+			var yaw := rad_to_deg(atan2(-w.z, w.x)) + c.rng.randf_range(-12.0, 12.0) + (180.0 if c.rng.randf() < 0.5 else 0.0)
+			var col := {"fade": true} if fade else {}
+			c.prop(name, S(p.x, p.y), yaw, c.rng.randf_range(0.95, 1.25), col)

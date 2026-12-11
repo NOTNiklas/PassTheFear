@@ -60,7 +60,7 @@ const WAYPOINT_SPAWN := 3.0
 @export var requires_item := ""
 @export var locked_text := ""
 @export_group("Look (VS-01c)")
-## CHEST, SHRINE, STASH, TRADER, SMITHY: "" = the default look, "none" = no model (a kit piece placed
+## PORTAL (VS-01d): "none" = a road exit without the arch. CHEST, SHRINE, STASH, TRADER, SMITHY: "" = the default look, "none" = no model (a kit piece placed
 ## in the layout is the look, e.g. the smithy building around the anvil), or an ENV model name such as
 ## "Village_Shrine_Altar" (a kit piece brings its KitCatalog collider).
 @export var model := "":
@@ -91,7 +91,8 @@ func apply(area: AreaBase) -> Node3D:
 		Kind.PORTAL:
 			if requires_unlock != "" and not GameState.unlocked_areas.has(requires_unlock):
 				return null
-			var p := area.portal(pos, target_area, label if label != "" else SceneRouter.area_name(target_area), target_spawn)
+			var p := area.portal(pos, target_area, label if label != "" else SceneRouter.area_name(target_area), target_spawn,
+				model)
 			p.rotation.y = rotation.y
 			if requires_flag != "" or requires_item != "":
 				p.required_flag = requires_flag
