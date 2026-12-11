@@ -62,6 +62,7 @@ func _ready() -> void:
 		layout.apply_build(self)
 	build()
 	nav.bake_navigation_mesh(false)
+	StaticBatcher.batch(self)  # VS-01b: merge kit pieces and instance repeated props (STATIC_BATCH=0 disables)
 	_spawn_player()
 	ui = GameUI.new()
 	ui.name = "UI"
