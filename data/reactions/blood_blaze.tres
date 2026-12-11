@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ReactionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/reactions/reaction_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+reaction_id = "blood_blaze"
+display_name = "Blood Blaze"
+description = "Fire ignites open wounds: the bleeding target bursts into flame, burning the foes beside it."
+trigger = "hit"
+color = Color(1.0, 0.3, 0.15, 1.0)
+trigger_damage_types = PackedStringArray("fire")
+required_statuses = PackedStringArray("bleed")
+priority = 20
+consumes = PackedStringArray("bleed")
+effect = "burst"
+damage_type = "fire"
+damage_mult = 0.5
+flat_damage = 6.0
+radius = 2.5
+apply_status = "burn"
+cooldown = 2.0

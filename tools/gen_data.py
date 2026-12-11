@@ -70,7 +70,7 @@ def write_res(folder, name, script, cls, fields):
         f.write("\n".join(lines) + "\n")
 
 
-PSA_FIELDS = {"valid_tags", "legendary_effects", "guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items",
+PSA_FIELDS = {"valid_tags", "legendary_effects", "guaranteed_items", "immune_statuses", "patterns", "allowed_behaviors", "consumes", "required_statuses", "trigger_damage_types", "trigger_statuses", "damage_taken_types", "tags", "required_tags", "excluded_tags", "starting_skills", "starting_items", "masteries",
               "allowed_tags", "prerequisites", "reward_items"}
 
 
@@ -106,8 +106,9 @@ STATUSES = [
            "damage_taken", "+", Color(0.5, 1.0, 0.6), default_magnitude=-0.25, is_debuff=False),
     status("taunted", "Taunted", "Forced to fight the one who taunted it.", ["control", "warcry"], "strongest", 1,
            4.0, "none", "T", Color(1, 0.55, 0.2)),
-    status("mark_shadow", "Shadow Mark", "Marked by shadow.", ["mark", "shadow"], "strongest", 1, 8.0, "none",
-           "M", Color(0.5, 0.3, 0.8)),
+    status("mark_shadow", "Shadow Mark", "Marked by shadow: takes 10% increased damage. A critical hit "
+           "detonates the mark (Phantom Burst).", ["mark", "shadow"], "strongest", 1, 8.0, "damage_taken",
+           "M", Color(0.5, 0.3, 0.8), default_magnitude=0.1),
     status("mark_blood", "Blood Mark", "Marked by blood.", ["mark", "blood"], "strongest", 1, 8.0, "none",
            "M", Color(0.9, 0.1, 0.2)),
     status("mark_soul", "Soul Mark", "Marked for the soul harvest.", ["mark", "soul"], "strongest", 1, 8.0,
@@ -146,6 +147,15 @@ REACTIONS = [
              "status_applied", Color(1.0, 0.85, 0.3), trigger_statuses=["shock", "burn"],
              required_statuses=["shock", "burn"], priority=10, consumes=["shock"], effect="burst",
              damage_type="lightning", damage_mult=1.0, flat_damage=8.0, radius=2.0, cooldown=2.5),
+    # VS-02 class reactions (Master Plan §22): Shadowblade marks + crits, bleed + fire hybrids
+    reaction("phantom_burst", "Phantom Burst", "A critical hit detonates a Shadow Mark: shadow tears the target "
+             "and the foes around it.", "critical_hit", Color(0.6, 0.25, 0.95), required_statuses=["mark_shadow"],
+             priority=25, consumes=["mark_shadow"], effect="burst", damage_type="chaos", damage_mult=0.6,
+             flat_damage=8.0, radius=3.0, cooldown=1.5),
+    reaction("blood_blaze", "Blood Blaze", "Fire ignites open wounds: the bleeding target bursts into flame, "
+             "burning the foes beside it.", "hit", Color(1.0, 0.3, 0.15), trigger_damage_types=["fire"],
+             required_statuses=["bleed"], priority=20, consumes=["bleed"], effect="burst", damage_type="fire",
+             damage_mult=0.5, flat_damage=6.0, radius=2.5, apply_status="burn", cooldown=2.0),
 ]
 
 
@@ -183,6 +193,53 @@ SKILLS = [
           mana_cost=12.0, cooldown=4.0, cast_time=0.75, skill_range=6.0, area_radius=3.0,
           status_effect="brittle", status_chance=100.0, animation="Attack2", vfx_color=C(0.85, 0.65, 0.4),
           icon_glyph="B", class_resource_spend=30.0, spend_bonus={"area_inc": 60.0, "damage_more": 30.0}),
+    # Arcanist (VS-02, documentation/gameplay/classes/ARCANIST.md) – alternating elements build Arcane Energy
+    skill("arcane_missiles", "Arcane Missiles", "Three seeking bolts of storm-charged arcana (lightning). "
+          "Chance to shock. A lightning spell for Arcane Resonance.", ["spell", "projectile", "lightning"],
+          "projectile", "lightning", 2, 4, mana_cost=4.0, cast_time=0.45, skill_range=20.0, projectile_count=3,
+          arc_degrees=14.0, projectile_speed=22.0, projectile_homing=3.0, status_effect="shock",
+          status_chance=10.0, animation="Attack", vfx_color=C(0.75, 0.6, 1.0), icon_glyph="A",
+          vfx_style="arcane_missiles"),
+    skill("flame_rift", "Flame Rift", "Tear open a burning rift in the ground toward the target. Enemies on it "
+          "burn for 3 seconds. A fire spell for Arcane Resonance.", ["spell", "area", "fire", "ground", "duration"],
+          "ground_target", "fire", 7, 11, mana_cost=10.0, cooldown=2.0, cast_time=0.55, skill_range=10.0,
+          area_radius=1.1, ground_shape="line", line_length=7.0, duration=3.0, status_effect="burn",
+          status_chance=30.0, animation="Cast", vfx_color=C(1.0, 0.45, 0.12), icon_glyph="R",
+          vfx_style="flame_rift"),
+    skill("frost_prison", "Frost Prison", "A ring of ice erupts at the target and locks every enemy inside in ice "
+          "for 1.6 seconds (bosses briefly). A cold spell for Arcane Resonance.", ["spell", "area", "cold", "duration"],
+          "ground_target", "cold", 10, 15, mana_cost=12.0, cooldown=6.0, cast_time=0.5, skill_range=14.0,
+          area_radius=2.8, duration=0.45, status_effect="freeze", status_chance=100.0, status_duration=1.6,
+          animation="Cast", vfx_color=C(0.55, 0.88, 1.0), icon_glyph="P", vfx_style="frost_prison"),
+    skill("arcane_overload", "Arcane Overload", "Discharge your resonance in a blast around you. Spends up to 100 "
+          "Arcane Energy for up to 150% more damage and a wider blast. Its damage is split across your resonating "
+          "elements and inflicts their ailments.", ["spell", "area", "fire", "cold", "lightning"], "nova",
+          "lightning", 12, 18, mana_cost=10.0, cooldown=4.0, cast_time=0.6, area_radius=4.0,
+          status_effect="shock", status_chance=50.0, animation="Attack2", vfx_color=C(0.7, 0.5, 1.0),
+          icon_glyph="O", vfx_style="arcane_overload", class_resource_spend=100.0,
+          spend_bonus={"damage_more": 150.0, "area_inc": 50.0, "status_chance_add": 50.0}),
+    # Shadowblade (VS-02, documentation/gameplay/classes/SHADOWBLADE.md) – crits and marks build Shadow Energy
+    skill("shadow_thrust", "Shadow Thrust", "A swift, precise thrust wreathed in shadow. Chance to poison.",
+          ["attack", "melee", "physical", "shadow"], "melee_arc", "physical", 2, 4, weapon_damage_mult=1.2,
+          cast_time=0.4, skill_range=2.6, arc_degrees=60.0, status_effect="poison", status_chance=20.0,
+          animation="Attack", vfx_color=C(0.6, 0.35, 0.9), icon_glyph="/", vfx_style="shadow_thrust"),
+    skill("blood_blade", "Blood Blade", "A wide, cruel slash that opens bleeding wounds. Spends up to 40 Shadow "
+          "Energy: up to 60% more damage and one shadow copy per 20 Energy that repeats the slash.",
+          ["attack", "melee", "area", "physical", "blood"], "melee_arc", "physical", 4, 8, weapon_damage_mult=1.5,
+          mana_cost=7.0, cast_time=0.55, skill_range=2.9, arc_degrees=150.0, status_effect="bleed",
+          status_chance=60.0, animation="Attack2", vfx_color=C(0.8, 0.1, 0.15), icon_glyph="V",
+          vfx_style="blood_blade", class_resource_spend=40.0, spend_bonus={"damage_more": 60.0}),
+    skill("phantom_step", "Phantom Step", "Step through the shadows to the target, cutting every enemy you pass. "
+          "Invulnerable during the step; each enemy struck grants Shadow Energy.",
+          ["attack", "melee", "movement", "physical", "shadow"], "dash", "physical", 3, 6, weapon_damage_mult=0.9,
+          mana_cost=6.0, cooldown=3.0, cast_time=0.05, skill_range=7.5, area_radius=1.5, duration=0.2,
+          animation="Dodge", vfx_color=C(0.5, 0.25, 0.8), icon_glyph="S", vfx_style="phantom_step"),
+    skill("deadly_mark", "Deadly Mark", "Brand enemies in an area with a Shadow Mark for 8 seconds and poison "
+          "them. Marked enemies take 10% increased damage; your critical hits detonate the mark (Phantom Burst).",
+          ["spell", "mark", "shadow", "chaos", "area", "duration"], "ground_target", "chaos", 4, 7, mana_cost=8.0,
+          cooldown=6.0, cast_time=0.35, skill_range=12.0, area_radius=2.6, duration=0.3,
+          status_effect="mark_shadow", status_chance=100.0, extra_status="poison", extra_status_chance=100.0,
+          animation="Cast", vfx_color=C(0.65, 0.3, 0.95), icon_glyph="M", vfx_style="deadly_mark"),
     # Warrior
     skill("heavy_strike", "Heavy Strike", "A forceful weapon blow. Chance to stun.",
           ["attack", "melee", "physical"], "melee_arc", "physical", 2, 4, weapon_damage_mult=1.3,
@@ -386,11 +443,40 @@ CLASSES = [
                      "and taken sharpens Combat Focus, which the Warden spends on crushing strikes and an "
                      "unbreakable guard.",
          model_path="res://assets/characters/CHR_Warrior.glb", color=C(0.75, 0.55, 0.3),
-         base_strength=24, base_dexterity=10, base_intelligence=8, base_vitality=16, base_willpower=12,
+         base_strength=24, base_dexterity=14, base_intelligence=8, base_vitality=16, base_willpower=12,
          base_life=78.0, base_mana=35.0, life_per_level=13.0, mana_per_level=3.0, base_armor=70.0,
-         base_evasion=5.0, class_mechanic="combat_focus",
+         base_evasion=5.0, class_mechanic="combat_focus", masteries=["Bastion", "Warmaster", "Earthbreaker"],
+         mechanic_description="Combat Focus – built by melee hits, hits taken (more for heavy ones), blocks and "
+                              "taunts; spent by Shattering Blow, Ground Breaker and Ironskin. A block opens a "
+                              "Counter: your next melee attack within 2.5 s deals 50% more damage.",
          starting_skills=["heavy_strike", "shattering_blow", "ground_breaker", "challenging_shout", "ironskin"],
          starting_items=["knight_sword", "round_shield", "life_flask", "life_flask"], move_speed=4.7),
+    dict(class_id="arcanist", display_name="Arcanist", role="Elemental battle-mage", roster="core",
+         description="A scholar of the ash-storms who binds fire, frost and lightning into one discipline. "
+                     "Weaving the elements in turn sets them resonating; the Arcanist stores that resonance "
+                     "as Arcane Energy and releases it in a single overwhelming discharge.",
+         model_path="res://assets/characters/CHR_Sorcerer.glb", color=C(0.55, 0.4, 1.0),
+         base_strength=8, base_dexterity=10, base_intelligence=26, base_vitality=10, base_willpower=14,
+         base_life=46.0, base_mana=82.0, life_per_level=8.5, mana_per_level=7.0, base_armor=5.0,
+         base_evasion=15.0, class_mechanic="arcane_energy", masteries=["Pyromancer", "Cryomancer", "Stormcaller"],
+         mechanic_description="Arcane Energy – a spell of a different element than your last one is Resonant: "
+                              "+20 Energy, +3 mana, and its element joins your resonance (up to fire, cold and "
+                              "lightning, +8% more spell damage per extra element). Arcane Overload spends the "
+                              "Energy and discharges every resonating element at once.",
+         starting_skills=["arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "rift_step"],
+         starting_items=["resonant_rod", "life_flask", "mana_flask"], move_speed=4.9),
+    dict(class_id="shadowblade", display_name="Shadowblade", role="Shadow assassin", roster="core",
+         description="A killer of the night courts who walks half in shadow. Precise strikes, poison and open "
+                     "wounds; every critical hit feeds the shadow, which answers with copies of the blade.",
+         model_path="res://assets/characters/CHR_Monk.glb", color=C(0.45, 0.2, 0.65),
+         base_strength=12, base_dexterity=26, base_intelligence=10, base_vitality=12, base_willpower=10,
+         base_life=58.0, base_mana=45.0, life_per_level=10.0, mana_per_level=4.5, base_armor=15.0,
+         base_evasion=60.0, class_mechanic="shadow_resonance", masteries=["Phantom", "Nightstalker", "Venom Master"],
+         mechanic_description="Shadow Resonance – critical hits, hits on Shadow-Marked enemies, kills and enemies "
+                              "cut by Phantom Step build Shadow Energy. Blood Blade spends up to 40: more damage and "
+                              "one shadow copy per 20 Energy that repeats the slash on nearby enemies.",
+         starting_skills=["shadow_thrust", "blood_blade", "phantom_step", "deadly_mark", "smoke_dash"],
+         starting_items=["shade_dagger", "life_flask", "life_flask"], move_speed=5.5),
     dict(class_id="warrior", display_name="Warrior", role="Resilient melee bruiser",
          description="An oath-breaker knight who survived the fall of the old kingdom. Heavy armour, "
                      "sword and shield, crushing blows that stun.",
@@ -632,6 +718,15 @@ ITEMS = [
          "|", C(0.5, 0.4, 0.3), phys_min=5.0, phys_max=10.0, attack_speed=1.2, base_stats={"damage_spell": 20.0}),
     base("storm_staff", "Storm Staff", "staff", "weapon", (1, 4), 12, ["weapon", "caster_weapon", "staff", "two_hand"],
          "|", C(0.4, 0.5, 0.8), phys_min=9.0, phys_max=18.0, attack_speed=1.2, base_stats={"damage_spell": 35.0}),
+    base("resonant_rod", "Resonant Rod", "wand", "weapon", (1, 2), 1, ["weapon", "caster_weapon", "wand"],
+         "!", C(0.6, 0.45, 0.95), phys_min=3.0, phys_max=6.0, attack_speed=1.4,
+         base_stats={"damage_spell": 10.0, "damage_elemental": 10.0},
+         flavor="Three rune stones turn around its tip, never touching."),
+    base("shade_dagger", "Shade Dagger", "dagger", "weapon", (1, 2), 1, ["weapon", "attack_weapon", "melee", "dagger"],
+         "/", C(0.4, 0.35, 0.5), phys_min=4.0, phys_max=9.0, attack_speed=1.55, crit_chance=8.0, weapon_range=2.2),
+    base("nightglass_dirk", "Nightglass Dirk", "dagger", "weapon", (1, 2), 10,
+         ["weapon", "attack_weapon", "melee", "dagger"], "/", C(0.3, 0.25, 0.45), phys_min=9.0, phys_max=17.0,
+         attack_speed=1.5, crit_chance=8.5, weapon_range=2.2),
     base("bone_wand", "Bone Wand", "wand", "weapon", (1, 2), 1, ["weapon", "caster_weapon", "wand"],
          "!", C(0.85, 0.8, 0.65), phys_min=3.0, phys_max=7.0, attack_speed=1.5, base_stats={"damage_spell": 12.0}),
     base("crude_crossbow", "Crude Crossbow", "crossbow", "weapon", (2, 3), 1, ["weapon", "attack_weapon", "ranged", "crossbow", "two_hand"],
@@ -863,6 +958,31 @@ GENERIC = [("life", 8.0, "Life", " to maximum Life"), ("mana", 8.0, "Mana", " to
            ("res_all", 6.0, "Warding", "% to all Elemental Resistances"), ("damage", 6.0, "Power", "% increased Damage")]
 
 
+# VS-02: core class starts (angle in degrees, links into the neighbouring prototype classes) and their class
+# nodes. Stats of the class mechanics: focus_gain_inc, focus_on_block (Combat Focus), resonance_more,
+# resonance_<element>_energy (Arcane Energy), shadow_copy_damage, shadow_copy_add (Shadow Resonance).
+CORE_STARTS = {"warden": (-9, []), "arcanist": (276, ["sorcerer_in", "witch_in"]),
+               "shadowblade": (156, ["ranger_in", "monk_in"])}
+CORE_BEND = {"warden": -1.0, "arcanist": 1.0, "shadowblade": 1.0}
+CLASS_CLUSTERS = {
+    "warden": [("c0", "Shieldwall", "small", {"block": 3.0}, ""),
+               ("c1", "Tempered Focus", "small", {"focus_gain_inc": 15.0, "armor_inc": 10.0}, ""),
+               ("mastery", "Bastion", "notable", {"block": 6.0, "armor_inc": 20.0, "focus_on_block": 4.0},
+                "Warden mastery (Bastion): the wall that answers. Blocks grant 4 more Combat Focus.")],
+    "arcanist": [("c0", "Attunement", "small", {"damage_elemental": 8.0}, ""),
+                 ("c1", "Resonant Mind", "small", {"resonance_more": 2.0, "mana_regen": 1.0}, ""),
+                 ("mastery", "Pyromancer", "notable", {"damage_fire": 20.0, "burn_chance": 15.0,
+                                                       "resonance_fire_energy": 10.0},
+                  "Arcanist mastery (Pyromancer): resonant fire spells grant 10 more Arcane Energy.")],
+    "shadowblade": [("c0", "Keen Edge", "small", {"crit_chance": 12.0}, ""),
+                    ("c1", "Toxin Edge", "small", {"poison_chance": 10.0, "damage_chaos": 8.0}, ""),
+                    ("mastery", "Phantom", "notable", {"shadow_copy_damage": 25.0, "shadow_copy_add": 1.0,
+                                                       "crit_multi": 15.0},
+                     "Shadowblade mastery (Phantom): a full Blood Blade spend calls one more shadow copy; "
+                     "copies deal 25% more damage.")],
+}
+
+
 def build_tree():
     order = ["warrior", "mercenary", "ranger", "monk", "sorcerer", "witch"]  # around the circle
     nodes = []
@@ -928,7 +1048,16 @@ def build_tree():
         ks = KEYSTONES[[0, 2, 0, 2, 2, 0][ci]]
         kx, ky = pol(660, a)
         add(f"{cid}_keystone", ks[1], "keystone", kx, ky, ks[2], [n1], ks[3])
-    # fix forward references (bridges to nodes created later are fine: links are ids)
+    # VS-02: core-roster class areas. Each start sits between two prototype classes and links into both;
+    # a short spine of class nodes ends in the class' vertical-slice mastery notable (the mastery hook).
+    for cid, (ang, links) in CORE_STARTS.items():
+        if cid != "warden":  # the Warden start already exists beside the Warrior
+            sx, sy = pol(215, math.radians(ang))
+            add(f"start_{cid}", cid.title(), "start", sx, sy, {}, links, class_id=cid)
+        prev = f"start_{cid}"
+        for k, (suffix, nm, ntype, stats, desc) in enumerate(CLASS_CLUSTERS[cid]):
+            x, y = pol(268 + 52 * k, math.radians(ang + (3 + 3.2 * k) * CORE_BEND[cid]))
+            prev = add(f"{cid}_{suffix}", nm, ntype, x, y, stats, [prev], desc, class_id=cid)
     return nodes
 
 

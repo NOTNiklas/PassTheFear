@@ -6,11 +6,12 @@
 script = ExtResource("1_s")
 status_id = "mark_shadow"
 display_name = "Shadow Mark"
-description = "Marked by shadow."
+description = "Marked by shadow: takes 10% increased damage. A critical hit detonates the mark (Phantom Burst)."
 tags = PackedStringArray("mark", "shadow")
 stack_rule = "strongest"
 max_stacks = 1
 default_duration = 8.0
-magnitude_kind = "none"
+magnitude_kind = "damage_taken"
 icon_glyph = "M"
 color = Color(0.5, 0.3, 0.8, 1.0)
+default_magnitude = 0.1

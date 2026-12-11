@@ -14,10 +14,11 @@ extends Node
 ##   area_entered      {area_id}        area_exited {area_id}
 ##   elemental_reaction {source, target, reaction}
 ##   resource_consumed {source, resource, amount}
+##   hit_blocked       {source, target, hit}   (VS-02f: a block, for Combat Focus and counters)
 
 const MAX_DEPTH := 4
 const EVENTS := ["skill_activated", "hit", "critical_hit", "status_applied", "status_expired", "enemy_killed",
-	"area_entered", "area_exited", "elemental_reaction", "resource_consumed",
+	"area_entered", "area_exited", "elemental_reaction", "resource_consumed", "hit_blocked",
 	"boss_engaged", "boss_phase_changed", "boss_defeated"]
 
 var depth := 0

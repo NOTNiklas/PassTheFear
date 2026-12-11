@@ -112,7 +112,7 @@ func _lookup(table: Dictionary, kind: String, id: String) -> Resource:
 
 ## Classes in select-screen order: the new roster first, then legacy classes (ADR-0002).
 func class_order() -> Array:
-	return ["warden", "warrior", "ranger", "sorcerer", "witch", "monk", "mercenary"]
+	return ["warden", "arcanist", "shadowblade", "warrior", "ranger", "sorcerer", "witch", "monk", "mercenary"]
 
 
 func elite_modifier(id: String) -> EliteModifierData:

@@ -111,12 +111,17 @@ func cooldown_left(skill_id: String) -> float:
 	return float(cooldowns.get(skill_id, 0.0))
 
 
+## The player's class mechanic node (ClassMechanic) or null.
+func class_mechanic() -> ClassMechanic:
+	return actor.get("class_resource") as ClassMechanic if actor != null else null
+
+
 ## Class resource spenders: pays up to `class_resource_spend` and adds `spend_bonus` × paid fraction
 ## to the activation mods (mods["resource_ratio"] = fraction).
 func _spend_class_resource(skill: SkillDefinition, mods: Dictionary) -> void:
 	if skill.class_resource_spend <= 0.0:
 		return
-	var res = actor.get("class_resource") if actor != null else null
+	var res := class_mechanic()
 	if res == null:
 		return
 	var r: float = res.spend(skill.class_resource_spend) / skill.class_resource_spend
@@ -164,6 +169,9 @@ func activate(slot: int, point: Vector3) -> float:
 		EventBus.message.emit("Not enough mana", Color(0.4, 0.6, 1.0))
 		return -1.0
 	_spend_class_resource(skill, mods)
+	var mech := class_mechanic()
+	if mech != null:
+		mech.modify_activation(skill, mods)  # resonance bonuses, discharges, counters, shadow copies
 	if life_cost > 0.0:
 		combatant.life -= life_cost
 		combatant.health_changed.emit(combatant.life, combatant.max_life())

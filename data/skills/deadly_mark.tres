@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "deadly_mark"
+display_name = "Deadly Mark"
+description = "Brand enemies in an area with a Shadow Mark for 8 seconds and poison them. Marked enemies take 10% increased damage; your critical hits detonate the mark (Phantom Burst)."
+tags = PackedStringArray("spell", "mark", "shadow", "chaos", "area", "duration")
+behavior = "ground_target"
+damage_type = "chaos"
+base_damage_min = 4.0
+base_damage_max = 7.0
+mana_cost = 8.0
+cooldown = 6.0
+cast_time = 0.35
+skill_range = 12.0
+area_radius = 2.6
+duration = 0.3
+status_effect = "mark_shadow"
+status_chance = 100.0
+extra_status = "poison"
+extra_status_chance = 100.0
+animation = "Cast"
+vfx_color = Color(0.65, 0.3, 0.95, 1.0)
+icon_glyph = "M"
+vfx_style = "deadly_mark"

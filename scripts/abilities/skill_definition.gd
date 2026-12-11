@@ -40,10 +40,17 @@ extends Resource
 @export var arc_degrees: float = 120.0
 @export var projectile_count: int = 1
 @export var projectile_speed: float = 18.0
+## Projectiles turn toward the nearest enemy ahead at this rate (radians/second, 0 = straight).
+@export var projectile_homing: float = 0.0
 @export var pierce: int = 0
 @export var chain_count: int = 0
 @export var status_effect: String = ""
 @export var status_chance: float = 0.0
+## Duration of the skill's own status in seconds (0 = the status default / built-in formula).
+@export var status_duration: float = 0.0
+## Second status of the skill itself, rolled independently (an Element modifier's extra status wins).
+@export var extra_status: String = ""
+@export var extra_status_chance: float = 0.0
 @export var duration: float = 0.0
 @export var base_crit: float = 5.0
 @export var animation: String = "Attack"
@@ -52,6 +59,12 @@ extends Resource
 @export var icon_glyph: String = "?"
 @export var summon_enemy_id: String = ""
 @export var buff_stats: Dictionary = {}
+## Ground target shape: "circle" (area_radius around the point) or "line" (a rift of line_length metres
+## from the caster toward the point, area_radius half width).
+@export var ground_shape: String = "circle"
+@export var line_length: float = 0.0
+## Bespoke visual on top of the behaviour's shape (SkillVfx.STYLES).
+@export var vfx_style: String = ""
 
 
 ## Class resource (e.g. Combat Focus) consumed on use, at most this much (0 = none).

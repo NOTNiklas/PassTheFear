@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "resonant_rod"
+display_name = "Resonant Rod"
+item_class = "wand"
+slot = "weapon"
+footprint = Vector2i(1, 2)
+required_level = 1
+drop_level = 1
+tags = PackedStringArray("weapon", "caster_weapon", "wand")
+icon_glyph = "!"
+icon_color = Color(0.6, 0.45, 0.95, 1.0)
+phys_min = 3.0
+phys_max = 6.0
+attack_speed = 1.4
+base_stats = {"damage_spell": 10.0, "damage_elemental": 10.0}
+flavor = "Three rune stones turn around its tip, never touching."

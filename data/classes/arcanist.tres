@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "arcanist"
+display_name = "Arcanist"
+role = "Elemental battle-mage"
+roster = "core"
+description = "A scholar of the ash-storms who binds fire, frost and lightning into one discipline. Weaving the elements in turn sets them resonating; the Arcanist stores that resonance as Arcane Energy and releases it in a single overwhelming discharge."
+model_path = "res://assets/characters/CHR_Sorcerer.glb"
+color = Color(0.55, 0.4, 1.0, 1.0)
+base_strength = 8
+base_dexterity = 10
+base_intelligence = 26
+base_vitality = 10
+base_willpower = 14
+base_life = 46.0
+base_mana = 82.0
+life_per_level = 8.5
+mana_per_level = 7.0
+base_armor = 5.0
+base_evasion = 15.0
+class_mechanic = "arcane_energy"
+masteries = PackedStringArray("Pyromancer", "Cryomancer", "Stormcaller")
+mechanic_description = "Arcane Energy – a spell of a different element than your last one is Resonant: +20 Energy, +3 mana, and its element joins your resonance (up to fire, cold and lightning, +8% more spell damage per extra element). Arcane Overload spends the Energy and discharges every resonating element at once."
+starting_skills = PackedStringArray("arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "rift_step")
+starting_items = PackedStringArray("resonant_rod", "life_flask", "mana_flask")
+move_speed = 4.9
+passive_start = "start_arcanist"

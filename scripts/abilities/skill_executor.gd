@@ -75,8 +75,9 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 					hostile_group(caster), col, _hit_cb(caster, skill, mods),
 					{"pierce": skill.pierce + int(mods.get("pierce_add", 0)), "fork": bool(mods.get("fork", false)),
 					"chain": int(mods.get("chain_add", 0)) if skill.has_tag("projectile") else 0,
-					"size": 1.4 if skill.has_tag("spell") else 0.8})
+					"size": 1.4 if skill.has_tag("spell") else 0.8, "homing": skill.projectile_homing})
 			Sfx.play("arrow" if skill.is_attack() else Sfx.element_sound(skill.damage_type), origin)
+			SkillVfx.play(skill.vfx_style, caster, origin, point, 0.0)
 		"nova":
 			var r := (float(mods.get("morph_radius", 0.0)) if morphed else skill.area_radius) * area_mult(skill, mods, c)
 			for t in HitQuery.actors_in_radius(caster, origin, r):
@@ -84,6 +85,9 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 			Vfx.ring(caster, origin, r, col, 0.4, 0.35)
 			Vfx.flash(caster, origin + Vector3(0, 0.5, 0), r * 0.5, Color(col, 0.5), 0.3)
 			Sfx.play(Sfx.element_sound(skill.damage_type), origin)
+			SkillVfx.play(skill.vfx_style, caster, origin, point, r, {"elements": mods.get("split_types", [])})
+			if skill.vfx_style == "arcane_overload":
+				Sfx.play("arcane", origin, -2.0, 0.05, 2)
 			_shake(caster, 0.3)
 		"ground_target":
 			_ground_target(skill, mods, caster, c, point)
@@ -111,6 +115,9 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 			Vfx.ring(caster, origin, 2.5, col, 0.5)
 			Vfx.sparks(caster, origin + Vector3(0, 1.0, 0), col, 30, 3.0, 0.8)
 			Sfx.play("cast", origin)
+	# Shadow Resonance: shadow copies repeat the strike around its target area (never for echoes)
+	if int(mods.get("shadow_copies", 0)) > 0 and not mods.has("_echo"):
+		ShadowCopy.strike(caster, skill, mods, origin + fwd * minf(skill.skill_range, 2.0))
 
 
 ## Projectile hit callback holding only a weak reference to the caster (projectiles may outlive it).
@@ -162,6 +169,8 @@ static func _melee_arc(skill: SkillDefinition, mods: Dictionary, caster: Node3D,
 		func(t: Node3D): hit(caster, t, skill, mods))
 	var any := not first.is_empty()
 	Vfx.arc(caster, origin, fwd, reach, arc_deg, Color(skill.vfx_color, 0.3))
+	SkillVfx.play(skill.vfx_style, caster, origin, origin + fwd * reach, reach,
+		{"copies": int(mods.get("shadow_copies", 0))})
 	Sfx.play("hit" if any else "swing", origin)
 	if any:
 		_shake(caster, 0.12)
@@ -181,28 +190,51 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 	var delay := 0.25 if persistent else skill.duration
 	var col := skill.vfx_color
 	var tree := caster.get_tree()
-	var decal := Vfx.ground_decal(caster, p, r, Color(col, 0.25), delay + 0.2)
+	# line shape (rifts): a segment from just in front of the caster toward the point
+	var line := skill.ground_shape == "line"
+	var la := Vector3.ZERO
+	var lb := Vector3.ZERO
+	if line:
+		var dir: Vector3 = to.normalized() if to.length() > 0.05 else (caster.call("facing") if \
+			caster.has_method("facing") else Vector3.FORWARD)
+		la = origin + dir * 1.0
+		lb = la + dir * skill.line_length * range_mult(mods) * sqrt(area_mult(skill, mods, c))
+		p = (la + lb) * 0.5
+	var decal: MeshInstance3D = null
+	if not line:
+		decal = Vfx.ground_decal(caster, p, r, Color(col, 0.25), delay + 0.2)
 	match skill.delivery:
 		"sky_fall", "sky_fall_many":
 			_sky_fall(caster, p, delay, col, skill.delivery == "sky_fall_many")
 		"lob":
 			_lob(caster, origin + Vector3(0, 1.4, 0), p, delay, col)
+	match skill.vfx_style:
+		"flame_rift":
+			SkillVfx.play(skill.vfx_style, caster, la, lb, r, {"duration": skill.duration + delay})
+		"frost_prison":
+			SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"delay": delay})
 	await tree.create_timer(delay).timeout
 	if not is_instance_valid(caster):
 		return
 	var ticks := int(skill.duration / 0.5) if persistent else 1
 	var mult := 0.35 if persistent else 1.0
-	if persistent:
+	if persistent and not line:
 		Vfx.ground_decal(caster, p, r, Color(col, 0.3), skill.duration)
 	for i in ticks:
-		for t in HitQuery.actors_in_radius(caster, p, r):
+		var targets: Array = line_targets(caster, la, lb, r) if line else HitQuery.actors_in_radius(caster, p, r)
+		for t in targets:
 			hit(caster, t, skill, mods, mult)
 		if i == 0:
-			Vfx.ring(caster, p, r, col, 0.35, 0.4)
-			Vfx.flash(caster, p + Vector3(0, 0.4, 0), r * 0.6, Color(col, 0.6), 0.3)
-			Vfx.sparks(caster, p + Vector3(0, 0.3, 0), col, 26, 6.0, 0.6)
+			if not line:
+				Vfx.ring(caster, p, r, col, 0.35, 0.4)
+				Vfx.flash(caster, p + Vector3(0, 0.4, 0), r * 0.6, Color(col, 0.6), 0.3)
+				Vfx.sparks(caster, p + Vector3(0, 0.3, 0), col, 26, 6.0, 0.6)
+			if skill.vfx_style in ["deadly_mark"]:
+				SkillVfx.play(skill.vfx_style, caster, origin, p, r)
 			Sfx.play("slam" if not persistent else Sfx.element_sound(skill.damage_type), p)
 			_shake(caster, 0.35 if not persistent else 0.1)
+		elif line and i % 2 == 0:
+			SkillVfx.play("flame_rift_tick", caster, la, lb, r)
 		if ticks > 1:
 			await tree.create_timer(0.5).timeout
 			if not is_instance_valid(caster):
@@ -210,13 +242,27 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 	if bool(mods.get("lingering_ground", false)):
 		Vfx.ground_decal(caster, p, r, Color(1.0, 0.35, 0.05, 0.35), 3.0)
 		for i in 6:
-			for t in HitQuery.actors_in_radius(caster, p, r):
+			var lt: Array = line_targets(caster, la, lb, r) if line else HitQuery.actors_in_radius(caster, p, r)
+			for t in lt:
 				hit(caster, t, skill, mods, 0.2)
 			await tree.create_timer(0.5).timeout
 			if not is_instance_valid(caster):
 				return
-	if is_instance_valid(decal):
+	if decal != null and is_instance_valid(decal):
 		decal.queue_free()
+
+
+## Hostile actors whose body touches the segment a→b widened by `half_width` (rifts).
+static func line_targets(caster: Node3D, a: Vector3, b: Vector3, half_width: float) -> Array:
+	var out: Array = []
+	var mid := (a + b) * 0.5
+	for t in HitQuery.actors_in_radius(caster, mid, a.distance_to(b) * 0.5 + half_width):
+		var tp: Vector3 = t.global_position
+		var flat := Vector3(tp.x, a.y, tp.z)
+		var seg := Geometry3D.get_closest_point_to_segment(flat, a, b)
+		if flat.distance_to(seg) <= half_width + body_r(t):
+			out.append(t)
+	return out
 
 
 static func _sky_fall(caster: Node3D, p: Vector3, delay: float, col: Color, many: bool) -> void:
@@ -311,6 +357,9 @@ static func _dash(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: C
 		caster.start_dash(dest, skill.duration, skill.animation)
 	Vfx.flash(caster, origin + Vector3(0, 1, 0), 1.2, Color(skill.vfx_color, 0.5), 0.25)
 	Sfx.play("dodge", origin)
+	if skill.vfx_style != "":
+		SkillVfx.play(skill.vfx_style, caster, origin, dest, 0.0)
+		Sfx.play("shadow", origin, -4.0, 0.1, 2)
 	if skill.base_damage_max > 0.0 or skill.weapon_damage_mult > 0.0:
 		var r := skill.area_radius * area_mult(skill, mods, c)
 		var mid := origin.lerp(dest, 0.5)
