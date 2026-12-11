@@ -37,11 +37,11 @@ colliders, occluders, navigation and interaction are unchanged.
 | `LayoutProp` | env model name, model scale, collider (none, cylinder r/h, box size/y + x/z `box_offset`, or **AUTO** = the KitCatalog collider and fade of an Ashmark kit piece, VS-01k), occluder; position and Y rotation from the node | `prop()` |
 | `LayoutFloor` | tile model, from/to cell on the 4 m grid | `floor_tiles()` |
 | `LayoutWall` | end point (area space), broken every n-th segment, height scale; start = node position | `wall_line()` |
-| `LayoutLight` | energy, range | `fire_light()` |
-| `LayoutPoint` | kind (SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY; VS-01s: WAYPOINT, SWITCH, QUEST_ITEM, SIGN); spawn name; portal target area, target spawn, label, `requires_unlock`; VS-01s: switch style and flag, item id, text, portal `requires_flag` / `requires_item` / `locked_text` | `spawns`, `portal()`, `chest()`, `shrine()`, `service_point()`, `waypoint()`, `switch()`, `quest_item_drop()` |
+| `LayoutLight` | energy, range; VS-01c: colour, flicker (lanterns, altar glow) | `fire_light()` |
+| `LayoutPoint` | kind (SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY; VS-01s: WAYPOINT, SWITCH, QUEST_ITEM, SIGN); spawn name; portal target area, target spawn, label, `requires_unlock`; VS-01s: switch style and flag, item id, text, portal `requires_flag` / `requires_item` / `locked_text`; VS-01c: `model` (look of a chest, shrine or service: "" default, "none" = the kit building around it is the look, or an ENV model such as `Village_Shrine_Altar`, which brings its KitCatalog collider) | `spawns`, `portal()`, `chest()`, `shrine()`, `service_point()`, `waypoint()`, `switch()`, `quest_item_drop()` |
 | `LayoutEncounter` | mode FIXED / PACK; encounter id, enemy ids, count, rarity, spread (x, z); PACK: rare chance, magic chance, minimum magic | FIXED: `spawn_enemy()` ×count; PACK: `pack()` |
 | `LayoutBoss` | enemy id, level bonus, seal point and width, return portal (target, spawn, label, point, delay); VS-01s: `defeat_flag`, `drop_quest_item`; facing = node +Z | `spawn_enemy()`, `seal_boss_arena()`, `portal()` and `quest_item_drop()` after the defeat |
-| `LayoutGround` (VS-01s) | ground id (GroundKit), size, layer; centre and Y rotation from the node | `ground_patch()` |
+| `LayoutGround` (VS-01s) | ground id (GroundKit), size, layer; VS-01c: `edge` (metres of soft, noisy border, cut by alpha scissor in `shaders/ground_edge.gdshader`; 0 = hard rectangle for the base ground); centre and Y rotation from the node | `ground_patch()` |
 | `LayoutDoor` (VS-01s) | model WOOD / IRON, flags, required item, locked text, open text | `door()` → `Door` |
 | `LayoutEvent` (VS-01s) | event id, flag, start flag, radius, wave delay, reward chest, start/done text; child `LayoutEncounter`s = waves | `AreaEvent` |
 | `LayoutHazard` (VS-01s) | circle or rectangle, size, off flag | `hazard()` → `Hazard` |
@@ -95,6 +95,31 @@ After the port, remove the area script's own `build()` and `populate()` content,
 | crucible | 102 (wall segments 46, props 35, floors 3, lights 8, points 4, spawns 1, encounters 4, boss 1) | identical route; loop driver 7/7 |
 | hub | 83 (props 67, floor 1, lights 4, points 7, spawns 4) | identical camp; smoke and input driver pass |
 
+## 3b. Layout composer (VS-01c)
+Region areas are too big to place marker by marker. Their layout is written by a composition script:
+- `tools/layout/areas/<area_id>.gd` (constants `SCENE`, `AREA_SCRIPT`, `ROOT_NAME`, `SEED`; `func compose(c: LayoutComposer)`);
+- run `.tools/godot --headless --path . res://tools/layout/compose.tscn -- <area_id> [--fresh]`.
+
+`LayoutComposer` (`tools/layout/layout_composer.gd`) writes everything under `Layout/Composed` and replaces
+only that group on the next run; markers placed by hand elsewhere under `Layout` (e.g. a group `Manual`)
+survive. `--fresh` starts from an empty scene. One seeded RNG makes every run reproducible.
+
+| Helper | Does |
+|---|---|
+| `prop(env, pos, yaw°, scale, col)` | one model; kit pieces get AUTO colliders; `{"none": true}` for dressing outside the play space; solid props claim their footprint |
+| `line()`, `ring()`, `chain_ring()` | models along a line or an arc; `chain_ring` lays wall modules as chords of a circle (the camp palisade) |
+| `scatter(names, count, Rect2 or Vector4 ring, min_d)` | random dressing that keeps out of claimed ground |
+| `point()`, `spawn()`, `npc()`, `light()`, `door()`, `marker()` | the other markers, exports set from a dictionary |
+| `ground(id, centre, size, yaw°, layer, edge)`, `path(id, a, b, width)` | ground patches and soft-edged roads |
+| `at(origin, yaw°, offset)`, `face(from, to)` | a point in a building's own frame (+Z = its front); the yaw that faces a target |
+
+Directions in compositions are screen directions (the camera looks at yaw 45°): `S(right, up)` turns
+screen metres into world space, so "north" is up the screen.
+
+Review stills: `AREA=hub OUT=<dir> xvfb-run -a -s "-screen 0 1600x900x24" .tools/godot --rendering-driver opengl3
+--path . res://tools/preview/area_shots.tscn` renders a top-down overview and a game-camera still at every
+NPC, service, portal, door and spawn point.
+
 ## 4. Tests
 `tests/integration/test_area_layout.gd`:
 - every marker of hub and crucible points at existing content (models, enemies, boss, portal targets), and the ground and bounds are set;
@@ -128,6 +153,7 @@ one build path (the helpers). They let the next step (VS-01b: MultiMesh batching
 change how props are built in one place, and they keep encounter data editable without code.
 
 ## 6. Open items
+- ~~Big areas placed by hand~~: VS-01c adds the layout composer (§3b).
 - Check the editor preview in the Godot editor on first use (it has only run headless).
 - ~~Merge repeated props into MultiMesh batches~~: done in VS-01b (`StaticBatcher`, PERFORMANCE_BUDGETS "Static batching").
 - ~~Waypoints, events and doors/levers as marker kinds~~: done in VS-01s (REGION_SYSTEMS.md).

@@ -91,7 +91,7 @@ func test_hub_layout_builds_camp_and_locks_throne_portal() -> void:
 	GameState.new_character("warden", "Layout")
 	var a := _stub("hub")
 	a.layout.apply_spawns(a)
-	for sp in ["default", "from_forest", "from_throne", "from_crucible"]:
+	for sp in ["default", "from_forest", "from_throne", "from_crucible", "from_fields", "waypoint"]:
 		runner.check(a.spawns.has(sp), "hub spawn point " + sp)
 	a.layout.apply_build(a)
 	var holders := 0
@@ -111,8 +111,29 @@ func test_hub_layout_builds_camp_and_locks_throne_portal() -> void:
 	for c in a.props.get_children():
 		if c is Interactable:
 			kinds.append(c.kind)
-	for k in ["shrine", "stash", "trader", "smithy"]:
+	for k in ["shrine", "stash", "trader", "smithy", "waypoint", "npc"]:
 		runner.check(kinds.has(k), "hub has a " + k)
+	# VS-01c: Ashfall Camp – four NPCs, the altar shrine, the barred gate, kit buildings
+	var npcs: Array = []
+	var shrine_look := false
+	for c in a.props.get_children():
+		if c is Interactable and c.kind == "npc":
+			npcs.append(c.npc_id)
+		if c is Interactable and c.kind == "shrine":
+			for m in c.get_children():
+				if m is Node3D and (m as Node3D).scene_file_path.ends_with("ENV_Village_Shrine_Altar.glb"):
+					shrine_look = true
+	for id in ["captain_marr", "hesk", "tamsin", "caddoc"]:
+		runner.check(npcs.has(id), "camp NPC " + id)
+	runner.check(shrine_look, "the shrine is the chapel altar (LayoutPoint.model)")
+	var doors: Array = a.layout_result.get("doors", [])
+	runner.check(doors.size() == 1 and (doors[0] as Door).flags.has("camp_gate_open"), "the camp gate is a door")
+	var names: Array = []
+	for c in a.props.get_children():
+		names.append(String(c.name))
+	for piece in ["Village_Chapel_Ruin", "Village_Smithy", "Village_Tent_Command", "Village_Wagon_Trader",
+			"Village_Palisade_Gate", "Village_Palisade"]:
+		runner.check(names.any(func(n: String) -> bool: return n.begins_with(piece)), "camp builds " + piece)
 	GameState.unlocked_areas.append("throne")
 	var b := _stub("hub")
 	b.layout.apply_build(b)

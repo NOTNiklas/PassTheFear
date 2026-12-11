@@ -180,8 +180,14 @@ func _run() -> void:
 	await _tap(KEY_ESCAPE)
 	await _wait(0.1)
 	_check(not get_tree().paused, "Esc resumes")
-	# interact: walk to shrine via F
-	p.global_position = Vector3(0, 0.1, -0.5)
+	# interact: walk to shrine via F (VS-01c: the shrine is found by kind; stand in front of it)
+	var shrine: Node3D = null
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n is Interactable and (n as Interactable).kind == "shrine":
+			shrine = n
+	_check(shrine != null, "the camp has a shrine")
+	if shrine != null:
+		p.global_position = shrine.global_position + shrine.global_basis.z.normalized() * 1.6 + Vector3(0, 0.1, 0)
 	for f in _slot0_files():  # "Begin" already saved: start empty so the check proves the shrine save
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(f)

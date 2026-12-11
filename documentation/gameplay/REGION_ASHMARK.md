@@ -69,8 +69,23 @@ The square of a ruined chapel village, ringed by a palisade, about 50 × 50 m.
 | Waypoint stone (centre) | travel between discovered waypoints |
 | Gate (north-east) | exit to the Cinder Fields |
 
-Dev portals (crucible, old forest and throne portals) are removed. The forest and the keep are
-reached through the fields, as the flow above shows.
+Dev portals (crucible, old forest and throne portals) are removed at VS acceptance. The forest and the
+keep are then reached through the fields, as the flow above shows.
+
+**Built in VS-01c** (`tools/layout/areas/hub.gd`, composed into `scenes/world/hub.tscn`): a palisade ring of
+radius 26 m (37 modules) with the timber gate towers and a barred wooden gate (flag `camp_gate_open`,
+VS-01d opens the road); the chapel ruin with its door to the east and the low broken wall towards the camera,
+the altar as the save shrine and Brother Caddoc beside it; Hesk's smithy open towards the camera (the
+anvil is the smithy service); Tamsin's wagon with its counter to the square and a stall; Captain Marr and the
+stash at the command tent; the waypoint on a cobbled square; two watchtowers; a soldiers' fire (SE), a
+refugees' fire (SW) and five graves with an open sixth (NW); lantern posts along the gate road; the three
+dev portals in the south-west until VS acceptance. Outside: six burned houses, burned walls and chimneys,
+charred woods, rocks, cliffs on the far side, the road on to the fields. Ground: trodden earth fraying into
+the ash at the palisade, soft-edged roads, setts, chapel flagstones, scorch and ember patches.
+Spawn points: `default`, `from_forest`, `from_crucible`, `from_throne`, `from_fields`, `waypoint`.
+
+![Ashfall Camp from above (screen-up = north)](img/ashfall_camp_top.jpg)
+![The waypoint square](img/ashfall_camp_square.jpg)
 
 ### 3.2 The Cinder Fields (outdoor, VS-01d)
 About 110 × 150 m, the biggest area. Levels 2–3, about 45–55 enemies plus event waves.

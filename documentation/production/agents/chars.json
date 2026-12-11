@@ -5,29 +5,30 @@
   "role": "Produces the Ashmark's generated characters with the Meshy pipeline (draft, texture, rig, clips, merge, AssetCheck, registry) and hooks NPC models into the game.",
   "branch": "",
   "order": 20,
-  "status": "planned",
-  "current": "",
+  "status": "running",
+  "current": "Knight committed; weapons, boss clips, NPC rigs",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "CH-1",
       "title": "Ashbound Knight (enemy, 5 clips)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "CH-2",
       "title": "Slag Overseer (mini-boss, 7 clips)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "CH-3",
       "title": "The Ash King (boss, 7 clips)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "CH-4",
       "title": "NPCs Captain Marr, Hesk, Tamsin, Caddoc (idle and talk) + NPC model hook (A-10)",
-      "state": "todo"
+      "state": "doing",
+      "note": "4 drafts approved, texturing"
     },
     {
       "id": "CH-5",
@@ -36,10 +37,31 @@
     }
   ],
   "next": [],
-  "log": [],
+  "log": [
+    {
+      "time": "2026-12-11 13:26 UTC",
+      "msg": "Reference pictures for Ashbound Knight, Slag Overseer, Ash King (27 credits)"
+    },
+    {
+      "time": "2026-12-11 13:28 UTC",
+      "msg": "Geometry drafts (t2.5, t-pose) for knight, overseer, king (15); NPC reference pictures x4 (36)"
+    },
+    {
+      "time": "2026-12-11 13:30 UTC",
+      "msg": "Boss/knight drafts approved from clay renders; textures (n1 from reference) x3 (30); NPC drafts x4 (20)"
+    },
+    {
+      "time": "2026-12-11 13:32 UTC",
+      "msg": "Knight, Overseer, Ash King textured (n1) and approved from renders; rig checks + rigs (18)"
+    },
+    {
+      "time": "2026-12-11 13:39 UTC",
+      "msg": "Weapon drafts: knight sword + king greatsword approved (texturing); shield (round, on legs) and hammer (two heads) rejected, redrafted"
+    }
+  ],
   "credits": {
     "budget": 420,
-    "spent": 0
+    "spent": 334
   },
-  "updated": "2026-12-11 09:44 UTC"
+  "updated": "2026-12-11 18:24 UTC"
 }

@@ -163,14 +163,19 @@ func prop(env_name: String, pos: Vector3, rot_y: float = 0.0, scl: float = 1.0, 
 	if occluder:
 		holder.add_to_group("occluder")
 	if not col.is_empty():
-		var body := StaticBody3D.new()
-		body.collision_layer = 1
-		body.collision_mask = 0
-		# VS-01k: "shapes" holds several boxes/cylinders (a gatehouse blocks at its towers only)
-		for sh: Dictionary in col.get("shapes", [col]):
-			body.add_child(_prop_shape(sh, scl))
-		holder.add_child(body)
+		holder.add_child(_prop_body(col, scl))
 	return holder
+
+
+## The static body of a prop collider (`col` as in prop()). VS-01k: "shapes" holds several boxes/cylinders
+## (a gatehouse blocks at its towers only).
+func _prop_body(col: Dictionary, scl: float = 1.0) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	for sh: Dictionary in col.get("shapes", [col]):
+		body.add_child(_prop_shape(sh, scl))
+	return body
 
 
 ## A kit piece with its KitCatalog collider and camera fade (VS-01k), for code-built areas.
@@ -367,7 +372,7 @@ func portal(pos: Vector3, target: String, label: String, spawn: String = "defaul
 	return it
 
 
-func chest(pos: Vector3, rot_y: float = 0.0) -> Interactable:
+func chest(pos: Vector3, rot_y: float = 0.0, look: String = "") -> Interactable:
 	var it := Interactable.new()
 	it.kind = "chest"
 	it.prompt_text = "Open chest"
@@ -375,19 +380,37 @@ func chest(pos: Vector3, rot_y: float = 0.0) -> Interactable:
 	props.add_child(it)
 	it.position = pos
 	it.rotation.y = rot_y
-	it.add_child(model("Chest"))
+	if not _custom_look(it, look):
+		it.add_child(model("Chest"))
 	return it
 
 
+## VS-01c: the look of a chest, shrine or service point chosen by the layout (LayoutPoint.model):
+## "" = the default look (returns false), "none" = no model (a kit piece placed in the layout is the
+## look, e.g. the smithy building), or an ENV model name (with its KitCatalog collider).
+func _custom_look(it: Node3D, look: String) -> bool:
+	if look == "":
+		return false
+	if look != "none":
+		it.add_child(model(look))
+		var col := KitCatalog.collider(look)
+		if not col.is_empty():
+			it.add_child(_prop_body(col))
+	return true
+
+
 ## Hub service point: "stash" (chest), "trader" (crate and banner), "smithy" (forge brazier and barrel).
-func service_point(kind: String, pos: Vector3, rot_y: float = 0.0) -> Interactable:
+## `look` (VS-01c): see _custom_look(); the smithy keeps its forge glow unless the look is "none".
+func service_point(kind: String, pos: Vector3, rot_y: float = 0.0, look: String = "") -> Interactable:
 	var it := Interactable.new()
 	it.kind = kind
 	it.prompt_text = {"stash": "Open stash", "trader": "Trade", "smithy": "Use the smithy"}.get(kind, kind)
 	props.add_child(it)
 	it.position = pos
 	it.rotation.y = rot_y
-	if kind == "stash":
+	if _custom_look(it, look):
+		pass
+	elif kind == "stash":
 		var m := model("Chest")
 		m.scale = Vector3.ONE * 1.3
 		it.add_child(m)
@@ -412,35 +435,43 @@ func service_point(kind: String, pos: Vector3, rot_y: float = 0.0) -> Interactab
 	return it
 
 
-func shrine(pos: Vector3) -> Interactable:
+## The save shrine. `look` (VS-01c): see _custom_look(); the Ashmark altar (Village_Shrine_Altar) gets a
+## warm ember glow instead of the cold grave light.
+func shrine(pos: Vector3, look: String = "") -> Interactable:
 	var it := Interactable.new()
 	it.kind = "shrine"
 	it.prompt_text = "Pray at the shrine"
 	props.add_child(it)
 	it.position = pos
-	var m := model("Gravestone")
-	m.scale = Vector3.ONE * 1.8
-	it.add_child(m)
+	if not _custom_look(it, look):
+		var m := model("Gravestone")
+		m.scale = Vector3.ONE * 1.8
+		it.add_child(m)
+	var warm := look.begins_with("Village_")
 	var light := OmniLight3D.new()
-	light.light_color = Color(0.5, 0.8, 1.0)
-	light.light_energy = 1.5
-	light.omni_range = 5.0
-	light.position.y = 2.0
+	light.name = "ShrineLight"
+	light.light_color = Color(1.0, 0.62, 0.3) if warm else Color(0.5, 0.8, 1.0)
+	light.light_energy = 1.6 if warm else 1.5
+	light.omni_range = 6.0 if warm else 5.0
+	light.position = Vector3(0, 1.7, 0.6) if warm else Vector3(0, 2.0, 0)
 	it.add_child(light)
 	return it
 
 
-func fire_light(pos: Vector3, energy: float = 2.0, rng_m: float = 7.0) -> OmniLight3D:
+## A point light, by default a flickering fire. VS-01c: `color` and `flicker` (a lantern, an altar).
+func fire_light(pos: Vector3, energy: float = 2.0, rng_m: float = 7.0, color: Color = Color(1.0, 0.6, 0.25),
+		flicker: bool = true) -> OmniLight3D:
 	var l := OmniLight3D.new()
-	l.light_color = Color(1.0, 0.6, 0.25)
+	l.light_color = color
 	l.light_energy = energy
 	l.omni_range = rng_m
 	l.shadow_enabled = false
 	props.add_child(l)
 	l.position = pos
-	var tw := l.create_tween().set_loops()
-	tw.tween_property(l, "light_energy", energy * 0.8, 0.18)
-	tw.tween_property(l, "light_energy", energy * 1.05, 0.23)
+	if flicker:
+		var tw := l.create_tween().set_loops()
+		tw.tween_property(l, "light_energy", energy * 0.8, 0.18)
+		tw.tween_property(l, "light_energy", energy * 1.05, 0.23)
 	return l
 
 
@@ -515,13 +546,14 @@ func set_sealed(on: bool) -> void:
 ## Ground cover: one flat quad (2 triangles) of `size` metres with a ground material (GroundKit),
 ## for large outdoor areas instead of many 4 m floor tiles. `layer` lifts it by 1 cm per step so
 ## overlapping patches (road over ash) do not flicker. Visual only (the walkable ground is ground()).
-func ground_patch(material_id: String, rect: Rect2, layer: int = 0, rot_y: float = 0.0) -> MeshInstance3D:
+## `edge` (VS-01c) fades the border out over that many metres along a noisy line (GroundKit.patch_material).
+func ground_patch(material_id: String, rect: Rect2, layer: int = 0, rot_y: float = 0.0, edge: float = 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Ground_" + material_id
 	var pm := PlaneMesh.new()
 	pm.size = rect.size
 	mi.mesh = pm
-	mi.material_override = GroundKit.material(material_id)
+	mi.material_override = GroundKit.patch_material(material_id, rect.size, edge)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	props.add_child(mi)
 	mi.position = Vector3(rect.get_center().x, 0.005 + 0.01 * layer, rect.get_center().y)

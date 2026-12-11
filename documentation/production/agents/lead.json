@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "VS-01c hub: layout composer, ground patches, Ashfall Camp layout",
+  "current": "VS-01d Cinder Fields (composed); tests for VS-01c running",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -18,12 +18,13 @@
     {
       "id": "VS-01c",
       "title": "Ashfall Camp hub rebuilt with the kit (composer tool, ground edge blending, service models)",
-      "state": "todo"
+      "state": "done",
+      "note": "composer, soft ground edges, Ashfall Camp (242 markers)"
     },
     {
       "id": "VS-01d",
       "title": "The Cinder Fields (outdoor, Hollowbrook, bell event, waypoint, exits)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-01e",
@@ -64,11 +65,15 @@
     {
       "time": "2026-12-11 13:23 UTC",
       "msg": "Usage limit reset: art, chars and classes resumed (chars and classes in fresh worktrees from the lead branch)"
+    },
+    {
+      "time": "2026-12-11 18:26 UTC",
+      "msg": "Finished VS-01c Ashfall Camp hub rebuilt with the kit (composer tool, ground edge blending, service models)"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 0
   },
-  "updated": "2026-12-11 13:23 UTC"
+  "updated": "2026-12-11 18:26 UTC"
 }

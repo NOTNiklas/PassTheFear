@@ -1748,3 +1748,58 @@ REGION_ASHMARK.md §6.1. The ground is already done (step 8 above). Next, `blend
   - The ground textures and the library now have mipmaps (less shimmer and bandwidth at distance).
 - **Next day block:** VS-01c – Ashfall Camp rebuilt with the kit (in parallel: agents for VS-05 art direction, VS-02 classes and the region's generated characters, DASHBOARD.md).
 - **Acceptance status:** ACCEPTED
+
+## VS-01c – Ashfall Camp (region hub) with the layout composer
+Parallel work started this block: agents for VS-05 (UI/icon art), VS-02 (classes) and the region's
+generated characters work in their own worktrees (PARALLEL_WORK.md, DASHBOARD.md). Two API usage limits
+interrupted them; they were resumed each time.
+
+### Work steps
+1. **Layout composer** (`tools/layout/layout_composer.gd`, runner `tools/layout/compose.tscn`): composition
+   scripts per area (`tools/layout/areas/<id>.gd`) write markers under `Layout/Composed`; hand-placed markers
+   elsewhere survive a re-run. Helpers: prop (kit colliders AUTO), line, ring, chain_ring (wall modules as
+   chords of a circle), scatter (keeps out of claimed footprints), point/spawn/npc/light/door/marker,
+   ground/path, at() (offset in a building's frame), face(). One seeded RNG: reproducible.
+2. **Soft ground edges:** `shaders/ground.gdshaderinc` (shared), `ground_edge.gdshader` (`SOFT_EDGE`): the patch
+   border is cut by alpha scissor along macro noise and the texture's own detail, with a darker rim; stays in
+   the opaque pipeline. `GroundKit.patch_material(id, size, edge)` (cached per id/size/edge),
+   `AreaBase.ground_patch(..., edge)`, `LayoutGround.edge`. New ground ids `earth`, `setts`, `flagstone`.
+3. **Look override for services:** `LayoutPoint.model` ("" default, "none" = the kit building is the look,
+   or an ENV model with its KitCatalog collider) for chest, shrine, stash, trader, smithy
+   (`AreaBase._custom_look`, `_prop_body`). The altar shrine glows warm.
+4. **Coloured lights:** `LayoutLight.color` / `flicker`, `AreaBase.fire_light(..., color, flicker)`.
+5. **Ashfall Camp** (`tools/layout/areas/hub.gd`, 242 composed markers): palisade ring r 26 m with the gate
+   towers and the barred gate (`camp_gate_open`), chapel ruin with the altar shrine and Caddoc, smithy (Hesk),
+   trader wagon and stall (Tamsin), command tent (Marr, stash), waypoint square, two watchtowers, two camp
+   fires with tents, graves, lantern posts, the dev portals; the burned village, woods and cliffs outside;
+   Ashmark light. Directions are screen directions (`S(right, up)`).
+6. **Review stills** (`tools/preview/area_shots.tscn`): top view and a game-camera still at every NPC,
+   service, portal, door and spawn. Iterations: dirt too orange → `earth`; cobbles too large → `setts`;
+   smithy and wagon turned so the forge and the counter face the player.
+   `documentation/gameplay/img/ashfall_camp_top.jpg`, `ashfall_camp_square.jpg`.
+7. **Tests:** `test_layout_composer.gd` (3 tests: determinism, chords, keep-out, markers, re-compose keeps
+   manual markers, soft-edge materials); `test_area_layout` hub test checks the four NPCs, the altar shrine,
+   the gate door, the kit buildings and the new spawn points. The input driver finds the shrine by kind.
+
+### DEVELOPMENT REPORT
+- **Implemented:** layout composer and runner; soft-edged ground patches; service look override; coloured
+  lights; the Ashfall Camp layout; area review stills tool; tests.
+- **Changed / new files:** `tools/layout/{layout_composer.gd, compose.gd, compose.tscn, areas/hub.gd}` (new),
+  `tools/preview/area_shots.{gd,tscn}` (new), `shaders/ground.gdshaderinc`, `shaders/ground_edge.gdshader` (new),
+  `shaders/ground.gdshader`, `scripts/world/{area_base.gd, ground_kit.gd}`,
+  `scripts/world/layout/{layout_ground.gd, layout_light.gd, layout_point.gd}`, `scenes/world/hub.tscn`
+  (recomposed), `tests/integration/{test_layout_composer.gd (new), test_area_layout.gd, input_driver.gd}`,
+  docs AREA_LAYOUT §3b, REGION_ASHMARK §3.1, this log, MASTER_TASK_LIST.
+- **Successful tests:** suite 191/191; loop 0 failures (warden 444674, sorcerer 504324); smoke 0 failures, input 0 failures; perf hub 0 budget
+  warnings (1 229 nodes, process 2.25 ms, physics 6.06 ms, static batch 195 models / 102 multimeshes).
+- **Failed tests:** none.
+- **Fixed bugs:** none outside the new work.
+- **Open problems:** the gate stays shut until VS-01d gives it a target; NPCs still use class models until
+  the character agent's NPC hook (A-10) lands; the dev portals stay until VS acceptance.
+- **Technical risks:** the ground edge shader uses discard (alpha scissor) on overlapping patches: overdraw
+  on the web build to be measured with VS-01d's larger area.
+- **Architecture changes:** region areas are written by composition scripts; the scene is generated output
+  plus optional manual markers.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01d – The Cinder Fields (composed), the camp gate opens onto it.
+- **Acceptance status:** ACCEPTED

@@ -6,18 +6,19 @@
   "branch": "",
   "order": 10,
   "status": "running",
-  "current": "VS-05a style guide: reading docs, setting up worktree",
+  "current": "VS-05b: Blender icon renderer and item icon models",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "VS-05a",
       "title": "Style guide (palette, materials, frames, icon rules, OFL font)",
-      "state": "doing"
+      "state": "done",
+      "note": "STYLE_GUIDE.md, palette.py/json, Grenze + Alegreya Sans + Noto fallbacks (OFL), sheets"
     },
     {
       "id": "VS-05b",
       "title": "Item icons rendered in Blender for every item base, currency and flask",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-05e",
@@ -35,11 +36,25 @@
       "state": "todo"
     }
   ],
-  "next": [],
-  "log": [],
+  "next": [
+    "VS-05b item icons (Blender)",
+    "VS-05e icon integration",
+    "VS-05d chrome + theme",
+    "VS-05c ability icons (Meshy)"
+  ],
+  "log": [
+    {
+      "time": "2026-12-11 13:34 UTC",
+      "msg": "Finished VS-05a Style guide (palette, materials, frames, icon rules, OFL font)"
+    },
+    {
+      "time": "2026-12-11 13:34 UTC",
+      "msg": "VS-05a done: style guide, OFL font stack (fixes B-08 once wired), palette single source, UI gallery tool (before shots taken)"
+    }
+  ],
   "credits": {
     "budget": 350,
     "spent": 0
   },
-  "updated": "2026-12-11 13:23 UTC"
+  "updated": "2026-12-11 13:34 UTC"
 }

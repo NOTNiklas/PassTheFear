@@ -59,6 +59,14 @@ const WAYPOINT_SPAWN := 3.0
 @export var requires_flag := ""
 @export var requires_item := ""
 @export var locked_text := ""
+@export_group("Look (VS-01c)")
+## CHEST, SHRINE, STASH, TRADER, SMITHY: "" = the default look, "none" = no model (a kit piece placed
+## in the layout is the look, e.g. the smithy building around the anvil), or an ENV model name such as
+## "Village_Shrine_Altar" (a kit piece brings its KitCatalog collider).
+@export var model := "":
+	set(v):
+		model = v
+		refresh_preview()
 
 
 func spawn_position(area: AreaBase) -> Vector3:
@@ -94,13 +102,13 @@ func apply(area: AreaBase) -> Node3D:
 				EventBus.quest_item_changed.connect(p.refresh_lock_look)
 			return p
 		Kind.CHEST:
-			return area.chest(pos, rotation.y)
+			return area.chest(pos, rotation.y, model)
 		Kind.SHRINE:
-			var s := area.shrine(pos)
+			var s := area.shrine(pos, model)
 			s.rotation.y = rotation.y
 			return s
 		Kind.STASH, Kind.TRADER, Kind.SMITHY:
-			return area.service_point(SERVICE[kind], pos, rotation.y)
+			return area.service_point(SERVICE[kind], pos, rotation.y, model)
 		Kind.WAYPOINT:
 			return area.waypoint(pos, rotation.y)
 		Kind.SWITCH:
@@ -125,6 +133,15 @@ func apply(area: AreaBase) -> Node3D:
 
 func _build_preview(root: Node3D) -> void:
 	var caption: String = Kind.keys()[kind].to_lower()
+	if model != "" and kind in [Kind.CHEST, Kind.SHRINE, Kind.STASH, Kind.TRADER, Kind.SMITHY]:
+		if model != "none":
+			var mm := LayoutNode.env_model(model)
+			if mm != null:
+				root.add_child(mm)
+		else:
+			LayoutNode.preview_disc(root, 0.5, Color(COLORS[kind], 0.5))
+		LayoutNode.preview_label(root, caption, COLORS[kind], 3.2)
+		return
 	match kind:
 		Kind.SPAWN:
 			caption = "spawn: " + spawn_name

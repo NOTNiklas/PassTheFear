@@ -3,26 +3,26 @@
   "name": "Class Designer (VS-02)",
   "work": "VS-02 classes Warden, Arcanist, Shadowblade",
   "role": "Turns the master plan's Arcanist and Shadowblade into playable vertical-slice classes and checks the Warden against the plan.",
-  "branch": "",
+  "branch": "worktree-agent-classes",
   "order": 30,
-  "status": "planned",
-  "current": "",
+  "status": "running",
+  "current": "Class tests + design docs; Meshy texturing",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "VS-02a",
       "title": "Design docs ARCANIST.md and SHADOWBLADE.md (skills, mechanic, passives, gear)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-02b",
       "title": "Arcanist: Arcane Missiles, Flame Rift, Frost Prison, Arcane Overload; Arcane Energy resonance",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-02c",
       "title": "Shadowblade: Shadow Strike, Blood Blade, Phantom Step, Deadly Mark; Shadow Resonance",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-02d",
@@ -41,10 +41,19 @@
     }
   ],
   "next": [],
-  "log": [],
+  "log": [
+    {
+      "time": "2026-12-11 13:30 UTC",
+      "msg": "Meshy drafts started: Arcanist + Shadowblade (meshy-t2.5 t-pose, 10 credits)"
+    },
+    {
+      "time": "2026-12-11 18:22 UTC",
+      "msg": "Meshy drafts approved; texturing both (20 credits)"
+    }
+  ],
   "credits": {
     "budget": 160,
-    "spent": 0
+    "spent": 84
   },
-  "updated": "2026-12-11 09:44 UTC"
+  "updated": "2026-12-11 18:29 UTC"
 }
