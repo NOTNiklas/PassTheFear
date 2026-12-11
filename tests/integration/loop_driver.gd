@@ -253,7 +253,9 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 		var s := _next_slot(p)
 		var reach := 2.0
 		if s >= 0:
-			reach = clampf(GameState.skill_in_slot(s).skill_range * 0.8, 1.5, STANDOFF_MAX)
+			var sk_range := GameState.skill_in_slot(s).skill_range
+			# a negative range is a backward escape (Smoke Dash): usable at any distance, never approach for it
+			reach = STANDOFF_MAX if sk_range < 0.0 else clampf(sk_range * 0.8, 1.5, STANDOFF_MAX)
 		if target.state == "windup" and target.combatant.is_boss and to.length() < target.def.attack_radius + 0.8 \
 				and p.motor.can_dodge() and p.combatant.life < p.combatant.max_life() * 0.6:
 			# roll out of the telegraph (i-frames), then keep moving, as a player would

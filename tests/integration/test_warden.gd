@@ -183,6 +183,8 @@ func test_block_opens_counter_window() -> void:
 	var e := _enemy(Vector3(0, 0, 1.6))
 	await _frames(3)
 	var f: CombatFocus = p.class_resource
+	# player stats are GameState.stats: other suites leave a "test" source (block -1000) behind
+	p.combatant.stats.remove_source("test")
 	p.combatant.stats.set_source("test_block", {"block": 100.0})
 	var h := HitData.new()
 	h.source = e.combatant
@@ -195,10 +197,12 @@ func test_block_opens_counter_window() -> void:
 		f.value = 0.0
 		f.counter_window = 0.0
 		p.combatant.reset_full()
+		p.combatant.stats.set_source("test_block", {"block": 100.0})
 		if p.combatant.take_hit(h) == 0.0 and f.counter_window > 0.0:
 			blocked = true
 			break
-	runner.check(blocked, "a hit was blocked")
+	runner.check(blocked, "a hit was blocked (block %.0f, evasion %.0f)" % [p.combatant.stats.get_stat("block"),
+		p.combatant.stats.get_stat("evasion")])
 	runner.expect_near(f.value, CombatFocus.GAIN_BLOCK, 0.001, "block grants Focus")
 	runner.check(f.counter_window > 0.0, "counter window open")
 	p.combatant.stats.remove_source("test_block")

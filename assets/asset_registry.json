@@ -163,6 +163,116 @@
       "rigging": "static (bone attachment on mixamorig_RightHand)",
       "animation": "none",
       "import_status": "imported, validated"
+    },
+    {
+      "id": "chr_arcanist_hq",
+      "name": "Arcanist (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Arcanist_HQ.glb",
+      "targets": [
+        "class:arcanist"
+      ],
+      "fallback": "res://assets/characters/CHR_Sorcerer.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Arcanist battle-mage: lean scholar in a layered indigo and charcoal robe with ember-orange trim, short hooded mantle, rune-etched bracers, brass vials at the belt, T-pose.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Dodge": "Stand Dodge (156)",
+        "Attack": "Mage Spell Cast (129)",
+        "Attack2": "Mage Spell Cast 2 (131)",
+        "Cast": "Charged Spell Cast (125)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a2654b-da83-731c-9a1d-af5d19d2abad",
+        "refine": "01a26555-4362-74b3-9a00-454e945ecbf4",
+        "rig_check": "01a2665d-74c1-7379-9277-e59f8d895b6f",
+        "rig": "01a2665d-ac34-76c7-9a62-8b5127f68cdf",
+        "Idle": "01a2665e-1c97-71d1-8991-d16af5c9826b",
+        "Dodge": "01a2665e-1e45-70ed-8134-091a97e1e285",
+        "Attack": "01a2665e-2094-7378-bd82-867270d7ee2f",
+        "Attack2": "01a2665e-220e-723a-b53f-4935e5664b27",
+        "Cast": "01a2665e-23d2-715f-9333-e4605d21f4ff",
+        "Hit": "01a2665e-2554-7315-a01c-c1b85bc5411b",
+        "Death": "01a2665e-271d-7712-9912-2d118dd4d60a"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15848,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "chr_shadowblade_hq",
+      "name": "Shadowblade (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Shadowblade_HQ.glb",
+      "targets": [
+        "class:shadowblade"
+      ],
+      "fallback": "res://assets/characters/CHR_Monk.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Shadowblade assassin: lithe figure in fitted black leather with dark grey wraps, hood and cloth mask, crimson sash, chest straps with throwing knives, tattered half-cape, T-pose.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Dodge": "Roll Dodge (158)",
+        "Attack": "Thrust Slash (240)",
+        "Attack2": "Double Blade Spin (91)",
+        "Cast": "Crouch Pull and Throw (239)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Knock Down (187)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a2654b-e52e-72cd-8b06-39804ee711bc",
+        "refine": "01a26555-4ebc-7089-8f6d-4c98866d26a9",
+        "rig_check": "01a2665d-7612-7244-a493-12423fc8b068",
+        "rig": "01a2665d-afa8-7009-bf6f-7c95252644b2",
+        "Idle": "01a2665e-44de-7738-ada2-f91d25ec385f",
+        "Dodge": "01a2665e-469d-7366-ae14-dd0dbac8b2c3",
+        "Attack": "01a2665e-4874-7713-a3c5-028ae2838875",
+        "Attack2": "01a2665e-4a26-771b-a0de-de84faec112e",
+        "Cast": "01a2665e-4bbe-76e2-a557-b3945fb17356",
+        "Hit": "01a2665e-4d4c-7678-9049-b5e0ef082b38",
+        "Death": "01a2665e-4ec8-77e6-b807-cc48f98a75e2"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15656,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated"
     }
   ]
 }
