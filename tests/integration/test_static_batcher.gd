@@ -138,3 +138,22 @@ func test_baked_flat_meshes_are_present_and_current() -> void:
 			runner.check(mat != null and (mat.albedo_texture == null or mat.albedo_texture.resource_path.begins_with(dir)),
 				"%s surface %d material references the shared texture" % [f, s])
 	runner.check(models >= 20, "environment models found (%d)" % models)
+
+
+## The camera fades occluders between it and the player by setting `transparency` on every
+## GeometryInstance3D below the occluder holder; a batched occluder must still answer to that.
+func test_batched_occluder_still_fades() -> void:
+	var was := StaticBatcher.enabled
+	StaticBatcher.enabled = true
+	var a := _stub()
+	var holder := a.prop("Wall", Vector3.ZERO, 0.0, 1.0, {"box": Vector3(4.0, 3.0, 0.7)}, true)
+	StaticBatcher.batch(a)
+	var rig := IsoCameraRig.new()
+	rig._set_alpha(holder, 0.25)
+	var geos := holder.find_children("*", "GeometryInstance3D", true, false)
+	runner.check(geos.size() == 1 and is_equal_approx((geos[0] as GeometryInstance3D).transparency, 0.75), "faded to 25 % opacity")
+	rig._set_alpha(holder, 0.0)
+	runner.check(is_equal_approx((geos[0] as GeometryInstance3D).transparency, 0.0), "restored")
+	rig.free()
+	StaticBatcher.enabled = was
+	await _cleanup()

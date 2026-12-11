@@ -111,5 +111,5 @@ change how props are built in one place, and they keep encounter data editable w
 
 ## 6. Open items
 - Check the editor preview in the Godot editor on first use (it has only run headless).
-- Merge repeated `LayoutProp`s (walls, trees, rocks) into MultiMesh batches: VS-01b (A-06).
+- ~~Merge repeated props into MultiMesh batches~~: done in VS-01b (`StaticBatcher`, PERFORMANCE_BUDGETS "Static batching").
 - Waypoints, events and doors/levers for the Ashmark dungeon (VS-01d/e) will be new marker kinds.

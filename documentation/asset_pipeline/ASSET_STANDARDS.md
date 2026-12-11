@@ -20,6 +20,12 @@ ADR-0003) – meets the standard of its kind before it is used by gameplay. The 
 
 Every mesh above 1 000 tris needs generated LODs (`meshes/generate_lods=true` in the `.import`).
 
+**Environment models (VS-01b):**
+- At runtime an `ENV_*.glb` is drawn as a baked merged mesh (`assets/environment/flat/ENV_*.res`, one surface per material, own LODs), batched with MultiMesh.
+- After adding or changing one, run `.tools/godot --headless --path . -s res://tools/batching/bake_flat_meshes.gd`; `test_static_batcher` fails otherwise.
+- Keep the number of **materials** low: each material is one surface, so one draw call per batch. The kit pieces may be many separate meshes; they are merged.
+- Only static meshes can be batched. A model with lights, particles or animation stays a scene instance.
+
 ## 2. Conventions
 
 - **Units and axes:** metres, Y up, the model faces **+Z** (CharacterVisual uses `atan2(x, z)`).

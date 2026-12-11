@@ -7,8 +7,8 @@ Target (§51): 60 FPS on a PC baseline (frame budget 16.6 ms). Checked by `PERF=
 |---|---|---|---|---|
 | Process time per frame | ≤ 6 ms | 5.2 ms (throne) | PASS | – |
 | Physics time per frame | ≤ 8 ms | 10.8–14.1 ms (forest, 37 enemies) | **WARN** | R-03 |
-| Draw calls (rendered) | ≤ 2 000 | 3 004 (throne, software GL) | **WARN** | R-04 |
-| Scene nodes | ≤ 5 000 | 4 185 (throne) | PASS (close) | R-04 |
+| Draw calls (rendered) | ≤ 2 000 | 3 004 (throne, software GL); **VS-01b: 448 throne, 418 forest, 347 crucible, 326 hub** (static batching) | PASS | R-04 |
+| Scene nodes | ≤ 5 000 | 4 185 (throne); VS-01b: 758 throne, 1 402 forest | PASS | R-04 |
 | Active enemies per area | ≤ 60 | 37 | PASS | R-03 |
 | Enemy AI per physics frame (`enemy_ai_ms`, measured inside `Enemy._physics_process`) | ≤ 2 ms | Day 11: 2.9 ms before / 1.7 ms after resting-body sleep (forest, 37); Day 12: 1.25 ms forest / 0.35 ms throne with elites | PASS | R-03 |
 | Active projectiles | ≤ 150 | not measured | – | R-05 |
@@ -18,7 +18,7 @@ Target (§51): 60 FPS on a PC baseline (frame budget 16.6 ms). Checked by `PERF=
 | Character GLB | ≤ 25 k tris, ≤ 8 materials, textures ≤ 2 k | 21 k / 11 materials / 256 px (procedural); Warden HQ 15.8 k / 1 / 2048 | procedural materials WARN, HQ PASS | R-07 |
 | Enemy GLB | ≤ 15 k tris (boss ≤ 40 k) | 17 k (Hollow King); Skeleton HQ 9.4 k / 1 / 1024 | PASS | |
 | Weapon GLB | ≤ 5 k tris, ≤ 3 materials, textures ≤ 1 k | Ashblade HQ 3.1 k / 1 / 1024 | PASS | |
-| Environment piece | ≤ 5 k tris, LOD for > 1 k | 3.8 k, no LODs | LOD WARN | R-04 |
+| Environment piece | ≤ 5 k tris, LOD for > 1 k | 3.8 k; import LODs on the pieces, VS-01b baked merged meshes carry 1–6 LODs | PASS | R-04 |
 | Save/load time | ≤ 200 ms | < 50 ms | PASS | |
 
 Measurement notes: headless numbers are CPU-only; draw calls only exist in rendered runs (Xvfb,
@@ -101,3 +101,68 @@ The web export (single-threaded, WebGL 2 through ANGLE/SwiftShader in headless C
 reaches the title screen, class select and the camp, and saves to IndexedDB. Frame time was not
 measured: software WebGL in a container says nothing about a player's GPU (R-15). Download size:
 about 80 MB (pck ≈ 44 MB, wasm 39.5 MB), see TECH_DEBT and R-16.
+
+## Static batching (VS-01b)
+**Why:** the environment kit models are built from many pieces, and every piece was its own draw call:
+- a wall segment has 35 mesh nodes;
+- a floor tile 16;
+- a brazier 6;
+- a pine 6.
+
+A throne room of about 50 wall segments and 70 floor tiles therefore cost about 3,000 draw calls (R-04).
+
+**What `StaticBatcher` does** (`scripts/world/static_batcher.gd`, run by `AreaBase` after the build and
+the navigation bake, before populate, so interactables are never touched):
+1. **Flatten:** each environment model becomes one mesh with one surface per material. The merged meshes are
+   baked offline by `tools/batching/bake_flat_meshes.gd` into `assets/environment/flat/ENV_*.res`:
+   - 22 models, 508 KB;
+   - LODs are generated with meshoptimizer, which exported templates may not include, so the bake runs offline;
+   - materials are embedded copies, textures stay the shared PNGs.
+
+   A model without a bake is flattened at runtime, without LODs, and logs a warning.
+2. **Instance:** non-occluding props and floor tiles of the same model in the same 32 m cell become one
+   `MultiMeshInstance3D`. The holders keep their colliders, so physics and navigation do not change.
+3. **Occluders** (walls, pillars, trees, tents: the camera fades them when they hide the player) keep a
+   node of their own, now drawn as one merged mesh. Fading still works (test).
+
+`STATIC_BATCH=0` turns it off; `STATIC_BATCH_CELL=<m>` changes the cell size, for measurements.
+
+### Rendered result (Xvfb, software GL, warrior at the default spawn, 1600×900)
+| Area | Draw calls before → after | Triangles before → after | Nodes before → after | Batch time at load |
+|---|---|---|---|---|
+| hub | 754 → **326** (−57 %) | 236 679 → **107 551** (−55 %) | 1 165 → 599 | 1.6–3.7 ms |
+| forest (37 enemies) | 842 → **418** (−50 %) | 515 749 → **398 431** (−23 %) | 2 332 → 1 402 | 3.5 ms |
+| throne | 2 988 → **448** (−85 %) | 523 163 → **373 235** (−29 %) | 4 346 → 758 | 4.8 ms |
+| crucible | 1 901 → **347** (−82 %) | 411 149 → **309 255** (−25 %) | 3 542 → 931 | 2.6 ms |
+
+The throne, the old worst case, is now at 22 % of the 2 000 draw-call budget.
+
+**How the design was checked:**
+- **Without LODs at first:** the first version flattened at runtime and lost the import LODs, so the
+  triangle count *rose* (hub 237 k → 442 k, throne 523 k → 733 k). The Compatibility renderer does use
+  mesh LODs. Baking the merged meshes with new LODs fixed this; the counts are now below the unbatched figures.
+- **Cell size:** 16 m against 32 m. 32 m was better on both draw calls (hub 326 vs 355, crucible 347 vs 369)
+  and triangles (hub 108 k vs 120 k, throne 373 k vs 404 k), so 32 m is the default. Re-check it for the
+  large Ashmark outdoor area (VS-01d), where finer culling may pay off.
+- **CPU (headless):** forest process time over 3 runs each: 2.05–3.89 ms unbatched against 2.58–3.14 ms
+  batched (means 2.78 / 2.79), so no CPU cost. Batching costs 1.6–4.8 ms once per area load.
+- **Frame rate under software GL** does not change (hub ~3 fps, throne ~1.4 fps): that renderer is bound
+  by pixel shading, not by draw calls. The draw-call saving shows on real GPUs and in WebGL (R-15).
+- **Look:** stills of every area with `STATIC_BATCH=0/1` from the same spawn (`PERF_SHOTS=dir`):
+  - hub: mean pixel difference 0.05, 0 % of pixels off by more than 40;
+  - crucible: 0.87 / 0.8 %;
+  - forest: 0.21 / 0.2 %;
+  - throne: 3.1 / 3.1 %.
+
+  In every area the differing pixels are moving enemies, telegraphs and hit flashes. Walls, floors, props, lights and shadows are identical.
+- **Memory (headless):** static memory 75.5 → 85.9 MB, the cached merged meshes. Flat over 4 area cycles
+  (+1 object, +0.1 MB, 0 stray nodes). Object count fell from 4 035 to 3 683.
+- **Web build:** WebGL 2 shows the batched camp unchanged.
+
+### Rules for content
+- After adding or changing an environment GLB, run the bake again:
+  `.tools/godot --headless --path . -s res://tools/batching/bake_flat_meshes.gd`
+  `test_static_batcher` fails on a missing or outdated bake (vertex count, surfaces, LODs, shared textures).
+- A prop that must stay its own node (animated, lit, interactive) belongs in an `Interactable` or gets a
+  light or other non-mesh child; `flatten` skips models with anything but static meshes.
+- Per-instance changes (tint, hiding one rock) are not possible on batched props. Make such a prop an occluder, or give it its own node.
