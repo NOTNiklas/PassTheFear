@@ -5,3 +5,4 @@ __pycache__/
 blender/source/*.blend1
 export/
 .tools/
+build/

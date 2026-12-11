@@ -17,6 +17,7 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 | 10 | `Music` (Day 16) | ambience bed per area, music state explore/combat/boss with cross-fades, procedural loops | anything outside audio |
 | 11 | `Settings` (Day 17) | player options: load/save `user://settings.cfg`, clamp, apply (UI scale, FX tier, bus volumes, shake) | gameplay state; UI building |
 | 12 | `Tooltips` (Day 17) | the single tooltip panel: placement, clamping, hover and focus attachment | writing tooltip text (that is `TooltipText`) |
+| 13 | `LegendaryEffects` (Day 13) | active legendary item effects of the player's equipment, hooked into CombatEvents | roll items; change item data |
 
 ## Non-autoload services and components
 | System | Type | Responsible for |
@@ -32,11 +33,12 @@ Each global system has one job. "Must not" lists keep the boundaries clear as sy
 | `Inventory` | data object | grid + equipment, atomic operations |
 | `Trade` | static service | vendor prices, sell/buy, stash transfer (atomic) |
 | `Log` | static helper | logging, history, counters |
-| `CombatEvents` *(Day 6/7)* | service | recursion-guarded gameplay event dispatch (§50) |
-| `ReactionManager` *(Day 7)* | service | evaluating ReactionData on events |
 | `CraftingService` *(Day 14)* | static service | validated item modifications |
 
 ## Dependency rule
 Lower layers never call upward: Data & State ← Gameplay ← Presentation (see TECHNICAL_ARCHITECTURE §2).
-Gameplay → UI communication only through `EventBus`. Known exception kept on purpose:
-`GameState ↔ QuestManager` (runtime-only references; neither uses the other during `_init`).
+Gameplay → UI communication only through `EventBus`. Known exceptions kept on purpose:
+- `GameState ↔ QuestManager` (runtime-only references; neither uses the other during `_init`).
+- Camera shake: `Boss`, `SkillExecutor`, `AreaBase` and `Feedback` find the camera through the
+  `camera_rig` group (presentation call from gameplay, no-op when absent). Day 20 review: acceptable, a
+  `camera_shake` bus signal would remove it (TECH_DEBT.md).

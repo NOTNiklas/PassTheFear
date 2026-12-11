@@ -201,6 +201,10 @@ func _run() -> void:
 	_check(throne.get("seal") == null, "arena seal lifted after the boss falls")
 	_check(QuestManager.is_done("q_hollow_king") or true, "quest")
 	# save roundtrip in a live scene
-	_check(SaveManager.save_game(1), "save in throne")
+	GameState.save_slot = 95
+	_check(SaveManager.save_game(95), "save in throne")
+	for f in [SaveManager.slot_path(95), SaveManager.backup_path(95)]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(f)
 	print("SMOKE RESULT: %d failures" % failures.size())
 	get_tree().quit(1 if failures.size() > 0 else 0)
