@@ -17,13 +17,16 @@ const ELEMENT_COLORS := {"fire": Color(1.0, 0.45, 0.12), "cold": Color(0.55, 0.8
 	"lightning": Color(0.78, 0.68, 1.0), "chaos": Color(0.5, 0.95, 0.3), "physical": Color(0.9, 0.85, 0.75)}
 const SHADOW := Color(0.45, 0.15, 0.7)
 const BLOOD := Color(0.75, 0.05, 0.1)
+const PLAGUE := Color(0.5, 0.8, 0.2)
+const PACT := Color(0.7, 0.05, 0.3)
 
 ## Styles known to the executor (data integrity checks SkillDefinition.vfx_style against it).
 const STYLES := ["", "arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "shadow_thrust",
 	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade", "tempest_sigil",
 	"skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead",
 	"piercing_shot", "explosive_arrow", "poison_trap", "arrow_volley",
-	"rune_strike", "lightning_blade", "arcane_shield", "rune_circle"]
+	"rune_strike", "lightning_blade", "arcane_shield", "rune_circle",
+	"blood_rite", "plague_wave", "life_theft", "sacrificial_pact"]
 
 static var played: Dictionary = {}  # style -> count (tests)
 
@@ -165,11 +168,51 @@ static func play(style: String, from: Node3D, a: Vector3, b: Vector3, radius: fl
 			Vfx.ring(from, a, radius * 0.6, Color(RUNE, 0.8), 0.35, 0.15)
 			Vfx.flash(from, a + Vector3(0, 0.6, 0), radius * 0.5, Color(0.6, 0.55, 1.0, 0.6), 0.3)
 			Vfx.sparks(from, a + Vector3(0, 0.3, 0), RUNE, 30, 5.0, 0.6, 1.5)
+		"blood_rite":  # FP-06: blood spills from the Bloodbinder in a dark ring, a red mist rising
+			Vfx.ring(from, a, radius, Color(0.35, 0.0, 0.03, 0.95), 0.5, 0.35)
+			Vfx.ring(from, a, radius * 0.7, Color(BLOOD, 0.9), 0.4, 0.15)
+			Vfx.ground_decal(from, a, radius * 0.9, Color(0.4, 0.0, 0.02, 0.45), 1.6)
+			Vfx.flash(from, a + Vector3(0, 0.9, 0), radius * 0.4, Color(0.9, 0.1, 0.12, 0.55), 0.3)
+			Vfx.sparks(from, a + Vector3(0, 1.0, 0), BLOOD, 34, 4.5, 0.7, 4.0)
+		"plague_wave":  # FP-06: a green-black swell rolls along the line, spores bursting along it
+			_plague_wave(from, a, b, radius)
+		"life_theft":  # FP-06: the stolen blood streams back into the Bloodbinder
+			Vfx.beam(from, b + Vector3(0, 1.1, 0), a + Vector3(0, 1.2, 0), Color(0.95, 0.15, 0.25, 0.8), 0.07, 0.3)
+			Vfx.sparks(from, a + Vector3(0, 1.1, 0), Color(0.95, 0.15, 0.25), 8, 2.0, 0.35, 0.0)
+		"sacrificial_pact":  # FP-06: a binding circle closes over the cursed ground, chains of light rise
+			Vfx.ring(from, b, radius, Color(PACT, 0.95), 0.6, 0.1)
+			Vfx.ring(from, b, radius * 0.55, Color(0.25, 0.0, 0.08, 0.9), 0.6, 0.06)
+			Vfx.ground_decal(from, b, radius, Color(0.45, 0.0, 0.15, 0.3), 1.2)
+			for i in 5:
+				var ang := TAU * float(i) / 5.0
+				var p := b + Vector3(cos(ang), 0, sin(ang)) * radius * 0.85
+				Vfx.pillar(from, p, 1.8, Color(PACT, 0.6), 0.7)
+			Vfx.flash(from, b + Vector3(0, 0.5, 0), radius * 0.5, Color(PACT, 0.5), 0.35)
 		"umbral_cascade":  # FP-01: a dark ring cut around the Shadowblade, violet edge, smoke rising
 			Vfx.ring(from, a, radius, Color(0.12, 0.04, 0.18), 0.5, 0.4)
 			Vfx.ring(from, a, radius * 1.05, Color(0.7, 0.35, 1.0), 0.35, 0.12)
 			Vfx.flash(from, a + Vector3(0, 0.8, 0), radius * 0.6, Color(0.35, 0.1, 0.55, 0.55), 0.3)
 			Vfx.sparks(from, a + Vector3(0, 0.4, 0), Color(0.45, 0.15, 0.7), 34, 5.0, 0.7, 1.5)
+
+
+## FP-06: Plague Wave – a sickly strip along a→b that fades, with spore bursts rolling outward.
+static func _plague_wave(from: Node3D, a: Vector3, b: Vector3, half_width: float) -> void:
+	var length := a.distance_to(b)
+	if length < 0.1:
+		return
+	var mid := (a + b) * 0.5
+	var murk := _strip(from, mid, b - a, length, half_width * 0.9, Color(0.08, 0.12, 0.02, 0.7), false)
+	var glow := _strip(from, mid, b - a, length, half_width * 1.2, Color(PLAGUE, 0.3), true)
+	for n in [murk, glow]:
+		var t := (n as Node3D).create_tween()
+		t.tween_interval(0.6)
+		t.tween_property((n as MeshInstance3D).material_override, "albedo_color:a", 0.0, 0.5)
+		t.tween_callback((n as Node).queue_free)
+	var bursts := clampi(int(length / 1.4), 3, 7)
+	for i in bursts:
+		var p := a.lerp(b, (float(i) + 0.5) / float(bursts))
+		Vfx.sparks(from, p + Vector3(0, 0.3, 0), PLAGUE, 10, 3.0, 0.7, 1.5)
+	Vfx.flash(from, b + Vector3(0, 0.4, 0), half_width * 1.5, Color(PLAGUE, 0.4), 0.3)
 
 
 ## A burning crack along the line a→b: a dark fissure, a glowing strip and flame bursts that

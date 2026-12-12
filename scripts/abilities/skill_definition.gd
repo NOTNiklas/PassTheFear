@@ -81,6 +81,9 @@ extends Resource
 ## Activation mods added at a full spend, scaled by the fraction paid: {"damage_more": 100.0, ...}.
 ## "buff_scale" multiplies buff_stats by (1 + value).
 @export var spend_bonus: Dictionary = {}
+## FP-06: life paid on every use, in percent of maximum life (Blood Rite). It is paid like a sacrifice
+## support's life cost and adds to it.
+@export var life_cost_pct: float = 0.0
 
 const KNOWN_TAGS := ["attack", "spell", "melee", "projectile", "area", "chain", "movement", "minion",
 	"duration", "physical", "fire", "cold", "lightning", "chaos", "poison", "blood", "shadow", "summon",

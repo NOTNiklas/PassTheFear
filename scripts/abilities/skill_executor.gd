@@ -269,6 +269,10 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 	match skill.vfx_style:
 		"flame_rift":
 			SkillVfx.play(skill.vfx_style, caster, la, lb, r, {"duration": skill.duration + delay})
+		"plague_wave":
+			SkillVfx.play(skill.vfx_style, caster, la, lb, r)
+		"sacrificial_pact":
+			SkillVfx.play(skill.vfx_style, caster, origin, p, r)
 		"frost_prison", "tempest_sigil":
 			SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"delay": delay, "duration": skill.duration})
 	await tree.create_timer(delay).timeout

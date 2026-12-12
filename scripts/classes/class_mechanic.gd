@@ -10,7 +10,8 @@ extends Node
 signal changed(value: float, maximum: float)
 
 ## Mechanic ids used by ClassDefinition.class_mechanic.
-const IDS := ["combat_focus", "arcane_energy", "shadow_resonance", "soul_energy", "hunters_instinct", "rune_resonance"]
+const IDS := ["combat_focus", "arcane_energy", "shadow_resonance", "soul_energy", "hunters_instinct", "rune_resonance",
+	"crimson_pact"]
 
 var owner_combatant: Combatant
 var value := 0.0
@@ -37,6 +38,8 @@ static func create(id: String, c: Combatant) -> ClassMechanic:
 			m = HuntersInstinct.new()
 		"rune_resonance":
 			m = RuneResonance.new()
+		"crimson_pact":
+			m = CrimsonPact.new()
 	if m != null:
 		m.name = m.display_name().replace(" ", "")
 		m.setup(c)
@@ -96,6 +99,18 @@ func resource_key() -> String:
 
 func ratio() -> float:
 	return value / maximum
+
+
+## FP-06: AbilityRunner.activate asks when the mana `cost` cannot be paid. A mechanic that trades another
+## resource for mana (Crimson Pact: life) pays the whole cost and returns true; `reserved_life` is life the
+## activation still has to pay (a sacrifice), which must stay untouched.
+func pay_shortfall(_cost: float, _reserved_life: float) -> bool:
+	return false
+
+
+## Whether pay_shortfall could cover `cost` right now (HUD: greys out unaffordable skills).
+func can_cover(_cost: float, _reserved_life: float) -> bool:
+	return false
 
 
 ## Called by AbilityRunner.activate for every successful activation (see class comment).

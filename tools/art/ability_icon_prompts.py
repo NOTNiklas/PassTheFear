@@ -96,6 +96,10 @@ SKILLS = {
     "arcane_shield": ("buff", "a translucent hexagonal rune-etched barrier dome around a raised kite shield"),
     "rune_circle": ("physical", "a ring of glowing carved runes on the ground bursting upward in a circular blast of force"),
     "war_cry": ("buff", "a curved war horn blasting golden sound waves"),
+    "blood_rite": ("sacrifice", "an open palm cut across, blood pouring down and spreading into a ring of blood on stone"),
+    "plague_wave": ("chaos", "a rolling wave of sickly green pestilent mist carrying spores and buzzing flies"),
+    "life_theft": ("sacrifice", "a thread of blood streaming from a pale heart into a clawed open hand"),
+    "sacrificial_pact": ("sacrifice", "a blood-red binding circle of chains and a ritual dagger driven into its centre"),
 }
 SUPPORTS = {
     "blood_tithe": ("sacrifice", "a dagger cutting an open palm, drops of blood falling into a bowl"),
@@ -132,6 +136,7 @@ STATUSES = {
     "taunted": ("trigger", "an angry red eye with furrowed brow, staring"),
     "warded": ("buff", "a glowing rune shield circle protecting"),
     "wet": ("cold", "large water droplets falling, dripping wet"),
+    "pact_bound": ("sacrifice", "a heart bound tight in crimson chains, a blood seal on the lock"),
 }
 TABLES = {"skills": SKILLS, "supports": SUPPORTS, "statuses": STATUSES}
 

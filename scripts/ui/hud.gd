@@ -232,7 +232,7 @@ func _process(_d: float) -> void:
 			var full := sk.cooldown * float(GameState.support_mods(i).get("cooldown_mult", 1.0))
 			s.cd_left = cd
 			s.cd_ratio = cd / full if full > 0.0 else 0.0
-			s.no_mana = not player.combatant.can_pay(player.runner.cost_of(sk, GameState.support_mods(i)))
+			s.no_mana = not player.runner.can_afford(sk, GameState.support_mods(i))
 		s.queue_redraw()
 	flask_slots[0].count = GameState.inventory.count_of("life_flask")
 	flask_slots[1].count = GameState.inventory.count_of("mana_flask")

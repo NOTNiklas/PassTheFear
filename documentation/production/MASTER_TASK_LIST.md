@@ -224,7 +224,19 @@ production plan.
 | FP-03 | Summoner (core roster class 4): Soul Energy mechanic (kills, minion kills, Soul Marks, drain hits; remains of the dead), skills Skeleton Warden / Soul Drain / Bone Explosion / Army of the Dead, `Minions` service (caps, lasting and temporary minions), masteries Necromancer / Soulweaver / Bonecaller with capstones, risen soldier and skeleton warden enemies-as-minions, icons, HQ Meshy character (8 clips), tests, SUMMONER.md | COMPLETED |
 | FP-04 | Ranger (core roster class 5, promoted in place per ADR-0002): Hunter's Instinct (hits, long shots ≥ 9 m, crits, Hunter's Marks, quarry kills, sprung traps), skills Piercing Shot / Explosive Arrow (`impact_radius`) / Poison Trap (new `trap` behaviour, `Trap` node, `trap_triggered` event) / Volley (spender), prototype bow skills learnable, masteries Sharpshooter / Trapper / Elemental Hunter with capstones, tree label fixes, icons, HQ Meshy character, tests, RANGER.md | COMPLETED |
 | FP-05 | Runeknight (core roster class 6, new per ADR-0002): runes (`Rune` node: Force / Storm / Ward, 2.2 m, 10 s, cap 5), Rune Resonance (etching, links ≤ 6 m, hits in runes, conducted bolts), skills Rune Strike (empowered by runes underfoot) / Lightning Blade (conducts through runes) / Arcane Shield (new Combatant barrier + Ward rune) / Rune Circle (spender, detonates runes, bursts scale with rune count), masteries Runebreaker / Aegis / Stormblade with capstones, tree start at 36°, class screen for 11 classes, icons, HQ Meshy character, rune gallery shot, tests, RUNEKNIGHT.md | COMPLETED |
-| FP-06 | Bloodbinder full build | NOT STARTED |
+| FP-06 | Bloodbinder (core roster class 7, new per ADR-0002): Crimson Pact (blood exchange – missing mana paid with life, `ClassMechanic.pay_shortfall`; Vitae from spent and overflowing life; pact kills give life back), skills Life Theft (chain, heals, overflow → Vitae) / Plague Wave (poison line, Vitae spender) / Blood Rite (paid with 8 % life via new `SkillDefinition.life_cost_pct`, mana back) / Sacrificial Pact (curse `pact_bound`, new status kind `dot_taken`, Vitae spender), masteries Blood Mage / Plaguelord (contagion) / Pactbreaker (bursts, spend heals) with capstones, tree start at 96°, class screen for 12 classes, icons, HQ Meshy character, loop driver affordability, tests, BLOODBINDER.md | COMPLETED |
+| FP-07 | Passive tree expansion (Master Plan §77 "Talentbaum erweitern"): more nodes, notables and keystones for the seven core classes, tree audit | NOT STARTED |
+| FP-08 | Skill variants for every class skill (Master Plan §77 "Alle Skillvarianten erweitern") | NOT STARTED |
+| FP-09 | Region II (own production plan: assets, enemies, dungeons, quests, bosses, regional mechanic) | NOT STARTED |
+| FP-10 | Region III | NOT STARTED |
+| FP-11 | Region IV | NOT STARTED |
+| FP-12 | Region V | NOT STARTED |
+| FP-13 | Region VI | NOT STARTED |
+| FP-14 | Region VII | NOT STARTED |
+| FP-15 | Story campaign integration | NOT STARTED |
+| FP-16 | Endgame | NOT STARTED |
+| FP-17 | Balancing (open: R-33, R-36) | NOT STARTED |
+| FP-18 | Optimisation | NOT STARTED |
 
 ## Carried over from the prototype plan (`docs/PLAN.md`)
 | ID | Task | Mapped to |

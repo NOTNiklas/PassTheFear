@@ -115,6 +115,10 @@ STATUSES = [
            "none", "M", Color(0.4, 0.9, 0.9)),
     status("mark_quarry", "Hunter's Mark", "Marked as the Ranger's quarry: takes 8% increased damage.",
            ["mark"], "strongest", 1, 8.0, "damage_taken", "H", Color(0.95, 0.8, 0.35), default_magnitude=0.08),
+    # FP-06: the Bloodbinder's curse (Sacrificial Pact, CrimsonPact). Magnitude = increased damage over time taken.
+    status("pact_bound", "Pact-Bound", "Bound by a blood pact: takes increased damage over time. When it dies, its "
+           "life flows back to the one who bound it.", ["curse", "blood"], "strongest", 1, 6.0, "dot_taken", "P",
+           Color(0.75, 0.05, 0.15), default_magnitude=0.2),
 ]
 
 
@@ -291,6 +295,31 @@ SKILLS = [
           mana_cost=14.0, cooldown=3.0, cast_time=0.6, area_radius=4.0, status_effect="stun", status_chance=15.0,
           animation="Cast", vfx_color=C(0.75, 0.7, 1.0), icon_glyph="O", vfx_style="rune_circle",
           class_resource_spend=100.0, spend_bonus={"damage_more": 60.0, "area_inc": 30.0}),
+    # FP-06: Bloodbinder (documentation/gameplay/classes/BLOODBINDER.md) – life and mana trade against each other
+    # (CrimsonPact): spent life becomes Vitae; Sacrificial Pact and Plague Wave spend it.
+    skill("blood_rite", "Blood Rite", "Spill 8% of your maximum life in a ring of blood around you. Enemies caught "
+          "in it can bleed. The spilled life becomes Vitae, and the rite returns 60% of it to you as mana.",
+          ["spell", "area", "physical", "blood"], "nova", "physical", 9, 15, mana_cost=0.0, cooldown=0.5,
+          cast_time=0.45, area_radius=4.0, status_effect="bleed", status_chance=50.0, animation="Cast",
+          vfx_color=C(0.85, 0.08, 0.12), icon_glyph="B", vfx_style="blood_rite", life_cost_pct=8.0),
+    skill("plague_wave", "Plague Wave", "Send a rolling wave of pestilence toward the target. Everything it washes "
+          "over is poisoned. Spends up to 25 Vitae: up to 100% more damage over time.",
+          ["spell", "area", "chaos", "poison", "dot", "ground"], "ground_target", "chaos", 6, 10, mana_cost=10.0,
+          cooldown=1.2, cast_time=0.55, skill_range=10.0, area_radius=1.4, ground_shape="line", line_length=8.0,
+          duration=0.35, status_effect="poison", status_chance=80.0, animation="Cast", vfx_color=C(0.5, 0.8, 0.2),
+          icon_glyph="W", vfx_style="plague_wave", class_resource_spend=25.0, spend_bonus={"dot_more": 100.0}),
+    skill("life_theft", "Life Theft", "A thread of blood leaps between up to three enemies and drinks from each: you "
+          "heal for 25% of the damage dealt. Life it would heal past your maximum becomes Vitae.",
+          ["spell", "chain", "physical", "blood"], "chain", "physical", 6, 11, mana_cost=7.0, cast_time=0.45,
+          skill_range=12.0, chain_count=2, animation="Attack", vfx_color=C(0.95, 0.15, 0.25), icon_glyph="T",
+          vfx_style="life_theft"),
+    skill("sacrificial_pact", "Sacrificial Pact", "Bind every enemy in an area to a blood pact for 6 seconds: they "
+          "take 20% increased damage over time, and when one dies its life flows back to you (3% of your maximum "
+          "life and 8 Vitae). Spends up to 50 Vitae: up to 30% more, and 4 seconds longer.",
+          ["spell", "area", "curse", "chaos", "duration"], "ground_target", "chaos", 2, 4, mana_cost=9.0,
+          cooldown=3.0, cast_time=0.45, skill_range=14.0, area_radius=3.4, duration=0.3, animation="Cast",
+          vfx_color=C(0.7, 0.05, 0.3), icon_glyph="P", vfx_style="sacrificial_pact", class_resource_spend=50.0,
+          spend_bonus={"pact_power": 1.0}),
     # FP-02: Arcanist learnable skills (ClassDefinition.learnable_skills, unlocked by level)
     skill("rime_shards", "Rime Shards", "Hurl four shards of rime in a narrow fan. Each can chill; a chilled "
           "enemy is slowed. A cold spell for Arcane Resonance.", ["spell", "projectile", "cold"], "projectile",
@@ -594,6 +623,20 @@ CLASSES = [
          starting_skills=["rune_strike", "lightning_blade", "arcane_shield", "rune_circle", "rift_step"],
          learnable_skills=["cleave", "tempest_flurry"],
          starting_items=["knight_sword", "life_flask", "mana_flask"], move_speed=4.9),
+    dict(class_id="bloodbinder", display_name="Bloodbinder", role="Blood-pact curse-caster", roster="core",
+         description="A heretic of the red cloisters who pays for power in her own blood. She bleeds to cast, "
+                     "binds her enemies to pacts that rot them from within, and drinks back what she spent.",
+         model_path="res://assets/characters/CHR_Witch.glb", color=C(0.75, 0.08, 0.15),
+         base_strength=10, base_dexterity=12, base_intelligence=20, base_vitality=20, base_willpower=12,
+         base_life=72.0, base_mana=54.0, life_per_level=12.0, mana_per_level=5.0, base_armor=15.0,
+         base_evasion=20.0, class_mechanic="crimson_pact", masteries=["Blood Mage", "Plaguelord", "Pactbreaker"],
+         mechanic_description="Crimson Pact – life and mana trade against each other. A skill you cannot afford in "
+                              "mana is paid with life instead. All life you spend becomes Vitae, and so does life "
+                              "Life Theft drinks past your maximum. Blood Rite turns life into mana; Plague Wave and "
+                              "Sacrificial Pact spend Vitae, and Pact-Bound enemies give life back when they die.",
+         starting_skills=["life_theft", "plague_wave", "blood_rite", "sacrificial_pact", "rift_step"],
+         learnable_skills=["blight_field", "soul_drain"],
+         starting_items=["shade_dagger", "life_flask", "life_flask"], move_speed=5.0),
     dict(class_id="shadowblade", display_name="Shadowblade", role="Shadow assassin", roster="core",
          description="A killer of the night courts who walks half in shadow. Precise strikes, poison and open "
                      "wounds; every critical hit feeds the shadow, which answers with copies of the blade.",
@@ -1108,8 +1151,9 @@ GENERIC = [("life", 8.0, "Life", " to maximum Life"), ("mana", 8.0, "Mana", " to
 # resonance_<element>_energy (Arcane Energy), shadow_copy_damage, shadow_copy_add (Shadow Resonance).
 CORE_STARTS = {"warden": (-9, []), "arcanist": (276, ["sorcerer_in", "witch_in"]),
                "shadowblade": (156, ["ranger_in", "monk_in"]), "summoner": (216, ["monk_in", "sorcerer_in"]),
-               "runeknight": (36, ["warrior_in", "mercenary_in"])}
-CORE_BEND = {"warden": -1.0, "arcanist": 1.0, "shadowblade": 1.0, "summoner": 1.0, "runeknight": 1.0}
+               "runeknight": (36, ["warrior_in", "mercenary_in"]), "bloodbinder": (96, ["mercenary_in", "ranger_in"])}
+CORE_BEND = {"warden": -1.0, "arcanist": 1.0, "shadowblade": 1.0, "summoner": 1.0, "runeknight": 1.0,
+             "bloodbinder": 1.0}
 CLASS_CLUSTERS = {
     "warden": [("c0", "Shieldwall", "small", {"block": 3.0}, ""),
                ("c1", "Tempered Focus", "small", {"focus_gain_inc": 15.0, "armor_inc": 10.0}, ""),
@@ -1130,6 +1174,11 @@ CLASS_CLUSTERS = {
                    ("mastery", "Runebreaker", "notable", {"rune_break": 1.0, "rune_add": 1.0, "damage_physical": 15.0},
                     "Runeknight mastery (Runebreaker): one more rune may burn at once; Rune Circle's rune bursts deal "
                     "50% more damage and leave what they strike Brittle.")],
+    "bloodbinder": [("c0", "Thin Blood", "small", {"damage_chaos": 8.0, "dot_damage": 6.0}, ""),
+                    ("c1", "Red Tithe", "small", {"vitae_gain": 15.0, "life": 8.0}, ""),
+                    ("mastery", "Blood Mage", "notable", {"blood_mage": 1.0, "damage_spell": 15.0, "life": 10.0},
+                     "Bloodbinder mastery (Blood Mage): skills paid with life deal 30% more damage, the blood "
+                     "exchange costs 30% less life, and Blood Rite's ring is 40% wider.")],
     "shadowblade": [("c0", "Keen Edge", "small", {"crit_chance": 12.0}, ""),
                     ("c1", "Toxin Edge", "small", {"poison_chance": 10.0, "damage_chaos": 8.0}, ""),
                     ("mastery", "Phantom", "notable", {"shadow_copy_damage": 25.0, "shadow_copy_add": 1.0,
@@ -1253,6 +1302,34 @@ MASTERY_BRANCHES = {
                                                             "attack_speed": 6.0},
                   "Stormblade capstone: the runes never stop singing."), cap_at=(536, 13.5)),
     ],
+    # FP-06: Bloodbinder (Master Plan §15). Mechanic stats: blood_mage (life-paid skills hit harder, cheaper
+    # exchange, wider Blood Rite), contagion (a poisoned enemy that dies passes its poison on), pact_burst
+    # (Pact-Bound enemies burst on death; spending Vitae heals) – CrimsonPact.
+    "bloodbinder": [
+        dict(root="bloodbinder_c1", notable_id="bloodbinder_mastery", name="Blood Mage",
+             cap=("bloodbinder_mage_cap", "Sanguine Font", {"damage_spell": 25.0, "life": 15.0, "vitae_gain": 20.0},
+                  "Blood Mage capstone: the more you bleed, the more you hold."), cap_at=(417, 8.4),
+             notable_at=(344, 10.7)),
+        dict(root="bloodbinder_c1", notable_id="bloodbinder_plaguelord", name="Plaguelord",
+             minor=("bloodbinder_p0", "Festering", {"poison_chance": 10.0, "dot_damage": 10.0}), minor_at=(383, -1.4),
+             notable_at=(481, -12.8),
+             stats={"contagion": 2.0, "damage_chaos": 15.0, "dot_damage": 15.0},
+             desc="Bloodbinder mastery (Plaguelord): a poisoned enemy that dies passes its poison on to the 2 nearest "
+                  "enemies within 5 metres. Plague Wave always poisons.",
+             cap=("bloodbinder_plague_cap", "Pestilent Crown", {"dot_damage": 30.0, "damage_chaos": 20.0,
+                                                              "poison_chance": 10.0},
+                  "Plaguelord capstone: the rot runs deeper."), cap_at=(569, -22.8)),
+        dict(root="bloodbinder_c1", notable_id="bloodbinder_pactbreaker", name="Pactbreaker",
+             minor=("bloodbinder_k0", "Binding Oath", {"curse_effect": 10.0, "life": 8.0}), minor_at=(275, 12.2),
+             notable_at=(384, 19.5),
+             stats={"pact_burst": 1.0, "curse_effect": 20.0, "damage_physical": 10.0},
+             desc="Bloodbinder mastery (Pactbreaker): a Pact-Bound enemy bursts when it dies, dealing physical damage "
+                  "equal to 15% of its maximum life to everything within 3.5 metres and making it bleed. Spending "
+                  "Vitae heals you for 0.2% of your maximum life per point.",
+             cap=("bloodbinder_pact_cap", "Oathbreaker", {"curse_effect": 20.0, "damage_physical": 20.0,
+                                                         "bleed_chance": 15.0},
+                  "Pactbreaker capstone: every broken oath bleeds."), cap_at=(543, 10.6)),
+    ],
     "shadowblade": [
         dict(root="shadowblade_c1", notable_id="shadowblade_mastery", name="Phantom",
              cap=("shadowblade_phantom_cap", "Legion of Shade", {"shadow_copy_damage": 25.0, "crit_multi": 20.0},
@@ -1282,7 +1359,8 @@ MASTERY_BRANCHES = {
 
 NODE_MOVES = {"ranger_keystone": (700, 127.0),  # Blood Pact sat on the Hawk Eye label
               "ranger_bridge": (450, 141.0),  # the bridge sat on the Venomcraft label
-              "runeknight_c0": (275, 33.0)}  # FP-05: the first class node sat on the Runeknight label
+              "runeknight_c0": (275, 33.0),
+              "bloodbinder_c0": (291, 82.0), "bloodbinder_c1": (336, 96.3)}  # FP-06: clear of the Ranger branches  # FP-05: the first class node sat on the Runeknight label
 
 
 def build_tree():

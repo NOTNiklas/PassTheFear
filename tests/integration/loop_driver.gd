@@ -315,7 +315,13 @@ func _next_slot(p: Player) -> int:
 		var sk := GameState.skill_in_slot(s)
 		if sk == null or p.runner.cooldown_left(sk.skill_id) > 0.0:
 			continue
-		if p.runner.cost_of(sk, GameState.activation_mods(s)) > p.combatant.mana:
+		var mods := GameState.activation_mods(s)
+		if not p.runner.can_afford(sk, mods):
+			continue
+		# FP-06: life-paid skills (Blood Rite, the Bloodbinder's blood exchange) only while life is high, as a
+		# player would not bleed themselves to death
+		var low := p.combatant.life < p.combatant.max_life() * 0.55
+		if low and (sk.life_cost_pct > 0.0 or p.runner.cost_of(sk, mods) > p.combatant.mana):
 			continue
 		return s
 	return -1

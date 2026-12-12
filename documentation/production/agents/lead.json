@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-05 done; next FP-06 Bloodbinder",
+  "current": "FP-07 passive tree expansion",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -94,13 +94,19 @@
     {
       "id": "FP-06",
       "title": "FP-06",
+      "state": "done",
+      "note": "Bloodbinder: Crimson Pact, 4 skills, 3 masteries, HQ character"
+    },
+    {
+      "id": "FP-07",
+      "title": "FP-07",
       "state": "todo",
-      "note": "Bloodbinder (plan §15)"
+      "note": "Passive tree expansion"
     }
   ],
   "next": [
-    "FP-06 Bloodbinder",
-    "Passive tree expansion"
+    "FP-07 passive tree expansion",
+    "FP-08 skill variants"
   ],
   "log": [
     {
@@ -190,11 +196,19 @@
     {
       "time": "2026-12-12 18:49 UTC",
       "msg": "FP-05 Runeknight complete: suite 276/276, region run 0 failures, HQ character 42 credits"
+    },
+    {
+      "time": "2026-12-12 19:33 UTC",
+      "msg": "Finished FP-06 FP-06"
+    },
+    {
+      "time": "2026-12-12 19:33 UTC",
+      "msg": "FP-06 Bloodbinder complete: blood exchange, Vitae, Pact-Bound curse, masteries, HQ model; boss slow under the bot (R-36)"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 227
+    "spent": 284
   },
-  "updated": "2026-12-12 18:49 UTC"
+  "updated": "2026-12-12 19:40 UTC"
 }

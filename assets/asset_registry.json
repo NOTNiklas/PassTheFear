@@ -443,6 +443,62 @@
       "notes": "Sword clips throughout; Charged Ground Slam is the cast for Arcane Shield and Rune Circle. The sword is part of the mesh (sheathed at the hip)."
     },
     {
+      "id": "chr_bloodbinder_hq",
+      "name": "Bloodbinder (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Bloodbinder_HQ.glb",
+      "targets": [
+        "class:bloodbinder"
+      ],
+      "fallback": "res://assets/characters/CHR_Witch.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (meshy-7, 2k texture, texture prompt) -> check_rigging -> rig_model (biped, 1.75 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Full-body dark fantasy blood cultist sorceress, game character, standing in T-pose. Slender woman in layered deep crimson and black ritual robes with a high collar, a fitted dark leather corset bodice wrapped in thin chains, long split skirt over tall dark boots, bandaged forearms with blood-red wraps, a bone and silver ritual dagger sheathed at the hip, a short hooded mantle with a ragged hem, pale face, dark hair tied back. Realistic proportions, detailed, clean silhouette.",
+      "clips": {
+        "Idle": "Idle 3 (243)",
+        "Run": "rig running",
+        "Dodge": "Stand Dodge (156)",
+        "Attack": "Mage Spell Cast 2 (131)",
+        "Attack2": "Charged Spell Cast 1 (126)",
+        "Cast": "Charged Spell Cast (125)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26ba6-194a-7578-8fc5-f7f361698fb8",
+        "refine": "01a26ba6-f4f8-7343-8612-f516f828943c",
+        "rig_check": "01a26bba-bbe7-75d3-927c-44874d851e3e",
+        "rig": "01a26bba-e405-7766-8d95-287b3a93263e",
+        "Idle": "01a26bbb-3a15-7377-b08f-3fc734a447db",
+        "Dodge": "01a26bbb-3b99-709c-8963-eaea3dfb6941",
+        "Attack": "01a26bbb-3d28-7123-9992-5ca381c29930",
+        "Attack2": "01a26bbb-3ecf-7425-8518-096d01b6ee25",
+        "Cast": "01a26bbb-408a-77ff-9c93-f79257ea4a43",
+        "Hit": "01a26bbb-4355-76f8-8ef3-85df8e66aa43",
+        "Death": "01a26bbb-44ed-7764-bf03-f57353bceb0e"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.75,
+        "tris": 14551,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "Caster clips (Mage Spell Cast 2 for Life Theft, Charged Spell Cast for Plague Wave, Blood Rite and Sacrificial Pact). The ritual dagger is part of the mesh (sheathed at the hip)."
+    },
+    {
       "id": "wpn_ashbound_sword_hq",
       "name": "Ashbound Longsword (HQ)",
       "kind": "weapon",

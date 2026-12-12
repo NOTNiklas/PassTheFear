@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "sacrificial_pact"
+display_name = "Sacrificial Pact"
+description = "Bind every enemy in an area to a blood pact for 6 seconds: they take 20% increased damage over time, and when one dies its life flows back to you (3% of your maximum life and 8 Vitae). Spends up to 50 Vitae: up to 30% more, and 4 seconds longer."
+tags = PackedStringArray("spell", "area", "curse", "chaos", "duration")
+behavior = "ground_target"
+damage_type = "chaos"
+base_damage_min = 2.0
+base_damage_max = 4.0
+mana_cost = 9.0
+cooldown = 3.0
+cast_time = 0.45
+skill_range = 14.0
+area_radius = 3.4
+duration = 0.3
+animation = "Cast"
+vfx_color = Color(0.7, 0.05, 0.3, 1.0)
+icon_glyph = "P"
+vfx_style = "sacrificial_pact"
+class_resource_spend = 50.0
+spend_bonus = {"pact_power": 1.0}

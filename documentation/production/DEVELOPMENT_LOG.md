@@ -2826,3 +2826,128 @@ Date: 2026-12-12.
   - Total 54; balance 2097.
 - **Next day block:** FP-06 Bloodbinder (Master Plan §15): life sacrifice, curses, damage over time.
 - **Acceptance status:** COMPLETED
+
+## FP-06 – Bloodbinder (Full Production step 6)
+
+Master Plan §15, class 7 *Blutpaktist*: life sacrifice, curses and damage over time. Skills Blutritual,
+Seuchenwelle, Lebensraub, Opferpakt. Mechanic *Blutpakt*: the player trades life and resources against each
+other. Masteries Blutmagier, Seuchenfürst, Paktbrecher. English names: Bloodbinder, Crimson Pact, Blood Rite,
+Plague Wave, Life Theft, Sacrificial Pact, Blood Mage, Plaguelord, Pactbreaker. "Blood Pact" is already the
+`ks_blood_magic` keystone, so the mechanic is called Crimson Pact.
+
+### Work steps
+1. **Carry-over from FP-05:** the Runeknight region rerun with the mechanic-owned effect queue finished with 0
+   failures (175 kills, 0 deaths, level 11, route 1044 s, Ash King 50 s). It still reported 2 leaked ObjectDB
+   instances at exit. A verbose run of the class tests shows what such leaks are: `AudioStreamWAV` and
+   `AudioStreamPlaybackWAV` objects of sounds still playing when the process quits. They are not mechanic
+   objects; the FP-05 report's "fixed" leak was the timer closures, and the remaining count is audio at exit.
+2. **Engine hooks:**
+   - `SkillDefinition.life_cost_pct`: a skill's own life cost, paid like a sacrifice support's
+     (`AbilityRunner.sacrifice_cost(mods, skill)`);
+   - `ClassMechanic.pay_shortfall(cost, reserved_life)` and `can_cover(...)`: `AbilityRunner.activate` asks the
+     mechanic when the mana cost cannot be paid;
+   - `AbilityRunner.can_afford(skill, mods)`: life cost, mana or the mechanic's exchange. The HUD greys skills by
+     it;
+   - status magnitude kind `dot_taken` and `StatusController.dot_taken_mult()`, which scales every DoT tick the
+     bearer takes. The data integrity test knows the new kind.
+3. **Mechanic** `scripts/classes/crimson_pact.gd` (Vitae 0–100):
+   - blood exchange: missing mana paid with 1 life per point (Blood Mage 0.7), never below 1 life;
+   - every life point spent (exchange, Blood Rite, sacrifice supports, Blood Magic) → 2 Vitae per 1 % of maximum
+     life; Life Theft overflow the same;
+   - Blood Rite returns 60 % of its life as mana;
+   - Sacrificial Pact binds the area at the impact moment (mechanic-owned queue, as in FP-05);
+   - a Pact-Bound enemy's death heals 3 % and gives 8 Vitae;
+   - masteries: Blood Mage (30 % more for life-paid skills, wider rite), Plaguelord (`contagion`: poison of the
+     dead passes on, 60 %, 2 nearest within 5 m; the wave always poisons), Pactbreaker (`pact_burst`: bound
+     corpses burst for 15 % of their life and bleed; spending Vitae heals 0.2 % per point).
+4. **Data** (`tools/gen_data.py`):
+   - skills `life_theft`, `plague_wave`, `blood_rite`, `sacrificial_pact`;
+   - status `pact_bound`;
+   - class `bloodbinder` (life 72 / mana 54, +12 / +5; learnables Blight Field and Soul Drain);
+   - tree: start at 96° linked into the Mercenary and Ranger rings; spine *Thin Blood* → *Red Tithe* → Blood
+     Mage; Plaguelord via *Festering*, Pactbreaker via *Binding Oath*; three capstones. Placed with the layout
+     search; `NODE_MOVES` moves the two spine nodes clear of the Ranger branches. The label check finds no new
+     overlap. 330° was tried and rejected (it covers the Warden start).
+   - UI names `vitae_gain`, `curse_effect`; flag stats `blood_mage`, `contagion`, `pact_burst`.
+5. **VFX:** `blood_rite`, `plague_wave` (strip along the line), `life_theft` (blood stream back), and
+   `sacrificial_pact` (binding circle and five pillars). The ground-target path plays the line and curse styles.
+6. **Icons:** four skills and the Pact-Bound status (Meshy image-to-image from the house master, 3 credits each),
+   framed and imported.
+7. **Class screen:** twelve classes. The buttons shrink to 34 px with 2 px gaps; the render shows the name row
+   clear.
+8. **HQ character** `CHR_Bloodbinder_HQ.glb`:
+   - Meshy meshy-t2.5 T-pose → meshy-7 2k texture → rig check → rig (1.75 m) → seven clips + run, merged;
+   - 1.75 m, 14,551 tris, 28 bones, 8 clips, AssetCheck 0 failing;
+   - registry entry `chr_bloodbinder_hq` (fallback `CHR_Witch.glb`).
+9. **Loop and balance:**
+   - First loop: 1 death and a 172 s boss. The bot cast Blood Rite at any life and checked only mana.
+   - `loop_driver._next_slot` now uses `AbilityRunner.can_afford` and casts no life-paid skill below 55 % life:
+     0 deaths since.
+   - A boss damage tally (temporary, removed) showed the hits land. A support enemy heals the boss while the
+     Bloodbinder's sustained damage is low.
+   - Tuning: Blood Rite 9–15, cd 0.5 s, r 4 m; Life Theft 6–11; Plague Wave 6–10, 80 % poison, up to 100 %
+     more DoT; mana 54 / +5.
+   - Life Theft moved to the left mouse button. A caster's primary is her ranged skill; Blood Rite on the LMB
+     kept the bot (and a player) in the boss's swings.
+   - A test of "cast novas from inside their radius" in the bot made it worse and was reverted.
+   - Result: 0 failures and 0 deaths over seeds 1–2, boss 70–92 s. Recorded as R-36 for the balancing phase.
+10. **Tests:** new `tests/integration/test_bloodbinder.gd` (7 tests).
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Bloodbinder as the seventh core class:
+  - Crimson Pact: life pays for missing mana, spent and overflowing life becomes Vitae, and pact kills give life
+    back;
+  - four skills (Life Theft, Plague Wave, Blood Rite, Sacrificial Pact) with a new curse, Pact-Bound;
+  - three exclusive masteries with capstones;
+  - five icons, four VFX styles and an HQ animated character;
+  - BLOODBINDER.md.
+  This completes the seven core classes of Master Plan §77.
+- **Changed / new files:**
+  - New:
+    - `scripts/classes/crimson_pact.gd`;
+    - `data/skills/{life_theft,plague_wave,blood_rite,sacrificial_pact}.tres`, `data/classes/bloodbinder.tres`,
+      `data/status_effects/pact_bound.tres`;
+    - `assets/characters/meshy/CHR_Bloodbinder_HQ.glb` and the icons;
+    - `tests/integration/test_bloodbinder.gd`;
+    - `documentation/gameplay/classes/BLOODBINDER.md`.
+  - Changed:
+    - `tools/gen_data.py`, `data/passive_tree/passive_tree.tres`;
+    - `scripts/abilities/{ability_runner,skill_definition,skill_executor,skill_vfx}.gd`;
+    - `scripts/status/status_controller.gd`;
+    - `scripts/classes/class_mechanic.gd`, `scripts/core/db.gd`;
+    - `scripts/ui/{hud,ui_kit,main_menu}.gd`;
+    - `tests/integration/loop_driver.gd`, `tests/unit/test_data_integrity.gd`;
+    - `tools/art/ability_icon_prompts.py`, `assets/asset_registry.json`;
+    - ADR-0002, RISK_REGISTER (R-36), MASTER_TASK_LIST (FP-07…FP-18 added from §77).
+- **Successful tests:**
+  - suite 283/283 (test_bloodbinder 7/7);
+  - smoke 0 failures, input 0 failures (final data);
+  - Bloodbinder loop 0 failures, 0 deaths (seeds 1–2; boss 70–92 s);
+  - Bloodbinder region run (seed 11): 0 failures, 185 kills, 1 death, level 11, 1562 s, Ash King 349 s;
+  - AssetCheck 0 failing;
+  - renders: class select with 12 classes (name row clear), HUD with the HQ model, icon sheet.
+- **Failed tests (fixed):**
+  - three test checks measured life and mana after the wait, with regeneration in between. They now read the
+    mechanic's counters;
+  - Plague Wave's check ran before the wave's 0.35 s delay.
+- **Fixed bugs:**
+  - the loop bot cast life-paid skills at any life and checked only mana. It now uses `can_afford` and keeps
+    life-paid skills above 55 % life;
+  - the twelfth class button touched the name field.
+- **Open problems:**
+  - R-36: slow single-target damage under the bot (crucible boss 70–90 s, Ash King 349 s);
+  - the 2 leaked objects at exit are sound effects still playing (see step 1), not a code leak.
+- **Technical risks:** `dot_taken` scales every DoT the bearer takes, including the player's own poison if an
+  enemy ever curses the player with it. Only the Bloodbinder applies it today.
+- **Architecture changes:**
+  - `SkillDefinition.life_cost_pct`;
+  - `ClassMechanic.pay_shortfall` / `can_cover`;
+  - `AbilityRunner.can_afford`;
+  - the status kind `dot_taken`.
+- **Performance:** loop 145 fps headless; region run 64 fps (run alongside the suite and smoke).
+- **Meshy credits:**
+  - icons 15;
+  - character 42: preview 5, refine 10, rig check 1, rig 5, 7 animations 21.
+  - Total 57; balance 2040.
+- **Next day block:** FP-07 passive tree expansion (Master Plan §77 "Talentbaum erweitern").
+- **Acceptance status:** COMPLETED

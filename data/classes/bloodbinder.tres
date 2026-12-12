@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "bloodbinder"
+display_name = "Bloodbinder"
+role = "Blood-pact curse-caster"
+roster = "core"
+description = "A heretic of the red cloisters who pays for power in her own blood. She bleeds to cast, binds her enemies to pacts that rot them from within, and drinks back what she spent."
+model_path = "res://assets/characters/CHR_Witch.glb"
+color = Color(0.75, 0.08, 0.15, 1.0)
+base_strength = 10
+base_dexterity = 12
+base_intelligence = 20
+base_vitality = 20
+base_willpower = 12
+base_life = 72.0
+base_mana = 54.0
+life_per_level = 12.0
+mana_per_level = 5.0
+base_armor = 15.0
+base_evasion = 20.0
+class_mechanic = "crimson_pact"
+masteries = PackedStringArray("Blood Mage", "Plaguelord", "Pactbreaker")
+mechanic_description = "Crimson Pact – life and mana trade against each other. A skill you cannot afford in mana is paid with life instead. All life you spend becomes Vitae, and so does life Life Theft drinks past your maximum. Blood Rite turns life into mana; Plague Wave and Sacrificial Pact spend Vitae, and Pact-Bound enemies give life back when they die."
+starting_skills = PackedStringArray("life_theft", "plague_wave", "blood_rite", "sacrificial_pact", "rift_step")
+learnable_skills = ["blight_field", "soul_drain"]
+starting_items = PackedStringArray("shade_dagger", "life_flask", "life_flask")
+move_speed = 5.0
+passive_start = "start_bloodbinder"

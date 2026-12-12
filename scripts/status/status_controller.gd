@@ -64,6 +64,7 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 ## Advances timers; returns DoT damage dealt this tick by damage type (after resistances).
 func tick(dt: float) -> Dictionary:
 	var dmg := {}
+	var dot_mult := dot_taken_mult()
 	for id in _active.keys():
 		var def := DB.status(id)
 		var list: Array = _active[id]
@@ -71,7 +72,7 @@ func tick(dt: float) -> Dictionary:
 			var inst: Dictionary = list[i]
 			inst["time"] = float(inst["time"]) - dt
 			if def.dot_type != "" and def.magnitude_kind == "dps":
-				var amount := float(inst["mag"]) * int(inst["stacks"]) * dt
+				var amount := float(inst["mag"]) * int(inst["stacks"]) * dt * dot_mult
 				if def.dot_type != "physical":
 					amount *= DamageService.resist_mult(owner.stats.get_stat("res_" + def.dot_type))
 				dmg[def.dot_type] = float(dmg.get(def.dot_type, 0.0)) + amount
@@ -161,6 +162,15 @@ func damage_taken_mult(damage_type: String = "") -> float:
 		if not def.damage_taken_types.is_empty() and not def.damage_taken_types.has(damage_type):
 			continue
 		m += magnitude(id)
+	return m
+
+
+## FP-06: 1 + the summed magnitudes of "dot_taken" statuses (Pact-Bound): scales damage over time taken.
+func dot_taken_mult() -> float:
+	var m := 1.0
+	for id in _active:
+		if DB.status(id).magnitude_kind == "dot_taken":
+			m += magnitude(id)
 	return m
 
 

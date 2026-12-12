@@ -59,3 +59,14 @@ core roster first.
 - The class screen now lists eleven classes, with compact buttons that start under the subtitle.
 - The twelfth class, the Bloodbinder (FP-06), will need the layout revisited: either two columns or the legacy
   classes folded away.
+
+## Amendment – FP-06 (2026-12-12)
+- The Bloodbinder (`bloodbinder`, design name *Blutpaktist*) is added as planned: a **new** core class with no
+  prototype counterpart. The Witch stays a legacy class.
+  - Its passive start sits at 96°, between the Mercenary and the Ranger, and links into both.
+  - Until its HQ character loads, it falls back to the Witch model.
+- The mechanic is named **Crimson Pact**, not "Blood Pact", because the `ks_blood_magic` keystone already
+  carries that name.
+- The class screen lists twelve classes in one column: the buttons shrink to 34 px and the gaps to 2 px, which
+  keeps the name row clear at the default UI scale. A thirteenth class needs two columns or a folded legacy
+  group.

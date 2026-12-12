@@ -135,9 +135,23 @@ func _spend_class_resource(skill: SkillDefinition, mods: Dictionary) -> void:
 		mods[k] = float(mods.get(k, 0.0)) + float(skill.spend_bonus[k]) * r
 
 
-## Life paid by a sacrifice modifier (percent of maximum life).
-func sacrifice_cost(mods: Dictionary) -> float:
-	return combatant.max_life() * float(mods.get("sacrifice_life_pct", 0.0)) / 100.0
+## Life paid on use: a sacrifice modifier plus the skill's own life cost (percent of maximum life).
+func sacrifice_cost(mods: Dictionary, skill: SkillDefinition = null) -> float:
+	var pct := float(mods.get("sacrifice_life_pct", 0.0)) + (skill.life_cost_pct if skill != null else 0.0)
+	return combatant.max_life() * pct / 100.0
+
+
+## Whether the activation can be paid now: mana (or life under Blood Magic), a class mechanic's exchange
+## (Crimson Pact pays missing mana with life), and the life cost.
+func can_afford(skill: SkillDefinition, mods: Dictionary) -> bool:
+	var life_cost := sacrifice_cost(mods, skill)
+	if life_cost > 0.0 and combatant.life - life_cost < 1.0:
+		return false
+	var cost := cost_of(skill, mods)
+	if combatant.can_pay(cost):
+		return true
+	var mech := class_mechanic()
+	return mech != null and mech.can_cover(cost, life_cost)
 
 
 func cost_of(skill: SkillDefinition, mods: Dictionary) -> float:
@@ -164,12 +178,12 @@ func activate(slot: int, point: Vector3) -> float:
 		activation_failed.emit("cooldown")
 		return -1.0
 	var cost := cost_of(skill, mods)
-	var life_cost := sacrifice_cost(mods)
+	var life_cost := sacrifice_cost(mods, skill)
 	if life_cost > 0.0 and combatant.life - life_cost < 1.0:
 		activation_failed.emit("life")
 		EventBus.message.emit("Not enough life to sacrifice", Color(0.9, 0.2, 0.2))
 		return -1.0
-	if not combatant.pay(cost):
+	if not combatant.pay(cost) and (class_mechanic() == null or not class_mechanic().pay_shortfall(cost, life_cost)):
 		activation_failed.emit("mana")
 		EventBus.message.emit("Not enough mana", Color(0.4, 0.6, 1.0))
 		return -1.0
