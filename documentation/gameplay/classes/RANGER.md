@@ -120,6 +120,23 @@ A marked quarry that dies releases moss-green sparks.
 **Icons:** Meshy image-to-image from the house style master (four skills plus the Hunter's Mark status),
 framed by `tools/art/frame_icons.py`.
 
+**Character model:** `assets/characters/meshy/CHR_Ranger_HQ.glb`, registry entry `chr_ranger_hq`
+(fallback `CHR_Ranger.glb`).
+- A lean woodland tracker: hooded short cloak in mottled moss-green and brown, laced leather jerkin,
+  bracers, a quiver on the back, and a belt with pouches and a coiled snare wire.
+- Built with meshy-t2.5 in T-pose (15k faces), then a 2k refine and a rig at 1.8 m, giving 28 bones.
+- It has 8 clips, all of them archery motions:
+  - Idle: Archery Aim with Lateral Scan
+  - Run: the rig's running clip
+  - Dodge: Roll Dodge
+  - Attack: Archery Shot
+  - Attack2: Draw and Shoot from Back, used by Explosive Arrow
+  - Cast: Crouch Pull and Throw, used to place traps
+  - Hit: Hit Reaction with Bow
+  - Death: Dying Backwards
+- AssetCheck: 1.80 m, 15,566 tris, 1 material, 2048 px texture, LOD on.
+- Cost: 42 Meshy credits.
+
 ## Tests
 
 `tests/integration/test_ranger.gd` (6):

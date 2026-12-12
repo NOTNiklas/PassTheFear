@@ -331,6 +331,62 @@
       "notes": "First rig omitted height_meters (0.95 m, failed AssetCheck); re-rigged at 1.8 m and re-animated (26 credits of the 68)."
     },
     {
+      "id": "chr_ranger_hq",
+      "name": "Ranger (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Ranger_HQ.glb",
+      "targets": [
+        "class:ranger"
+      ],
+      "fallback": "res://assets/characters/CHR_Ranger.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Ranger hunter, a lean weathered woodland tracker in a hooded short cloak of mottled moss-green and brown, layered leather jerkin with a laced chest strap, fitted trousers, tall soft leather boots, leather bracers, a quiver of arrows on the back, a belt with pouches and a coiled snare wire, full body, T-pose, game character.",
+      "clips": {
+        "Idle": "Archery Aim with Lateral Scan (231)",
+        "Run": "rig running",
+        "Dodge": "Roll Dodge (158)",
+        "Attack": "Archery Shot (224)",
+        "Attack2": "Draw and Shoot from Back (222)",
+        "Cast": "Crouch Pull and Throw (239)",
+        "Hit": "Hit Reaction with Bow (150)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26a8e-090e-766a-83ec-f396a3a78bc2",
+        "refine": "01a26a8f-9ff5-700a-b533-dac024a4ee64",
+        "rig_check": "01a26a91-a43c-773c-bc02-30ef2c657dd6",
+        "rig": "01a26a91-a57e-774a-bc90-f53ee14f6e04",
+        "Idle": "01a26a92-0e28-7297-8a2c-305fa8cfd275",
+        "Dodge": "01a26a92-101b-775a-ab2b-df1ddcb545ff",
+        "Attack": "01a26a92-119f-71fe-a345-4a38041ec034",
+        "Attack2": "01a26a92-1336-7622-8b19-ae39f29c7fa2",
+        "Cast": "01a26a92-14af-76c7-b4f2-233fddce345b",
+        "Hit": "01a26a92-1626-7648-b077-874103790890",
+        "Death": "01a26a92-17bd-7391-9658-152ca568903a"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15566,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "Archery clips throughout (aim idle, shot, draw-from-back, crouch throw for traps). The model carries no separate bow mesh; the hands play the bow pose."
+    },
+    {
       "id": "wpn_ashbound_sword_hq",
       "name": "Ashbound Longsword (HQ)",
       "kind": "weapon",

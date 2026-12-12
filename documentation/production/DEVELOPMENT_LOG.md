@@ -2583,3 +2583,117 @@ Date: 2026-12-12.
 - **Next day block:** FP-04 Ranger (Master Plan §13): ranged combat, traps, elemental projectiles, Hunter's
   Instinct.
 - **Acceptance status:** COMPLETED
+
+## FP-04 – Ranger (Full Production step 4)
+
+Date: 2026-12-12.
+- Master Plan §13: the Ranger fights at range with traps and elemental projectiles.
+  - Skills: Piercing Shot, Explosive Arrow, Poison Trap, Volley.
+  - Mechanic: Hunter's Instinct, earned through precise hits, marks and positioning.
+  - Masteries: Sharpshooter, Trapper, Elemental Hunter.
+- Master Plan §77: fifth core class. The Ranger was promoted in place under ADR-0002 (amendment added).
+
+### Work steps
+1. **Data** (`tools/gen_data.py`):
+   - Class `ranger`:
+     - roster core; role "Hunter of the mist"; mechanic `hunters_instinct`;
+     - start bar Piercing Shot, Explosive Arrow, Poison Trap, Volley, Rift Step;
+     - learnables Quick Shot, Split Arrow, Venom Arrow (level 4), Arrow Rain (level 8).
+   - Skills:
+     - `piercing_shot`: pierces 3 and marks with Hunter's Mark;
+     - `explosive_arrow`: bursts in a 2.5 m radius on impact, burn;
+     - `poison_trap`: a new behaviour `trap`, up to 3 traps, poison;
+     - `arrow_volley`: 5 arrows in a 50° fan, the Instinct spender (+5 arrows, +40 % more damage).
+     - The skill id is `arrow_volley` because the support `volley` already exists.
+   - Status `mark_quarry` "Hunter's Mark": +8 % damage taken for 8 s.
+   - The notable formerly called Ranger is now "Hawk Eye". `NODE_MOVES` relocates the Blood Pact keystone and
+     the bridge so the labels stay clear.
+2. **Mechanic** (`scripts/classes/hunters_instinct.gd`):
+   - Gains:
+     - every hit: 1;
+     - far hit, 9 m or more from the shot's origin: 3;
+     - critical hit: 4;
+     - hit on a marked enemy: 2;
+     - marked quarry killed: 10;
+     - trap sprung: 6;
+     - snare: 6.
+   - Decay: 8/s after 4 s idle.
+   - `instinct_gain` scales every gain.
+3. **Traps** (`scripts/abilities/trap.gd`, executor branch `trap`):
+   - Thrown to the ground point (clamped to range) and armed after 0.5 s.
+   - Springs on prey within 1.8 m, lasts 12 s, and the oldest trap crumbles at the cap.
+   - New combat event `trap_triggered`.
+   - `SkillDefinition.impact_radius` adds an area hit on projectile impact (Explosive Arrow).
+4. **Masteries:**
+   - Sharpshooter (*Steady Aim* → *Deadeye* → *Eagle Eye*): at 40+ Instinct, Piercing Shot spends 30 for
+     +80 % more damage and +2 pierce.
+   - Trapper (*Snare Wire* → *Trapper* → *Killing Ground*): +1 trap; a sprung trap snares for 2.5 s; damage
+     over time.
+   - Elemental Hunter (*Tempered Heads* → *Elemental Hunter* → *Storm of Arrows*): Volley and Explosive
+     Arrow split into fire, cold and lightning; the status cycles burn → chill → shock, with +20 % chance.
+   - The rendered tree at zoom 1 is readable.
+5. **Visuals:**
+   - VFX styles for the four skills plus the explosive impact and the trap burst;
+   - a trap mesh (iron plate, teeth, glow ring);
+   - five Meshy image-to-image icons (four skills, Hunter's Mark).
+6. **HQ character** `CHR_Ranger_HQ.glb` (`chr_ranger_hq`), built with the same pipeline:
+   - archery clips throughout: aim idle, shot, draw-from-back, a crouch throw for traps, hit with bow;
+   - rigged at 1.8 m on the first attempt;
+   - final: 1.80 m, 15,566 tris, 28 bones, 8 clips, LOD on.
+7. **Tests:**
+   - New `tests/integration/test_ranger.gd` (6 tests): data, Instinct gains, pierce and mark plus deadeye,
+     explosive burst plus elemental split, trap cap/arming/spring, Volley spend.
+   - Save/load and progression tests now expect the new start bar.
+
+### DEVELOPMENT REPORT
+- **Implemented:** Ranger as the fifth core class:
+  - Hunter's Instinct mechanic;
+  - four skills, including the new trap behaviour and impact bursts;
+  - three exclusive masteries with capstones;
+  - icons;
+  - HQ animated character;
+  - RANGER.md.
+- **Changed / new files:**
+  - New:
+    - `scripts/classes/hunters_instinct.gd`, `scripts/abilities/trap.gd`;
+    - `data/skills/{piercing_shot,explosive_arrow,poison_trap,arrow_volley}.tres`;
+    - `data/status_effects/mark_quarry.tres`;
+    - `assets/characters/meshy/CHR_Ranger_HQ.glb` and the icons;
+    - `tests/integration/test_ranger.gd`;
+    - `documentation/gameplay/classes/RANGER.md`.
+  - Changed:
+    - `tools/gen_data.py`, `scripts/abilities/{skill_definition,skill_executor,skill_vfx}.gd`;
+    - `scripts/classes/class_mechanic.gd`, `scripts/core/{combat_events,db}.gd`, `scripts/ui/ui_kit.gd`;
+    - `assets/asset_registry.json`, ADR-0002, the risk register.
+- **Successful tests:**
+  - suite 270/270 after the fixes;
+  - smoke 0 failures, input 0 failures;
+  - Ranger loop 0 failures (14 kills, 0 deaths, boss 29 s);
+  - Ranger region run: 0 failures, 179 kills, 1 death, level 11, 1264 s, Ash King 170 s;
+  - AssetCheck 0 failing.
+- **Failed tests (fixed):**
+  - save/load and progression expected the old Ranger bar;
+  - data integrity did not know the `trap` behaviour.
+- **Fixed bugs:**
+  - `trap_triggered` was never delivered because the event was not registered in `CombatEvents.EVENTS`;
+  - the skill id clashed with the `volley` support;
+  - overlapping tree labels;
+  - a non-existent `Vfx.trail` call.
+- **Open problems:**
+  - The Ash King fight takes 170 s, against 55 s for the Summoner and 126 s for the Arcanist. Single-target
+    damage needs a look in the balancing pass (V-1).
+  - The region-run death came from a fire field at level 10 with 151 life.
+- **Technical risks:** traps are nodes with their own area checks. They are capped per caster (3, or 4 with
+  Trapper) and crumble after 12 s.
+- **Architecture changes:**
+  - `trap` behaviour;
+  - `impact_radius` on skills;
+  - `trap_triggered` event;
+  - `NODE_MOVES` in the tree generator.
+- **Performance:** the region run averaged 72 fps headless, with traps and volleys active.
+- **Meshy credits:**
+  - icons 15;
+  - character 42: preview 5, refine 10, rig check 1, rig 5, 7 animations 21.
+  - Total 57; balance 2151.
+- **Next day block:** FP-05 Runeknight (Master Plan §14): magical melee, runes, Arcane Shield.
+- **Acceptance status:** COMPLETED
