@@ -218,6 +218,18 @@ SKILLS = [
           status_effect="shock", status_chance=50.0, animation="Attack2", vfx_color=C(0.7, 0.5, 1.0),
           icon_glyph="O", vfx_style="arcane_overload", class_resource_spend=100.0,
           spend_bonus={"damage_more": 150.0, "area_inc": 50.0, "status_chance_add": 50.0}),
+    # FP-02: Arcanist learnable skills (ClassDefinition.learnable_skills, unlocked by level)
+    skill("rime_shards", "Rime Shards", "Hurl four shards of rime in a narrow fan. Each can chill; a chilled "
+          "enemy is slowed. A cold spell for Arcane Resonance.", ["spell", "projectile", "cold"], "projectile",
+          "cold", 3, 6, mana_cost=5.0, cast_time=0.4, skill_range=16.0, projectile_count=4, arc_degrees=24.0,
+          projectile_speed=24.0, status_effect="chill", status_chance=40.0, animation="Attack",
+          vfx_color=C(0.6, 0.9, 1.0), icon_glyph="S", unlock_level=4),
+    skill("tempest_sigil", "Tempest Sigil", "Inscribe a storm sigil on the ground: for 4 seconds lightning lashes "
+          "every enemy standing on it. Chance to shock. A lightning spell for Arcane Resonance.",
+          ["spell", "area", "lightning", "ground", "duration"], "ground_target", "lightning", 5, 8, mana_cost=14.0,
+          cooldown=8.0, cast_time=0.5, skill_range=14.0, area_radius=3.2, duration=4.0, status_effect="shock",
+          status_chance=25.0, animation="Cast", vfx_color=C(0.75, 0.8, 1.0), icon_glyph="T",
+          vfx_style="tempest_sigil", unlock_level=8),
     # Shadowblade (VS-02, documentation/gameplay/classes/SHADOWBLADE.md) – crits and marks build Shadow Energy
     skill("shadow_thrust", "Shadow Thrust", "A swift, precise thrust wreathed in shadow. Chance to poison.",
           ["attack", "melee", "physical", "shadow"], "melee_arc", "physical", 2, 4, weapon_damage_mult=1.2,
@@ -478,6 +490,7 @@ CLASSES = [
                               "lightning, +8% more spell damage per extra element). Arcane Overload spends the "
                               "Energy and discharges every resonating element at once.",
          starting_skills=["arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "rift_step"],
+         learnable_skills=["rime_shards", "tempest_sigil"],
          starting_items=["resonant_rod", "life_flask", "mana_flask"], move_speed=4.9),
     dict(class_id="shadowblade", display_name="Shadowblade", role="Shadow assassin", roster="core",
          description="A killer of the night courts who walks half in shadow. Precise strikes, poison and open "
@@ -1001,6 +1014,33 @@ CLASS_CLUSTERS = {
 # step_marks (Phantom Step brands what it cuts), marked_kill_resets_step (killing a marked enemy readies Phantom
 # Step), venom_burst (a poisoned enemy you kill bursts and poisons its neighbours) – ShadowResonance.
 MASTERY_BRANCHES = {
+    # FP-02: Arcanist (Master Plan §11). Mechanic stats: shatter (a frozen or chilled enemy you kill shatters
+    # and chills its neighbours), storm_bolt (each resonant cast calls a bolt onto the nearest enemy) – ArcaneEnergy.
+    "arcanist": [
+        dict(root="arcanist_c1", notable_id="arcanist_mastery", name="Pyromancer",
+             cap=("arcanist_pyro_cap", "Ashen Crown", {"damage_fire": 25.0, "burn_chance": 10.0, "dot_damage": 15.0},
+                  "Pyromancer capstone: what you light stays lit."), cap_at=(474, 11.5),
+             notable_at=(394, 8.7)),
+        dict(root="arcanist_c1", notable_id="arcanist_cryomancer", name="Cryomancer",
+             minor=("arcanist_k0", "Rime", {"damage_cold": 10.0, "chill_chance": 10.0}), minor_at=(377, 1.1),
+             notable_at=(512, 3.2),
+             stats={"shatter": 1.0, "damage_cold": 15.0, "resonance_cold_energy": 10.0},
+             desc="Arcanist mastery (Cryomancer): a frozen or chilled enemy you kill shatters, striking everything "
+                  "within 3 metres with cold and chilling it. Resonant cold spells grant 10 more Arcane Energy.",
+             cap=("arcanist_cryo_cap", "Winter's Heart", {"damage_cold": 25.0, "freeze_chance": 10.0,
+                                                          "status_duration": 20.0},
+                  "Cryomancer capstone: the cold holds longer."), cap_at=(622, -3.5)),
+        dict(root="arcanist_c1", notable_id="arcanist_stormcaller", name="Stormcaller",
+             minor=("arcanist_s0", "Static", {"damage_lightning": 10.0, "shock_chance": 10.0}), minor_at=(299, 15.8),
+             notable_at=(400, 18.1),
+             stats={"storm_bolt": 1.0, "damage_lightning": 15.0, "resonance_lightning_energy": 10.0},
+             desc="Arcanist mastery (Stormcaller): every resonant spell calls a lightning bolt onto the nearest enemy "
+                  "within 12 metres, stronger with each resonating element. Resonant lightning spells grant 10 more "
+                  "Arcane Energy.",
+             cap=("arcanist_storm_cap", "Eye of the Storm", {"damage_lightning": 25.0, "shock_chance": 15.0,
+                                                             "cast_speed": 8.0},
+                  "Stormcaller capstone: the storm answers faster."), cap_at=(555, 13.4)),
+    ],
     "shadowblade": [
         dict(root="shadowblade_c1", notable_id="shadowblade_mastery", name="Phantom",
              cap=("shadowblade_phantom_cap", "Legion of Shade", {"shadow_copy_damage": 25.0, "crit_multi": 20.0},

@@ -12,7 +12,7 @@ const BLOOD := Color(0.75, 0.05, 0.1)
 
 ## Styles known to the executor (data integrity checks SkillDefinition.vfx_style against it).
 const STYLES := ["", "arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "shadow_thrust",
-	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade"]
+	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade", "tempest_sigil"]
 
 static var played: Dictionary = {}  # style -> count (tests)
 
@@ -29,6 +29,19 @@ static func play(style: String, from: Node3D, a: Vector3, b: Vector3, radius: fl
 			Vfx.sparks(from, hand, Color(0.8, 0.7, 1.0), 8, 3.0, 0.3, 0.0)
 		"flame_rift":
 			_flame_rift(from, a, b, radius, float(ctx.get("duration", 3.0)))
+		"tempest_sigil":  # FP-02: a storm sigil – two rune rings and a pale glow that lasts the duration
+			var col: Color = ELEMENT_COLORS["lightning"]
+			Vfx.ring(from, b, radius, Color(col, 0.9), 0.5, 0.12)
+			Vfx.ring(from, b, radius * 0.62, Color(0.55, 0.45, 1.0, 0.8), 0.5, 0.08)
+			Vfx.ground_decal(from, b, radius, Color(0.5, 0.55, 1.0, 0.22), float(ctx.get("duration", 4.0))
+				+ float(ctx.get("delay", 0.4)))
+			Vfx.lightning(from, b + Vector3(0, 8.0, 0), b + Vector3(0, 0.2, 0), col)
+		"tempest_sigil_tick":  # internal: a lash of lightning on a random point of the sigil every second
+			var col: Color = ELEMENT_COLORS["lightning"]
+			var ang := randf() * TAU
+			var p := a + Vector3(cos(ang), 0, sin(ang)) * radius * randf() * 0.8
+			Vfx.lightning(from, p + Vector3(0, 7.0, 0), p + Vector3(0, 0.2, 0), col)
+			Vfx.sparks(from, p + Vector3(0, 0.2, 0), col, 8, 4.0, 0.35, 1.0)
 		"flame_rift_tick":  # internal: flames flicker along a burning rift every second
 			var n := clampi(int(a.distance_to(b) / 2.0), 2, 5)
 			for i in n:

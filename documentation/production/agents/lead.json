@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-01 done; next FP-02 Arcanist",
+  "current": "FP-02 done; next FP-03 Summoner",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -70,6 +70,12 @@
     {
       "id": "FP-02",
       "title": "Arcanist full build (Cryomancer, Stormcaller, learnable skills)",
+      "state": "done",
+      "note": "258/258"
+    },
+    {
+      "id": "FP-03",
+      "title": "Summoner core class (minions, necromancy, soul magic)",
       "state": "todo"
     }
   ],
@@ -139,11 +145,15 @@
     {
       "time": "2026-12-12 12:48 UTC",
       "msg": "Finished FP-01 Shadowblade full build (learnable skills, 3 masteries, capstones)"
+    },
+    {
+      "time": "2026-12-12 13:00 UTC",
+      "msg": "Finished FP-02 Arcanist full build (Cryomancer, Stormcaller, learnable skills)"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 30
+    "spent": 36
   },
-  "updated": "2026-12-12 12:48 UTC"
+  "updated": "2026-12-12 13:00 UTC"
 }

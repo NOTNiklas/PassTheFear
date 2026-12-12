@@ -212,8 +212,8 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 	match skill.vfx_style:
 		"flame_rift":
 			SkillVfx.play(skill.vfx_style, caster, la, lb, r, {"duration": skill.duration + delay})
-		"frost_prison":
-			SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"delay": delay})
+		"frost_prison", "tempest_sigil":
+			SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"delay": delay, "duration": skill.duration})
 	await tree.create_timer(delay).timeout
 	if not is_instance_valid(caster):
 		return
@@ -236,6 +236,8 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 			_shake(caster, 0.35 if not persistent else 0.1)
 		elif line and i % 2 == 0:
 			SkillVfx.play("flame_rift_tick", caster, la, lb, r)
+		elif skill.vfx_style == "tempest_sigil" and i % 2 == 0:
+			SkillVfx.play("tempest_sigil_tick", caster, p, p, r)
 		if ticks > 1:
 			await tree.create_timer(0.5).timeout
 			if not is_instance_valid(caster):

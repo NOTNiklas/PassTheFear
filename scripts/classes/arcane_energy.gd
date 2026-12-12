@@ -13,6 +13,14 @@ extends ClassMechanic
 ##    (AbilityRunner) and DISCHARGES the chain: its damage is split evenly across the chained elements
 ##    and it inflicts up to two ailments (priority burn > shock > freeze; cold damage always chills);
 ##    then the chain is empty. Without a chain it is pure lightning.
+## Masteries (FP-02, mutually exclusive passive notables):
+##   Pyromancer   resonance_fire_energy: resonant fire spells grant more Energy.
+##   Cryomancer   shatter: a frozen or chilled enemy you kill shatters – cold damage SHATTER_FLAT (+10 % per level)
+##                + SHATTER_LIFE of its maximum life to every enemy within SHATTER_RADIUS, which are chilled.
+##                Shatter kills can shatter again, at most SHATTER_CHAIN deep. resonance_cold_energy.
+##   Stormcaller  storm_bolt: every resonant cast calls a bolt onto the nearest enemy within STORM_RANGE of
+##                the caster – lightning STORM_FLAT (+12 % per level) per resonating element, STORM_SHOCK %
+##                shock chance. resonance_lightning_energy.
 
 const MAX := 100.0
 const ELEMENTS := ["fire", "cold", "lightning"]
@@ -24,6 +32,13 @@ const RESONANCE_MORE := 8.0
 const IDLE_DELAY := 5.0
 const DECAY_PER_SEC := 10.0
 const RESOURCE_NAME := "Arcane Energy"
+const SHATTER_RADIUS := 3.0
+const SHATTER_FLAT := 8.0
+const SHATTER_LIFE := 0.15
+const SHATTER_CHAIN := 3
+const STORM_RANGE := 12.0
+const STORM_FLAT := 5.0
+const STORM_SHOCK := 50.0
 
 ## Elements of the current resonance chain, oldest first (no duplicates, at most 3).
 var chain: Array[String] = []
@@ -32,12 +47,23 @@ var resonant_casts := 0
 var discharges := 0
 ## Elements discharged by the last Overload (tests, HUD flash).
 var last_discharge: Array[String] = []
+var shatters := 0
+var storm_bolts := 0
+var _shatter_depth := 0
 
 
 func _init() -> void:
 	maximum = MAX
 	idle_delay = IDLE_DELAY
 	decay_per_sec = DECAY_PER_SEC
+
+
+func _ready() -> void:
+	CombatEvents.subscribe("enemy_killed", _on_kill)
+
+
+func _exit_tree() -> void:
+	CombatEvents.unsubscribe("enemy_killed", _on_kill)
 
 
 func display_name() -> String:
@@ -97,6 +123,8 @@ func register_cast(element: String) -> bool:
 		gain(GAIN_RESONANT + bonus)
 		if owner_combatant != null:
 			owner_combatant.restore_mana(MANA_ON_RESONANT)
+		if stat("storm_bolt") > 0.0:
+			_storm_bolt(chain.size())
 	else:
 		chain.clear()
 		chain.append(element)
@@ -160,3 +188,84 @@ func _cast_feedback(element: String) -> void:
 	Vfx.ring(a, a.global_position, 1.2 + 0.4 * chain.size(), Color(col, 0.8), 0.3, 0.15)
 	Vfx.sparks(a, a.global_position + Vector3(0, 1.4, 0), col, 6 + 4 * chain.size(), 2.5, 0.4, -1.0)
 	Sfx.play("arcane", a.global_position, -10.0, 0.1, 2)
+
+
+func _mine(ctx: Dictionary) -> bool:
+	return owner_combatant != null and not owner_combatant.dead and ctx.get("source") == owner_combatant
+
+
+func _on_kill(ctx: Dictionary) -> void:
+	if not _mine(ctx) or stat("shatter") <= 0.0 or _shatter_depth >= SHATTER_CHAIN:
+		return
+	var tgt: Combatant = ctx.get("target")
+	if tgt != null and is_instance_valid(tgt) and (tgt.has_status("freeze") or tgt.has_status("chill")):
+		_shatter(tgt)
+
+
+## Cryomancer: the frozen corpse bursts into shards that cut and chill its neighbours.
+func _shatter(dead: Combatant) -> void:
+	var a := dead.actor()
+	if a == null or not a.is_inside_tree():
+		return
+	var at := a.global_position
+	var lvl := owner_combatant.level
+	var dmg := SHATTER_FLAT * (1.0 + 0.1 * (lvl - 1)) + SHATTER_LIFE * dead.max_life()
+	shatters += 1
+	_shatter_depth += 1
+	var col := Color(0.6, 0.9, 1.0)
+	Vfx.ring(a, at, SHATTER_RADIUS, col, 0.4, 0.25)
+	Vfx.sparks(a, at + Vector3(0, 0.8, 0), col, 30, 5.0, 0.5, 2.0)
+	Sfx.play(Sfx.element_sound("cold"), at, -4.0)
+	for hb in HitQuery.hurtboxes_in_radius(a, at, SHATTER_RADIUS, Hurtbox.layer_for("enemy")):
+		var c: Combatant = hb.actor.get("combatant")
+		if c == null or c == dead or c.dead:
+			continue
+		var hit := _hit("shatter", {"cold": dmg}, at)
+		c.take_hit(hit)
+		if not c.dead:
+			c.apply_status("chill", -1.0, -1.0, owner_combatant)
+	_shatter_depth -= 1
+
+
+## Stormcaller: a resonant cast calls lightning onto the nearest enemy.
+func _storm_bolt(resonance_level: int) -> void:
+	var a := owner_combatant.actor() if owner_combatant != null else null
+	if a == null or not a.is_inside_tree():
+		return
+	var from := a.global_position
+	var best: Combatant = null
+	var best_d := INF
+	for hb in HitQuery.hurtboxes_in_radius(a, from, STORM_RANGE, Hurtbox.layer_for("enemy")):
+		var c: Combatant = hb.actor.get("combatant")
+		if c == null or c.dead:
+			continue
+		var d := from.distance_to((hb.actor as Node3D).global_position)
+		if d < best_d:
+			best_d = d
+			best = c
+	if best == null:
+		return
+	var at := (best.actor() as Node3D).global_position
+	var lvl := owner_combatant.level
+	var hit := _hit("storm_bolt", {"lightning": STORM_FLAT * (1.0 + 0.12 * (lvl - 1)) * maxi(resonance_level, 1)}, at)
+	hit.status_effect = "shock"
+	hit.status_chance = STORM_SHOCK
+	storm_bolts += 1
+	var col := Color(0.75, 0.8, 1.0)
+	Vfx.lightning(a, at + Vector3(0, 9.0, 0), at + Vector3(0, 0.3, 0), col)
+	Vfx.flash(a, at + Vector3(0, 0.5, 0), 1.4, col, 0.2)
+	Vfx.ring(a, at, 1.6, col, 0.3, 0.1)
+	Sfx.play(Sfx.element_sound("lightning"), at, -5.0)
+	best.take_hit(hit)
+
+
+func _hit(skill_id: String, damage: Dictionary, at: Vector3) -> HitData:
+	var hit := HitData.new()
+	hit.source = owner_combatant
+	hit.skill_id = skill_id
+	hit.damage = damage
+	hit.tags = PackedStringArray([skill_id, str(damage.keys()[0])])
+	hit.can_be_evaded = false
+	hit.attacker_level = owner_combatant.level
+	hit.origin = at
+	return hit

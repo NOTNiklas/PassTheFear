@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "tempest_sigil"
+display_name = "Tempest Sigil"
+description = "Inscribe a storm sigil on the ground: for 4 seconds lightning lashes every enemy standing on it. Chance to shock. A lightning spell for Arcane Resonance."
+tags = PackedStringArray("spell", "area", "lightning", "ground", "duration")
+behavior = "ground_target"
+damage_type = "lightning"
+base_damage_min = 5.0
+base_damage_max = 8.0
+mana_cost = 14.0
+cooldown = 8.0
+cast_time = 0.5
+skill_range = 14.0
+area_radius = 3.2
+duration = 4.0
+status_effect = "shock"
+status_chance = 25.0
+animation = "Cast"
+vfx_color = Color(0.75, 0.8, 1.0, 1.0)
+icon_glyph = "T"
+vfx_style = "tempest_sigil"
+unlock_level = 8

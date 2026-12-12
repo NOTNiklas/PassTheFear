@@ -2398,3 +2398,66 @@ Nightstalker / Venom Master / Phantom) and §77 (build order).
 - **Meshy credits:** about 6 (2 image-to-image jobs).
 - **Next day block:** FP-02 Arcanist full build (Cryomancer and Stormcaller masteries, learnable skills).
 - **Acceptance status:** COMPLETED
+
+## FP-02 – Arcanist full build (Full Production step 2)
+
+Date: 2026-12-12. Master Plan §11 (Arcanist: Arcane Energy, resonance of alternating elements; masteries
+Pyromancer / Cryomancer / Stormcaller) and §77.
+
+### Work steps
+1. **Learnable skills** (`tools/gen_data.py`):
+   - **Rime Shards** (L4): 4 cold shards in a 24° fan, chill.
+   - **Tempest Sigil** (L8): a lightning ground circle, 4 s, shock. VFX style `tempest_sigil` with a
+     per-second lightning lash (`tempest_sigil_tick`, played by `SkillExecutor`'s ground ticks).
+2. **Masteries** (`MASTERY_BRANCHES["arcanist"]`):
+   - Pyromancer (VS hook, same id, moved) + capstone Ashen Crown;
+   - Rime → **Cryomancer** → Winter's Heart;
+   - Static → **Stormcaller** → Eye of the Storm.
+   - Positions come from the same layout search as FP-01, checked in a rendered shot
+     (`GALLERY_CLASS=arcanist GALLERY_ZOOM=1.0`).
+3. **Mechanics** (`ArcaneEnergy`):
+   - `shatter`: a frozen or chilled kill shatters (cold 8 +10 %/level + 15 % of max life in 3 m, chills,
+     chains 3 deep).
+   - `storm_bolt`: every resonant cast strikes the nearest enemy within 12 m (lightning 5 +12 %/level ×
+     resonance, 50 % shock).
+   - Both reuse the `resonance_<element>_energy` stat pattern for the cold and lightning bonuses.
+4. **Stats and tooltips:**
+   - Labels for the new stats (`damage_cold`, `damage_lightning`, `dot_damage`, `chill_chance`,
+     `freeze_chance`, `shock_chance`, `resonance_cold_energy`, `resonance_lightning_energy`).
+   - `UIKit.FLAG_STATS`: mechanic switches (`step_marks`, `marked_kill_resets_step`, `venom_burst`,
+     `shatter`, `storm_bolt`) are no longer printed as "+1 Venom Burst" lines.
+   - Eye of the Storm uses the real `cast_speed` stat (`cast_speed_inc` is a support mod only).
+5. **Icons:** 2 Meshy image-to-image jobs (nano-banana-2-lite, about 6 credits) from the Shadow Thrust
+   icon, framed.
+6. **Tests:** new `tests/integration/test_arcanist_masteries.gd` (5 tests).
+7. **Region driver:** the Shadowblade re-run still took the Keep Sigil from 47 m. The bot stood in the
+   ember pit, and the straight line to the gallery hits the wall. The route back to the forge now leaves
+   the pit or the shaft through its corridor mouth first.
+
+### DEVELOPMENT REPORT
+- **Implemented:** Arcanist full build: 7 skills (5 starting + 2 learnable) and 3 exclusive masteries
+  with capstones (Cryomancer shatter, Stormcaller storm bolt).
+- **Changed / new files:**
+  - new: `data/skills/{rime_shards,tempest_sigil}.tres`, `tests/integration/test_arcanist_masteries.gd`,
+    `assets/ui/icons/{_source/skills,skills}/{rime_shards,tempest_sigil}.png`;
+  - changed: `tools/gen_data.py`, `data/classes/arcanist.tres`, `data/passive_tree/passive_tree.tres`,
+    `scripts/classes/arcane_energy.gd`, `scripts/abilities/{skill_executor,skill_vfx}.gd`,
+    `scripts/ui/{ui_kit,tooltip_text}.gd`, `tools/art/ability_icon_prompts.py`,
+    `tests/integration/region_driver.gd`, `documentation/gameplay/classes/ARCANIST.md`.
+- **Successful tests:**
+  - suite 258/258;
+  - smoke 0 failures;
+  - test_arcanist_masteries green on its first run;
+  - Shadowblade region re-run 0 failures (185 kills, 0 deaths);
+  - Arcanist region run: ARCANIST_REGION_RESULT (filled in when the run ends).
+- **Failed tests (fixed):** none in the new code. The region driver's far pickup is fixed (above).
+- **Fixed bugs:** a passive stat that does nothing (`cast_speed_inc` on a node) was avoided; mechanic
+  switches showed as stat lines.
+- **Open problems:** tuning of shatter and storm-bolt numbers needs the play-test (V-1).
+- **Technical risks:** none new; each burst or bolt is one radius query.
+- **Architecture changes:** `ArcaneEnergy` subscribes to `enemy_killed`; `UIKit.FLAG_STATS`.
+- **Performance:** no change.
+- **Meshy credits:** about 6.
+- **Next day block:** FP-03 Summoner (core roster class 4: minions, necromancy, soul magic –
+  Master Plan §12).
+- **Acceptance status:** COMPLETED

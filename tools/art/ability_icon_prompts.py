@@ -45,6 +45,10 @@ SKILLS = {
                   "[accent: sickly green poison]"),
     "umbral_cascade": ("chaos", "a ring of dark shadow blades bursting outward in a circle from a central point, smoky "
                        "shadow tendrils, ghostly dagger silhouettes around the ring"),
+    # FP-02 (image_to_image edits of skills/shadow_thrust, same pipeline)
+    "rime_shards": ("cold", "four long jagged shards of rime ice flying forward in a narrow fan, frost trails"),
+    "tempest_sigil": ("lightning", "a glowing circular rune sigil on dark ground struck from above by forked "
+                      "lightning bolts"),
     "arrow_rain": ("physical", "a dense volley of arrows falling steeply from above into the ground"),
     "blight_field": ("chaos", "a patch of cracked ground exhaling poisonous violet fumes and bubbling rot"),
     "bolt_shot": ("physical", "a heavy crossbow bolt flying straight forward with a motion trail"),

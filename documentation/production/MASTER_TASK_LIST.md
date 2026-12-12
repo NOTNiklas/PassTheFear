@@ -220,7 +220,7 @@ production plan.
 | ID | Task | Status |
 |---|---|---|
 | FP-01 | Shadowblade full build: learnable skills (Venom Fan L4, Umbral Cascade L8, `ClassDefinition.learnable_skills`), three exclusive masteries with capstones (Nightstalker: step marks + step reset; Venom Master: venom burst; Phantom + Legion of Shade), mastery exclusivity in tree/UI/tooltip, icons, tests, SHADOWBLADE.md | COMPLETED |
-| FP-02 | Arcanist full build: learnable skills, Cryomancer and Stormcaller masteries beside Pyromancer, capstones, tests, ARCANIST.md | NOT STARTED |
+| FP-02 | Arcanist full build: learnable skills (Rime Shards L4, Tempest Sigil L8), Cryomancer (shatter) and Stormcaller (storm bolt) masteries beside Pyromancer, three capstones, mechanic switches hidden from stat lines, icons, tests, ARCANIST.md | COMPLETED |
 | FP-03 | Summoner (core roster): class, mechanic, skills, masteries | NOT STARTED |
 | FP-04 | Ranger (core roster) full build | NOT STARTED |
 | FP-05 | Runeknight full build | NOT STARTED |

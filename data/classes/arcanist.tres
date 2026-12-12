@@ -26,6 +26,7 @@ class_mechanic = "arcane_energy"
 masteries = PackedStringArray("Pyromancer", "Cryomancer", "Stormcaller")
 mechanic_description = "Arcane Energy – a spell of a different element than your last one is Resonant: +20 Energy, +3 mana, and its element joins your resonance (up to fire, cold and lightning, +8% more spell damage per extra element). Arcane Overload spends the Energy and discharges every resonating element at once."
 starting_skills = PackedStringArray("arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "rift_step")
+learnable_skills = ["rime_shards", "tempest_sigil"]
 starting_items = PackedStringArray("resonant_rod", "life_flask", "mana_flask")
 move_speed = 4.9
 passive_start = "start_arcanist"

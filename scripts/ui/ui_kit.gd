@@ -31,7 +31,17 @@ const STAT_NAMES := {
 	"shadow_copy_damage": "% increased Shadow Copy Damage", "shadow_copy_add": "Shadow Copy on a full Blood Blade spend",
 	"damage_fire": "% increased Fire Damage", "damage_chaos": "% increased Chaos Damage",
 	"burn_chance": "% Chance to Burn", "poison_chance": "% Chance to Poison",
+	# FP-01/FP-02 mastery stats
+	"damage_cold": "% increased Cold Damage", "damage_lightning": "% increased Lightning Damage",
+	"dot_damage": "% increased Damage over Time", "chill_chance": "% Chance to Chill",
+	"freeze_chance": "% Chance to Freeze", "shock_chance": "% Chance to Shock",
+	"resonance_cold_energy": "Arcane Energy per resonant Cold spell",
+	"resonance_lightning_energy": "Arcane Energy per resonant Lightning spell",
 }
+
+## Mechanic switches of mastery notables (value 1 = on). The node's description explains them, so stat lists
+## leave them out instead of printing "+1 Venom Burst".
+const FLAG_STATS := ["step_marks", "marked_kill_resets_step", "venom_burst", "shatter", "storm_bolt"]
 
 
 ## Default arguments give the framed panel chrome; explicit colours give a flat box (legacy callers).

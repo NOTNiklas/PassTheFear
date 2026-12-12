@@ -1,6 +1,6 @@
 # ARCANIST
 
-Status: VS-02 (2026-12-11). Core roster class. Model: `class:arcanist` in the asset registry (Meshy HQ
+Status: FP-02 (2026-12-12), full build: 7 skills, 3 masteries with capstones. VS-02 (2026-12-11) core roster class. Model: `class:arcanist` in the asset registry (Meshy HQ
 character, fallback `CHR_Sorcerer.glb`).
 
 **Fantasy:** a scholar of the broken elements who does not pick one. The Arcanist weaves fire, cold and
@@ -15,7 +15,7 @@ tension is released in one violent discharge. Fragile, mobile, rewards rhythm in
 | Move speed | 4.9 |
 | Start gear | Resonant Rod (wand: +10 % spell damage, +10 % elemental damage), life flask, mana flask |
 | Passive start | `start_arcanist` (276°, links into `sorcerer_in` and `witch_in`) |
-| Class area | Attunement (+8 % elemental) → Resonant Mind (+2 resonance more, +1 mana regen) → **Pyromancer** (mastery) |
+| Class area | Attunement (+8 % elemental) → Resonant Mind (+2 resonance more, +1 mana regen) → three mastery branches (below) |
 
 ## Class mechanic – Arcane Energy (`scripts/classes/arcane_energy.gd`)
 
@@ -53,11 +53,42 @@ writes `split_types`, `status_override`, `extra_status` and `damage_more` into t
 Rotation: Missiles (lightning) → Rift (fire) → Prison (cold) = resonance 3, +60 Energy, +16 % more
 damage on the third spell; one more alternation reaches 100 → Overload discharges three elements.
 
-## Mastery hook (VS) – Pyromancer
+## Learnable skills (FP-02)
 
-Class notable `arcanist_mastery` "Pyromancer": +20 % fire damage, +15 % burn chance and **resonant fire
-spells grant 10 more Arcane Energy** (`resonance_fire_energy`). Cryomancer and Stormcaller are listed
-in `ClassDefinition.masteries` and are post-VS.
+Learned on level-up like the Shadowblade's (`ClassDefinition.learnable_skills`, see SHADOWBLADE.md); both are
+element spells and count for resonance.
+
+| Level | Skill | Kind | Base | Notes |
+|---|---|---|---|---|
+| 4 | **Rime Shards** | 4 cold projectiles, 24° fan, range 16, speed 24 | cold 3–6, mana 5, cast 0.4 s | 40 % chill; the cheap cold filler that keeps a fire/lightning rotation resonant |
+| 8 | **Tempest Sigil** | ground circle r 3.2 m, range 14, lasts 4 s (ticks every 0.5 s at 35 %) | lightning 5–8, mana 14, cd 8 s | 25 % shock; style `tempest_sigil` (rune rings, glow, a lightning lash each second) |
+
+With Rime Shards the Arcanist has two spells of every element, so a rotation never has to repeat one.
+
+## Masteries (FP-02)
+
+Three branches leave Resonant Mind, each minor → **mastery notable** → capstone; only one mastery per
+character (rules and UI as described in SHADOWBLADE.md, `PassiveTreeData.mastery_conflict`). Mechanic
+switches (`shatter`, `storm_bolt`) are not printed as stat lines; the notable's text explains them.
+
+| Mastery | Minor | Notable (mastery) | Capstone |
+|---|---|---|---|
+| **Pyromancer** (fire, burn) | – (the VS hook links to Resonant Mind) | **Pyromancer**: +20 % fire, +15 % burn chance, resonant fire spells +10 Energy | **Ashen Crown**: +25 % fire, +10 % burn chance, +15 % damage over time |
+| **Cryomancer** (cold, control) | Rime: +10 % cold, +10 % chill chance | **Cryomancer**: a **frozen or chilled** enemy you kill **shatters** (`shatter`): cold 8 (+10 %/level) + 15 % of its maximum life to every enemy within 3 m, which are chilled; shatter kills shatter again, at most 3 deep. +15 % cold, resonant cold spells +10 Energy | **Winter's Heart**: +25 % cold, +10 % freeze chance, +20 % status duration |
+| **Stormcaller** (lightning, resonance) | Static: +10 % lightning, +10 % shock chance | **Stormcaller**: every **resonant** cast calls a **lightning bolt** onto the nearest enemy within 12 m (`storm_bolt`): lightning 5 (+12 %/level) × the resonance after the cast, 50 % shock. +15 % lightning, resonant lightning spells +10 Energy | **Eye of the Storm**: +25 % lightning, +15 % shock chance, +8 % cast speed |
+
+Node ids: `arcanist_mastery` (Pyromancer, id kept from the VS), `arcanist_pyro_cap`, `arcanist_k0`,
+`arcanist_cryomancer`, `arcanist_cryo_cap`, `arcanist_s0`, `arcanist_stormcaller`, `arcanist_storm_cap`
+(`MASTERY_BRANCHES` in `tools/gen_data.py`, positions from the same layout search as the Shadowblade's:
+Cryomancer runs north, Pyromancer and Stormcaller north-east).
+
+Loops per mastery:
+* **Pyromancer:** Flame Rift under the pack, burn everything, Ashen Crown makes the burns last; Overload
+  discharges burn + shock.
+* **Cryomancer:** Frost Prison or Rime Shards freeze/chill the pack → kill one → shatters chill the rest and
+  chain through weakened enemies.
+* **Stormcaller:** alternate elements every cast (Missiles > Rift > Shards > Sigil): each resonant cast drops
+  a bolt worth up to 3× its base on the nearest enemy, on top of the resonance bonus.
 
 ## Difference from the prototype classes
 
@@ -81,3 +112,9 @@ collapse, idle fade, Pyromancer bonus), resonance bonus in activation mods, homi
 off-axis target, Flame Rift line (hit on line, miss beside, keeps burning), Frost Prison area freeze and
 duration, Overload discharge (spend, split across three types, ailments, empty-chain lightning),
 Overload scaling, full kill loop through `AbilityRunner.activate`.
+
+`tests/integration/test_arcanist_masteries.gd` (5): learnable skills (levels, resonance elements); masteries
+exclusive (per class, tooltip, mechanic switch not printed); Cryomancer shatter (chilled kill shatters, near
+enemy hit and chilled, far spared, no shatter without the mastery or without chill/freeze); Stormcaller bolt
+(resonant casts only, nearest enemy only, next target after a death); Rime Shards reach and chill, Tempest
+Sigil keeps striking, VFX.

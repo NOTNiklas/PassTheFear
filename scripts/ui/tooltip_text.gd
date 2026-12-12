@@ -102,6 +102,8 @@ static func passive(id: String) -> String:
 	var s := "[color=#%s][font_size=18]%s[/font_size][/color]   [color=#8a857c]%s[/color]" % [head_col,
 		pn.display_name, pn.kind.capitalize()]
 	for k in pn.stats:
+		if k in UIKit.FLAG_STATS:
+			continue
 		var v := float(pn.stats[k])
 		s += "\n[color=#8fb0ff]%s%s %s[/color]" % ["+" if v > 0 else "", _num(v), UIKit.stat_name(k)]
 	for k in pn.more_stats:
