@@ -330,7 +330,9 @@ func _use(it: Interactable) -> void:
 	await _walk_to(it.global_position, 1.5, 60.0)
 	var far := _area().player.global_position.distance_to(it.global_position)
 	if far > 3.0:
-		print("  use: %s from %.1f m, player at %s" % [it.name, far, _area().player.global_position])
+		print("  use: %s at %s from %.1f m, player at %s (screen %.1f, %.1f)" % [it.name, it.global_position, far,
+			_area().player.global_position, (_area().player.global_position.x - _area().player.global_position.z) / 1.4142,
+			_screen_y(_area().player.global_position)])
 	it.interact(_area().player)
 	await _wait(0.3)
 
@@ -384,6 +386,30 @@ func _boss(r: Dictionary, boss_id: String, cid: String) -> bool:
 	return won
 
 
+## The Cinder Fields' roads into Hollowbrook (screen points, fields.gd ROAD / NORTH / NE / WEST, each
+## ending at the square). The bot joins the road nearest to it and follows it in, as a player would.
+const FIELD_ROADS := [
+	[Vector2(0, -76), Vector2(-4, -50), Vector2(3, -24), Vector2(0, -6)],
+	[Vector2(-34, 66), Vector2(-14, 48), Vector2(-3, 30), Vector2(0, 14)],
+	[Vector2(36, 66), Vector2(14, 46), Vector2(-3, 30), Vector2(0, 14)],
+	[Vector2(-56, 8), Vector2(-32, 10), Vector2(-12, 4)],
+]
+
+
+func _road_to_square() -> void:
+	var at := _area().player.global_position
+	var best: Array = []
+	var best_d := INF
+	for road in FIELD_ROADS:
+		for i in road.size():
+			var d := at.distance_to(S(road[i].x, road[i].y))
+			if d < best_d:
+				best_d = d
+				best = road.slice(i)
+	if at.distance_to(S(0, 4)) > 12.0:
+		await _via(best + [Vector2(0, 4)])
+
+
 # ----------------------------------------------------------------- the areas
 func _fields_bell(cid: String, r: Dictionary) -> bool:
 	var bell := _switch("bell", "fields_bell_rung")
@@ -391,6 +417,7 @@ func _fields_bell(cid: String, r: Dictionary) -> bool:
 	if bell == null:
 		return false
 	await _clear_near(r, bell.global_position, 14.0)
+	await _road_to_square()  # chasing a pack can end far up a road, behind rocks
 	bell = _switch("bell", "fields_bell_rung")
 	await _use(bell)
 	_check(GameState.has_flag("fields_bell_rung"), cid + ": the bell is rung")

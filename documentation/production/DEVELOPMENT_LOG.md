@@ -2119,7 +2119,15 @@ The art branch was merged after VS-01d without conflicts.
 - **Successful tests:**
   - suite 234/234;
   - smoke 0 failures, input 0 failures, arena loop (warden, emberwitch) 0 failures;
-  - region loop: REGION_RESULT_PLACEHOLDER;
+  - region loop (`REGION=1`, seed 11, full Q1–Q4 chain through the NPCs, after the VS-03 and acceptance
+    driver fixes), all **0 failures**:
+
+    | Class | Kills | Deaths | Level | Route | Ash King |
+    |---|---|---|---|---|---|
+    | Warden | 169 | 0 | 11 | 1362 s | 127 s |
+    | Arcanist | 177 | 1 | 10 | 951 s | 130 s |
+    | Shadowblade | 176 | 0 | 11 | 1123 s | 169 s |
+
   - perf: 0 budget warnings — keep 942 nodes, 11 enemies, physics 0.88 ms; ramparts 1 687 nodes,
     31 enemies, physics 2.04 ms.
 - **Failed tests (fixed):**
@@ -2245,3 +2253,56 @@ The art branch was merged after VS-01d without conflicts.
 - **Next day block:** VS acceptance – remove dev portals and the legacy Hollow King quest, audio and VFX
   polish, full region run for all three classes.
 - **Acceptance status:** ACCEPTED
+
+## VS-ACC – Vertical Slice acceptance (Region Ashmark)
+
+### Work steps
+1. **Dev content removed:** the spike's portals to the forest, crucible and throne are gone from Ashfall
+   Camp (hub recomposed); the areas stay as test areas. The Hollow King side quest is retired
+   (`QuestManager.RETIRED`, old saves drop it without a note).
+2. **Open bugs from TECH_DEBT fixed:**
+   - B-05 (P1): a failed save no longer quits; the player gets a "Could not save" dialog;
+   - B-04: the skills panel and the other panels close each other;
+   - B-06: the item chosen at the smithy is marked in the inventory.
+3. **Audio:** own ambience beds for the Cinder Fields, Smoldering Mines, Broken Ramparts and Ashen
+   Keep.
+4. **Drivers:**
+   - the loop bot kites only with a ranged main skill (the Shadowblade backed off for minutes);
+   - the region bot steps around obstacles, follows the field roads to Hollowbrook and walks into the
+     bell square;
+   - the keep check reads the live area after a death.
+5. **Acceptance run:** suite, smoke, input (keyboard and pad), arena loop for 3 classes, region loop
+   with the full quest chain for 3 classes, perf (headless and rendered), review shots.
+6. **Docs:** new `documentation/production/VS_ACCEPTANCE.md`; TECH_DEBT B-04/B-05/B-06/C-03/C-05;
+   REGION_ASHMARK; TECHNICAL_ARCHITECTURE (audio).
+
+### DEVELOPMENT REPORT
+- **Implemented:** VS acceptance pass; dev content removed; three UI bugs fixed; area ambience; driver
+  robustness.
+- **Changed / new files:**
+  - new: `documentation/production/VS_ACCEPTANCE.md`;
+  - changed: `tools/layout/areas/hub.gd`, `scenes/world/hub.tscn`, `scripts/quests/quest_manager.gd`,
+    `scripts/world/throne.gd`, `scripts/ui/{game_ui,inventory_panel}.gd`,
+    `scripts/fx/music_director.gd`, `tests/integration/{loop_driver,region_driver,smoke_driver,
+    test_area_layout,test_save_load,test_ui_menus}.gd`, `tests/unit/test_feedback.gd`;
+  - removed: `data/quests/q_hollow_king.tres`.
+- **Successful tests:**
+  - suite 248/248;
+  - smoke 0 failures, input 0 failures, arena loop 3 classes 0 failures;
+  - region loop with Q1–Q4: warden, arcanist, shadowblade, 0 failures each (VS_ACCEPTANCE.md §2);
+  - perf 0 headless budget warnings; rendered draw calls 382–737.
+- **Failed tests (fixed):**
+  - the hub layout test still expected the dev portals → now checks that the gate is the only exit;
+  - two new ambience beds clipped → gains lowered;
+  - shadowblade region runs: the bell rung from afar and the event not started (bot stuck at a rock);
+    the bell waves timed out (bot kiting with a melee kit) → driver fixes;
+  - a script error in the driver after a death in the keep (stale area reference) → fixed.
+- **Fixed bugs:** B-05, B-04, B-06 (game); the rest were test-side.
+- **Open problems:** conditions V-1 to V-5 in VS_ACCEPTANCE.md §4 (human play-test, GPU frame times,
+  recorded audio, Shadowblade tuning, key rebinding).
+- **Technical risks:** frame times on real GPUs are unmeasured (T-01).
+- **Architecture changes:** `QuestManager.RETIRED`; `GameUI.save_then()`.
+- **Performance:** within budget (VS_ACCEPTANCE.md §2).
+- **Next day block:** Full Production step 1: build the Shadowblade out fully (masteries, tuning), then
+  the Arcanist (Master Plan §77).
+- **Acceptance status:** ACCEPTED (with conditions V-1 and V-2 for the owner)

@@ -185,7 +185,7 @@ Last update: 2026-12-10 (Day 5)
 ## Vertical Slice (after Day 20)
 | ID | Task | Status |
 |---|---|---|
-| VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | IN_PROGRESS |
+| VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | COMPLETED |
 | VS-01a | Authored area layouts: layout markers with editor preview, porter, hub + crucible ported, tests (AREA_LAYOUT.md) | COMPLETED |
 | VS-01b | Static batching (MultiMesh) for repeated props, rendered draw-call measurement (A-06) | COMPLETED |
 | VS-01s | Region systems: ground tiles, random packs, waypoints, levers/interact objects, doors with requirements, events (waves), hazards, NPC markers, quest objective types and quest items (REGION_ASHMARK.md §5, REGION_SYSTEMS.md) | COMPLETED |
@@ -194,11 +194,12 @@ Last update: 2026-12-10 (Day 5)
 | VS-01d | The Cinder Fields: outdoor area with Hollowbrook, bell event, waypoint, exits | COMPLETED |
 | VS-01e | The Smoldering Mines: dungeon with levers, gate, hazards, Slag Overseer, Keep Sigil | COMPLETED |
 | VS-01f | The Broken Ramparts: elite area, Ashbound Knights, 3 Knight-Captains, beacon | COMPLETED |
-| VS-01g | The Ashen Keep: the Ash King (own model, 3 phases); region loop driver Q1–Q4 | IN_PROGRESS |
+| VS-01g | The Ashen Keep: the Ash King (own model, 3 phases); region loop driver Q1–Q4 | COMPLETED |
 | VS-02 | Classes Warden, Arcanist, Shadowblade | COMPLETED (classes agent, merged; Shadowblade tuning and full masteries post-VS) |
 | VS-03 | Quests, NPCs, dialogues: Ashmark chain Q1–Q4 and S1 with a decision (NPC fate), dialogue trees, flag greetings, quest log groups (QUESTS_AND_DIALOGUE.md) | COMPLETED |
 | VS-04 | Controller support complete: device-aware prompts, focus menus, A presses, rumble and vibration setting, random name (UI_AND_MENUS §6) | COMPLETED |
 | VS-05 | Own art direction for the whole UI: style guide, item, skill, support, status and currency icons, UI frames and panels, own font (owner request, 2026-12-11) | COMPLETED (art agent, merged) |
+| VS-ACC | Vertical Slice acceptance: dev portals and the Hollow King quest removed, B-04/B-05/B-06 fixed, area ambience, full region run for 3 classes, perf (VS_ACCEPTANCE.md) | COMPLETED (conditions V-1/V-2 for the owner: play-test, GPU) |
 
 #### VS-05 – UI and icon art direction (added on the owner's request)
 The master plan only names an `Icon` data field; the owner asked that UI, icons, items – everything –
