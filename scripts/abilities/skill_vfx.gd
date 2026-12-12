@@ -10,6 +10,9 @@ const BONE := Color(0.9, 0.86, 0.72)
 const HUNT := Color(0.95, 0.88, 0.6)
 const VENOM := Color(0.45, 0.95, 0.35)
 const EMBER := Color(1.0, 0.5, 0.15)
+const RUNE := Color(1.0, 0.8, 0.45)
+const STORM := Color(0.6, 0.75, 1.0)
+const WARD := Color(0.5, 1.0, 0.75)
 const ELEMENT_COLORS := {"fire": Color(1.0, 0.45, 0.12), "cold": Color(0.55, 0.88, 1.0),
 	"lightning": Color(0.78, 0.68, 1.0), "chaos": Color(0.5, 0.95, 0.3), "physical": Color(0.9, 0.85, 0.75)}
 const SHADOW := Color(0.45, 0.15, 0.7)
@@ -19,7 +22,8 @@ const BLOOD := Color(0.75, 0.05, 0.1)
 const STYLES := ["", "arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "shadow_thrust",
 	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade", "tempest_sigil",
 	"skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead",
-	"piercing_shot", "explosive_arrow", "poison_trap", "arrow_volley"]
+	"piercing_shot", "explosive_arrow", "poison_trap", "arrow_volley",
+	"rune_strike", "lightning_blade", "arcane_shield", "rune_circle"]
 
 static var played: Dictionary = {}  # style -> count (tests)
 
@@ -135,6 +139,32 @@ static func play(style: String, from: Node3D, a: Vector3, b: Vector3, radius: fl
 			for k in 5:
 				var d := dir.rotated(Vector3.UP, deg_to_rad(-24.0 + 12.0 * k))
 				Vfx.streak(from, bow, bow + d * 4.0, Color(HUNT, 0.4), 0.1, 0.15)
+		"rune_strike":  # FP-05: the blade's edge glows gold, script sparks where it lands
+			var dir := (b - a)
+			dir.y = 0.0
+			dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
+			var land := a + dir * minf(radius, 1.8)
+			Vfx.streak(from, a + Vector3(0, 1.3, 0) - dir.cross(Vector3.UP) * 0.6,
+				land + Vector3(0, 0.3, 0) + dir.cross(Vector3.UP) * 0.6, Color(RUNE, 0.6), 0.14, 0.18)
+			Vfx.sparks(from, land + Vector3(0, 0.2, 0), RUNE, 14, 3.5, 0.4, 1.0)
+		"lightning_blade":  # FP-05: forks of lightning run along the sweep
+			var dir := (b - a)
+			dir.y = 0.0
+			dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
+			var top := a + Vector3(0, 1.2, 0)
+			for k in 3:
+				var d := dir.rotated(Vector3.UP, deg_to_rad(-50.0 + 50.0 * k))
+				Vfx.lightning(from, top, top + d * radius - Vector3(0, 0.6, 0), STORM)
+			Vfx.flash(from, top + dir * 0.8, 0.6, Color(STORM, 0.7), 0.15)
+		"arcane_shield":  # FP-05: a pale-green dome flares and settles
+			Vfx.flash(from, a + Vector3(0, 1.0, 0), 1.3, Color(WARD, 0.45), 0.4)
+			Vfx.ring(from, a, 1.6, Color(WARD, 0.9), 0.5, 0.2)
+			Vfx.pillar(from, a, 2.2, Color(WARD, 0.5), 0.6)
+		"rune_circle":  # FP-05: a ring of script burns outward, violet flash at the heart
+			Vfx.ring(from, a, radius, Color(0.75, 0.7, 1.0), 0.45, 0.25)
+			Vfx.ring(from, a, radius * 0.6, Color(RUNE, 0.8), 0.35, 0.15)
+			Vfx.flash(from, a + Vector3(0, 0.6, 0), radius * 0.5, Color(0.6, 0.55, 1.0, 0.6), 0.3)
+			Vfx.sparks(from, a + Vector3(0, 0.3, 0), RUNE, 30, 5.0, 0.6, 1.5)
 		"umbral_cascade":  # FP-01: a dark ring cut around the Shadowblade, violet edge, smoke rising
 			Vfx.ring(from, a, radius, Color(0.12, 0.04, 0.18), 0.5, 0.4)
 			Vfx.ring(from, a, radius * 1.05, Color(0.7, 0.35, 1.0), 0.35, 0.12)

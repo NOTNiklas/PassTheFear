@@ -91,6 +91,10 @@ SKILLS = {
     "explosive_arrow": ("fire", "an arrow with a bound clay powder charge at its head bursting into a fiery explosion"),
     "poison_trap": ("chaos", "an open iron spring trap with jagged jaws on the ground, green venom gas boiling up from it"),
     "arrow_volley": ("physical", "a wide fan of many arrows flying upward together against the sky"),
+    "rune_strike": ("physical", "a longsword blade striking the ground and leaving a glowing carved rune sigil in the stone"),
+    "lightning_blade": ("lightning", "a sword sweeping in a wide arc trailing forked lightning that leaps to a glowing rune on the ground"),
+    "arcane_shield": ("buff", "a translucent hexagonal rune-etched barrier dome around a raised kite shield"),
+    "rune_circle": ("physical", "a ring of glowing carved runes on the ground bursting upward in a circular blast of force"),
     "war_cry": ("buff", "a curved war horn blasting golden sound waves"),
 }
 SUPPORTS = {

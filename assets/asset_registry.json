@@ -387,6 +387,62 @@
       "notes": "Archery clips throughout (aim idle, shot, draw-from-back, crouch throw for traps). The model carries no separate bow mesh; the hands play the bow pose."
     },
     {
+      "id": "chr_runeknight_hq",
+      "name": "Runeknight (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Runeknight_HQ.glb",
+      "targets": [
+        "class:runeknight"
+      ],
+      "fallback": "res://assets/characters/CHR_Warrior.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (meshy-7, 2k texture, texture prompt) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Runeknight spellblade, a broad-shouldered knight in dark steel plate armour engraved with glowing pale-blue runes, a short tabard of deep indigo cloth with a gold rune emblem, rune-etched pauldrons and vambraces, a hooded half-cape, open-faced helm with a cheek guard, a one-handed longsword sheathed at the hip, full body, T-pose, game character.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Dodge": "Roll Dodge 1 (159)",
+        "Attack": "Right-hand Sword Slash (219)",
+        "Attack2": "Sword Judgment (102)",
+        "Cast": "Charged Ground Slam (127)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Knock Down (187)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26b88-a8e7-724d-b610-330878522fef",
+        "refine": "01a26b8a-0157-7313-96ca-dba2412bf3f7",
+        "rig_check": "01a26b8b-8700-77c4-8e4b-d67d3478e868",
+        "rig": "01a26b8b-b069-7022-b8bf-7074399f1259",
+        "Idle": "01a26b8c-126b-74f5-ae8d-2888fa52f9c2",
+        "Dodge": "01a26b8c-13d8-73a3-99b5-ad7b0e918164",
+        "Attack": "01a26b8c-1587-73ab-92c5-b2e025384f2b",
+        "Attack2": "01a26b8c-170e-747e-9b98-d942f20b13cb",
+        "Cast": "01a26b8c-18bc-74e8-9b94-cde2a095438f",
+        "Hit": "01a26b8c-1a63-76a5-8871-b4c9e033b81a",
+        "Death": "01a26b8c-1bf6-77c8-8492-319e2c955cc9"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15769,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "Sword clips throughout; Charged Ground Slam is the cast for Arcane Shield and Rune Circle. The sword is part of the mesh (sheathed at the hip)."
+    },
+    {
       "id": "wpn_ashbound_sword_hq",
       "name": "Ashbound Longsword (HQ)",
       "kind": "weapon",

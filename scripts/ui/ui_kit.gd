@@ -41,12 +41,15 @@ const STAT_NAMES := {
 	"army_duration": "% increased Army of the Dead duration", "bleed_chance": "% Chance to Bleed",
 	"instinct_gain": "% increased Hunter's Instinct gained", "trap_add": "to maximum Traps",
 	"projectile_speed": "% increased Projectile Speed",
+	"resonance_gain": "% increased Rune Resonance gained", "rune_add": "to maximum Runes",
+	"barrier_inc": "% increased Barrier strength",
 }
 
 ## Mechanic switches of mastery notables (value 1 = on). The node's description explains them, so stat lists
 ## leave them out instead of printing "+1 Venom Burst".
 const FLAG_STATS := ["step_marks", "marked_kill_resets_step", "venom_burst", "shatter", "storm_bolt",
-	"soul_siphon", "soul_ward", "bone_chain", "deadeye", "trap_snare", "elemental_arrows"]
+	"soul_siphon", "soul_ward", "bone_chain", "deadeye", "trap_snare", "elemental_arrows",
+	"rune_break", "aegis", "stormblade"]
 
 
 ## Default arguments give the framed panel chrome; explicit colours give a flat box (legacy callers).

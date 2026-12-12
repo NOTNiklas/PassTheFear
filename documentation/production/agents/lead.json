@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-04 done; next FP-05 Runeknight",
+  "current": "FP-05 done; next FP-06 Bloodbinder",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -88,13 +88,19 @@
     {
       "id": "FP-05",
       "title": "FP-05",
+      "state": "done",
+      "note": "Runeknight: runes, Rune Resonance, barrier, 3 masteries, HQ model"
+    },
+    {
+      "id": "FP-06",
+      "title": "FP-06",
       "state": "todo",
-      "note": "Runeknight (plan §14)"
+      "note": "Bloodbinder (plan §15)"
     }
   ],
   "next": [
-    "FP-05 Runeknight",
-    "FP-06 Bloodbinder"
+    "FP-06 Bloodbinder",
+    "Passive tree expansion"
   ],
   "log": [
     {
@@ -176,11 +182,19 @@
     {
       "time": "2026-12-12 14:11 UTC",
       "msg": "FP-04 Ranger complete: suite 270/270, region run 0 failures, HQ character 42 credits"
+    },
+    {
+      "time": "2026-12-12 18:49 UTC",
+      "msg": "Finished FP-05 FP-05"
+    },
+    {
+      "time": "2026-12-12 18:49 UTC",
+      "msg": "FP-05 Runeknight complete: suite 276/276, region run 0 failures, HQ character 42 credits"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 173
+    "spent": 227
   },
-  "updated": "2026-12-12 14:11 UTC"
+  "updated": "2026-12-12 18:49 UTC"
 }

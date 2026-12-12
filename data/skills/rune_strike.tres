@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "rune_strike"
+display_name = "Rune Strike"
+description = "A sword blow that etches a Force Rune into the ground before you. Strikes 20% harder for each of your runes already under the target."
+tags = PackedStringArray("attack", "melee", "physical", "rune")
+behavior = "melee_arc"
+damage_type = "physical"
+base_damage_min = 4.0
+base_damage_max = 7.0
+weapon_damage_mult = 1.25
+mana_cost = 4.0
+cast_time = 0.5
+skill_range = 2.7
+arc_degrees = 110.0
+animation = "Attack"
+vfx_color = Color(1.0, 0.8, 0.45, 1.0)
+icon_glyph = "R"
+vfx_style = "rune_strike"

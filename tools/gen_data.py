@@ -267,6 +267,30 @@ SKILLS = [
           projectile_count=5, arc_degrees=50.0, projectile_speed=28.0, animation="Attack2",
           vfx_color=C(0.9, 0.95, 0.8), icon_glyph="V", vfx_style="arrow_volley", class_resource_spend=100.0,
           spend_bonus={"projectile_add": 5.0, "damage_more": 40.0}),
+    # FP-05: Runeknight (documentation/gameplay/classes/RUNEKNIGHT.md) – skills inscribe runes that resonate with
+    # each other (RuneResonance); Rune Circle spends Rune Resonance and detonates them.
+    skill("rune_strike", "Rune Strike", "A sword blow that etches a Force Rune into the ground before you. Strikes "
+          "20% harder for each of your runes already under the target.", ["attack", "melee", "physical", "rune"],
+          "melee_arc", "physical", 4, 7, weapon_damage_mult=1.25, mana_cost=4.0, cast_time=0.5, skill_range=2.7,
+          arc_degrees=110.0, animation="Attack", vfx_color=C(1.0, 0.8, 0.45), icon_glyph="R",
+          vfx_style="rune_strike"),
+    skill("lightning_blade", "Lightning Blade", "A crackling sweep that etches a Storm Rune. Lightning leaps from each "
+          "of your runes within 8 m to the nearest enemy beside it. Chance to shock.",
+          ["attack", "melee", "area", "lightning", "rune"], "melee_arc", "lightning", 6, 11, weapon_damage_mult=0.7,
+          mana_cost=8.0, cooldown=1.5, cast_time=0.55, skill_range=3.2, arc_degrees=150.0, status_effect="shock",
+          status_chance=20.0, animation="Attack2", vfx_color=C(0.6, 0.75, 1.0), icon_glyph="L",
+          vfx_style="lightning_blade"),
+    skill("arcane_shield", "Arcane Shield", "Wrap yourself in a barrier that absorbs damage (12% of maximum life + 20) "
+          "for 6 seconds and etch a Ward Rune at your feet. While you stand in it you take 25% less damage.",
+          ["spell", "buff", "duration", "rune"], "buff", "physical", 0, 0, mana_cost=12.0, cooldown=9.0,
+          cast_time=0.4, duration=6.0, animation="Cast", vfx_color=C(0.5, 1.0, 0.75), icon_glyph="A",
+          vfx_style="arcane_shield", buff_stats={"armor_inc": 30.0, "res_all": 8.0}),
+    skill("rune_circle", "Rune Circle", "A ring of force bursts around you and every rune of yours within 12 m "
+          "detonates; each rune bursts 15% harder for every other rune that goes with it. Spends up to 100 Rune "
+          "Resonance: up to 60% more damage.", ["spell", "area", "physical", "rune"], "nova", "physical", 7, 12,
+          mana_cost=14.0, cooldown=3.0, cast_time=0.6, area_radius=4.0, status_effect="stun", status_chance=15.0,
+          animation="Cast", vfx_color=C(0.75, 0.7, 1.0), icon_glyph="O", vfx_style="rune_circle",
+          class_resource_spend=100.0, spend_bonus={"damage_more": 60.0, "area_inc": 30.0}),
     # FP-02: Arcanist learnable skills (ClassDefinition.learnable_skills, unlocked by level)
     skill("rime_shards", "Rime Shards", "Hurl four shards of rime in a narrow fan. Each can chill; a chilled "
           "enemy is slowed. A cold spell for Arcane Resonance.", ["spell", "projectile", "cold"], "projectile",
@@ -553,6 +577,23 @@ CLASSES = [
                               "raise soldiers; Bone Explosion detonates the remains the fallen leave behind.",
          starting_skills=["skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead", "rift_step"],
          starting_items=["bone_wand", "skull_focus", "mana_flask"], move_speed=4.9),
+    # FP-05 (ADR-0002: Runenritter -> Runeknight, a new class)
+    dict(class_id="runeknight", display_name="Runeknight", role="Rune-bound spellblade", roster="core",
+         description="A knight of the sunken scriptoria who fights with sword and script alike. Every blow and "
+                     "every ward leaves a rune burning in the ground; runes set close together resonate, and the "
+                     "Runeknight breaks them all at once in a ring of force.",
+         model_path="res://assets/characters/CHR_Warrior.glb", color=C(0.45, 0.65, 1.0),
+         base_strength=18, base_dexterity=10, base_intelligence=18, base_vitality=14, base_willpower=14,
+         base_life=66.0, base_mana=58.0, life_per_level=11.0, mana_per_level=5.0, base_armor=45.0,
+         base_evasion=10.0, class_mechanic="rune_resonance", masteries=["Runebreaker", "Aegis", "Stormblade"],
+         mechanic_description="Rune Resonance – Rune Strike, Lightning Blade and Arcane Shield etch runes into the "
+                              "ground (at most 5). Each new rune resonates with your runes within 6 m and builds "
+                              "Rune Resonance; hits on enemies standing in your runes build more. Rune Circle "
+                              "spends it and detonates every rune at once, each burst stronger for every rune "
+                              "beside it.",
+         starting_skills=["rune_strike", "lightning_blade", "arcane_shield", "rune_circle", "rift_step"],
+         learnable_skills=["cleave", "tempest_flurry"],
+         starting_items=["knight_sword", "life_flask", "mana_flask"], move_speed=4.9),
     dict(class_id="shadowblade", display_name="Shadowblade", role="Shadow assassin", roster="core",
          description="A killer of the night courts who walks half in shadow. Precise strikes, poison and open "
                      "wounds; every critical hit feeds the shadow, which answers with copies of the blade.",
@@ -1066,8 +1107,9 @@ GENERIC = [("life", 8.0, "Life", " to maximum Life"), ("mana", 8.0, "Mana", " to
 # nodes. Stats of the class mechanics: focus_gain_inc, focus_on_block (Combat Focus), resonance_more,
 # resonance_<element>_energy (Arcane Energy), shadow_copy_damage, shadow_copy_add (Shadow Resonance).
 CORE_STARTS = {"warden": (-9, []), "arcanist": (276, ["sorcerer_in", "witch_in"]),
-               "shadowblade": (156, ["ranger_in", "monk_in"]), "summoner": (216, ["monk_in", "sorcerer_in"])}
-CORE_BEND = {"warden": -1.0, "arcanist": 1.0, "shadowblade": 1.0, "summoner": 1.0}
+               "shadowblade": (156, ["ranger_in", "monk_in"]), "summoner": (216, ["monk_in", "sorcerer_in"]),
+               "runeknight": (36, ["warrior_in", "mercenary_in"])}
+CORE_BEND = {"warden": -1.0, "arcanist": 1.0, "shadowblade": 1.0, "summoner": 1.0, "runeknight": 1.0}
 CLASS_CLUSTERS = {
     "warden": [("c0", "Shieldwall", "small", {"block": 3.0}, ""),
                ("c1", "Tempered Focus", "small", {"focus_gain_inc": 15.0, "armor_inc": 10.0}, ""),
@@ -1083,6 +1125,11 @@ CLASS_CLUSTERS = {
                  ("mastery", "Necromancer", "notable", {"minion_add": 1.0, "damage_minion": 25.0, "minion_life": 20.0},
                   "Summoner mastery (Necromancer): one more Skeleton Warden may stand at once; minions deal 25% "
                   "more damage and have 20% more life.")],
+    "runeknight": [("c0", "Etched Steel", "small", {"damage_melee": 8.0, "damage_spell": 6.0}, ""),
+                   ("c1", "Rune Lore", "small", {"resonance_gain": 15.0, "armor_inc": 8.0}, ""),
+                   ("mastery", "Runebreaker", "notable", {"rune_break": 1.0, "rune_add": 1.0, "damage_physical": 15.0},
+                    "Runeknight mastery (Runebreaker): one more rune may burn at once; Rune Circle's rune bursts deal "
+                    "50% more damage and leave what they strike Brittle.")],
     "shadowblade": [("c0", "Keen Edge", "small", {"crit_chance": 12.0}, ""),
                     ("c1", "Toxin Edge", "small", {"poison_chance": 10.0, "damage_chaos": 8.0}, ""),
                     ("mastery", "Phantom", "notable", {"shadow_copy_damage": 25.0, "shadow_copy_add": 1.0,
@@ -1178,6 +1225,34 @@ MASTERY_BRANCHES = {
              cap=("summoner_bone_cap", "Ossuary King", {"damage_physical": 25.0, "area_inc": 15.0, "bleed_chance": 15.0},
                   "Bonecaller capstone: the dead break wider."), cap_at=(524, 12.8)),
     ],
+    # FP-05: Runeknight (Master Plan §14). Mechanic stats: rune_break (rune bursts hit harder and leave Brittle),
+    # aegis (every rune you etch adds barrier; every rune of yours wards you), stormblade (runes pulse lightning at the
+    # nearest enemy; Lightning Blade's arcs fork) – RuneResonance.
+    "runeknight": [
+        dict(root="runeknight_c1", notable_id="runeknight_mastery", name="Runebreaker",
+             cap=("runeknight_break_cap", "Shatterscript", {"damage_physical": 25.0, "area_inc": 15.0,
+                                                           "stun_chance": 10.0},
+                  "Runebreaker capstone: the script breaks louder."), cap_at=(462, 10.6),
+             notable_at=(399, 5.4)),
+        dict(root="runeknight_c1", notable_id="runeknight_aegis", name="Aegis",
+             minor=("runeknight_a0", "Warding Script", {"armor_inc": 12.0, "life": 10.0}), minor_at=(365, -0.9),
+             notable_at=(499, 4.2),
+             stats={"aegis": 1.0, "barrier_inc": 50.0, "armor_inc": 20.0},
+             desc="Runeknight mastery (Aegis): every rune you etch adds a barrier of 3% of your maximum life, and "
+                  "standing in any of your runes wards you. Arcane Shield's barrier is 50% stronger.",
+             cap=("runeknight_aegis_cap", "Bulwark of Script", {"barrier_inc": 30.0, "res_all": 10.0,
+                                                               "life_regen": 3.0},
+                  "Aegis capstone: the wards hold longer."), cap_at=(567, 2.3)),
+        dict(root="runeknight_c1", notable_id="runeknight_stormblade", name="Stormblade",
+             minor=("runeknight_s0", "Charged Edge", {"damage_lightning": 10.0, "shock_chance": 8.0}), minor_at=(335, 16.4),
+             notable_at=(394, 17.5),
+             stats={"stormblade": 1.0, "damage_lightning": 15.0},
+             desc="Runeknight mastery (Stormblade): each of your runes lashes the nearest enemy within 4 metres "
+                  "with lightning every 1.2 seconds, and Lightning Blade's arcs fork to a second enemy.",
+             cap=("runeknight_storm_cap", "Thunder Script", {"damage_lightning": 25.0, "shock_chance": 15.0,
+                                                            "attack_speed": 6.0},
+                  "Stormblade capstone: the runes never stop singing."), cap_at=(536, 13.5)),
+    ],
     "shadowblade": [
         dict(root="shadowblade_c1", notable_id="shadowblade_mastery", name="Phantom",
              cap=("shadowblade_phantom_cap", "Legion of Shade", {"shadow_copy_damage": 25.0, "crit_multi": 20.0},
@@ -1206,7 +1281,8 @@ MASTERY_BRANCHES = {
 
 
 NODE_MOVES = {"ranger_keystone": (700, 127.0),  # Blood Pact sat on the Hawk Eye label
-              "ranger_bridge": (450, 141.0)}  # the bridge sat on the Venomcraft label
+              "ranger_bridge": (450, 141.0),  # the bridge sat on the Venomcraft label
+              "runeknight_c0": (275, 33.0)}  # FP-05: the first class node sat on the Runeknight label
 
 
 def build_tree():

@@ -2697,3 +2697,132 @@ Date: 2026-12-12.
   - Total 57; balance 2151.
 - **Next day block:** FP-05 Runeknight (Master Plan §14): magical melee, runes, Arcane Shield.
 - **Acceptance status:** COMPLETED
+
+## FP-05 – Runeknight (Full Production step 5)
+
+Date: 2026-12-12.
+- Master Plan §14: the Runeknight is a magical melee and hybrid class.
+  - Skills: Rune Strike, Arcane Shield, Lightning Blade, Rune Circle.
+  - Mechanic: Rune Resonance. Skills leave runes that can strengthen each other.
+  - Masteries: Runebreaker, Aegis, Stormblade.
+- §77 / the quality rule: "a Runeknight must be able to combine his runes with other abilities."
+- New class under ADR-0002 (amendment added).
+
+### Work steps
+1. **Data** (`tools/gen_data.py`):
+   - Class `runeknight`:
+     - attributes 18/10/18/14/14; life 66 / mana 58; armour 45;
+     - mechanic `rune_resonance`;
+     - bar Rune Strike, Lightning Blade, Arcane Shield, Rune Circle, Rift Step;
+     - learnables Cleave and Tempest Flurry;
+     - Knight Sword.
+   - Skills:
+     - `rune_strike`: melee, phys + 125 % weapon;
+     - `lightning_blade`: melee 150°, lightning + 70 % weapon, shock;
+     - `arcane_shield`: buff, +30 % armour, +8 % resistances;
+     - `rune_circle`: nova r 4, spends up to 100 for +60 % more damage and +30 % area.
+   - New tag `rune`.
+   - Tree:
+     - start at 36° (Warrior/Mercenary);
+     - spine *Etched Steel* → *Rune Lore* → Runebreaker (VS hook);
+     - Aegis and Stormblade branches with capstones;
+     - positions from the layout search; `NODE_MOVES` moves `runeknight_c0` off the start label.
+2. **Runes** (`scripts/abilities/rune.gd`):
+   - kinds Force, Storm and Ward; 2.2 m; 10 s; cap 5 (+ `rune_add`), oldest fades first;
+   - `etch`, `owned`, `under`, `detonate`, `fade`;
+   - look: three rings, kind-specific strokes, 14 glyph marks, a soft light, rotation.
+3. **Barrier** (`Combatant.add_barrier`):
+   - absorbs hits and damage over time before life;
+   - capped at 50 % of max life;
+   - fades on time or when it breaks;
+   - `barrier_changed` signal and an "Absorbed" float.
+4. **Mechanic** (`scripts/classes/rune_resonance.gd`):
+   - Gains:
+     - etch +6;
+     - +4 per linked rune within 6 m (at most 3; links are drawn);
+     - hit on an enemy in a rune +3;
+     - conducted bolt +2.
+   - Decay: 8/s after 5 s idle.
+   - Interplay:
+     - Rune Strike +20 % more per rune under the struck ground (≤ 3);
+     - Lightning Blade conducts a bolt from every rune within 8 m to the nearest enemy within 5 m of it (40 %);
+     - Arcane Shield barrier 20 + 12 % life and a Ward rune (`warded` while standing in it);
+     - Rune Circle detonates every rune within 12 m. Each burst is 70 % × (1 + 0.15 × other runes); storm
+       runes shock and ward runes add a 5 % barrier.
+   - Effects at the impact moment wait in a queue on the mechanic itself, not in SceneTree timers. See the
+     fixed bugs.
+5. **Masteries:**
+   - Runebreaker: bursts +50 % and Brittle, +1 rune.
+   - Aegis: every etch adds a 3 % barrier, any rune wards, barrier +50 %.
+   - Stormblade: runes lash the nearest enemy within 4 m every 1.2 s (30 %); Lightning Blade bolts fork.
+6. **Visuals:**
+   - four skill VFX styles;
+   - four Meshy image-to-image icons;
+   - new gallery shot `12_runes` (one rune of each kind, linked, the Warded status on the HUD).
+7. **UI:** the class screen holds eleven classes: buttons start at y 205, 3 px gaps, font 18.
+8. **HQ character** `CHR_Runeknight_HQ.glb` (`chr_runeknight_hq`):
+   - hooded plate knight in blackened steel and indigo, built with meshy-t2.5 and a meshy-7 texture prompt;
+   - rigged at 1.8 m;
+   - sword clips: Combat Idle, Roll Dodge 1, Right-hand Sword Slash, Sword Judgment, Charged Ground Slam, Hit
+     Reaction 1, Knock Down;
+   - 1.80 m, 15,769 tris, 28 bones, 8 clips, LOD on.
+9. **Tests:** new `tests/integration/test_runeknight.gd` (6 tests): data and tree; runes, links, cap and
+   gains; conduction and fork; barrier and ward plus Aegis; detonation and spend plus Runebreaker; Stormblade
+   pulses.
+
+### DEVELOPMENT REPORT
+- **Implemented:** Runeknight as the sixth core class:
+  - runes as placed terrain, with Rune Resonance;
+  - four skills that combine with the runes;
+  - a barrier system;
+  - three exclusive masteries with capstones;
+  - icons;
+  - HQ animated character;
+  - RUNEKNIGHT.md.
+- **Changed / new files:**
+  - New:
+    - `scripts/abilities/rune.gd`, `scripts/classes/rune_resonance.gd`;
+    - `data/skills/{rune_strike,lightning_blade,arcane_shield,rune_circle}.tres`, `data/classes/runeknight.tres`;
+    - `assets/characters/meshy/CHR_Runeknight_HQ.glb` and the icons;
+    - `tests/integration/test_runeknight.gd`;
+    - `documentation/gameplay/classes/RUNEKNIGHT.md`.
+  - Changed:
+    - `tools/gen_data.py`;
+    - `scripts/combat/combatant.gd`;
+    - `scripts/abilities/{skill_definition,skill_vfx}.gd`;
+    - `scripts/classes/class_mechanic.gd`, `scripts/core/db.gd`;
+    - `scripts/ui/{ui_kit,main_menu}.gd`;
+    - `tools/preview/ui_gallery.gd`, `tools/art/ability_icon_prompts.py`;
+    - `assets/asset_registry.json`, ADR-0002.
+- **Successful tests:**
+  - suite 276/276;
+  - smoke 0 failures, input 0 failures;
+  - Runeknight loop 0 failures (14 kills, 0 deaths, boss 21 s);
+  - Runeknight region run: 0 failures, 175 kills, 0 deaths, level 11, 1290 s, Ash King 49 s;
+  - AssetCheck 0 failing.
+- **Failed tests (fixed):**
+  - UI art: the four icons were missing until generated;
+  - Arcane Shield test: a broken barrier kept its old timer, so a new short barrier did not fade.
+- **Fixed bugs:**
+  - Barrier timer reset on break.
+  - The first region run reported 2 leaked ObjectDB instances at exit. The impact-moment effects
+    (conduction, detonation) waited in SceneTree timers whose closures held the skill. They now wait in a
+    queue on the mechanic, which is freed with the player.
+  - The class screen's eleventh button overlapped the name field.
+- **Open problems:**
+  - Rune placement is automatic (where the blade lands), not aimed. A controller player may want
+    placement assist.
+  - The class screen has no room for a twelfth button (FP-06).
+- **Technical risks:** each rune carries an OmniLight (at most 6 per Runeknight), within the compatibility
+  renderer's per-object light limit. At Low FX quality runes have no light.
+- **Architecture changes:**
+  - `Combatant` barrier;
+  - `Rune` node;
+  - `ClassMechanic` subclasses may now queue impact-time effects themselves.
+- **Performance:** loop 145 fps headless; region run unchanged.
+- **Meshy credits:**
+  - icons 12;
+  - character 42: preview 5, refine 10, rig check 1, rig 5, 7 animations 21.
+  - Total 54; balance 2097.
+- **Next day block:** FP-06 Bloodbinder (Master Plan §15): life sacrifice, curses, damage over time.
+- **Acceptance status:** COMPLETED

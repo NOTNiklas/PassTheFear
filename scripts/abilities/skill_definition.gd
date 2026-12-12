@@ -84,7 +84,7 @@ extends Resource
 
 const KNOWN_TAGS := ["attack", "spell", "melee", "projectile", "area", "chain", "movement", "minion",
 	"duration", "physical", "fire", "cold", "lightning", "chaos", "poison", "blood", "shadow", "summon",
-	"channeling", "dot", "ground", "trap", "mark", "aura", "curse", "warcry", "buff", "soul", "bone"]
+	"channeling", "dot", "ground", "trap", "mark", "aura", "curse", "warcry", "buff", "soul", "bone", "rune"]
 
 
 func level_damage_mult(skill_level: int) -> float:

@@ -40,8 +40,11 @@ class _Driver extends Node:
 	func _wait(sec: float) -> void:
 		await get_tree().create_timer(sec, true, true, false).timeout
 
+	func _wants(name: String) -> bool:
+		return only.is_empty() or name in only
+
 	func _shot(name: String) -> void:
-		if not only.is_empty() and not name in only:
+		if not _wants(name):
 			return
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
@@ -132,6 +135,16 @@ class _Driver extends Node:
 			p.combatant.mana_changed.emit(p.combatant.mana, p.combatant.max_mana())
 		await _wait(0.3)
 		await _shot("10_hud")
+		# FP-05: the Runeknight's runes on the ground (one of each kind, linked)
+		if p != null and p.class_resource is RuneResonance and _wants("12_runes"):
+			var rr: RuneResonance = p.class_resource
+			rr.etch("force", p.global_position + Vector3(2.2, 0, 1.0))
+			rr.etch("storm", p.global_position + Vector3(-2.4, 0, 1.6))
+			rr.etch("ward", p.global_position)
+			await _wait(0.5)
+			await _shot("12_runes")
+			for r in rr.runes():
+				r.fade()
 		var slot: Control = ui.hud.slots[0]
 		Tooltips.show_text(TooltipText.skill(0), slot.get_global_rect().position, slot.get_global_rect(), slot)
 		await _shot("11_skill_tooltip")

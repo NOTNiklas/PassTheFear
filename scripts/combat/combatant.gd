@@ -10,6 +10,8 @@ signal stunned(duration: float)
 signal status_changed
 ## A status was applied (after rules/immunity). Source may be null.
 signal status_applied(status_id: String, source: Combatant)
+## FP-05: the absorbing barrier changed (Arcane Shield, Aegis).
+signal barrier_changed(current: float)
 
 @export var team: String = "enemy"
 
@@ -32,6 +34,11 @@ var immune_statuses: PackedStringArray = []
 var rng := RandomNumberGenerator.new()
 var _avoid_cooldown := 0.0
 var _dot_accum := 0.0
+## FP-05: a barrier absorbs damage (hits and damage over time) before life; it fades when its time runs out.
+## At most BARRIER_CAP × maximum life.
+const BARRIER_CAP := 0.5
+var barrier: float = 0.0
+var barrier_time: float = 0.0
 
 
 ## Balance/regression runs set a seed base; every combatant then gets base + creation index.
@@ -66,6 +73,8 @@ func max_mana() -> float:
 
 func reset_full() -> void:
 	dead = false
+	barrier = 0.0
+	barrier_time = 0.0
 	status.clear()
 	_dot_accum = 0.0
 	stagger = 0.0
@@ -127,9 +136,29 @@ func take_hit(hit: HitData) -> float:
 	return DamageService.apply_hit(hit, self)
 
 
+## FP-05: adds `amount` to the barrier (capped) and holds the whole barrier for at least `duration` s.
+func add_barrier(amount: float, duration: float) -> void:
+	if dead or amount <= 0.0:
+		return
+	barrier = minf(barrier + amount, max_life() * BARRIER_CAP)
+	barrier_time = maxf(barrier_time, duration)
+	barrier_changed.emit(barrier)
+
+
 func apply_damage(amount: float, damage_type: String, source: Combatant, is_crit := false) -> void:
 	if dead or amount <= 0.0:
 		return
+	if barrier > 0.0:
+		var absorbed := minf(barrier, amount)
+		barrier -= absorbed
+		amount -= absorbed
+		if barrier <= 0.0:
+			barrier = 0.0
+			barrier_time = 0.0
+		barrier_changed.emit(barrier)
+		if amount <= 0.0:
+			notify_avoided("Absorbed")
+			return
 	life -= amount
 	damaged.emit(amount, damage_type, is_crit)
 	var a := actor()
@@ -200,6 +229,11 @@ func tick(dt: float) -> void:
 	if dead:
 		return
 	_avoid_cooldown = max(0.0, _avoid_cooldown - dt)
+	if barrier > 0.0:
+		barrier_time -= dt
+		if barrier_time <= 0.0:
+			barrier = 0.0
+			barrier_changed.emit(barrier)
 	var regen := stats.get_stat("life_regen")
 	if regen > 0.0 and life < max_life():
 		heal(regen * dt)

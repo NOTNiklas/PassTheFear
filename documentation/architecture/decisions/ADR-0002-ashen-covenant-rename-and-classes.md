@@ -51,3 +51,11 @@ core roster first.
 - An old skill bar keeps its skills, because they remain in the database.
 - No id alias was needed. This is unlike the Warden, Arcanist, Shadowblade and Summoner, which stand next
   to their legacy counterparts.
+
+## Amendment – FP-05 (2026-12-12)
+- The Runeknight (`runeknight`) is added as planned: a **new** core class with no prototype counterpart.
+  - Its passive start sits at 36°, between the Warrior and the Mercenary, and links into both.
+  - Until its HQ character loads, it falls back to the Warrior model.
+- The class screen now lists eleven classes, with compact buttons that start under the subtitle.
+- The twelfth class, the Bloodbinder (FP-06), will need the layout revisited: either two columns or the legacy
+  classes folded away.
