@@ -65,7 +65,7 @@ may depend on later autoloads.
 | World Manager | `SceneRouter` + `AreaBase` (areas: hub, forest, throne, crucible) → `RegionData`/`DungeonData` (Vertical Slice) | `scripts/core/`, `scripts/world/` |
 | Save Manager | `SaveManager` autoload (schema v3, migration chain, `.bak` fallback, validated load – SAVE_SYSTEM.md) | `scripts/save/` |
 | UI Manager | `GameUI` (CanvasLayer, owns panels, gamepad cursor, relayout) + `Tooltips` layer + `UILayout` + `Settings`/`SettingsPanel` (Day 17) | `scripts/ui/`, `scripts/core/settings.gd` |
-| Audio Manager | `Sfx` autoload (procedural, pooled, voice limits) + `Music` (ambience, explore/combat/boss music) on the SFX/Music/Ambience buses | `scripts/core/sfx.gd`, `scripts/fx/music_director.gd` |
+| Audio Manager | `Sfx` autoload (procedural, pooled, voice limits) + `Music` (ambience, explore/combat/boss music) on the SFX/Music/Ambience buses; one ambience bed per Ashmark area (camp embers, fields ash wind and crows, mines rumble, magma, drips and picks, ramparts gusts and banners, keep drone, braziers and toll) | `scripts/core/sfx.gd`, `scripts/fx/music_director.gd` |
 | VFX Manager | `Vfx` static helpers with node pool, live/particle caps and quality tiers + `Feedback` cue layer (`data/feedback`) | `scripts/combat/vfx.gd`, `scripts/fx/feedback.gd` |
 
 Directory mapping for §52's proposal: `scripts/abilities` ≙ `systems/skill_engine`, `scripts/combat`
