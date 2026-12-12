@@ -36,6 +36,20 @@ var last_rumble := Vector3.ZERO  # weak, strong, seconds (after the setting's sc
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ensure_pad_accept()
+
+
+## Godot's built-in ui_accept has no gamepad button: A must press the focused button in every focus menu
+## (title, pause, settings, death, dialogue, waypoints). In-game panels have no focusable buttons, so A
+## still dodges in play.
+static func ensure_pad_accept() -> void:
+	for e in InputMap.action_get_events("ui_accept"):
+		if e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_A:
+			return
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	a.device = -1  # any controller
+	InputMap.action_add_event("ui_accept", a)
 
 
 func _input(event: InputEvent) -> void:

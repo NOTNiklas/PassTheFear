@@ -16,8 +16,8 @@ keyboard and gamepad.
 | Passive tree | `PassiveTreeUI` | P | LB | node tooltips via the shared layer; cursor + right-stick zoom |
 | Quests | quest log + HUD tracker | J | R3 | VS-01s: available quests ("speak to …"), ready quests ("Return to …"), quest bag |
 | Stash, trader, smithy | `ServicePanel` (+ inventory) | F at the object | B at the object | stash/recipe tooltips via the shared layer |
-| Waypoint travel (VS-01s) | `WaypointPanel` | F at a waypoint | B at a waypoint | virtual cursor; closes when the player walks away |
-| NPC dialogue (VS-01s) | `DialoguePanel` | F at an NPC | B at an NPC | topics [!] offer / [?] hand in; virtual cursor; closes when the player walks away |
+| Waypoint travel (VS-01s) | `WaypointPanel` | F at a waypoint | B at a waypoint | VS-04: focus navigation on the pad (D-pad/stick, A, B closes); closes when the player walks away |
+| NPC dialogue (VS-01s, VS-03) | `DialoguePanel` | F at an NPC | B at an NPC | topics [!] offer / [?] hand in, conversation topics, decisions; VS-04: focus navigation on the pad; closes when the player walks away |
 | Pause, save, quit | pause menu | Esc | Start | focus navigation; new Settings entry |
 | Settings | `SettingsPanel` | pause → Settings, title → Settings | same, by focus | new |
 | Death / respawn | death screen | click | A (focused button) | focus navigation |
@@ -105,7 +105,51 @@ Two models, each where it fits:
 - New gamepad buttons: Start = pause, D-pad up = character, D-pad down = skills, R3 = quest log
   (character moved from Start to D-pad up so Start can pause, as players expect).
 
+### VS-04: controller support completed
+- **Active device** (`InputDevice` autoload, `scripts/core/input_device.gd`): follows the last real
+  input (a pad button or a stick past the deadzone → gamepad; a key, a click or a real mouse movement →
+  keyboard/mouse; mouse jitter is ignored). `changed(pad)` fires on every switch.
+- **Device-aware prompts:** every label is read from the input map for the active device, so prompts
+  can never disagree with the bindings:
+  - the interaction prompt: `[F] Talk to …` on keyboard, `(B) Talk to …` on the pad (square brackets
+    for keys, round ones for pad buttons), relabelled while it is open;
+  - the skill bar (`LMB RMB Q E R` ↔ `RT LT X Y RB`), the flask slots (`1 2` ↔ `D-pad ← →`), the skills
+    panel's slot keys;
+  - the help line (`I Inventory … Esc Menu` ↔ `Back Inventory … Start Menu`) and the passive point
+    reminder;
+  - the title screen's controls line.
+- **Focus menus:** the dialogue and the waypoint menu are button lists, so on the pad they work by focus
+  like the pause menu: the first button takes focus when the menu opens and again whenever a dialogue
+  page rebuilds its buttons; D-pad/left stick move, A chooses, B closes (B is also "interact", so
+  GameUI takes it first). Meanwhile the player ignores the pad (`GamepadCursor.menu_focus`: no movement,
+  no dodge on A, no flask on the D-pad, no character sheet on D-pad ↑ at the end of the list). The
+  virtual cursor stays for the grid and tree panels. With mouse and keyboard nothing changes.
+- **A presses everywhere:** Godot's built-in `ui_accept` has no gamepad button (only Enter, Kp Enter,
+  Space), so `InputDevice.ensure_pad_accept()` adds joypad A at start-up. Without it A could move focus
+  but never press a focused button. This was found by the input driver's pad playthrough, not by the unit tests, which press buttons
+  directly. A in play still dodges: in-game panels have no focusable buttons.
+- **Rumble** (`InputDevice.rumble`, only on the pad, scaled by the new **Controller vibration** setting,
+  0 turns it off):
+
+  | Event | Weak / strong motor, duration |
+  |---|---|
+  | hit taken | by its share of max life: 0.2–1.0 / 0–1.0, 0.12–0.37 s; at most one per 0.12 s |
+  | boss slam, leap or nova landing | 0.25–0.3 / 0.55–0.65, 0.3–0.35 s |
+  | boss phase change | 0.4 / 0.7, 0.45 s |
+  | boss defeated | 0.5 / 0.9, 0.9 s |
+  | player death | 0.6 / 1.0, 0.7 s |
+  | level-up | 0.35 / 0, 0.25 s |
+- **A name without a keyboard:** "Random name" on the class screen rolls one from Ashmark's naming lists
+  (24 first names × 12 family names, at most 20 characters).
+
 ## 7. Tests
+`tests/integration/test_controller.gd` (VS-04): device switching and jitter, labels per device for
+every action, prompt brackets, HUD/title relabelling, rumble on/off/scaled/throttled and hit strength,
+dialogue focus on the pad (focus follows page changes, B closes, the cursor leaves the dialogue alone,
+nothing changes on keyboard), the player ignoring the pad behind a menu, random names.
+The input driver (`INPUT_TEST=1`) plays a pad section with synthetic joypad events: stick movement, RT
+attack, B to talk to Captain Marr, A twice to open and accept Q1, B to leave, Start to pause and resume.
+
 `tests/integration/test_ui_menus.gd`:
 - skill damage range vs 60 rolls for every class skill; skill tooltip names, cost and damage lines;
 - attribute/stat/passive/item tooltip content; the shared layer shows on focus, hides on focus loss,
@@ -130,7 +174,9 @@ Screens (rendered smoke run, interface scale 1.25 → 1280×720 canvas):
 - The skills panel and the inventory overlap when both are open (as before Day 17; supports are
   socketed through a menu, not by drag).
 - No key rebinding, colour-blind or subtitle options (production backlog).
-- The character name field on the title screen needs a keyboard; gamepad players keep the default.
+- ~~The character name field on the title screen needs a keyboard~~ – VS-04: "Random name".
+- No key or button rebinding yet (production backlog); the labels already read the input map, so
+  rebinding will relabel every prompt for free.
 - The title screen ignores the interface scale (its layout is full-size art).
 
 ## 9. Icons (VS-05e)

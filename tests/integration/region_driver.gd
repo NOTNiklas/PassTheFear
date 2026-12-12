@@ -451,7 +451,11 @@ func _keep(cid: String, r: Dictionary) -> bool:
 	# the King's guard in the approach hall first
 	var area_now := _area()
 	var guard := func(e: Enemy) -> bool: return not e.combatant.is_boss and e.global_position.distance_to(hall) > 16.0
+	await _via([Vector2(0, 6), Vector2(0, 14)])  # through the court's north gatehouse into the hall
 	await _clear(r, guard, SECTION_CAP)
+	# up the hall's axis and through the throne hall's gatehouse (keep.gd rooms; a straight line from the
+	# hall's sides runs into the gatehouse walls)
+	await _via([Vector2(0, 6), Vector2(0, 14), Vector2(0, 30), Vector2(0, 38), Vector2(0, 46)])
 	if not await _boss(r, "ash_king", cid):
 		return false
 	_check(GameState.has_flag("ash_king_defeated"), cid + ": ash_king_defeated")

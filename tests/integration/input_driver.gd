@@ -77,6 +77,29 @@ func _click(pos: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 		await get_tree().process_frame
 
 
+## VS-04: gamepad events, as a controller sends them.
+func _pad(button: JoyButton, pressed: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = button
+	e.pressed = pressed
+	e.pressure = 1.0 if pressed else 0.0
+	Input.parse_input_event(e)
+
+
+func _pad_tap(button: JoyButton) -> void:
+	_pad(button, true)
+	await _wait(0.08)
+	_pad(button, false)
+	await _wait(0.12)
+
+
+func _axis(axis: JoyAxis, value: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis
+	e.axis_value = value
+	Input.parse_input_event(e)
+
+
 func _find_button(root: Node, text: String) -> Button:
 	for b in root.find_children("*", "Button", true, false):
 		if (b as Button).text.begins_with(text) and (b as Button).is_visible_in_tree():
@@ -88,6 +111,63 @@ func _button_centre(b: Button) -> Vector2:
 	# GUI coordinates -> window coordinates (canvas_items stretch)
 	var r := b.get_global_rect()
 	return get_viewport().get_screen_transform() * r.get_center()
+
+
+## VS-04: the same camp played with a controller – stick, trigger, a dialogue chosen by focus, pause.
+func _gamepad(area: Node, p: Player, used: Array) -> void:
+	var ui = area.get("ui")
+	var start := p.global_position
+	_axis(JOY_AXIS_LEFT_Y, -0.95)
+	await _wait(0.8)
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	await _wait(0.1)
+	_check(InputDevice.pad, "the stick switches the game to the gamepad")
+	var moved := p.global_position - start
+	_check(moved.length() > 0.5 and moved.x < 0.0 and moved.z < 0.0, "left stick moves up-screen %s" % str(moved))
+	_check(ui.hud.slots[0].key_text == "RT" and ui.hud.help_label.text.contains("Start Menu"), "HUD shows pad buttons")
+	var used0: int = used[0]
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await _wait(0.4)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	await _wait(0.4)
+	_check(used[0] > used0, "RT uses the basic attack")
+	# talk to Captain Marr with B, take Q1 with A twice (focus navigation), leave with B
+	var marr: Interactable = null
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n is Interactable and (n as Interactable).npc_id == "captain_marr":
+			marr = n
+	_check(marr != null, "Captain Marr stands in the camp")
+	if marr == null:
+		return
+	QuestManager.reset()
+	p.global_position = marr.global_position + marr.global_basis.z.normalized() * 1.5 + Vector3(0, 0.1, 0)
+	await _wait(0.4)
+	_check(ui.hud.prompt.text.begins_with("(B) "), "the prompt names the pad button (%s)" % ui.hud.prompt.text)
+	await _pad_tap(JOY_BUTTON_B)
+	await _wait(0.3)
+	_check(ui.dialogue.visible and ui.dialogue.npc_id == "captain_marr", "B talks to Marr")
+	var focus := get_viewport().gui_get_focus_owner()
+	_check(focus is Button and (focus as Button).text == "[!] Smoke over Hollowbrook",
+		"the offer has focus (%s)" % (focus.get("text") if focus != null else "none"))
+	var pos0 := p.global_position
+	await _pad_tap(JOY_BUTTON_A)  # open the offer (A presses the focused button, no dodge)
+	await _wait(0.2)
+	_check(p.global_position.distance_to(pos0) < 0.3, "A in the dialogue does not dodge")
+	focus = get_viewport().gui_get_focus_owner()
+	_check(focus is Button and (focus as Button).text.begins_with("Accept"), "the offer page focuses Accept (%s, page '%s')" % [
+		focus.get("text") if focus != null else "none", ui.dialogue._text.text.substr(0, 40)])
+	await _pad_tap(JOY_BUTTON_A)
+	await _wait(0.2)
+	_check(QuestManager.status("q1_smoke") == "active", "Q1 accepted with the controller")
+	await _pad_tap(JOY_BUTTON_B)
+	await _wait(0.2)
+	_check(not ui.dialogue.visible and not GamepadCursor.menu_focus, "B leaves the dialogue and returns the pad")
+	await _pad_tap(JOY_BUTTON_START)
+	await _wait(0.1)
+	_check(get_tree().paused and ui.pause_menu.visible, "Start pauses")
+	await _pad_tap(JOY_BUTTON_START)
+	await _wait(0.1)
+	_check(not get_tree().paused, "Start resumes")
 
 
 func _run() -> void:
@@ -195,6 +275,7 @@ func _run() -> void:
 	await _tap(KEY_F)
 	await _wait(0.3)
 	_check(SaveManager.has_save(0), "F at the shrine saves the game")
+	await _gamepad(area, p, used)
 	print("INPUT RESULT: %d failures" % failures.size())
 	_restore_slot0()
 	get_tree().quit(1 if failures.size() > 0 else 0)

@@ -2141,3 +2141,107 @@ The art branch was merged after VS-01d without conflicts.
 - **Performance:** within budget (above).
 - **Next day block:** VS-03 – quests Q1–Q4 and S1, NPC dialogue, objective types in the quest log.
 - **Acceptance status:** ACCEPTED
+
+## VS-03 – Quests, NPCs and dialogue (Ashmark chain Q1–Q4, side quest S1 with an NPC fate)
+
+### Work steps
+1. **Quest data:** `QuestDefinition` gets `kind` (main/side), `choices` (id, text, answer line, flag,
+   reward XP, reward items) and the `enter` objective type. The Ashmark chain is in `data/quests/`:
+   - Q1 "Smoke over Hollowbrook" (Captain Marr): ring the bell in the Cinder Fields;
+   - Q2 "The Deep Seam" (Hesk): the Slag Overseer and the Keep Sigil in the Smoldering Mines;
+   - Q3 "The Broken Ramparts" (Marr): three Knight-Captains and the beacon;
+   - Q4 "The Ash King" (Marr): enter the Ashen Keep and kill the Ash King;
+   - S1 "Echoes in the Pines" (Caddoc), reframed from the old mist quest, ends in a decision: return the relic
+     (XP + Shard of Ascension, Caddoc stays) or keep it (the Mistwalker unique, Caddoc leaves the camp).
+2. **QuestManager:** `enter` progress on `area_entered`; `_sync_world` also covers visited areas and
+   boss kills, so a quest taken late counts what is already done; `turn_in(qid, choice_id)` requires a
+   valid choice; the choice sets its flag and pays its rewards; `choice_made(qid)`.
+3. **NPCs:** `NpcDefinition` gets flag-gated greetings, topics ("Ask: …"), dialogue trees
+   (nodes with options: next, set_flag, close, home) and `absent_flag` (an NPC whose fate removed them is
+   not spawned). Four NPCs are written out in full: Captain Marr, Hesk, Caddoc and Tamsin.
+4. **Dialogue panel:** greeting by world state, offer pages, conversation topics, the decision page
+   on turn-in, and the chosen answer line.
+5. **Quest log and tracker:** groups (Main story, Side quests, Offered, Completed with the choice taken)
+   in a scroll box; the HUD tracker shows the main quest first and open objectives only (at most 3).
+6. **Region driver:** now plays the whole chain through the NPCs: accept, travel, turn in, waypoint,
+   the keep, the home portal, the final turn-in, the Emberheart check, and a save/load round trip of flags
+   and quest states.
+7. **Tests:** new `test_quests_dialogue.gd` (5 tests); data_integrity checks objective types, choices
+   and dialogue trees; test_save_load and test_progression follow the renamed side quest.
+8. **Docs:** new `documentation/gameplay/QUESTS_AND_DIALOGUE.md` with images; REGION_ASHMARK §4.
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Ashmark story chain Q1–Q4, the side quest S1 with a decision that changes an
+  NPC's fate, dialogue trees, flag-dependent greetings, quest choices, grouped quest log, tracker.
+- **Changed / new files:**
+  - new: `data/quests/q1_smoke.tres`, `q2_deep.tres`, `q3_ramparts.tres`, `q4_ash_king.tres`;
+    `data/npcs/{captain_marr,hesk,caddoc,tamsin}.tres` (rewritten);
+    `tests/integration/test_quests_dialogue.gd`; `documentation/gameplay/QUESTS_AND_DIALOGUE.md`;
+  - changed: `scripts/quests/{quest_definition,quest_manager,npc_definition}.gd`,
+    `scripts/ui/{dialogue_panel,game_ui,hud}.gd`, `scripts/world/{area_base,area_layout}.gd`,
+    `data/quests/q_mist.tres`, `tests/integration/region_driver.gd`, `tools/preview/ui_gallery.gd`.
+- **Successful tests:**
+  - suite 239/239;
+  - smoke 0 failures;
+  - region loop with the full quest chain (warden, seed 11): **0 failures**, 175 kills, 0 deaths,
+    level 11, route 2150 s, Ash King 172 s, all quests done after save/load.
+- **Failed tests (fixed):**
+  - The driver called a non-existent `add_quest_item` → `give_quest_item`.
+  - The passive point check failed because level-ups also give points → compare
+    `passive_points − level`.
+- **Fixed bugs:**
+  - The quest log ran off screen with many quests → scroll box.
+  - The HUD tracker overlapped the minimap for one frame (freed labels still counted) → remove first.
+- **Open problems:** the legacy Hollow King quest (`q_hollow_king`) stays until the VS acceptance pass;
+  voice-over is not planned for the VS.
+- **Technical risks:** dialogue text lives in .tres resources; a localisation pass needs a key export.
+- **Architecture changes:** quest choices with flags; NPC fates through `absent_flag`.
+- **Performance:** unchanged.
+- **Next day block:** VS-04 – controller support complete.
+- **Acceptance status:** ACCEPTED
+
+## VS-04 – Controller support complete
+
+### Work steps
+1. **`InputDevice` autoload:** tracks the active device (pad or keyboard/mouse, mouse jitter ignored)
+   and emits `changed(pad)`. `label(action)` reads the key or pad button from the input map, `prompt()`
+   formats it, and `rumble()` drives the motors, scaled by the new "Controller vibration" setting.
+2. **Device-aware prompts:** interaction prompt, skill bar, flask slots, help line, passive reminder,
+   skills panel keys and the title-screen controls line all switch with the device.
+3. **Focus menus on the pad:** the dialogue and the waypoint menu use focus navigation like the pause
+   menu. The player ignores the pad while one is open (`GamepadCursor.menu_focus`), B closes it, and
+   the virtual cursor stays for the grid and tree panels.
+4. **A presses buttons:** joypad A is added to `ui_accept` at start-up. Godot's default binding has
+   only keys, so A could never press a focused button in any menu.
+5. **Rumble:** hits (by share of life, throttled), boss slam, leap or nova landings, phase changes,
+   boss death, player death, level-up.
+6. **Name without a keyboard:** "Random name" on the class screen.
+7. **Tests:** new `test_controller.gd` (6 tests); the input driver gets a pad playthrough (stick, RT,
+   B talk, A accept Q1, B leave, Start pause and resume).
+
+### DEVELOPMENT REPORT
+- **Implemented:** full play with a controller: prompts, focus menus, dialogue, waypoints, rumble,
+  vibration setting, character creation without a keyboard.
+- **Changed / new files:**
+  - new: `scripts/core/input_device.gd`, `tests/integration/test_controller.gd`;
+  - changed: `project.godot` (autoload), `scripts/core/settings.gd`,
+    `scripts/ui/{hud,skills_panel,main_menu,feedback,gamepad_cursor,game_ui,settings_panel}.gd`,
+    `scripts/player/player.gd`, `scripts/ai/boss.gd`, `tests/integration/input_driver.gd`,
+    `documentation/gameplay/UI_AND_MENUS.md`.
+- **Successful tests:**
+  - suite 245/245;
+  - input driver with the pad section: 0 failures;
+  - test_controller, test_ui_menus and test_quests_dialogue: 16/16.
+- **Failed tests (fixed):**
+  - The pad playthrough failed at "the offer page focuses Accept" and "Q1 accepted with the
+    controller": `ui_accept` had no gamepad button → `InputDevice.ensure_pad_accept()`.
+  - test_controller did not parse ("Cannot infer type") → typed variable.
+- **Fixed bugs:** A did not press focused buttons in any menu (title, pause, death, dialogue).
+- **Open problems:** key and button rebinding is backlog; on-screen keyboard for custom names is not
+  planned (random names cover it).
+- **Technical risks:** pad glyph labels are text (A/B/X/Y); other pad layouts read them by position.
+- **Architecture changes:** one input-device source for all prompts.
+- **Performance:** unchanged.
+- **Next day block:** VS acceptance – remove dev portals and the legacy Hollow King quest, audio and VFX
+  polish, full region run for all three classes.
+- **Acceptance status:** ACCEPTED
