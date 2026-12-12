@@ -12,9 +12,9 @@ production content, **P3** nice to have.
 | B-01 | The rendered input driver run under Xvfb did not finish within 20 min. Headless passes 22/22 (see SPIKE_CLOSE.md §2). | Day 19/20 | P2 | S | VS (test infra) |
 | B-02 | Intermittent engine error "slot >= slot_max" in the projectile hit callback (R-32) | Day 18 | P2 | S | VS |
 | B-03 | "ObjectDB instances leaked" and "resources still in use" at test-runner exit (R-21). Shutdown only, no growth in play (memory cycles, SPIKE_CLOSE.md §4). | Day 2 | P3 | M | production |
-| B-04 | Skills panel overlaps the inventory when both are open | Day 17 | P2 | S | VS UI pass |
-| B-05 | "Save & quit" leaves even when the save failed | Day 18 | P1 | S | VS |
-| B-06 | Selected item not highlighted in the inventory grid during crafting | Day 14 | P3 | S | VS UI pass |
+| B-04 | Skills panel overlaps the inventory when both are open | Day 17 | P2 | S | RESOLVED at VS acceptance: the skills panel and the inventory, character sheet or quest log close each other (test_ui_menus) |
+| B-05 | "Save & quit" leaves even when the save failed | Day 18 | P1 | S | RESOLVED at VS acceptance: a failed save keeps the player in the game with a "Could not save" dialog (Stay / Leave without saving) (test_ui_menus) |
+| B-06 | Selected item not highlighted in the inventory grid during crafting | Day 14 | P3 | S | RESOLVED at VS acceptance: ember outline with corner brackets on the smithy's item (test_ui_menus) |
 | B-07 | Godot 4.7.1 export: converting text resources to binary empties every `PackedStringArray` read from our `.tres` data (class starting skills and items, tags, boss guaranteed items). The web build started with an empty skill bar and no flasks. Worked around with `[editor] export/convert_text_resources_to_binary=false` in `project.godot`. Remove the setting once an engine update fixes it, and check with the pck probe (SPIKE_CLOSE.md §6). | Day 20 | P1 (workaround in place) | S | each engine update |
 | B-08 | The web build has no system font fallback. Symbols outside the default font (♥ ♦ ✔ ◆ ✕, box-drawing lines) drew as empty boxes. Replaced with ASCII and em dashes on Day 20. New UI text must stay inside the font, or the game must ship its own font with wide coverage. | Day 20 | P2 | S | RESOLVED in VS-05: the game ships Grenze / Alegreya Sans with Noto fallbacks (art agent, merged) |
 
@@ -45,9 +45,9 @@ Fixed on Day 20 (were defects in the test infrastructure):
 |---|---|---|---|---|---|
 | C-01 | Class roster: 4 legacy classes, 3 planned classes missing (R-02, ADR-0002) | Day 1 | P1 | L | VS-02 (Warden, Arcanist, Shadowblade) / production |
 | C-02 | Mixed art fidelity. Only Warden, skeleton and one weapon are HQ; the Abbot reuses the cultist (R-27). | Day 15 | P1 | L | VS asset pass |
-| C-03 | Placeholder audio, all synthesised (R-28) | Day 16 | P1 | M | VS audio pass |
+| C-03 | Placeholder audio, all synthesised (R-28) | Day 16 | P1 | M | VS audio pass. Partly done at VS acceptance: each Ashmark area has its own synthesised ambience bed. Recorded or composed audio stays open for production |
 | C-04 | Early survivability spread by class, two non-refilling flasks (R-33) | Day 19 | P1 | M | VS acceptance (human playtest) |
-| C-05 | No key rebinding; name entry needs a keyboard | Day 17 | P2 | M | VS |
+| C-05 | No key rebinding; ~~name entry needs a keyboard~~ (VS-04: Random name) | Day 17 | P2 | M | rebinding: production |
 | C-06 | Untiered support gems; no "+skill level" items; no respec cost | Days 5, 8, 9 | P2 | M | production |
 | C-07 | Crafting: Identify, sockets as items, legendary crafting, four other workshops not built (CRAFTING.md §4) | Day 14 | P3 | L | production |
 | C-08 | Fixed trader stock | Day 13 | P3 | S | production |

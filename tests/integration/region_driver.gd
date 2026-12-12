@@ -489,7 +489,6 @@ func _keep(cid: String, r: Dictionary) -> bool:
 	for b in get_tree().get_nodes_in_group("boss"):
 		hall = (b as Node3D).global_position
 	# the King's guard in the approach hall first
-	var area_now := _area()
 	var guard := func(e: Enemy) -> bool: return not e.combatant.is_boss and e.global_position.distance_to(hall) > 16.0
 	await _via([Vector2(0, 6), Vector2(0, 14)])  # through the court's north gatehouse into the hall
 	await _clear(r, guard, SECTION_CAP)
@@ -499,7 +498,7 @@ func _keep(cid: String, r: Dictionary) -> bool:
 	if not await _boss(r, "ash_king", cid):
 		return false
 	_check(GameState.has_flag("ash_king_defeated"), cid + ": ash_king_defeated")
-	_check(area_now.seal == null, cid + ": the throne hall unsealed")
+	_check(_area().seal == null, cid + ": the throne hall unsealed")  # _area(): a death re-enters a new keep
 	var home: Interactable = null
 	for it in _interactables("portal"):
 		if it.target_area == "hub":

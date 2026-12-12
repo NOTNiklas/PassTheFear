@@ -273,8 +273,9 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 			_strafe = -_strafe if randf() < 0.3 else _strafe
 			var side := Vector3(to.z, 0, -to.x).normalized() * _strafe
 			await _step_towards(p, p.global_position + side * 3.5, 0.2, 0.7)
-		elif reach >= 4.0 and to.length() < 2.5:
-			# ranged kit: back off before casting, as a player kites
+		elif reach >= 4.0 and to.length() < 2.5 and _ranged_kit():
+			# ranged kit: back off before casting, as a player kites (a melee kit casts its ranged
+			# skills point-blank instead: the Shadowblade's mark and step backed off for minutes)
 			await _step_towards(p, p.global_position - to.normalized() * 3.0, 0.2, 0.35)
 		elif to.length() > reach + 0.3:
 			await _step_towards(p, target.global_position, reach, 0.3)
@@ -302,6 +303,12 @@ func _rest() -> void:
 
 
 ## Next bar slot (round robin) whose skill is off cooldown and affordable; -1 when none is.
+## A kit kites when its main skill (slot 0) is ranged (Arcanist); melee kits stand and fight.
+func _ranged_kit() -> bool:
+	var main := GameState.skill_in_slot(0)
+	return main != null and main.skill_range >= 4.0
+
+
 func _next_slot(p: Player) -> int:
 	for i in 5:
 		var s := (_slot + i) % 5

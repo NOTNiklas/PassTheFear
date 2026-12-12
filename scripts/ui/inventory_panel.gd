@@ -18,6 +18,13 @@ const RARITY_BG := [Color(0.09, 0.08, 0.07), Color(0.1, 0.1, 0.14), Color(0.14, 
 
 ## Smithy mode: right click picks the item to craft on (GameUI → ServicePanel.select).
 signal item_selected(it: ItemInstance)
+## B-06: the item chosen for the smithy, outlined in the grid or its equipment slot (GameUI keeps it in
+## step with the service panel's selection).
+var marked: ItemInstance = null:
+	set(v):
+		if v != marked:
+			marked = v
+			queue_redraw()
 
 ## "" | "stash" | "trader" | "smithy" (set by GameUI.open_service): right click in the grid stores / sells / selects.
 var service_mode := ""
@@ -224,6 +231,20 @@ func _draw_item(it: ItemInstance, r: Rect2, alpha: float = 1.0) -> void:
 		draw_rect(r.grow(-2), Color(0.8, 0.1, 0.1, 0.25 * alpha))
 
 
+func _draw_mark(r: Rect2) -> void:
+	var ember := Color(1.0, 0.55, 0.15)
+	draw_rect(r.grow(-2), Color(ember, 0.14))
+	draw_rect(r.grow(1), ember, false, 3.0)
+	# corner brackets so the mark reads apart from the rarity frame
+	var k := minf(12.0, r.size.x * 0.3)
+	for c in [r.position + Vector2(-3, -3), Vector2(r.end.x + 3, r.position.y - 3), r.end + Vector2(3, 3),
+			Vector2(r.position.x - 3, r.end.y + 3)]:
+		var sx := 1.0 if c.x < r.get_center().x else -1.0
+		var sy := 1.0 if c.y < r.get_center().y else -1.0
+		draw_line(c, c + Vector2(k * sx, 0), Color(1, 0.85, 0.5), 3.0)
+		draw_line(c, c + Vector2(0, k * sy), Color(1, 0.85, 0.5), 3.0)
+
+
 func _draw() -> void:
 	draw_style_box(UIKit.panel_style(), Rect2(Vector2.ZERO, size))
 	var f := get_theme_default_font()
@@ -237,6 +258,8 @@ func _draw() -> void:
 		var it: ItemInstance = inv.equipment.get(s)
 		if it != null:
 			_draw_item(it, r, 0.4 if it == held else 1.0)
+			if it == marked:
+				_draw_mark(r)
 		else:
 			draw_string(f, r.position + Vector2(4, 14), s.replace("_", " "), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UIKit.DIM)
 	for x in Inventory.WIDTH:
@@ -248,6 +271,8 @@ func _draw() -> void:
 		var pos: Vector2i = e["pos"]
 		var fp := it.footprint()
 		_draw_item(it, Rect2(GRID_POS + Vector2(pos) * CELL, Vector2(fp) * CELL), 0.4 if it == held else 1.0)
+		if it == marked:
+			_draw_mark(Rect2(GRID_POS + Vector2(pos) * CELL, Vector2(fp) * CELL))
 	if held != null:
 		var fp2 := held.footprint()
 		var r2 := Rect2(mp - Vector2(fp2) * CELL * 0.5, Vector2(fp2) * CELL)

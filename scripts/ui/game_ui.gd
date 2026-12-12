@@ -13,6 +13,10 @@ var waypoints: WaypointPanel
 var dialogue: DialoguePanel
 var pause_menu: Control
 var pause_box: Control
+## B-05: shown instead of leaving when "Save & quit" / "Save & exit" could not save.
+var quit_confirm: PanelContainer
+var quit_error: Label
+var _quit_action := Callable()
 var settings: SettingsPanel
 var death: Control
 var cursor: GamepadCursor
@@ -77,6 +81,7 @@ func _process(_d: float) -> void:
 		_view = v
 		relayout()
 	_update_menu_focus()
+	inventory.marked = service.selected if service.visible else null
 
 
 ## The open button-list panel (dialogue or waypoint travel), or null.
@@ -153,6 +158,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				character.visible = false
 			if a == "character" and c.visible:
 				quests.visible = false
+			# B-04: the skills panel (720 px) is too wide to share the screen with another panel
+			if a == "skills_menu" and c.visible:
+				for o in [inventory, character, quests]:
+					o.visible = false
+			if a in ["inventory", "character", "quest_log"] and c.visible:
+				skills.visible = false
 			Sfx.play("ui", null, -10.0)
 			EventBus.ui_panel_toggled.emit(a, c.visible)
 			_view = Vector2.ZERO  # re-place on the next frame (panel sizes are known now)
@@ -206,6 +217,8 @@ func _toggle_pause(on: bool) -> void:
 	get_tree().paused = on
 	settings.visible = false
 	pause_box.visible = true
+	if quit_confirm != null:
+		quit_confirm.visible = false
 	Tooltips.hide_tip()
 	if on:
 		_focus_first(pause_box)
@@ -250,14 +263,51 @@ func _build_pause() -> Control:
 	b.add_child(UIKit.button("Save game", func():
 		if not SaveManager.save_game():
 			hud.show_message("Saving failed: " + SaveManager.last_error, Color(1, 0.4, 0.3))))
-	b.add_child(UIKit.button("Save & quit to menu", func():
-		SaveManager.save_game()
-		_toggle_pause(false)
-		SceneRouter.go_to(SceneRouter.MAIN_MENU)))
-	b.add_child(UIKit.button("Save & exit game", func():
-		SaveManager.save_game()
-		get_tree().quit()))
+	b.add_child(UIKit.button("Save & quit to menu", func(): save_then(_quit_to_menu)))
+	b.add_child(UIKit.button("Save & exit game", func(): save_then(func(): get_tree().quit())))
+	_build_quit_confirm(dim)
 	return dim
+
+
+func _quit_to_menu() -> void:
+	_toggle_pause(false)
+	SceneRouter.go_to(SceneRouter.MAIN_MENU)
+
+
+## Saves, then runs `action` (leave to the menu, exit the game). If the save fails the player stays and
+## is asked: the progress since the last save would be lost (B-05: it used to leave anyway).
+func save_then(action: Callable) -> bool:
+	if SaveManager.save_game():
+		action.call()
+		return true
+	_quit_action = action
+	quit_error.text = "Saving failed: %s\nProgress since the last save will be lost if you leave now." % SaveManager.last_error
+	pause_box.visible = false
+	quit_confirm.visible = true
+	_focus_first(quit_confirm)
+	return false
+
+
+func _build_quit_confirm(dim: Control) -> void:
+	var p := UIKit.panel("Could not save", Vector2(440, 0))
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.position = Vector2(-220, -110)
+	p.visible = false
+	dim.add_child(p)
+	quit_confirm = p
+	var b := UIKit.body(p)
+	b.add_theme_constant_override("separation", 8)
+	quit_error = UIKit.label("", 16, Color(1, 0.55, 0.45))
+	quit_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quit_error.custom_minimum_size = Vector2(400, 0)
+	b.add_child(quit_error)
+	b.add_child(UIKit.button("Stay and try again later", func():
+		quit_confirm.visible = false
+		pause_box.visible = true
+		_focus_first(pause_box)))
+	b.add_child(UIKit.button("Leave without saving", func():
+		quit_confirm.visible = false
+		_quit_action.call()))
 
 
 func _build_death() -> Control:
