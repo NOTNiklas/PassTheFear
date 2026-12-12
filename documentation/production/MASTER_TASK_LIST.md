@@ -221,7 +221,7 @@ production plan.
 |---|---|---|
 | FP-01 | Shadowblade full build: learnable skills (Venom Fan L4, Umbral Cascade L8, `ClassDefinition.learnable_skills`), three exclusive masteries with capstones (Nightstalker: step marks + step reset; Venom Master: venom burst; Phantom + Legion of Shade), mastery exclusivity in tree/UI/tooltip, icons, tests, SHADOWBLADE.md | COMPLETED |
 | FP-02 | Arcanist full build: learnable skills (Rime Shards L4, Tempest Sigil L8), Cryomancer (shatter) and Stormcaller (storm bolt) masteries beside Pyromancer, three capstones, mechanic switches hidden from stat lines, icons, tests, ARCANIST.md | COMPLETED |
-| FP-03 | Summoner (core roster): class, mechanic, skills, masteries | NOT STARTED |
+| FP-03 | Summoner (core roster class 4): Soul Energy mechanic (kills, minion kills, Soul Marks, drain hits; remains of the dead), skills Skeleton Warden / Soul Drain / Bone Explosion / Army of the Dead, `Minions` service (caps, lasting and temporary minions), masteries Necromancer / Soulweaver / Bonecaller with capstones, risen soldier and skeleton warden enemies-as-minions, icons, HQ Meshy character (8 clips), tests, SUMMONER.md | COMPLETED |
 | FP-04 | Ranger (core roster) full build | NOT STARTED |
 | FP-05 | Runeknight full build | NOT STARTED |
 | FP-06 | Bloodbinder full build | NOT STARTED |

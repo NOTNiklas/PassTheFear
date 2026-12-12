@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-02 done; next FP-03 Summoner",
+  "current": "FP-03 done; next FP-04 Ranger",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -76,14 +76,20 @@
     {
       "id": "FP-03",
       "title": "Summoner core class (minions, necromancy, soul magic)",
-      "state": "todo"
+      "state": "done",
+      "note": "Summoner core class, Soul Energy, 3 masteries, HQ character"
+    },
+    {
+      "id": "FP-04",
+      "title": "FP-04",
+      "state": "todo",
+      "note": "Ranger (Master Plan §13)"
     }
   ],
   "next": [
-    "Layout composer tool (prop lines, scatter, rings) for big areas",
-    "Ground patches with soft, noisy edges",
-    "Service points with kit models (LayoutPoint model override)",
-    "Ashfall Camp layout + Ashmark light, tests, rendered review"
+    "FP-04 Ranger",
+    "FP-05 Runeknight",
+    "FP-06 Bloodbinder"
   ],
   "log": [
     {
@@ -149,11 +155,19 @@
     {
       "time": "2026-12-12 13:00 UTC",
       "msg": "Finished FP-02 Arcanist full build (Cryomancer, Stormcaller, learnable skills)"
+    },
+    {
+      "time": "2026-12-12 13:36 UTC",
+      "msg": "Finished FP-03 Summoner core class (minions, necromancy, soul magic)"
+    },
+    {
+      "time": "2026-12-12 13:36 UTC",
+      "msg": "FP-03 Summoner: Soul Energy, minions, Necromancer/Soulweaver/Bonecaller, HQ character (80 credits)"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 36
+    "spent": 116
   },
-  "updated": "2026-12-12 13:00 UTC"
+  "updated": "2026-12-12 13:36 UTC"
 }

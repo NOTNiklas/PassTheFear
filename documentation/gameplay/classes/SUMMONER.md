@@ -91,6 +91,20 @@ Kills that feed the Summoner release a few soul sparks.
 
 Icons: Meshy image-to-image from the house style master, framed by `tools/art/frame_icons.py`.
 
+Character model: `assets/characters/meshy/CHR_Summoner_HQ.glb`, registry entry `chr_summoner_hq`.
+* A hooded grave-speaker in ash-grey and moss-teal robes, with bone pauldrons and bracers.
+* Built with meshy-t2.5 in T-pose (15k faces), then a 2k refine and a rig at 1.8 m, giving 28 bones.
+* It has 8 clips:
+  * Idle: Idle 2
+  * Run: the rig's running clip
+  * Dodge: Stand Dodge
+  * Attack: Mage Spell Cast 3
+  * Attack2: Charged Spell Cast 1
+  * Cast: Charged Ground Slam, for raising the dead
+  * Hit: Hit Reaction
+  * Death: Dying Backwards
+* AssetCheck: 1.80 m, 15,254 tris, 1 material, 2048 px texture, LOD on.
+
 ## Tests
 
 `tests/integration/test_summoner.gd` (6):

@@ -275,6 +275,62 @@
       "import_status": "imported, validated"
     },
     {
+      "id": "chr_summoner_hq",
+      "name": "Summoner (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Summoner_HQ.glb",
+      "targets": [
+        "class:summoner"
+      ],
+      "fallback": "res://assets/characters/CHR_Witch.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Summoner necromancer, a gaunt grave-speaker in long layered ash-grey and dark moss-teal robes, high collar and deep hooded cowl, bone-plate pauldrons, a belt hung with small bone charms and frayed ribbons, wrapped forearms with bone bracers, tattered hem, T-pose.",
+      "clips": {
+        "Idle": "Idle 2 (12)",
+        "Run": "rig running",
+        "Dodge": "Stand Dodge (156)",
+        "Attack": "Mage Spell Cast 3 (132)",
+        "Attack2": "Charged Spell Cast 1 (126)",
+        "Cast": "Charged Ground Slam (127)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26a6a-86fd-7707-a38e-4221129fbabb",
+        "refine": "01a26a6b-d6e4-7775-86d2-a986cfcf5e50",
+        "rig_check": "01a26a6d-e007-7567-8159-f24255864bb2",
+        "rig": "01a26a70-993c-71d0-9b2a-ef556e8ee2e6",
+        "Idle": "01a26a70-feae-73b1-96a4-90da16d027ac",
+        "Dodge": "01a26a71-0086-7008-bbe0-6cfceff680e3",
+        "Attack": "01a26a71-025a-74e0-9de7-e62fe18d417c",
+        "Attack2": "01a26a71-040e-715c-a4f5-34e6b4e0b8a3",
+        "Cast": "01a26a71-05c7-755f-bf3e-4ea06a89b478",
+        "Hit": "01a26a71-076c-7409-98fe-966effc2a378",
+        "Death": "01a26a71-091b-75e0-a6e9-e5e30e891797"
+      },
+      "credits_spent": 68,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15254,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "First rig omitted height_meters (0.95 m, failed AssetCheck); re-rigged at 1.8 m and re-animated (26 credits of the 68)."
+    },
+    {
       "id": "wpn_ashbound_sword_hq",
       "name": "Ashbound Longsword (HQ)",
       "kind": "weapon",
