@@ -51,7 +51,7 @@ func populate() -> void:
 	pack(Vector3(0, 0, 32), ["skeleton", "skeleton_archer"], 5, 2.5, 0.2)
 	pack(Vector3(0, 0, 20), ["cultist", "skeleton"], 5, 2.5, 0.25)
 	chest(Vector3(4.5, 0, 44), -0.5)
-	if QuestManager.is_done("q_hollow_king"):
+	if GameState.boss_kills("hollow_king") > 0:
 		EventBus.message.emit("The throne stands empty.", Color(0.8, 0.8, 0.9))
 		portal(Vector3(0, 0, -12), "hub", "Return to camp", "from_throne")
 		return

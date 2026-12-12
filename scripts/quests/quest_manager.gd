@@ -17,6 +17,9 @@ extends Node
 ## VS-03: a quest with `choices` is handed in with one of them (turn_in(qid, choice_id)).
 
 const STATUSES := ["locked", "available", "active", "ready", "done"]
+## Quests taken out of the game (VS acceptance: the spike's Hollow King quest). Old saves still carry
+## them; they are dropped silently instead of being reported as unknown.
+const RETIRED := ["q_hollow_king"]
 
 var states: Dictionary = {}  # quest_id -> {"status": one of STATUSES, "progress": {obj_id: n}}
 
@@ -283,7 +286,8 @@ func load_dict(d: Dictionary) -> Array:
 	reset()
 	for id in d:
 		if not states.has(id):
-			notes.append("unknown quest %s dropped" % id)
+			if not (str(id) in RETIRED):
+				notes.append("unknown quest %s dropped" % id)
 			continue
 		var q = d[id]
 		if not (q is Dictionary) or not (str(q.get("status", "")) in STATUSES):

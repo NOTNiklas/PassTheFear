@@ -87,7 +87,7 @@ func test_markers_reference_existing_content() -> void:
 		lay.free()
 
 
-func test_hub_layout_builds_camp_and_locks_throne_portal() -> void:
+func test_hub_layout_builds_camp_with_one_way_out() -> void:
 	GameState.new_character("warden", "Layout")
 	var a := _stub("hub")
 	a.layout.apply_spawns(a)
@@ -106,7 +106,9 @@ func test_hub_layout_builds_camp_and_locks_throne_portal() -> void:
 	runner.check(is_equal_approx(a.sun.light_energy, a.layout.sun_energy), "look applied to the sun")
 	a.layout_result = a.layout.apply_populate(a)
 	var p := _portals(a)
-	runner.check(p.has("forest") and p.has("crucible") and not p.has("throne"), "locked: no throne portal %s" % str(p))
+	# VS acceptance: the spike's dev portals are gone; the camp's only way out is the gate to the fields
+	runner.check(p.has("fields") and not p.has("forest") and not p.has("crucible") and not p.has("throne"),
+		"hub portals: the fields gate only %s" % str(p))
 	var kinds: Array = []
 	for c in a.props.get_children():
 		if c is Interactable:
@@ -139,7 +141,7 @@ func test_hub_layout_builds_camp_and_locks_throne_portal() -> void:
 	var b := _stub("hub")
 	b.layout.apply_build(b)
 	b.layout.apply_populate(b)
-	runner.check(_portals(b).has("throne"), "unlocked: throne portal appears")
+	runner.check(not _portals(b).has("throne"), "an old save with the throne unlocked gets no throne portal either")
 	await _cleanup()
 
 

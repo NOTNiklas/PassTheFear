@@ -12,8 +12,8 @@ extends RefCounted
 ##   south      Captain Marr's command tent and the stash chest
 ##   west       Old Tamsin's trading wagon with a stall
 ##   centre     the waypoint stone on a cobbled square
-##   corners    soldiers' fire (SE), refugees' fire (SW), graves (NW); the dev portals (SW) stay until
-##              VS acceptance
+##   corners    soldiers' fire (SE), refugees' fire (SW), graves (NW); the spike's dev portals (SW) were
+##              removed at VS acceptance
 ## Outside the palisade: the burned village (houses, walls, chimneys), charred woods, rocks, cliffs.
 
 const SCENE := "res://scenes/world/hub.tscn"
@@ -78,7 +78,6 @@ func compose(comp: LayoutComposer) -> void:
 	_soldiers_corner()
 	_refugees_corner()
 	_graves()
-	_dev_portals()
 	_spawns()
 	_outside()
 	_ground()
@@ -241,22 +240,11 @@ func _graves() -> void:
 	c.prop("Village_Fence_Broken", S(-15.4, 3.1), DOWN + 4.0)
 
 
-## The spike's portals to the forest, the arena and the throne (only once unlocked). They stay until VS
-## acceptance; the region reaches these areas through the Cinder Fields.
-func _dev_portals() -> void:
-	c.begin("DevPortals")
-	var list := [[205.0, "forest", "The Cursed Forest", ""], [225.0, "crucible", "The Ember Crucible", ""],
-		[245.0, "throne", "The Hollow Throne", "throne"]]
-	for d in list:
-		var p := P(d[0], 21.2)
-		c.point(LayoutPoint.Kind.PORTAL, p, LayoutComposer.face(p, Vector3.ZERO),
-			{"target_area": d[1], "label": d[2], "requires_unlock": d[3]})
-		c.occupy(p, 2.2)
-
-
 func _spawns() -> void:
 	c.begin("Spawns")
 	c.spawn("default", S(3.5, -3.5), UP)
+	# the spike's test areas (forest, crucible, throne) are no longer linked from the camp (VS acceptance);
+	# their own portals back still land here
 	c.spawn("from_forest", P(205.0, 18.2), 0.0)
 	c.spawn("from_crucible", P(225.0, 18.2), 0.0)
 	c.spawn("from_throne", P(245.0, 18.2), 0.0)

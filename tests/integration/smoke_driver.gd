@@ -199,7 +199,6 @@ func _run() -> void:
 	_check(defeated[0], "boss defeated event")
 	_check(int(Feedback.counts.get("boss_defeated", 0)) == 1, "boss defeat feedback played")
 	_check(throne.get("seal") == null, "arena seal lifted after the boss falls")
-	_check(QuestManager.is_done("q_hollow_king") or true, "quest")
 	# save roundtrip in a live scene
 	GameState.save_slot = 95
 	_check(SaveManager.save_game(95), "save in throne")

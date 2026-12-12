@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "VS-01g Ashen Keep + Ash King",
+  "current": "VS-01g: shadowblade region run; then VS acceptance",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -48,6 +48,18 @@
       "id": "MERGE",
       "title": "Merge and verify the agents' branches (suite, smoke, input, loop)",
       "state": "todo"
+    },
+    {
+      "id": "VS-03",
+      "title": "VS-03",
+      "state": "done",
+      "note": "Q1-Q4, S1 decision, dialogue trees"
+    },
+    {
+      "id": "VS-04",
+      "title": "VS-04",
+      "state": "done",
+      "note": "prompts, focus menus, A, rumble"
     }
   ],
   "next": [
@@ -104,11 +116,19 @@
     {
       "time": "2026-12-12 06:33 UTC",
       "msg": "VS-01f Broken Ramparts done: Ashbound Knight AI, 3 Knight-Captains, beacon, inner gate; camera fade now works in Compatibility"
+    },
+    {
+      "time": "2026-12-12 08:25 UTC",
+      "msg": "Finished VS-03 VS-03"
+    },
+    {
+      "time": "2026-12-12 08:25 UTC",
+      "msg": "Finished VS-04 VS-04"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 24
   },
-  "updated": "2026-12-12 06:33 UTC"
+  "updated": "2026-12-12 08:25 UTC"
 }

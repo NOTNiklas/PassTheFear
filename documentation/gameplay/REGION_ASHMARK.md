@@ -78,8 +78,8 @@ VS-01d opens the road); the chapel ruin with its door to the east and the low br
 the altar as the save shrine and Brother Caddoc beside it; Hesk's smithy open towards the camera (the
 anvil is the smithy service); Tamsin's wagon with its counter to the square and a stall; Captain Marr and the
 stash at the command tent; the waypoint on a cobbled square; two watchtowers; a soldiers' fire (SE), a
-refugees' fire (SW) and five graves with an open sixth (NW); lantern posts along the gate road; the three
-dev portals in the south-west until VS acceptance. Outside: six burned houses, burned walls and chimneys,
+refugees' fire (SW) and five graves with an open sixth (NW); lantern posts along the gate road; the spike's
+three dev portals were removed at VS acceptance (the gate is the camp's only exit). Outside: six burned houses, burned walls and chimneys,
 charred woods, rocks, cliffs on the far side, the road on to the fields. Ground: trodden earth fraying into
 the ash at the palisade, soft-edged roads, setts, chapel flagstones, scorch and ember patches.
 Spawn points: `default`, `from_forest`, `from_crucible`, `from_throne`, `from_fields`, `waypoint`.
@@ -242,8 +242,8 @@ packs leads to the sealed throne arena.
 Reward: guaranteed rare-or-better item, ash shards, a passive point via the quest. The return portal leads to the camp.
 
 #### Built in VS-01g
-A new area `keep` (level 6) replaces the plan's rebuilt `throne`: the legacy Hollow King throne stays
-as a dev area until the VS acceptance pass. Composed by `tools/layout/areas/keep.gd` (seed 8803,
+A new area `keep` (level 6) replaces the plan's rebuilt `throne`: the legacy Hollow King throne is a
+test-only area since VS acceptance (no portal leads there; its quest `q_hollow_king` is retired). Composed by `tools/layout/areas/keep.gd` (seed 8803,
 119 markers).
 - **Way in:** the inner gate of the Broken Ramparts (beacon + Keep Sigil) leads to a portal `keep`
   (spawn `from_ramparts`); the gate court has the portal back (spawn `from_keep`).

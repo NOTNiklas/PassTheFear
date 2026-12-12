@@ -141,6 +141,36 @@ func _fight_to(dest: Vector3, stop: float, cap: float = 180.0) -> void:
 
 
 ## Resting is assisted too: regeneration is slow at the region's level, and a player would drink.
+## Walks like the loop bot, but steps round an obstacle: when a half-second step gains less than
+## 0.3 m (pushed back by a rock or a wall corner), it sidesteps 3 m at right angles and heads for the
+## goal again; it keeps to one side while that works and swaps sides after three failed tries. The bot
+## moves in straight lines, and the region's open fields are full of rocks and dead trees.
+func _walk_to(dest: Vector3, stop: float, cap: float = 20.0) -> void:
+	var p: Player = _area().player
+	var guard := 0
+	var side := 1.0
+	var stuck := 0
+	while is_instance_valid(p) and not p.is_dead() and guard < int(cap / 0.5):
+		var flat := Vector3(dest.x, p.global_position.y, dest.z)
+		var before := p.global_position.distance_to(flat)
+		if before <= stop:
+			return
+		await _step_towards(p, dest, stop, 0.5)
+		guard += 1
+		if not is_instance_valid(p) or p.is_dead():
+			return
+		if before - p.global_position.distance_to(flat) < 0.3 and p.global_position.distance_to(flat) > stop:
+			var dir := (flat - p.global_position).normalized()
+			var aside := p.global_position + Vector3(-dir.z, 0.0, dir.x) * 3.0 * side
+			await _step_towards(p, aside, 0.4, 0.8)
+			guard += 1
+			stuck += 1
+			if stuck % 3 == 0:
+				side = -side
+		else:
+			stuck = 0
+
+
 func _rest() -> void:
 	await super._rest()
 	var a := _area()
@@ -298,6 +328,9 @@ func _slay_named(r: Dictionary, uname: String) -> bool:
 func _use(it: Interactable) -> void:
 	await _fight_to(it.global_position, 2.5)
 	await _walk_to(it.global_position, 1.5, 60.0)
+	var far := _area().player.global_position.distance_to(it.global_position)
+	if far > 3.0:
+		print("  use: %s from %.1f m, player at %s" % [it.name, far, _area().player.global_position])
 	it.interact(_area().player)
 	await _wait(0.3)
 
@@ -362,6 +395,13 @@ func _fields_bell(cid: String, r: Dictionary) -> bool:
 	await _use(bell)
 	_check(GameState.has_flag("fields_bell_rung"), cid + ": the bell is rung")
 	var bell_at := bell.global_position
+	# the event starts only with the player in the square: step in if the walk to the bell fell short
+	for ev in _area().find_children("*", "AreaEvent", true, false):
+		var aev := ev as AreaEvent
+		if aev.event_id == "warning_bell" and aev.state == "idle":
+			await _fight_to(aev.global_position, 4.0)
+			if aev.state == "idle":
+				print("  bell event idle, player at %s, square %s" % [_area().player.global_position, aev.global_position])
 	var t := gt
 	# the event's own wave members, wherever they stand (chanters keep their distance), plus the bell yard
 	var near_bell := func(e: Enemy) -> bool:

@@ -117,9 +117,9 @@ func test_migration_from_old_versions() -> void:
 	runner.check(GameState.skill_bar.size() == GameState.BAR_SIZE and DB.skill(GameState.skill_bar[0]) != null,
 		"v2 empty skill bar refilled from the class")
 	runner.check(GameState.supports.size() == GameState.BAR_SIZE, "v2 supports padded")
-	QuestManager.load_dict(v2["quests"])
-	runner.check(QuestManager.is_done("q_mist") and QuestManager.states["q_hollow_king"]["status"] == "active",
-		"v2 quest states restored")
+	var qnotes := QuestManager.load_dict(v2["quests"])
+	runner.check(QuestManager.is_done("q_mist") and qnotes.is_empty() and not QuestManager.states.has("q_hollow_king"),
+		"v2 quest states restored, the retired Hollow King quest dropped silently %s" % [qnotes])
 
 
 func test_unknown_ids_are_dropped_safely() -> void:
