@@ -86,6 +86,11 @@ SKILLS = {
     "storm_arc": ("lightning", "a forked lightning bolt arcing between three points, crackling"),
     "tempest_flurry": ("lightning", "three rapid sword slashes in a flurry, crossed by lightning"),
     "venom_arrow": ("chaos", "an arrow with a dripping poisoned violet-green head"),
+    # FP-04 Ranger
+    "piercing_shot": ("physical", "a long heavy arrow punching straight through three wooden shields in a row, splinters flying"),
+    "explosive_arrow": ("fire", "an arrow with a bound clay powder charge at its head bursting into a fiery explosion"),
+    "poison_trap": ("chaos", "an open iron spring trap with jagged jaws on the ground, green venom gas boiling up from it"),
+    "arrow_volley": ("physical", "a wide fan of many arrows flying upward together against the sky"),
     "war_cry": ("buff", "a curved war horn blasting golden sound waves"),
 }
 SUPPORTS = {
@@ -116,6 +121,7 @@ STATUSES = {
     "mark_blood": ("sacrifice", "a blood-red brand mark burned into skin, a circle with a drop"),
     "mark_shadow": ("chaos", "a shadowy eye brand mark, smoke around it"),
     "mark_soul": ("echo", "a glowing ghostly wisp brand mark inside a circle"),
+    "mark_quarry": ("trigger", "a hunter's crosshair brand mark of an arrowhead inside a circle, burned in gold"),
     "poison": ("chaos", "a dripping vial of violet-green poison with a skull bubble"),
     "shock": ("lightning", "a jagged lightning spark jumping between two points"),
     "stun": ("physical", "a dented helm with stars and impact lines circling it"),

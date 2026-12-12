@@ -140,7 +140,7 @@ func test_unknown_ids_are_dropped_safely() -> void:
 	var notes: Array = GameState.load_dict(d)
 	runner.check(notes.size() >= 7, "every problem reported (%d) %s" % [notes.size(), notes])
 	runner.check(GameState.passive_points == 1 and not GameState.allocated.has("no_such_node"), "unknown passive refunded")
-	runner.check(GameState.skill_bar[1] == "split_arrow", "unknown skill replaced by the class skill")
+	runner.check(GameState.skill_bar[1] == "explosive_arrow", "unknown skill replaced by the class skill")
 	runner.check(GameState.supports[0].is_empty(), "unknown support removed")
 	runner.check(GameState.current_area == "hub" and not GameState.unlocked_areas.has("atlantis"), "unknown area removed")
 	runner.check(GameState.level == GameState.MAX_LEVEL, "level clamped")

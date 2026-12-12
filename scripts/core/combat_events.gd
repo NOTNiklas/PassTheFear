@@ -15,11 +15,12 @@ extends Node
 ##   elemental_reaction {source, target, reaction}
 ##   resource_consumed {source, resource, amount}
 ##   hit_blocked       {source, target, hit}   (VS-02f: a block, for Combat Focus and counters)
+##   trap_triggered    {source, position, radius, skill_id}   (FP-04: a trap sprang, Hunter's Instinct)
 
 const MAX_DEPTH := 4
 const EVENTS := ["skill_activated", "hit", "critical_hit", "status_applied", "status_expired", "enemy_killed",
 	"area_entered", "area_exited", "elemental_reaction", "resource_consumed", "hit_blocked",
-	"boss_engaged", "boss_phase_changed", "boss_defeated"]
+	"boss_engaged", "boss_phase_changed", "boss_defeated", "trap_triggered"]
 
 var depth := 0
 var dropped := 0

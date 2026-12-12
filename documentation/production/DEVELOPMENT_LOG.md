@@ -2559,7 +2559,7 @@ Date: 2026-12-12.
   - smoke 0 failures, input 0 failures;
   - Summoner loop 0 failures (14 kills, 0 deaths, boss 33 s);
   - AssetCheck 0 failing.
-  - Summoner region run: REGION_RESULT_PENDING.
+  - Summoner region run: 0 failures, 169 kills, 0 deaths, level 11, 1033 s, Ash King 55 s.
 - **Failed tests (fixed):**
   - data integrity: the new mechanic and tags were not registered yet;
   - UI art: icons were missing;

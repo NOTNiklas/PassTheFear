@@ -112,7 +112,7 @@ Loops per mastery:
 
 ## Difference from the prototype classes
 
-* **Ranger** (legacy): ranged bow attacks, no class resource.
+* **Ranger** (core since FP-04): ranged bow attacks and traps, paid in Hunter's Instinct for distance and marks (RANGER.md).
 * **Monk** (legacy): unarmed combos and stuns. The Shadowblade is a dagger crit/poison class whose
   payoff is the shadow copies, not combo chains.
 * **Mercenary** (legacy): generic physical attacks. The Shadowblade's identity is the mark → crit →

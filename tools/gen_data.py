@@ -113,6 +113,8 @@ STATUSES = [
            "M", Color(0.9, 0.1, 0.2)),
     status("mark_soul", "Soul Mark", "Marked for the soul harvest.", ["mark", "soul"], "strongest", 1, 8.0,
            "none", "M", Color(0.4, 0.9, 0.9)),
+    status("mark_quarry", "Hunter's Mark", "Marked as the Ranger's quarry: takes 8% increased damage.",
+           ["mark"], "strongest", 1, 8.0, "damage_taken", "H", Color(0.95, 0.8, 0.35), default_magnitude=0.08),
 ]
 
 
@@ -240,6 +242,31 @@ SKILLS = [
           ["spell", "area", "chaos", "minion"], "nova", "chaos", 6, 10, mana_cost=12.0, cooldown=6.0, cast_time=0.6,
           area_radius=4.0, animation="Attack2", vfx_color=C(0.35, 0.85, 0.8), icon_glyph="A",
           vfx_style="army_of_the_dead", class_resource_spend=100.0, spend_bonus={"damage_more": 60.0}),
+    # FP-04: Ranger (documentation/gameplay/classes/RANGER.md) – precise hits, Hunter's Marks, long shots and
+    # sprung traps build Hunter's Instinct; Volley spends it
+    skill("piercing_shot", "Piercing Shot", "A heavy arrow that drives through up to three enemies and brands each "
+          "with a Hunter's Mark. Hits from 9 metres or more feed more Hunter's Instinct.",
+          ["attack", "projectile", "physical", "mark"], "projectile", "physical", 4, 7, weapon_damage_mult=1.3,
+          mana_cost=5.0, cast_time=0.5, skill_range=26.0, pierce=3, projectile_speed=36.0,
+          status_effect="mark_quarry", status_chance=100.0, animation="Attack", vfx_color=C(0.95, 0.9, 0.7),
+          icon_glyph="I", vfx_style="piercing_shot"),
+    skill("explosive_arrow", "Explosive Arrow", "An arrow packed with ember-powder that bursts where it strikes, "
+          "hitting everything within 2.5 metres. Chance to burn.", ["attack", "projectile", "area", "fire"],
+          "projectile", "fire", 5, 8, weapon_damage_mult=0.9, mana_cost=9.0, cooldown=1.0, cast_time=0.55,
+          skill_range=22.0, projectile_speed=26.0, impact_radius=2.5, status_effect="burn", status_chance=30.0,
+          animation="Attack2", vfx_color=C(1.0, 0.55, 0.2), icon_glyph="X", vfx_style="explosive_arrow"),
+    skill("poison_trap", "Poison Trap", "Throw a spring trap. It arms after a moment; when an enemy comes within "
+          "1.8 metres it bursts into a poison cloud for 3 seconds. Up to three traps at once.",
+          ["trap", "area", "chaos", "poison", "duration"], "trap", "chaos", 3, 5, mana_cost=8.0, cooldown=0.8,
+          cast_time=0.4, skill_range=12.0, area_radius=3.0, duration=3.0, summon_cap=3, status_effect="poison",
+          status_chance=60.0, animation="Cast", vfx_color=C(0.45, 0.95, 0.35), icon_glyph="T",
+          vfx_style="poison_trap"),
+    skill("arrow_volley", "Volley", "Loose a wide volley of five arrows. Spends up to 100 Hunter's Instinct: up to five "
+          "more arrows and 40% more damage.", ["attack", "projectile", "physical"], "projectile", "physical", 2, 4,
+          weapon_damage_mult=0.7, mana_cost=10.0, cooldown=3.0, cast_time=0.6, skill_range=20.0,
+          projectile_count=5, arc_degrees=50.0, projectile_speed=28.0, animation="Attack2",
+          vfx_color=C(0.9, 0.95, 0.8), icon_glyph="V", vfx_style="arrow_volley", class_resource_spend=100.0,
+          spend_bonus={"projectile_add": 5.0, "damage_more": 40.0}),
     # FP-02: Arcanist learnable skills (ClassDefinition.learnable_skills, unlocked by level)
     skill("rime_shards", "Rime Shards", "Hurl four shards of rime in a narrow fan. Each can chill; a chilled "
           "enemy is slowed. A cold spell for Arcane Resonance.", ["spell", "projectile", "cold"], "projectile",
@@ -324,12 +351,12 @@ SKILLS = [
           ["attack", "projectile", "chaos", "duration"], "projectile", "chaos", 4, 7,
           weapon_damage_mult=0.9, mana_cost=7.0, cast_time=0.5, skill_range=22.0, pierce=2,
           projectile_speed=26.0, status_effect="poison", status_chance=100.0,
-          animation="Attack", vfx_color=C(0.4, 1, 0.3), icon_glyph="P"),
+          animation="Attack", vfx_color=C(0.4, 1, 0.3), icon_glyph="P", unlock_level=4),
     skill("arrow_rain", "Arrow Rain", "Call down a hail of arrows on the target area.",
           ["attack", "area", "physical"], "ground_target", "physical", 6, 10, weapon_damage_mult=1.2,
           mana_cost=12.0, cooldown=4.0, cast_time=0.6, skill_range=16.0, area_radius=3.4,
           duration=0.6, animation="Attack", vfx_color=C(1, 0.95, 0.8), icon_glyph="R",
-          delivery="sky_fall_many"),
+          delivery="sky_fall_many", unlock_level=8),
     skill("rift_step", "Rift Step", "Blink a short distance toward the cursor.",
           ["spell", "movement"], "dash", "physical", 0, 0, mana_cost=6.0, cooldown=2.0, cast_time=0.05,
           skill_range=7.0, duration=0.12, animation="Cast", vfx_color=C(0.6, 0.4, 1), icon_glyph="T"),
@@ -547,13 +574,20 @@ CLASSES = [
          life_per_level=12.0, mana_per_level=3.0, base_armor=60.0, base_evasion=10.0,
          starting_skills=["heavy_strike", "cleave", "ground_slam", "war_cry", "shield_charge"],
          starting_items=["knight_sword", "round_shield", "life_flask", "life_flask"], move_speed=4.8),
-    dict(class_id="ranger", display_name="Ranger", role="Mobile ranged hunter",
-         description="A forest warden who hunts what crawls out of the mist. Fast arrows, poison and "
-                     "evasion.",
+    # FP-04 (ADR-0002: Waldläufer -> Ranger, the existing class id): promoted to the core roster
+    dict(class_id="ranger", display_name="Ranger", role="Hunter of the mist", roster="core",
+         description="A forest warden who hunts what crawls out of the mist. Reads the ground, keeps its "
+                     "distance, marks its quarry and sets traps where the prey will run.",
          model_path="res://assets/characters/CHR_Ranger.glb", color=C(0.3, 0.7, 0.3),
          base_strength=10, base_dexterity=24, base_intelligence=10, base_vitality=10, base_willpower=10, base_life=55.0, base_mana=45.0,
          life_per_level=9.0, mana_per_level=4.0, base_armor=10.0, base_evasion=70.0,
-         starting_skills=["quick_shot", "split_arrow", "venom_arrow", "arrow_rain", "rift_step"],
+         class_mechanic="hunters_instinct", masteries=["Sharpshooter", "Trapper", "Elemental Hunter"],
+         mechanic_description="Hunter's Instinct – precise hits build it: every hit, more from 9 metres or "
+                              "farther, more for critical hits and for hits on a Hunter's Mark; a marked quarry "
+                              "that dies and every trap that springs give a surge. Volley spends it for more "
+                              "arrows and more damage.",
+         starting_skills=["piercing_shot", "explosive_arrow", "poison_trap", "arrow_volley", "rift_step"],
+         learnable_skills=["quick_shot", "split_arrow", "venom_arrow", "arrow_rain"],
          starting_items=["hunting_bow", "life_flask", "mana_flask"], move_speed=5.4),
     dict(class_id="sorcerer", display_name="Sorcerer", role="Elemental spellcaster",
          description="A scholar of the three storms – fire, frost and lightning. Fragile, but "
@@ -1002,7 +1036,7 @@ CLASS_THEME = {
 }
 NOTABLES = {
     "warrior": ("Unbreakable", {"life_inc": 12.0, "armor_inc": 30.0, "life_regen": 3.0}),
-    "ranger": ("Hunter's Instinct", {"damage_projectile": 25.0, "move_speed": 6.0, "crit_chance": 20.0}),
+    "ranger": ("Hawk Eye", {"damage_projectile": 25.0, "move_speed": 6.0, "crit_chance": 20.0}),
     "sorcerer": ("Tempest Mind", {"damage_elemental": 25.0, "mana_regen": 3.0, "cast_speed": 8.0}),
     "witch": ("Ossuary Rites", {"damage_minion": 30.0, "minion_life": 30.0, "damage_chaos": 15.0}),
     "monk": ("Thunder Within", {"attack_speed": 10.0, "damage_lightning": 25.0, "evasion_inc": 20.0}),
@@ -1088,6 +1122,38 @@ MASTERY_BRANCHES = {
                                                              "cast_speed": 8.0},
                   "Stormcaller capstone: the storm answers faster."), cap_at=(555, 13.4)),
     ],
+    # FP-04: Ranger (Master Plan §13), on its prototype spine (angle 120°). Mechanic stats: deadeye (Piercing Shot
+    # pays 30 Hunter's Instinct for more damage and pierce), trap_add / trap_snare (one more trap; sprung traps chill
+    # and feed more Instinct), elemental_arrows (Volley and Explosive Arrow split into fire, cold and lightning) –
+    # HuntersInstinct.
+    "ranger": [
+        dict(root="ranger_s4", notable_id="ranger_sharpshooter", name="Sharpshooter",
+             minor=("ranger_d0", "Steady Aim", {"crit_chance": 12.0, "damage_projectile": 6.0}), minor_at=(581, -8.9),
+             notable_at=(692, -13.3),
+             stats={"deadeye": 1.0, "crit_chance": 15.0, "damage_projectile": 10.0},
+             desc="Ranger mastery (Sharpshooter): a Piercing Shot loosed with 40 or more Hunter's Instinct pays 30 "
+                  "of it for 80% more damage and pierces two more enemies.",
+             cap=("ranger_sharp_cap", "Eagle Eye", {"crit_multi": 30.0, "damage_projectile": 20.0,
+                                                   "projectile_speed": 15.0},
+                  "Sharpshooter capstone: nothing escapes the long shot."), cap_at=(756, -8.5)),
+        dict(root="ranger_s3", notable_id="ranger_trapper", name="Trapper",
+             minor=("ranger_t0", "Snare Wire", {"area_inc": 6.0, "damage_chaos": 8.0}), minor_at=(509, 9.5),
+             notable_at=(571, 10.1),
+             stats={"trap_add": 1.0, "trap_snare": 1.0, "dot_damage": 15.0},
+             desc="Ranger mastery (Trapper): one more trap may wait at once; a sprung trap chills everything in "
+                  "its cloud and feeds 6 more Hunter's Instinct.",
+             cap=("ranger_trap_cap", "Killing Ground", {"dot_damage": 25.0, "poison_chance": 15.0, "area_inc": 15.0},
+                  "Trapper capstone: the ground itself is the hunter."), cap_at=(690, 14.6)),
+        dict(root="ranger_s3", notable_id="ranger_elemental", name="Elemental Hunter",
+             minor=("ranger_e0", "Tempered Heads", {"damage_elemental": 8.0}), minor_at=(487, -14.5),
+             notable_at=(570, -21.1),
+             stats={"elemental_arrows": 1.0, "damage_elemental": 15.0},
+             desc="Ranger mastery (Elemental Hunter): Volley and Explosive Arrow split their damage evenly into fire, "
+                  "cold and lightning, and can burn, chill and shock.",
+             cap=("ranger_elem_cap", "Storm of Arrows", {"damage_elemental": 25.0, "burn_chance": 10.0,
+                                                         "chill_chance": 10.0, "shock_chance": 10.0},
+                  "Elemental Hunter capstone: every arrowhead carries a storm."), cap_at=(651, -20.1)),
+    ],
     # FP-03: Summoner (Master Plan §12). Mechanic stats: soul_siphon (Soul Drain hits heal and feed more Energy),
     # soul_ward (spending Soul Energy wards you), bone_chain (a remains blast sets off more remains) – SoulEnergy.
     "summoner": [
@@ -1137,6 +1203,10 @@ MASTERY_BRANCHES = {
                   "Venom Master capstone: your poisons run deeper."), cap_at=(544, 14.1)),
     ],
 }
+
+
+NODE_MOVES = {"ranger_keystone": (700, 127.0),  # Blood Pact sat on the Hawk Eye label
+              "ranger_bridge": (450, 141.0)}  # the bridge sat on the Venomcraft label
 
 
 def build_tree():
@@ -1219,7 +1289,8 @@ def build_tree():
     # A branch whose notable already exists (the VS hook) only gains the capstone, so old saves stay valid.
     by_id = {n["id"]: n for n in nodes}
     for cid, branches in MASTERY_BRANCHES.items():
-        ang = CORE_STARTS[cid][0]
+        # core starts carry their own angle; a promoted prototype class (FP-04 Ranger) keeps its ring angle
+        ang = CORE_STARTS[cid][0] if cid in CORE_STARTS else order.index(cid) * 60
         for b in branches:
             if b["notable_id"] in by_id:
                 by_id[b["notable_id"]]["mastery"] = cid
@@ -1238,6 +1309,9 @@ def build_tree():
             r, da = b["cap_at"]
             x, y = pol(r, math.radians(ang + da))
             add(b["cap"][0], b["cap"][1], "notable", x, y, b["cap"][2], [prev], b["cap"][3], class_id=cid)
+    # FP-04: prototype nodes moved to clear a core class' labels (radius, absolute angle in degrees)
+    for nid, (r, deg) in NODE_MOVES.items():
+        by_id[nid]["pos"] = V2(*pol(r, math.radians(deg)))
     return nodes
 
 

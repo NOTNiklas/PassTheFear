@@ -23,3 +23,4 @@ status_chance = 100.0
 animation = "Attack"
 vfx_color = Color(0.4, 1, 0.3, 1.0)
 icon_glyph = "P"
+unlock_level = 4

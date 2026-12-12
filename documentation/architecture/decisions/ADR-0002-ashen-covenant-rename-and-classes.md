@@ -41,3 +41,13 @@ instead of renaming `warrior`: old saves keep loading unchanged and the legacy c
 reference. The id alias table is introduced only when a legacy class is removed (Vertical Slice gate).
 `ClassDefinition.roster` (`core` / `legacy`) drives the class-select labels; `DB.class_order()` lists the
 core roster first.
+
+## Amendment – FP-04 (2026-12-12)
+- The Ranger is the one class whose Master Plan name maps onto a prototype class of the same English name.
+  It was **promoted in place**: `ranger` gets `roster = core`, the Hunter's Instinct mechanic, the four plan
+  skills and three masteries.
+- Its prototype bow skills (Quick Shot, Split Arrow, Venom Arrow, Arrow Rain) became learnable skills.
+- The passive start, spine and node ids stay, so old Ranger saves load unchanged.
+- An old skill bar keeps its skills, because they remain in the database.
+- No id alias was needed. This is unlike the Warden, Arcanist, Shadowblade and Summoner, which stand next
+  to their legacy counterparts.

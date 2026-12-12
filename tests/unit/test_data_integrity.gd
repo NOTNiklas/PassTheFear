@@ -6,7 +6,7 @@ var runner
 
 const ID_PATTERN := "^[a-z][a-z0-9_]*$"
 const BEHAVIORS := ["melee_arc", "projectile", "nova", "ground_target", "chain", "dash",
-	"leap_slam", "summon", "buff"]
+	"leap_slam", "summon", "buff", "trap"]
 const STACK_RULES := ["strongest", "independent", "stacks"]
 const MAGNITUDE_KINDS := ["none", "dps", "slow", "damage_taken"]
 const DAMAGE_TYPES := ["physical", "fire", "cold", "lightning", "chaos"]

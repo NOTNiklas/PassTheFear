@@ -41,11 +41,11 @@ func test_supports() -> void:
 	GameState.new_character("ranger", "T")
 	var it := ItemInstance.create("support_volley")
 	GameState.inventory.add(it)
-	runner.check(GameState.socket_support(1, it), "volley on split arrow")
+	runner.check(GameState.socket_support(1, it), "volley on explosive arrow")
 	runner.check(int(GameState.support_mods(1).get("projectile_add", 0)) == 2, "+2 projectiles")
 	var bad := ItemInstance.create("support_volley")
 	GameState.inventory.add(bad)
-	runner.check(not GameState.socket_support(3, bad), "volley not on arrow rain (no projectile tag)")
+	runner.check(not GameState.socket_support(2, bad), "volley not on poison trap (no projectile tag)")
 	runner.check(GameState.unsocket_support(1, "volley"), "unsocket returns item")
 
 

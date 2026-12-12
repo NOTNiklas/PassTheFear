@@ -62,7 +62,11 @@ extends Resource
 @export var summon_enemy_id: String = ""
 ## FP-03: most of this summon that may stand at once (+ the caster's "minion_add" stat); 0 = no cap.
 ## duration <= 0 on a summon skill: the minion stays until destroyed.
+## FP-04: for a "trap" skill, the most traps of it that may wait at once (+ the caster's "trap_add" stat).
 @export var summon_cap: int = 3
+## FP-04: a projectile with impact_radius > 0 bursts where it strikes, hitting every other enemy within
+## this many metres of its target (Explosive Arrow).
+@export var impact_radius: float = 0.0
 @export var buff_stats: Dictionary = {}
 ## Ground target shape: "circle" (area_radius around the point) or "line" (a rift of line_length metres
 ## from the caster toward the point, area_radius half width).

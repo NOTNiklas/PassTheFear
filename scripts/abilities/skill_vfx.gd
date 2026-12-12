@@ -7,6 +7,9 @@ extends RefCounted
 
 const SOUL := Color(0.35, 0.9, 0.8)
 const BONE := Color(0.9, 0.86, 0.72)
+const HUNT := Color(0.95, 0.88, 0.6)
+const VENOM := Color(0.45, 0.95, 0.35)
+const EMBER := Color(1.0, 0.5, 0.15)
 const ELEMENT_COLORS := {"fire": Color(1.0, 0.45, 0.12), "cold": Color(0.55, 0.88, 1.0),
 	"lightning": Color(0.78, 0.68, 1.0), "chaos": Color(0.5, 0.95, 0.3), "physical": Color(0.9, 0.85, 0.75)}
 const SHADOW := Color(0.45, 0.15, 0.7)
@@ -15,7 +18,8 @@ const BLOOD := Color(0.75, 0.05, 0.1)
 ## Styles known to the executor (data integrity checks SkillDefinition.vfx_style against it).
 const STYLES := ["", "arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "shadow_thrust",
 	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade", "tempest_sigil",
-	"skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead"]
+	"skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead",
+	"piercing_shot", "explosive_arrow", "poison_trap", "arrow_volley"]
 
 static var played: Dictionary = {}  # style -> count (tests)
 
@@ -97,6 +101,40 @@ static func play(style: String, from: Node3D, a: Vector3, b: Vector3, radius: fl
 			Vfx.ring(from, a, radius * 0.5, Color(0.1, 0.25, 0.22), 0.45, 0.3)
 			Vfx.flash(from, a + Vector3(0, 0.8, 0), radius * 0.5, Color(SOUL, 0.5), 0.35)
 			Vfx.sparks(from, a + Vector3(0, 0.3, 0), SOUL, 40, 5.0, 0.8, -1.5)
+		"piercing_shot":  # FP-04: a hard release – a bright flash at the bow and a streak along the shot
+			var dir := (b - a)
+			dir.y = 0.0
+			dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
+			var bow := a + Vector3(0, 1.25, 0) + dir * 0.6
+			Vfx.flash(from, bow, 0.4, Color(HUNT, 0.85), 0.14)
+			Vfx.sparks(from, bow, HUNT, 10, 4.0, 0.25, 0.0)
+			Vfx.streak(from, bow, bow + dir * 7.0, Color(HUNT, 0.55), 0.12, 0.18)
+		"explosive_arrow":  # FP-04: the fuse catches at the bow
+			var bow := a + Vector3(0, 1.25, 0) + (b - a).normalized() * 0.5
+			Vfx.flash(from, bow, 0.35, Color(EMBER, 0.8), 0.15)
+			Vfx.sparks(from, bow, EMBER, 8, 2.5, 0.3, -1.0)
+		"explosive_arrow_impact":  # internal: the burst where the arrow struck (split arrows tint it)
+			var els: Array = ctx.get("elements", [])
+			var col: Color = EMBER if els.is_empty() else ELEMENT_COLORS.get(els[randi() % els.size()], EMBER)
+			Vfx.sparks(from, a + Vector3(0, 0.6, 0), col, 30, 7.0, 0.5, 3.0)
+			Vfx.sparks(from, a + Vector3(0, 0.5, 0), Color(0.2, 0.18, 0.16), 14, 3.0, 0.9, -1.5)
+			Vfx.ground_decal(from, a, radius * 0.7, Color(0.08, 0.05, 0.03, 0.55), 2.5)
+		"poison_trap":  # FP-04: a hiss of venom as the trap leaves the hand
+			Vfx.sparks(from, a + Vector3(0, 1.1, 0), VENOM, 6, 2.0, 0.35, -1.0)
+		"poison_trap_burst":  # internal: the jaws snap and a venom cloud boils up
+			Vfx.flash(from, a + Vector3(0, 0.4, 0), radius * 0.5, Color(VENOM, 0.6), 0.25)
+			Vfx.sparks(from, a + Vector3(0, 0.3, 0), VENOM, 36, 3.5, 1.2, -2.0)
+			Vfx.sparks(from, a + Vector3(0, 0.2, 0), Color(0.3, 0.3, 0.3), 10, 5.0, 0.3, 3.0)
+			Vfx.ring(from, a, radius, Color(VENOM, 0.8), 0.45, 0.15)
+		"arrow_volley":  # FP-04: a fan of streaks leaves the bow
+			var dir := (b - a)
+			dir.y = 0.0
+			dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
+			var bow := a + Vector3(0, 1.25, 0) + dir * 0.6
+			Vfx.flash(from, bow, 0.5, Color(HUNT, 0.7), 0.16)
+			for k in 5:
+				var d := dir.rotated(Vector3.UP, deg_to_rad(-24.0 + 12.0 * k))
+				Vfx.streak(from, bow, bow + d * 4.0, Color(HUNT, 0.4), 0.1, 0.15)
 		"umbral_cascade":  # FP-01: a dark ring cut around the Shadowblade, violet edge, smoke rising
 			Vfx.ring(from, a, radius, Color(0.12, 0.04, 0.18), 0.5, 0.4)
 			Vfx.ring(from, a, radius * 1.05, Color(0.7, 0.35, 1.0), 0.35, 0.12)

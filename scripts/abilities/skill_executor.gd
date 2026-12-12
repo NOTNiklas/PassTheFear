@@ -107,6 +107,8 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 				Vfx.sparks(caster, pos + Vector3(0, 0.5, 0), col, 24, 4.0, 0.6)
 				SkillVfx.play(skill.vfx_style, caster, origin, pos, 1.5)
 			Sfx.play("cast", origin)
+		"trap":
+			_throw_trap(skill, mods, caster, c, point)
 		"buff":
 			if caster.has_method("apply_buff"):
 				var scale := 1.0 + float(mods.get("buff_scale", 0.0))
@@ -124,12 +126,62 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 
 
 ## Projectile hit callback holding only a weak reference to the caster (projectiles may outlive it).
+## FP-04: a skill with impact_radius bursts at each struck target.
 static func _hit_cb(caster: Node3D, skill: SkillDefinition, mods: Dictionary) -> Callable:
 	var wc: WeakRef = weakref(caster)
 	return func(t: Node3D):
 		var cc = wc.get_ref()
 		if cc != null:
 			hit(cc, t, skill, mods)
+			if skill.impact_radius > 0.0:
+				_impact(cc, t, skill, mods)
+
+
+## FP-04: the burst of an impact projectile (Explosive Arrow) around the enemy it struck: every other
+## enemy within impact_radius (× area) takes the skill's hit.
+static func _impact(caster: Node3D, struck: Node3D, skill: SkillDefinition, mods: Dictionary) -> void:
+	if not is_instance_valid(struck) or not struck.is_inside_tree():
+		return
+	var c: Combatant = caster.get("combatant")
+	if c == null:
+		return
+	var at := struck.global_position
+	var r := skill.impact_radius * area_mult(skill, mods, c)
+	for t in HitQuery.actors_in_radius(caster, at, r):
+		if t != struck:
+			hit(caster, t, skill, mods)
+	Vfx.ring(caster, at, r, skill.vfx_color, 0.3, 0.3)
+	Vfx.flash(caster, at + Vector3(0, 0.6, 0), r * 0.6, Color(skill.vfx_color, 0.7), 0.25)
+	SkillVfx.play(skill.vfx_style + "_impact", caster, at, at, r, {"elements": mods.get("split_types", [])})
+	Sfx.play(Sfx.element_sound(skill.damage_type), at)
+	_shake(caster, 0.15)
+
+
+## FP-04: behaviour "trap" – lob a trap to the point (clamped to range); Trap springs it later.
+static func _throw_trap(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: Combatant, point: Vector3) -> void:
+	var origin := caster.global_position
+	var to := point - origin
+	to.y = 0.0
+	var reach := skill.skill_range * range_mult(mods)
+	if to.length() > reach:
+		to = to.normalized() * reach
+	var at := origin + to
+	at.y = origin.y
+	var cap := skill.summon_cap
+	if cap > 0 and c != null:
+		cap += int(c.stats.get_stat("trap_add"))
+	Trap.place(caster, skill, mods, at, cap)
+	_lob(caster, origin + Vector3(0, 1.4, 0), at, 0.3, skill.vfx_color)
+	SkillVfx.play(skill.vfx_style, caster, origin, at, 0.6)
+	Sfx.play("cast", origin)
+
+
+## FP-04: a sprung trap bursts as its skill's ground effect at `at` (area_radius, duration ticks, status).
+static func spring_trap(skill: SkillDefinition, mods: Dictionary, caster: Node3D, at: Vector3) -> void:
+	var m := mods.duplicate()
+	m["ground_point"] = at
+	_ground_target(skill, m, caster, caster.get("combatant"), at)
+	SkillVfx.play(skill.vfx_style + "_burst", caster, at, at, skill.area_radius)
 
 
 ## Echo modifier: repeats the whole skill `echo_count` times, `echo_delay` apart, at `echo_mult`
