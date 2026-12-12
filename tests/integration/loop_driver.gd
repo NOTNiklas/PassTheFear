@@ -233,6 +233,7 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 			area.respawn_player()
 			await EventBus.area_entered
 			await _enter(death_area, death_spawn)
+			await _after_respawn()
 			continue  # the area reset: clear from the start again (nearest enemy first)
 		var target: Enemy = null
 		for n in get_tree().get_nodes_in_group("enemy"):
@@ -284,6 +285,11 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 				r["casts"] += 1
 			await _wait(0.35)
 	return false
+
+
+## Hook for drivers whose areas need a route back to the fight after a respawn (region driver).
+func _after_respawn() -> void:
+	pass
 
 
 ## Waits (up to 25 game seconds) until life is back to 80 %, as a player would before a hard fight.

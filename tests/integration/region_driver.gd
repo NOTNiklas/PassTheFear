@@ -16,6 +16,8 @@ const SECTION_CAP := 240.0
 var _r: Dictionary = {}
 var _hits: Array = []
 var _was_dead := false
+var _route: Array = []  # corridor route (screen points) back to the current fight after a respawn
+var _routing := false
 
 
 func _physics_process(delta: float) -> void:
@@ -120,6 +122,44 @@ func _rest() -> void:
 		_r["assists"] += 1
 
 
+## Screen-frame point (the layout scripts' S(): north = up on screen) to world.
+static func _screen_y(p: Vector3) -> float:
+	return -(p.x + p.z) / 1.4142
+
+
+static func S(sx: float, sy: float) -> Vector3:
+	return Vector3((sx - sy) * 0.7071, 0.0, (-sx - sy) * 0.7071)
+
+
+## Follows a corridor route (screen points), fighting on the way: rooms joined by corridors cannot be
+## crossed in a straight line, and the player's body is pushed back out of the rock.
+func _via(route: Array) -> void:
+	_route = route
+	await _walk_route()
+
+
+## Walks `_route` from its start; a death on the way (respawn at the entrance) starts it over.
+func _walk_route() -> void:
+	_routing = true
+	var i := 0
+	var tries := 0
+	while i < _route.size() and tries < 4:
+		var deaths := int(_r.get("deaths", 0))
+		await _fight_to(S(_route[i].x, _route[i].y), 3.0, 90.0)
+		if int(_r.get("deaths", 0)) != deaths:
+			i = 0
+			tries += 1
+		else:
+			i += 1
+	_routing = false
+
+
+func _after_respawn() -> void:
+	if _routing or _route.is_empty():
+		return  # a death during _walk_route: it starts over by itself
+	await _walk_route()
+
+
 func _interactables(kind: String) -> Array:
 	var out: Array = []
 	for it in get_tree().get_nodes_in_group("interactable"):
@@ -147,6 +187,7 @@ func _through_portal(area_id: String, cid: String) -> bool:
 	await _wait(0.4)
 	_check(_area().area_id == area_id, "%s: %s → %s" % [cid, from, area_id])
 	death_area = area_id
+	_route = []
 	death_spawn = GameState.spawn_point if GameState.spawn_point != "" else "default"
 	await _shot("60_%s_%s" % [cid, area_id])
 	return _area().area_id == area_id
@@ -277,6 +318,8 @@ func _mines(cid: String, r: Dictionary) -> bool:
 	await _wait(1.0)
 	var gate := _area().find_children("*", "Door", true, false)
 	_check(gate.size() == 1 and (gate[0] as Door).is_open, cid + ": both levers open the flooded gate")
+	# from the ember pit back through the gallery, north through the gate into the forge (mines.gd rooms)
+	await _via([Vector2(37, 32), Vector2(0, 32), Vector2(0, 49), Vector2(0, 61), Vector2(0, 70)])
 	if not await _boss(r, "slag_overseer", cid):
 		return false
 	_check(GameState.has_flag("slag_overseer_defeated"), cid + ": slag_overseer_defeated")
@@ -291,15 +334,25 @@ func _ramparts(cid: String, r: Dictionary) -> bool:
 	_check(beacon != null and not beacon.requirement_met(), cid + ": the beacon is sealed at first")
 	if beacon == null:
 		return false
-	var names: Array = []
+	# the three courts are joined only through the gatehouses at screen x 0 (ramparts.gd LINES 0/36/72/106):
+	# hunt the captains court by court (sorted by screen y), routing through each gate passage
+	var caps: Array = []
 	for n in get_tree().get_nodes_in_group("enemy"):
 		if n is Enemy and (n as Enemy).unique_name != "":
-			names.append((n as Enemy).unique_name)
-	_check(names.size() == 3, "%s: three Knight-Captains (%s)" % [cid, names])
-	for cname in names:
-		_check(await _slay_named(r, cname), "%s: Knight-Captain %s slain" % [cid, cname])
+			caps.append([_screen_y((n as Enemy).global_position), (n as Enemy).unique_name])
+	caps.sort()
+	_check(caps.size() == 3, "%s: three Knight-Captains (%s)" % [cid, caps])
+	for c in caps:
+		var court := floori(c[0] / 36.0)
+		var route: Array = [Vector2(0, 30)]
+		for k in court:
+			route.append(Vector2(0, 36.0 * (k + 1) - 6.0))
+			route.append(Vector2(0, 36.0 * (k + 1) + 6.0))
+		await _via(route)
+		_check(await _slay_named(r, c[1]), "%s: Knight-Captain %s slain" % [cid, c[1]])
 	for i in 3:
 		_check(GameState.has_flag("ramparts_captain_%d" % (i + 1)), "%s: ramparts_captain_%d" % [cid, i + 1])
+	await _via([Vector2(0, 66), Vector2(0, 78), Vector2(0, 90)])
 	beacon = _switch("beacon")
 	await _use(beacon)
 	_check(GameState.has_flag("ramparts_beacon_lit"), cid + ": the beacon is lit")
@@ -307,6 +360,7 @@ func _ramparts(cid: String, r: Dictionary) -> bool:
 	var gate := _area().find_children("*", "Door", true, false)
 	_check(gate.size() == 1 and (gate[0] as Door).is_open, cid + ": beacon + Keep Sigil open the inner gate")
 	await _shot("62_%s_beacon" % cid)
+	await _via([Vector2(0, 98)])  # in front of the inner gate: the keep portal lies straight north
 	return GameState.has_flag("ramparts_beacon_lit")
 
 
