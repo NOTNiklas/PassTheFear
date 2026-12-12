@@ -161,6 +161,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _dead or get_tree().paused:
 		return
+	if GamepadCursor.menu_focus and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return  # VS-04: the pad is choosing a dialogue/waypoint option, not fighting
 	if event.is_action_pressed("dodge"):
 		_try_dodge()
 	elif event.is_action_pressed("potion_life"):
@@ -319,7 +321,7 @@ func _update_interact() -> void:
 
 # ----------------------------------------------------------------- motion
 func _move_input() -> Vector3:
-	if GamepadCursor.captured:  # left stick drives the UI cursor while a panel is open
+	if GamepadCursor.captured or GamepadCursor.menu_focus:  # the stick drives the UI while a panel is open
 		return Vector3.ZERO
 	return PlayerInput.to_world(input.move_vector(), _ground_basis())
 

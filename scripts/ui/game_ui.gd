@@ -49,7 +49,8 @@ func _ready() -> void:
 	UIKit.focusable(pause_menu)
 	UIKit.focusable(death)
 	cursor = GamepadCursor.new()
-	cursor.panels = [inventory, character, passives, skills, quests, service, waypoints, dialogue]
+	# VS-04: dialogue and waypoint travel are button lists – focus navigation on the pad, not the cursor
+	cursor.panels = [inventory, character, passives, skills, quests, service]
 	cursor.close_requested.connect(func():
 		_close_all()
 		Sfx.play("ui", null, -10.0))
@@ -75,6 +76,35 @@ func _process(_d: float) -> void:
 	if v != _view:
 		_view = v
 		relayout()
+	_update_menu_focus()
+
+
+## The open button-list panel (dialogue or waypoint travel), or null.
+func focus_menu() -> Control:
+	if dialogue.visible:
+		return dialogue
+	if waypoints.visible:
+		return waypoints
+	return null
+
+
+## VS-04: on the gamepad a dialogue or waypoint menu works by focus: its buttons become focusable and
+## the first one takes focus whenever none has it (a dialogue page rebuilds its buttons). With mouse
+## and keyboard nothing changes (in-game buttons stay unfocusable so Space never presses one).
+func _update_menu_focus() -> void:
+	var fm := focus_menu()
+	var on := fm != null and InputDevice.pad and not pause_menu.visible and not death.visible
+	GamepadCursor.menu_focus = on
+	if not on:
+		return
+	var owner_focus := get_viewport().gui_get_focus_owner()
+	if owner_focus != null and fm.is_ancestor_of(owner_focus) and owner_focus.is_visible_in_tree():
+		return
+	UIKit.focusable(fm)
+	for b in fm.find_children("*", "BaseButton", true, false):
+		if (b as Control).is_visible_in_tree() and not (b as Control).is_queued_for_deletion():
+			(b as Control).grab_focus()
+			return
 
 
 ## Re-places HUD elements and panels for the current visible canvas.
@@ -83,6 +113,12 @@ func relayout() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if GamepadCursor.menu_focus and event is InputEventJoypadButton and event.pressed \
+			and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B:
+		_close_all()  # VS-04: B leaves a dialogue / waypoint menu (it is also "interact")
+		Sfx.play("ui", null, -10.0)
+		get_viewport().set_input_as_handled()
+		return
 	if cursor != null and not pause_menu.visible and not death.visible and cursor.handle(event):
 		get_viewport().set_input_as_handled()
 
@@ -101,6 +137,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if pause_menu.visible:
 		return
+	if GamepadCursor.menu_focus and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return  # VS-04: D-pad at the end of a focus menu must not open the character sheet / skills
 	var map := {"inventory": inventory, "character": character, "passives": passives, "skills_menu": skills,
 		"quest_log": quests}
 	for a in map:
@@ -259,13 +297,30 @@ func _respawn() -> void:
 
 func _build_quests() -> PanelContainer:
 	var p := UIKit.panel("Quest Log", Vector2(380, 400))
+	# VS-03: the log scrolls (a full region's chain no longer fits one screen)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.custom_minimum_size = Vector2(370, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	UIKit.body(p).add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "List"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
 	return p
 
 
+## The quest log's scrolling list (VS-03).
+func quest_list() -> VBoxContainer:
+	return UIKit.body(quests).get_node("Scroll/List") as VBoxContainer
+
+
 func _refresh_quests() -> void:
-	var b := UIKit.body(quests)
-	for i in range(b.get_child_count() - 1, 1, -1):
-		b.get_child(i).queue_free()
+	var b := quest_list()
+	for c in b.get_children():
+		b.remove_child(c)
+		c.queue_free()
 	# VS-03: the running main story first, then side quests, offers, and a compact list of finished ones
 	var groups := {"main": [], "side": [], "offered": [], "done": []}
 	for qid in DB.quests:

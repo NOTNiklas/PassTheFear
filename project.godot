@@ -26,6 +26,7 @@ Sfx="*res://scripts/core/sfx.gd"
 Feedback="*res://scripts/fx/feedback.gd"
 Music="*res://scripts/fx/music_director.gd"
 Settings="*res://scripts/core/settings.gd"
+InputDevice="*res://scripts/core/input_device.gd"
 Tooltips="*res://scripts/ui/tooltip_layer.gd"
 
 [display]

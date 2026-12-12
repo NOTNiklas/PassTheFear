@@ -224,6 +224,7 @@ func _hit_all(targets: Array, mult: float, kind: String, at: Vector3 = Vector3.I
 			Sfx.play("slam", global_position)
 			if rig != null:
 				rig.add_shake(0.5)
+			InputDevice.rumble(0.25, 0.55, 0.3)  # VS-04: the ground shakes in the hands too
 			var ph := current_phase()
 			if ph != null and ph.cracks_on_slam:
 				_spawn_crack(global_position.lerp(end, 0.6))
@@ -238,6 +239,7 @@ func _hit_all(targets: Array, mult: float, kind: String, at: Vector3 = Vector3.I
 			Sfx.play("slam", at)
 			if rig != null:
 				rig.add_shake(0.6)
+			InputDevice.rumble(0.3, 0.65, 0.35)
 
 
 ## Burning ground left by slams (cracks_on_slam): damages the player team standing in it.

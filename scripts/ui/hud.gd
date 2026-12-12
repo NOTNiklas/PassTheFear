@@ -3,6 +3,12 @@ extends Control
 ## In-game overlay: orbs, skill bar, XP, boss bar, radar, quest tracker, messages, prompts.
 
 const KEYS := ["LMB", "RMB", "Q", "E", "R"]
+## VS-04: the input actions behind the bar slots, the flasks and the help line; their labels follow the
+## active device (InputDevice).
+const SLOT_ACTIONS := ["attack", "skill_1", "skill_2", "skill_3", "skill_4"]
+const FLASK_ACTIONS := ["potion_life", "potion_mana"]
+const HELP_ACTIONS := [["inventory", "Inventory"], ["character", "Character"], ["passives", "Passives"],
+	["skills_menu", "Skills"], ["quest_log", "Quests"], ["pause", "Menu"]]
 
 var player: Player
 var life_orb: Orb
@@ -20,6 +26,8 @@ var boss_name: Label
 var boss_c: Combatant
 var feed: VBoxContainer
 var prompt: Label
+var help_label: Label
+var _prompt_raw := ""
 var quest_box: VBoxContainer
 const TRACKED := 3  # quests in the HUD tracker
 var points_label: Label
@@ -39,8 +47,10 @@ func _ready() -> void:
 	EventBus.boss_engaged.connect(_on_boss)
 	EventBus.boss_defeated.connect(func(_id): boss_box.visible = false)
 	EventBus.interact_prompt.connect(func(t: String):
-		prompt.text = ("[F] " + t) if t != "" else ""
+		_prompt_raw = t
+		prompt.text = InputDevice.prompt("interact", t) if t != "" else ""
 		prompt.visible = t != "")
+	InputDevice.changed.connect(func(_pad: bool): relabel())
 	EventBus.quest_updated.connect(func(_q): _refresh_quests())
 	EventBus.xp_changed.connect(func(_a, _b, _c): _refresh_xp())
 	EventBus.level_up.connect(func(lv: int):
@@ -201,9 +211,10 @@ func _build() -> void:
 	resource_label.position = Vector2(14, -34)
 	resource_label.visible = false
 	bar_bg.add_child(resource_label)
-	var help := UIKit.label("I Inventory  C Character  P Passives  K Skills  J Quests  Esc Menu", 13, UIKit.DIM)
-	UILayout.pin(help, Vector2(20, 42), Vector2(0, 0))
-	add_child(help)
+	help_label = UIKit.label("", 13, UIKit.DIM)
+	UILayout.pin(help_label, Vector2(20, 42), Vector2(0, 0))
+	add_child(help_label)
+	relabel()
 
 
 func _process(_d: float) -> void:
@@ -241,8 +252,25 @@ func _process(_d: float) -> void:
 	var st: Array = player.combatant.status_list()
 	status_label.text = ", ".join(st.map(_status_text))
 	_refresh_status_icons(st)
-	points_label.text = ("%d unspent passive point(s) — press P" % GameState.passive_points) \
+	points_label.text = ("%d unspent passive point(s) — press %s" % [GameState.passive_points, InputDevice.label("passives")]) \
 		if GameState.passive_points > 0 else ""
+
+
+## VS-04: every key label for the active device – bar slots, flasks, the help line, the open prompt.
+func relabel() -> void:
+	for i in mini(slots.size(), SLOT_ACTIONS.size()):
+		slots[i].key_text = InputDevice.label(SLOT_ACTIONS[i])
+		slots[i].queue_redraw()
+	for i in mini(flask_slots.size(), FLASK_ACTIONS.size()):
+		flask_slots[i].key_text = InputDevice.label(FLASK_ACTIONS[i])
+		flask_slots[i].queue_redraw()
+	if help_label != null:
+		var parts: Array = []
+		for h in HELP_ACTIONS:
+			parts.append("%s %s" % [InputDevice.label(h[0]), h[1]])
+		help_label.text = "  ".join(parts)
+	if prompt != null and _prompt_raw != "":
+		prompt.text = InputDevice.prompt("interact", _prompt_raw)
 
 
 ## Player statuses as 32 px medallions above the status names (VS-05c); rebuilt only on change.
@@ -282,6 +310,7 @@ func _refresh_xp() -> void:
 
 func _refresh_quests() -> void:
 	for c in quest_box.get_children():
+		quest_box.remove_child(c)  # a queued child would still count in the box height this frame
 		c.queue_free()
 	# VS-03: main story first, at most TRACKED quests, only the objectives still open
 	var ids: Array = QuestManager.tracked_quests().filter(func(id): return DB.quests.has(id))

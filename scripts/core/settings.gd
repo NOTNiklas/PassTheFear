@@ -1,6 +1,7 @@
 extends Node
 ## Autoload `Settings`: player options, stored in user://settings.cfg and applied at boot and on
-## every change. Values: UI scale, FX quality (Vfx tiers), bus volumes (linear 0..1), screen shake.
+## every change. Values: UI scale, FX quality (Vfx tiers), bus volumes (linear 0..1), screen shake,
+## controller vibration (VS-04).
 ## Env overrides for test runs: FX_QUALITY (wins over the stored tier), UI_SCALE.
 
 signal changed(key: String, value: Variant)
@@ -15,6 +16,7 @@ const DEFAULTS := {
 	"vol_sfx": 1.0,
 	"vol_ambience": 0.8,
 	"screen_shake": 1.0,
+	"vibration": 1.0,
 }
 ## [min, max, step] for the numeric options (the settings panel builds its sliders from this).
 const RANGES := {
@@ -25,6 +27,7 @@ const RANGES := {
 	"vol_sfx": [0.0, 1.0, 0.05],
 	"vol_ambience": [0.0, 1.0, 0.05],
 	"screen_shake": [0.0, 1.0, 0.25],
+	"vibration": [0.0, 1.0, 0.25],
 }
 const LABELS := {
 	"ui_scale": "Interface scale",
@@ -34,6 +37,7 @@ const LABELS := {
 	"vol_sfx": "Effects volume",
 	"vol_ambience": "Ambience volume",
 	"screen_shake": "Screen shake",
+	"vibration": "Controller vibration",
 }
 const BUSES := {"vol_master": "Master", "vol_music": "Music", "vol_sfx": "SFX", "vol_ambience": "Ambience"}
 

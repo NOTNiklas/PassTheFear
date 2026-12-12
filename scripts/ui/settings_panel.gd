@@ -83,6 +83,7 @@ const HELP := {
 	"vol_sfx": "Combat, interface and loot sounds.",
 	"vol_ambience": "Area ambience (wind, embers, crypt).",
 	"screen_shake": "Camera shake on heavy hits, crits and boss attacks (0 turns it off).",
+	"vibration": "Gamepad rumble when you are hit, on boss attacks, deaths and level-ups (0 turns it off).",
 }
 
 

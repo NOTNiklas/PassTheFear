@@ -291,6 +291,11 @@ New objective types:
 
 `kill`, `kill_boss`, `reach` and `collect` stay. Quest items live in a quest bag: they cannot be dropped or sold.
 
+**Built in VS-03:** the chain, the dialogue and the S1 decision are in QUESTS_AND_DIALOGUE.md. Changes to
+the plan above: the objective type `enter` (area) replaces "reach Hollowbrook" and "enter the keep";
+Q4's unique is Emberheart; S1 ends in a decision (return the relic or keep it), and keeping it sends
+Brother Caddoc away from the camp.
+
 ## 5. New systems the region needs
 
 **Status: built in VS-01s.** See `documentation/gameplay/REGION_SYSTEMS.md` for how each one works.

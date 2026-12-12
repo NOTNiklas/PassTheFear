@@ -20,6 +20,13 @@ var _route: Array = []  # corridor route (screen points) back to the current fig
 var _routing := false
 
 
+## Own save slot (REGION_SLOT, default 8), so a region run never shares a file with the loop driver or
+## another region run.
+func _slot_id() -> int:
+	var e := OS.get_environment("REGION_SLOT")
+	return int(e) if e != "" else 8
+
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	var a := _area()
@@ -47,7 +54,7 @@ func _play(cid: String) -> void:
 	_seed_run(cid)
 	GameState.new_character(cid, "Region")
 	QuestManager.reset()
-	GameState.save_slot = SLOT
+	GameState.save_slot = _slot_id()
 	var lv := int(OS.get_environment("REGION_LEVEL")) if OS.get_environment("REGION_LEVEL") != "" else 8
 	while GameState.level < lv:
 		GameState.add_xp(GameState.xp_needed())
@@ -93,10 +100,10 @@ func _play(cid: String) -> void:
 	r["route_s"] = snappedf(gt - t0, 0.1)
 	if ok:
 		r["level"] = GameState.level
-		_check(SaveManager.save_game(SLOT), cid + ": save")
+		_check(SaveManager.save_game(_slot_id()), cid + ": save")
 		var before := SaveSnapshot.take()
 		GameState.new_character("warrior", "Other")
-		_check(SaveManager.load_game(SLOT), cid + ": load")
+		_check(SaveManager.load_game(_slot_id()), cid + ": load")
 		var diff := SaveSnapshot.diff(before, SaveSnapshot.take())
 		_check(diff == "", "%s: loaded state equals saved state %s" % [cid, diff])
 		for f in ["fields_bell_rung", "mines_lever_a", "mines_lever_b", "slag_overseer_defeated",

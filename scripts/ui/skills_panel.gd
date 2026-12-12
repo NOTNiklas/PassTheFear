@@ -41,7 +41,7 @@ func _row(i: int) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	p.add_child(h)
-	var key := UIKit.label(KEYS[i], 18, UIKit.GOLD)
+	var key := UIKit.label(InputDevice.label(HUD.SLOT_ACTIONS[i]), 18, UIKit.GOLD)  # VS-04: per device
 	key.custom_minimum_size = Vector2(44, 0)
 	h.add_child(key)
 	var ic := TextureRect.new()

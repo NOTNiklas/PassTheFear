@@ -39,10 +39,12 @@ func _ready() -> void:
 	menu.add_child(UIKit.button("New Character", _show_select, 20))
 	menu.add_child(UIKit.button("Settings", _show_settings, 20))
 	menu.add_child(UIKit.button("Quit", func(): get_tree().quit(), 20))
-	var foot := UIKit.label("WASD move · Mouse aim · LMB/RMB/Q/E/R skills · Space dodge · 1/2 flasks · F interact",
-		14, UIKit.DIM)
+	var foot := UIKit.label(controls_line(InputDevice.pad), 14, UIKit.DIM)
 	UILayout.pin(foot, Vector2(86, 850), Vector2(0, 1))
 	add_child(foot)
+	InputDevice.changed.connect(func(pad: bool):
+		if is_instance_valid(foot):
+			foot.text = controls_line(pad))
 	_build_select()
 	settings = SettingsPanel.new()
 	settings.visible = false
@@ -199,6 +201,10 @@ func _build_select() -> void:
 	name_edit.custom_minimum_size = Vector2(240, 44)
 	name_edit.max_length = 20
 	row.add_child(name_edit)
+	# VS-04: a name without a keyboard – rolls one from Ashmark's naming (the field still edits by keys)
+	var roll := UIKit.button("Random name", func(): name_edit.text = random_name(), 20)
+	UIKit.tip(roll, "Roll a name from Ashmark's old families (no keyboard needed).")
+	row.add_child(roll)
 	row.add_child(UIKit.button("Begin", _start_new, 20))
 	row.add_child(UIKit.button("Back", func():
 		select_root.visible = false
@@ -231,3 +237,32 @@ func _continue() -> void:
 		SceneRouter.go_to_area(GameState.current_area, GameState.spawn_point)
 	else:
 		menu.add_child(UIKit.label("Could not load save: " + SaveManager.last_error, 14, Color(1, 0.4, 0.3)))
+
+
+## VS-04: the controls line for keyboard/mouse or gamepad, read from the input map.
+static func controls_line(pad: bool) -> String:
+	var skills: Array = []
+	for a in HUD.SLOT_ACTIONS:
+		skills.append(InputDevice.label(a, pad))
+	var fl := InputDevice.label("potion_life", pad)
+	var fm := InputDevice.label("potion_mana", pad)
+	var flasks := "%s/%s" % [fl, fm.trim_prefix("D-pad ") if fl.begins_with("D-pad") else fm]
+	return "%s move · %s aim · %s skills · %s dodge · %s flasks · %s interact" % [
+		"Left stick" if pad else "WASD", "Right stick" if pad else "Mouse", "/".join(skills),
+		InputDevice.label("dodge", pad), flasks, InputDevice.label("interact", pad)]
+
+
+const NAME_FIRST := ["Aldis", "Bren", "Cael", "Dara", "Edrin", "Fen", "Garrow", "Hale", "Isolde", "Jory",
+	"Kestrel", "Lira", "Maren", "Nyle", "Orla", "Perrin", "Quill", "Rhosyn", "Soren", "Tamsa", "Ulric",
+	"Vesna", "Wren", "Yara"]
+const NAME_LAST := ["Ashborn", "Cinderfell", "Greywater", "Hollowmere", "Emberly", "Thornwick", "Coldmarch",
+	"Ravenscar", "Duskvale", "Marrow", "Stonehelm", "Blackbriar"]
+
+
+## VS-04: "First Last" from Ashmark's naming lists, at most 20 characters (the name field's limit).
+static func random_name(rng: RandomNumberGenerator = null) -> String:
+	var r := rng if rng != null else RandomNumberGenerator.new()
+	if rng == null:
+		r.randomize()
+	var n := "%s %s" % [NAME_FIRST[r.randi() % NAME_FIRST.size()], NAME_LAST[r.randi() % NAME_LAST.size()]]
+	return n.substr(0, 20)

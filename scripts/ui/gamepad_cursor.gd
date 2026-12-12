@@ -11,6 +11,9 @@ signal close_requested
 
 ## True while the cursor owns the gamepad: the player ignores the sticks (Player._move_input).
 static var captured := false
+## VS-04: a focus menu (dialogue, waypoint travel) is open on the gamepad: the D-pad/stick move the
+## button focus, A presses, B closes; the player ignores the pad meanwhile (GameUI sets it).
+static var menu_focus := false
 
 const SPEED := 1100.0  # canvas px / s at full deflection
 const DEADZONE := 0.2

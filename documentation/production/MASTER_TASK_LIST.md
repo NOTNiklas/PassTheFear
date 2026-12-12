@@ -196,7 +196,7 @@ Last update: 2026-12-10 (Day 5)
 | VS-01f | The Broken Ramparts: elite area, Ashbound Knights, 3 Knight-Captains, beacon | COMPLETED |
 | VS-01g | The Ashen Keep: the Ash King (own model, 3 phases); region loop driver Q1–Q4 | IN_PROGRESS |
 | VS-02 | Classes Warden, Arcanist, Shadowblade | COMPLETED (classes agent, merged; Shadowblade tuning and full masteries post-VS) |
-| VS-03 | Quests, NPCs, dialogues | NOT_STARTED |
+| VS-03 | Quests, NPCs, dialogues: Ashmark chain Q1–Q4 and S1 with a decision (NPC fate), dialogue trees, flag greetings, quest log groups (QUESTS_AND_DIALOGUE.md) | IN_PROGRESS |
 | VS-04 | Controller support complete | NOT_STARTED |
 | VS-05 | Own art direction for the whole UI: style guide, item, skill, support, status and currency icons, UI frames and panels, own font (owner request, 2026-12-11) | COMPLETED (art agent, merged) |
 
