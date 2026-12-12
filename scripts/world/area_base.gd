@@ -290,7 +290,8 @@ func pack(center: Vector3, ids: Array, count: int, spread: float = 3.0, rare_cha
 	return out
 
 
-func spawn_enemy(id: String, pos: Vector3, lvl: int, rarity: int = 0) -> Enemy:
+## `named` (VS-01f): {"unique_name": shown name, "extra_modifiers": elite modifiers on top of the rarity's}.
+func spawn_enemy(id: String, pos: Vector3, lvl: int, rarity: int = 0, named: Dictionary = {}) -> Enemy:
 	var d := DB.enemy(id)
 	if d == null:
 		push_error("unknown enemy " + id)
@@ -308,6 +309,8 @@ func spawn_enemy(id: String, pos: Vector3, lvl: int, rarity: int = 0) -> Enemy:
 		e.rarity = 0
 	else:
 		e = Enemy.create(d, lvl, rarity)
+		e.unique_name = str(named.get("unique_name", ""))
+		e.extra_modifiers = int(named.get("extra_modifiers", 0))
 	actors.add_child(e)
 	e.global_position = pos + Vector3(0, 0.1, 0)
 	e.rotation.y = 0.0

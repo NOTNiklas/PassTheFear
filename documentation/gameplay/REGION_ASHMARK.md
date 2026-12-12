@@ -189,6 +189,44 @@ The outer wall ring of the old fortress, about 60 × 120 m. Courtyards linked by
 - **Beacon:** lighting it after the captains fall opens the inner gate to the keep, but only with the Keep Sigil.
 - **Waypoint** at the outer gatehouse.
 
+#### Built in VS-01f
+Composed by `tools/layout/areas/ramparts.gd` (seed 7411, about 170 markers). Level 5.
+- **Construction:**
+  - Three courts, 64 m wide, stacked north.
+  - Fortress walls (`Fort_Wall`) with corner towers, and a gatehouse in every cross wall.
+  - The second cross wall is breached in places.
+  - Road and cobbles; ash rocks and charred trees outside the walls.
+  - The way in is the outer gatehouse in the north-east of the Cinder Fields (portal `ramparts`, spawn
+    `from_fields`; back at spawn `from_ramparts`).
+- **Outer gatehouse:** the waypoint.
+- **Outer bailey:** barracks tents, a campfire, a chest, a training yard with broken pillars, two packs;
+  **Ser Varrick the Unburned**.
+- **Siege yard:** burning siege wreckage (hazard), a shrine, the event **siege_muster** (2 waves, starts on
+  entry), a pack of archers and cultists; **Dame Halsa of the Cinder Oath**.
+- **Beacon terrace:** a pack, a chest, **Ser Odric Ashveil**, and the **beacon** (`ramparts_beacon_lit`).
+  The beacon stays sealed until all three captains have fallen (`ramparts_captain_1..3`).
+- **Inner gate:** an iron gate under the north gatehouse. It needs the beacon's fire *and* the Keep Sigil
+  from the mines. Behind it is the road to the keep (a marker until VS-01g; spawn `from_keep`).
+- **Ashbound Knight** (`ashbound_knight`, archetype `knight`, `KnightBrain`):
+  - a heavy melee knight (armour 120);
+  - it raises its shield near the player: +60 % block for 1.8 s, slow advance;
+  - it charges along a telegraphed line from 5–11 m: 1.5× damage and a 0.3 s stun on contact;
+  - it never charges through walls.
+- **Elite rules:**
+  - Every pack rolls at least one magic monster.
+  - A Knight-Captain is a named rare knight with a third elite modifier and its own guard pack.
+  - The markers behind this: `LayoutEncounter.unique_name`, `extra_modifiers` and `defeat_flag`.
+- **Fixed with it:** the camera fade.
+  - It cast one chest-high ray, so tall walls hid the player's body without fading. It now casts three
+    rays (feet, chest, head).
+  - Gatehouse and tower colliders now reach the roof (the arch over the passage too).
+  - Fading uses cached alpha-blended material copies, because the Compatibility renderer ignores
+    `GeometryInstance3D.transparency`. Faded walls were drawn opaque in every area until now.
+
+![Siege yard: a knight's charge telegraph](img/ramparts_siege_yard.jpg)
+![Beacon terrace and the inner gate](img/ramparts_beacon.jpg)
+![The gatehouse fades over the player](img/ramparts_gate_fade.jpg)
+
 ### 3.5 The Ashen Keep (main boss, VS-01g)
 The existing throne room (area id `throne`), rebuilt in the region kit. A short approach hall with 2
 packs leads to the sealed throne arena.

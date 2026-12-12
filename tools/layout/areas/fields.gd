@@ -9,7 +9,7 @@ extends RegionComposition
 ##              the warning bell starts "The Warning Bell" (3 waves from the pyres, a reward chest)
 ##   west       the road to the Cursed Forest
 ##   north-west the mine entrance into The Smoldering Mines (VS-01e)
-##   north-east the ruined outer gatehouse of the ramparts (rubble until VS-01f)
+##   north-east the ruined outer gatehouse into The Broken Ramparts (VS-01f)
 ## Cliffs (north and west) and charred woods (east and south) close the borders.
 
 const SCENE := "res://scenes/world/fields.tscn"
@@ -161,15 +161,14 @@ func _exits() -> void:
 	c.prop("Mine_Lantern", S(-29.5, 64.5), DOWN)
 	c.light(S(-29.5, 64.5) + Vector3(0, 2.2, 0), 1.2, 5.0, LANTERN, false)
 	c.spawn("from_mines", S(-31.0, 57.0), DOWN)
-	# north-east: the outer gatehouse of the ramparts, choked with rubble until VS-01f
+	# north-east: the outer gatehouse of the ramparts; the road runs through its passage (VS-01f)
 	var gh := S(36.0, 70.0)
 	c.prop("Fort_Gatehouse", gh, DOWN - 20.0)
 	c.prop("Fort_Wall_Breach", S(26.0, 72.0), DOWN - 10.0)
 	c.prop("Fort_Wall", S(46.0, 66.0), DOWN - 35.0)
-	c.prop("Nature_Rock_Ash", S(35.0, 66.5), 0.0, 1.3)
-	c.prop("Nature_Rock_Ash", S(37.5, 67.0), 120.0, 1.1)
-	c.point(LayoutPoint.Kind.SIGN, S(33.0, 62.0), DOWN, {"label": "Read the marker",
-		"text": "Rubble fills the old gate. Beyond it the Broken Ramparts climb towards the Ashen Keep."})
+	c.prop("Nature_Rock_Ash", S(29.0, 66.0), 0.0, 1.1)
+	c.point(LayoutPoint.Kind.PORTAL, LayoutComposer.at(gh, DOWN - 20.0, Vector3(0, 0, 1.2)), DOWN - 20.0, {
+		"target_area": "ramparts", "target_spawn": "from_fields", "label": "The Broken Ramparts", "model": "none"})
 	c.spawn("from_ramparts", S(31.0, 58.0), DOWN)
 
 

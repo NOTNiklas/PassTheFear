@@ -40,6 +40,9 @@ var life_bar: EnemyLifeBar
 ## `forced_modifiers` (set before _ready) overrides the roll – used by tests and scripted encounters.
 var elite_mods: Array[EliteModifierData] = []
 var forced_modifiers: PackedStringArray = []
+## VS-01f named monsters (Knight-Captains): a fixed name and extra elite modifiers (set before _ready).
+var unique_name := ""
+var extra_modifiers := 0
 const ELITE_MOD_COUNT := {1: 1, 2: 2}
 
 
@@ -123,7 +126,7 @@ func _roll_elite_mods() -> void:
 			if fm != null:
 				elite_mods.append(fm)
 	else:
-		var want: int = ELITE_MOD_COUNT.get(rarity, 0)
+		var want: int = ELITE_MOD_COUNT.get(rarity, 0) + extra_modifiers
 		var pool: Array = DB.elite_modifiers.keys()
 		pool.sort()
 		while elite_mods.size() < want and not pool.is_empty():
@@ -156,6 +159,8 @@ func elite_windup_mult() -> float:
 
 ## "Hasted Volatile Ghoul" – shown above magic/rare monsters.
 func elite_name() -> String:
+	if unique_name != "":
+		return unique_name
 	var parts: PackedStringArray = []
 	for m in elite_mods:
 		parts.append(m.display_name)
@@ -378,7 +383,7 @@ func _physics_step(delta: float) -> void:
 		_cancel_telegraph()
 		state = "stagger"
 		_state_t = 0.2
-	var spd := def.move_speed * (1.0 + combatant.stats.get_stat("move_speed") / 100.0) * combatant.slow_factor()
+	var spd := def.move_speed * (1.0 + combatant.stats.get_stat("move_speed") / 100.0) * combatant.slow_factor() * brain.speed_mult()
 	var desired := Vector3.ZERO
 	match state:
 		"idle":

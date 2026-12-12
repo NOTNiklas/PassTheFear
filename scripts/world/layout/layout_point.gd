@@ -115,6 +115,10 @@ func apply(area: AreaBase) -> Node3D:
 		Kind.SWITCH:
 			var sw := area.switch(STYLES[style], flag, pos, rotation.y, label)
 			sw.use_text = text
+			if requires_flag != "" or requires_item != "":
+				sw.required_flag = requires_flag
+				sw.required_item = requires_item
+				sw.locked_text = locked_text
 			return sw
 		Kind.QUEST_ITEM:
 			return area.quest_item_drop(item_id, pos)

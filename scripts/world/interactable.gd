@@ -24,7 +24,8 @@ var use_text := ""
 ## npc: NpcDefinition id. quest_item: QuestItemDefinition id.
 var npc_id := ""
 var item_id := ""
-## Requirement: world flag and/or quest item that must be held before this can be used.
+## Requirement: world flag(s) and/or quest item that must be held before this can be used.
+## `required_flag` may list several flags separated by commas (all must be set; VS-01f).
 var required_flag := ""
 var required_item := ""
 var locked_text := ""
@@ -35,8 +36,10 @@ func _ready() -> void:
 
 
 func requirement_met() -> bool:
-	return (required_flag == "" or GameState.has_flag(required_flag)) \
-		and (required_item == "" or GameState.has_quest_item(required_item))
+	for f in required_flag.split(",", false):
+		if not GameState.has_flag(f.strip_edges()):
+			return false
+	return required_item == "" or GameState.has_quest_item(required_item)
 
 
 func interact(by: Node) -> void:

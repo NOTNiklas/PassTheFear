@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "VS-01f Broken Ramparts",
+  "current": "VS-01g Ashen Keep + Ash King",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -36,12 +36,13 @@
     {
       "id": "VS-01f",
       "title": "The Broken Ramparts (elite area, Knight-Captains, beacon)",
-      "state": "doing"
+      "state": "done",
+      "note": "Ramparts, knights, captains, beacon, camera fade fix; 229/229"
     },
     {
       "id": "VS-01g",
       "title": "The Ashen Keep (Ash King, 3 phases) and the region loop driver Q1–Q4",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "MERGE",
@@ -95,11 +96,19 @@
     {
       "time": "2026-12-12 00:42 UTC",
       "msg": "VS-01e Smoldering Mines done: 6 chambers, levers + gate, ambush, Slag Overseer, emission fix"
+    },
+    {
+      "time": "2026-12-12 06:33 UTC",
+      "msg": "Finished VS-01f The Broken Ramparts (elite area, Knight-Captains, beacon)"
+    },
+    {
+      "time": "2026-12-12 06:33 UTC",
+      "msg": "VS-01f Broken Ramparts done: Ashbound Knight AI, 3 Knight-Captains, beacon, inner gate; camera fade now works in Compatibility"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 24
   },
-  "updated": "2026-12-12 00:42 UTC"
+  "updated": "2026-12-12 06:33 UTC"
 }

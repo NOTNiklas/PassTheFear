@@ -1965,3 +1965,91 @@ The art branch was merged after VS-01d without conflicts.
 - **Performance:** within budget (above).
 - **Next day block:** VS-01f – The Broken Ramparts (Ashbound Knights, 3 Knight-Captains, beacon).
 - **Acceptance status:** ACCEPTED
+
+## VS-01f – The Broken Ramparts (elite area, Ashbound Knights, Knight-Captains, beacon)
+
+### Work steps
+1. **Ashbound Knight:**
+   - Data: `data/enemies/ashbound_knight.tres` (archetype `knight`; the HQ model comes from the registry
+     `enemy:ashbound_knight`).
+   - New brain `scripts/ai/brains/knight_brain.gd`:
+     - guard: +60 block (stat source `guard`), slow advance, `Block` clip;
+     - charge: telegraphed line, 0.75 s windup, a 15 m/s dash, 1.5× damage and a 0.3 s stun on contact;
+       it stops against walls and never starts through a wall.
+   - Brain hooks `speed_mult()` / `hold_anim()` (Enemy speed, EnemyMotor clip).
+2. **Named monsters:**
+   - `Enemy.unique_name` / `extra_modifiers`; `AreaBase.spawn_enemy(..., named)`.
+   - `LayoutEncounter.unique_name` / `extra_modifiers` / `defeat_flag`: the flag is set when the whole group
+     is dead.
+3. **Requirements:** `Interactable.required_flag` takes several comma-separated flags; switches read
+   `requires_flag` / `requires_item` / `locked_text` from their LayoutPoint.
+4. **The Broken Ramparts** (`tools/layout/areas/ramparts.gd`, about 170 markers, level 5,
+   `scripts/world/ramparts.gd`, SceneRouter `ramparts`):
+   - three walled courts with gatehouses, towers and a breached middle wall;
+   - three Knight-Captains with guard packs;
+   - every pack has at least one magic monster;
+   - the siege muster event (2 waves), the siege fire hazard, a shrine, two chests, the waypoint;
+   - the beacon, locked by the three captain flags;
+   - the iron inner gate (beacon flag + Keep Sigil); `from_keep` spawn and the keep road marker.
+5. **Fields link:** the outer gatehouse in the Cinder Fields is now the portal to the ramparts; the rubble
+   and the sign were removed.
+6. **Camera fade (bug fix, all areas):**
+   - The cause:
+     - occluders were faded with `GeometryInstance3D.transparency`, which the Compatibility renderer
+       ignores, so faded walls stayed opaque;
+     - a single chest-high ray missed tall walls right in front of the player.
+   - Now:
+     - cached alpha-blended material copies (`IsoCameraRig.faded_material`);
+     - three rays (feet, chest, head);
+     - full-height gatehouse and tower colliders, with an arch box over the passage.
+7. **Tests:**
+   - `test_knight_guard_raises_block_then_lowers_it`, `test_knight_charge_closes_distance_and_hits`,
+     `test_knight_does_not_charge_through_walls`;
+   - `test_ramparts_layout_builds_courts_captains_beacon_and_inner_gate` (spawns, walls, magic per pack,
+     captains rare + 3 mods + named, beacon locked until all three captains die, gate needs beacon + sigil);
+   - `test_occluder_fade_material_is_cached_alpha_copy`;
+   - updated: fields exits, the batched occluder fade, the archetype list, content references.
+8. **Review stills:** `documentation/gameplay/img/ramparts_{siege_yard, beacon, gate_fade}.jpg`.
+
+### DEVELOPMENT REPORT
+- **Implemented:**
+  - the Broken Ramparts; the Ashbound Knight with guard and charge;
+  - named Knight-Captains; multi-flag requirements; the beacon and the inner gate;
+  - the fields → ramparts link;
+  - a working camera fade in the Compatibility renderer (all areas).
+- **Changed / new files:**
+  - new:
+    - `tools/layout/areas/ramparts.gd`, `scripts/world/ramparts.gd`, `scenes/world/ramparts.tscn`;
+    - `scripts/ai/brains/knight_brain.gd`, `data/enemies/ashbound_knight.tres`;
+  - changed:
+    - `scripts/ai/{enemy.gd, enemy_motor.gd, brains/enemy_brain.gd}`;
+    - `scripts/world/{area_base.gd, interactable.gd, kit_catalog.gd}`;
+    - `scripts/world/layout/{layout_encounter.gd, layout_point.gd}`;
+    - `scripts/player/iso_camera_rig.gd`, `scripts/core/scene_router.gd`;
+    - `tools/layout/areas/fields.gd`, `scenes/world/fields.tscn`;
+    - tests: `test_enemy_archetypes`, `test_area_layout`, `test_static_batcher`, `test_data_integrity`;
+  - docs: REGION_ASHMARK §3.4, this log.
+- **Successful tests:**
+  - suite 229/229;
+  - smoke 0 failures, input 0 failures;
+  - perf: 0 budget warnings:
+    - ramparts: 1 694 nodes, 31 enemies, AI 0.68 ms, physics 3.18 ms;
+    - fields: 3 410 nodes;
+    - hub: 1 227 nodes.
+- **Failed tests:** `test_batched_occluder_still_fades` checked the old transparency property. It was
+  rewritten for the material fade and passes.
+- **Fixed bugs:** occluder fading never showed in the Compatibility renderer; tall walls next to the player
+  were not detected.
+- **Open problems:**
+  - The keep road is a marker until VS-01g.
+  - Knight-Captains have no unique loot yet (VS-03 quest rewards).
+  - Knights use the shared knight clips; the HQ Block/Charge clips are now used.
+- **Technical risks:** alpha-blended faded walls can sort wrongly against other transparent effects. This
+  is acceptable for a 0.12 s camera feature.
+- **Architecture changes:**
+  - brain hooks `speed_mult` / `hold_anim`;
+  - LayoutEncounter named fields;
+  - multi-flag `required_flag`.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01g – The Ashen Keep: the Ash King (3 phases) and the region loop driver.
+- **Acceptance status:** ACCEPTED

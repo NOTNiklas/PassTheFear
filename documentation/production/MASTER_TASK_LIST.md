@@ -193,8 +193,8 @@ Last update: 2026-12-10 (Day 5)
 | VS-01c | Ashmark hub Ashfall Camp rebuilt (vendor, smithy, shrine, quest givers, stash, waypoint, gate); layout composer, soft-edged ground (AREA_LAYOUT §3b) | COMPLETED |
 | VS-01d | The Cinder Fields: outdoor area with Hollowbrook, bell event, waypoint, exits | COMPLETED |
 | VS-01e | The Smoldering Mines: dungeon with levers, gate, hazards, Slag Overseer, Keep Sigil | COMPLETED |
-| VS-01f | The Broken Ramparts: elite area, Ashbound Knights, 3 Knight-Captains, beacon | IN_PROGRESS |
-| VS-01g | The Ashen Keep: the Ash King (own model, 3 phases); region loop driver Q1–Q4 | NOT_STARTED |
+| VS-01f | The Broken Ramparts: elite area, Ashbound Knights, 3 Knight-Captains, beacon | COMPLETED |
+| VS-01g | The Ashen Keep: the Ash King (own model, 3 phases); region loop driver Q1–Q4 | IN_PROGRESS |
 | VS-02 | Classes Warden, Arcanist, Shadowblade | COMPLETED (classes agent, merged; Shadowblade tuning and full masteries post-VS) |
 | VS-03 | Quests, NPCs, dialogues | NOT_STARTED |
 | VS-04 | Controller support complete | NOT_STARTED |

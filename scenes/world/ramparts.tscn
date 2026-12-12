@@ -1,0 +1,1232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ramparts.gd" id="1_1iq0e"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_su85v"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="3_0syac"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="4_2osdw"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="5_bnvdk"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="6_qkugw"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_hazard.gd" id="7_oc251"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="8_ws1hb"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_event.gd" id="9_i0ld3"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_door.gd" id="10_vlcgk"]
+
+[node name="Ramparts" type="Node3D" unique_id=1952114635]
+script = ExtResource("1_1iq0e")
+
+[node name="Layout" type="Node3D" parent="." unique_id=272821352]
+script = ExtResource("2_su85v")
+background_color = Color(0.05, 0.04, 0.035, 1)
+fog_color = Color(0.2, 0.12, 0.09, 1)
+fog_density = 0.018
+ambient_color = Color(0.38, 0.32, 0.34, 1)
+ambient_energy = 0.5
+sun_color = Color(1, 0.68, 0.48, 1)
+sun_energy = 0.85
+sun_rotation = Vector3(-38, -50, 0)
+ground_size = Vector2(80, 136)
+ground_center = Vector3(-36.769554, 0, -36.769554)
+ground_yaw = 45.0
+bounds = Rect2(-70.769554, -98.769554, 68, 124)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=1706343702]
+
+[node name="Walls" type="Node3D" parent="Layout/Composed" unique_id=1426336057]
+
+[node name="Fort_Wall_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1201327361]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -29.20351, 0, 18.596909)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=434476615]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -34.153255, 0, 13.647161)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1370950628]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -39.103004, 0, 8.6974125)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=1003332147]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -44.052753, 0, 3.7476654)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=407407325]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 18.596909, 0, -29.20351)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=299059739]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 13.647161, 0, -34.153255)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_7" type="Node3D" parent="Layout/Composed/Walls" unique_id=1239909702]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 8.6974125, 0, -39.103004)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_8" type="Node3D" parent="Layout/Composed/Walls" unique_id=666825227]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 3.7476654, 0, -44.052753)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_9" type="Node3D" parent="Layout/Composed/Walls" unique_id=1287685272]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -54.659355, 0, -6.8589363)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_10" type="Node3D" parent="Layout/Composed/Walls" unique_id=534178176]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -59.6091, 0, -11.808683)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_11" type="Node3D" parent="Layout/Composed/Walls" unique_id=38804066]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -64.558846, 0, -16.75843)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_12" type="Node3D" parent="Layout/Composed/Walls" unique_id=1720315241]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -69.5086, 0, -21.70818)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_13" type="Node3D" parent="Layout/Composed/Walls" unique_id=1358479507]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -6.8589363, 0, -54.659355)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_14" type="Node3D" parent="Layout/Composed/Walls" unique_id=1305269440]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -11.808683, 0, -59.6091)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_15" type="Node3D" parent="Layout/Composed/Walls" unique_id=81705454]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -16.75843, 0, -64.558846)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_16" type="Node3D" parent="Layout/Composed/Walls" unique_id=884149630]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -21.70818, 0, -69.5086)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_17" type="Node3D" parent="Layout/Composed/Walls" unique_id=736704321]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -79.93842, 0, -32.138004)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_18" type="Node3D" parent="Layout/Composed/Walls" unique_id=1454748769]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -84.534615, 0, -36.7342)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_19" type="Node3D" parent="Layout/Composed/Walls" unique_id=650195917]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -89.130806, 0, -41.33039)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_20" type="Node3D" parent="Layout/Composed/Walls" unique_id=852988473]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -93.727005, 0, -45.926586)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_21" type="Node3D" parent="Layout/Composed/Walls" unique_id=1403946139]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -32.138004, 0, -79.93842)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_22" type="Node3D" parent="Layout/Composed/Walls" unique_id=1045785149]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -36.7342, 0, -84.534615)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_23" type="Node3D" parent="Layout/Composed/Walls" unique_id=1379415603]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -41.33039, 0, -89.130806)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_24" type="Node3D" parent="Layout/Composed/Walls" unique_id=1860032844]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -45.926586, 0, -93.727005)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_25" type="Node3D" parent="Layout/Composed/Walls" unique_id=1874097806]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -19.516148, 0, 17.819092)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_26" type="Node3D" parent="Layout/Composed/Walls" unique_id=106021078]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -14.142135, 0, 12.445079)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_27" type="Node3D" parent="Layout/Composed/Walls" unique_id=842211373]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -8.768125, 0, 7.0710683)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_28" type="Node3D" parent="Layout/Composed/Walls" unique_id=1774639872]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 7.0710683, 0, -8.768125)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_29" type="Node3D" parent="Layout/Composed/Walls" unique_id=445099599]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 12.44508, 0, -14.142137)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_30" type="Node3D" parent="Layout/Composed/Walls" unique_id=1957103287]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 17.81909, 0, -19.516148)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Gatehouse_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1111460454]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -0.84852815, 0, -0.84852815)
+script = ExtResource("3_0syac")
+env_name = "Fort_Gatehouse"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1716815039]
+transform = Transform3D(-0.70187545, 0, -0.7122997, 0, 1, 0, 0.7122997, 0, -0.70187545, -24.748737, 0, 23.051682)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=955838949]
+transform = Transform3D(-0.382082, 0, 0.9241284, 0, 1, 0, -0.9241284, 0, -0.382082, 23.051682, 0, -24.748737)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_31" type="Node3D" parent="Layout/Composed/Walls" unique_id=738022434]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -44.971992, 0, -7.6367526)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_32" type="Node3D" parent="Layout/Composed/Walls" unique_id=475173950]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -39.59798, 0, -13.010766)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_33" type="Node3D" parent="Layout/Composed/Walls" unique_id=1340102673]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -34.22397, 0, -18.384777)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_34" type="Node3D" parent="Layout/Composed/Walls" unique_id=1744214296]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -18.384777, 0, -34.22397)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_Breach_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1212776732]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -13.010764, 0, -39.59798)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall_Breach"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_35" type="Node3D" parent="Layout/Composed/Walls" unique_id=1250557151]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -7.636754, 0, -44.971992)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Gatehouse_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=865381157]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -26.304373, 0, -26.304373)
+script = ExtResource("3_0syac")
+env_name = "Fort_Gatehouse"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=800442860]
+transform = Transform3D(0.05968046, 0, 0.9982175, 0, 1, 0, -0.9982175, 0, 0.05968046, -50.204582, 0, -2.4041631)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=153038389]
+transform = Transform3D(0.99880457, 0, -0.048881896, 0, 1, 0, 0.048881896, 0, 0.99880457, -2.4041631, 0, -50.204582)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_36" type="Node3D" parent="Layout/Composed/Walls" unique_id=924661157]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -70.42783, 0, -33.092594)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_37" type="Node3D" parent="Layout/Composed/Walls" unique_id=1505420045]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -65.05382, 0, -38.466606)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_38" type="Node3D" parent="Layout/Composed/Walls" unique_id=259384352]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -59.67981, 0, -43.84062)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_39" type="Node3D" parent="Layout/Composed/Walls" unique_id=1051200814]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -43.84062, 0, -59.67981)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_40" type="Node3D" parent="Layout/Composed/Walls" unique_id=613407929]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -38.466606, 0, -65.053825)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_41" type="Node3D" parent="Layout/Composed/Walls" unique_id=1570392976]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -33.092594, 0, -70.42783)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Gatehouse_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1457338042]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -51.760216, 0, -51.760216)
+script = ExtResource("3_0syac")
+env_name = "Fort_Gatehouse"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=491045519]
+transform = Transform3D(-0.14468354, 0, 0.989478, 0, 1, 0, -0.989478, 0, -0.14468354, -75.66042, 0, -27.860006)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=352652317]
+transform = Transform3D(0.01399324, 0, 0.99990207, 0, 1, 0, -0.99990207, 0, 0.01399324, -27.860006, 0, -75.66042)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_42" type="Node3D" parent="Layout/Composed/Walls" unique_id=2092685395]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -94.46947, 0, -57.134224)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_43" type="Node3D" parent="Layout/Composed/Walls" unique_id=1486870573]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -89.09545, 0, -62.508236)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_44" type="Node3D" parent="Layout/Composed/Walls" unique_id=834001601]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -83.72144, 0, -67.88225)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_45" type="Node3D" parent="Layout/Composed/Walls" unique_id=1314424082]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -67.88225, 0, -83.72144)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_46" type="Node3D" parent="Layout/Composed/Walls" unique_id=740684732]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -62.508236, 0, -89.09545)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Wall_47" type="Node3D" parent="Layout/Composed/Walls" unique_id=1279437933]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -57.134228, 0, -94.46947)
+script = ExtResource("3_0syac")
+env_name = "Fort_Wall"
+collider = 3
+occluder = true
+
+[node name="Fort_Gatehouse_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=1811720591]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -75.80185, 0, -75.80185)
+script = ExtResource("3_0syac")
+env_name = "Fort_Gatehouse"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_7" type="Node3D" parent="Layout/Composed/Walls" unique_id=1725391304]
+transform = Transform3D(-0.30374232, 0, 0.9527542, 0, 1, 0, -0.9527542, 0, -0.30374232, -99.70206, 0, -51.901638)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Tower_8" type="Node3D" parent="Layout/Composed/Walls" unique_id=1359755820]
+transform = Transform3D(0.5256972, 0, 0.85067177, 0, 1, 0, -0.85067177, 0, 0.5256972, -51.901638, 0, -99.70206)
+script = ExtResource("3_0syac")
+env_name = "Fort_Tower"
+collider = 3
+occluder = true
+
+[node name="Fort_Banner_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=2054565101]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -38.890873, 0, -10.606602)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Fort_Banner_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=1102256741]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -10.606602, 0, -38.890873)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Brazier_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1970789173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.02153, 0, -20.081833)
+script = ExtResource("3_0syac")
+env_name = "Brazier"
+model_scale = 1.1
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=869945920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.02153, 1.7, -20.081833)
+script = ExtResource("4_2osdw")
+energy = 1.8
+light_range = 8.0
+color = Color(1, 0.55, 0.25, 1)
+
+[node name="Brazier_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=2041430150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.081833, 0, -26.02153)
+script = ExtResource("3_0syac")
+env_name = "Brazier"
+model_scale = 1.1
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=519117452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.081833, 1.7, -26.02153)
+script = ExtResource("4_2osdw")
+energy = 1.8
+light_range = 8.0
+color = Color(1, 0.55, 0.25, 1)
+
+[node name="Fort_Banner_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1245137030]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -64.34672, 0, -36.062447)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Fort_Banner_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=1358088938]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -36.062447, 0, -64.34672)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Brazier_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1114837952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.477375, 0, -45.537678)
+script = ExtResource("3_0syac")
+env_name = "Brazier"
+model_scale = 1.1
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1642185202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.477375, 1.7, -45.537678)
+script = ExtResource("4_2osdw")
+energy = 1.8
+light_range = 8.0
+color = Color(1, 0.55, 0.25, 1)
+
+[node name="Brazier_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=1753422254]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.537678, 0, -51.477375)
+script = ExtResource("3_0syac")
+env_name = "Brazier"
+model_scale = 1.1
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=1445729446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.537678, 1.7, -51.477375)
+script = ExtResource("4_2osdw")
+energy = 1.8
+light_range = 8.0
+color = Color(1, 0.55, 0.25, 1)
+
+[node name="Fort_Banner_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=1497328954]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -88.38834, 0, -60.104076)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Fort_Banner_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=127755805]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -60.104076, 0, -88.38834)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Brazier_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=767644182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.519005, 0, -69.57931)
+script = ExtResource("3_0syac")
+env_name = "Brazier"
+model_scale = 1.1
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=2082855566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.519005, 1.7, -69.57931)
+script = ExtResource("4_2osdw")
+energy = 1.8
+light_range = 8.0
+color = Color(1, 0.55, 0.25, 1)
+
+[node name="Brazier_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=1240278588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.57931, 0, -75.519005)
+script = ExtResource("3_0syac")
+env_name = "Brazier"
+model_scale = 1.1
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=767213893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.57931, 1.7, -75.519005)
+script = ExtResource("4_2osdw")
+energy = 1.8
+light_range = 8.0
+color = Color(1, 0.55, 0.25, 1)
+
+[node name="Nature_Rock_Ash_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1064697819]
+transform = Transform3D(-0.22737068, 0, -0.9738083, 0, 1, 0, 0.9738083, 0, -0.22737068, -29.257828, 0, 24.699903)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9061005
+
+[node name="Nature_Rock_Ash_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=1636003981]
+transform = Transform3D(0.40524834, 0, 0.9142066, 0, 1, 0, -0.9142066, 0, 0.40524834, 25.623335, 0, -29.844753)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.127921
+
+[node name="Nature_Tree_Charred_A_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=875145497]
+transform = Transform3D(0.88406074, 0, 0.467372, 0, 1, 0, -0.467372, 0, 0.88406074, -39.459625, 0, 16.948124)
+script = ExtResource("3_0syac")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0463947
+
+[node name="Nature_Cliff_A_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1011983974]
+transform = Transform3D(-0.8209172, 0, -0.57104725, 0, 1, 0, 0.57104725, 0, -0.8209172, 17.544006, 0, -38.283524)
+script = ExtResource("3_0syac")
+env_name = "Nature_Cliff_A"
+model_scale = 1.0008214
+
+[node name="Nature_Rock_Ash_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1309071472]
+transform = Transform3D(-0.77050513, 0, -0.6374338, 0, 1, 0, 0.6374338, 0, -0.77050513, -47.528336, 0, 6.314062)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.973238
+
+[node name="Nature_Tree_Charred_A_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=1287721098]
+transform = Transform3D(0.4230789, 0, 0.9060929, 0, 1, 0, -0.9060929, 0, 0.4230789, 7.1785297, 0, -47.751274)
+script = ExtResource("3_0syac")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.94456804
+
+[node name="Nature_Tree_Charred_A_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1856730042]
+transform = Transform3D(0.037850592, 0, 0.99928343, 0, 1, 0, -0.99928343, 0, 0.037850592, -56.62466, 0, -0.8943057)
+script = ExtResource("3_0syac")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0496161
+
+[node name="Nature_Rock_Ash_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=2132435267]
+transform = Transform3D(0.8653869, 0, 0.50110424, 0, 1, 0, -0.50110424, 0, 0.8653869, -3.730227, 0, -57.687065)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2278908
+
+[node name="Nature_Rock_Ash_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=621650862]
+transform = Transform3D(0.45307365, 0, 0.8914731, 0, 1, 0, -0.8914731, 0, 0.45307365, -68.08545, 0, -11.349607)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2437531
+
+[node name="Nature_Tree_Charred_A_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=343022907]
+transform = Transform3D(-0.5380656, 0, -0.84290296, 0, 1, 0, 0.84290296, 0, -0.5380656, -9.23973, 0, -65.4538)
+script = ExtResource("3_0syac")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.0775725
+
+[node name="Nature_Rock_Ash_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=1860979966]
+transform = Transform3D(-0.32898805, 0, -0.9443341, 0, 1, 0, 0.9443341, 0, -0.32898805, -74.24886, 0, -19.220137)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.063627
+
+[node name="Nature_Rock_Ash_7" type="Node3D" parent="Layout/Composed/Walls" unique_id=33457084]
+transform = Transform3D(-0.42717355, 0, 0.9041696, 0, 1, 0, -0.9041696, 0, -0.42717355, -21.233992, 0, -74.35725)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.90202343
+
+[node name="Nature_Rock_Ash_8" type="Node3D" parent="Layout/Composed/Walls" unique_id=1653913290]
+transform = Transform3D(0.26621008, 0, 0.96391505, 0, 1, 0, -0.96391505, 0, 0.26621008, -84.53719, 0, -28.056974)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2216824
+
+[node name="Nature_Rock_Ash_9" type="Node3D" parent="Layout/Composed/Walls" unique_id=1987374558]
+transform = Transform3D(-0.2657593, 0, -0.96403944, 0, 1, 0, 0.96403944, 0, -0.2657593, -30.30215, 0, -83.55579)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.0593076
+
+[node name="Nature_Tree_Charred_A_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=1622173098]
+transform = Transform3D(-0.99967396, 0, -0.025532657, 0, 1, 0, 0.025532657, 0, -0.99967396, -95.990906, 0, -38.56261)
+script = ExtResource("3_0syac")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 0.9501134
+
+[node name="Nature_Tree_Charred_A_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=332219230]
+transform = Transform3D(0.40026248, 0, -0.91640055, 0, 1, 0, 0.91640055, 0, 0.40026248, -36.64145, 0, -94.12007)
+script = ExtResource("3_0syac")
+env_name = "Nature_Tree_Charred_A"
+model_scale = 1.2691585
+
+[node name="Nature_Rock_Ash_10" type="Node3D" parent="Layout/Composed/Walls" unique_id=338405915]
+transform = Transform3D(-0.5867179, 0, -0.8097914, 0, 1, 0, 0.8097914, 0, -0.5867179, -103.07481, 0, -45.385296)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 1.2997265
+
+[node name="Nature_Rock_Ash_11" type="Node3D" parent="Layout/Composed/Walls" unique_id=1590376642]
+transform = Transform3D(-0.6275481, 0, -0.77857774, 0, 1, 0, 0.77857774, 0, -0.6275481, -47.89577, 0, -102.003334)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.920688
+
+[node name="OuterGate" type="Node3D" parent="Layout/Composed" unique_id=1387604678]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/OuterGate" unique_id=1086121525]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -4.2426405, 0, -4.2426405)
+script = ExtResource("5_bnvdk")
+
+[node name="Spawn_from_fields_1" type="Node3D" parent="Layout/Composed/OuterGate" unique_id=1001450899]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -4.2426405, 0, -4.2426405)
+script = ExtResource("5_bnvdk")
+spawn_name = "from_fields"
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/OuterGate" unique_id=961033703]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 4.5961943, 0, 4.5961943)
+script = ExtResource("5_bnvdk")
+kind = 1
+target_area = "fields"
+target_spawn = "from_ramparts"
+label = "The Cinder Fields"
+model = "none"
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/OuterGate" unique_id=654743054]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.0606601, 0, -10.253048)
+script = ExtResource("5_bnvdk")
+kind = 7
+
+[node name="Rock_A_1" type="Node3D" parent="Layout/Composed/OuterGate" unique_id=269255419]
+transform = Transform3D(0.8354442, 0, 0.54957527, 0, 1, 0, -0.54957527, 0, 0.8354442, -1.4142135, 0, 8.485281)
+script = ExtResource("3_0syac")
+model_scale = 0.99199307
+
+[node name="Nature_Rock_Ash_12" type="Node3D" parent="Layout/Composed/OuterGate" unique_id=768231992]
+transform = Transform3D(-0.65361434, 0, 0.7568278, 0, 1, 0, -0.7568278, 0, -0.65361434, 9.899495, 0, -1.4142135)
+script = ExtResource("3_0syac")
+env_name = "Nature_Rock_Ash"
+model_scale = 0.9732332
+collider = 3
+
+[node name="Pillar_Broken_1" type="Node3D" parent="Layout/Composed/OuterGate" unique_id=2029336411]
+transform = Transform3D(0.99897546, 0, -0.045254808, 0, 1, 0, 0.045254808, 0, 0.99897546, -2.1213202, 0, 13.435029)
+script = ExtResource("3_0syac")
+env_name = "Pillar_Broken"
+model_scale = 1.057132
+
+[node name="OuterBailey" type="Node3D" parent="Layout/Composed" unique_id=929102591]
+
+[node name="Tent_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1931200575]
+transform = Transform3D(-0.80516607, 0, 0.5930494, 0, 1, 0, -0.5930494, 0, -0.80516607, -25.455845, 0, 8.485281)
+script = ExtResource("3_0syac")
+env_name = "Tent"
+
+[node name="Village_Tent_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1074058358]
+transform = Transform3D(-0.8187732, 0, 0.5741171, 0, 1, 0, -0.5741171, 0, -0.8187732, -32.526913, 0, 1.4142135)
+script = ExtResource("3_0syac")
+env_name = "Village_Tent"
+collider = 3
+
+[node name="Village_Tent_2" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1378511832]
+transform = Transform3D(-0.8312377, 0, 0.5559172, 0, 1, 0, -0.5559172, 0, -0.8312377, -31.112698, 0, -9.899495)
+script = ExtResource("3_0syac")
+env_name = "Village_Tent"
+collider = 3
+
+[node name="Village_Sacks_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=2090445251]
+transform = Transform3D(0.767534, 0, -0.6410082, 0, 1, 0, 0.6410082, 0, 0.767534, -19.091883, 0, 6.363961)
+script = ExtResource("3_0syac")
+env_name = "Village_Sacks"
+collider = 3
+
+[node name="Crate_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=92881611]
+transform = Transform3D(0.036670104, 0, -0.9993274, 0, 1, 0, 0.9993274, 0, 0.036670104, -21.213203, 0, 6.363961)
+script = ExtResource("3_0syac")
+env_name = "Crate"
+
+[node name="Crate_2" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1744427934]
+transform = Transform3D(-0.4932319, 0, 0.86989784, 0, 1, 0, -0.86989784, 0, -0.4932319, -40.305088, 0, -2.1213202)
+script = ExtResource("3_0syac")
+env_name = "Crate"
+
+[node name="Village_Sacks_2" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1926980746]
+transform = Transform3D(-0.41392183, 0, 0.9103124, 0, 1, 0, -0.9103124, 0, -0.41392183, -28.991379, 0, -14.849242)
+script = ExtResource("3_0syac")
+env_name = "Village_Sacks"
+collider = 3
+
+[node name="Village_Campfire_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1238912430]
+transform = Transform3D(0.3347118, 0, 0.9423205, 0, 1, 0, -0.9423205, 0, 0.3347118, -24.04163, 0, -1.4142135)
+script = ExtResource("3_0syac")
+env_name = "Village_Campfire"
+model_scale = 0.9
+collider = 3
+
+[node name="Light_7" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=500900397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.04163, 1, -1.4142135)
+script = ExtResource("4_2osdw")
+energy = 2.3400000000000003
+light_range = 8.1
+
+[node name="Nature_Log_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=447108008]
+transform = Transform3D(0.19622539, 0, 0.9805588, 0, 1, 0, -0.9805588, 0, 0.19622539, -22.188374, 0, -1.0433476)
+script = ExtResource("3_0syac")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Nature_Log_2" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1139472982]
+transform = Transform3D(0.96992654, 0, -0.24339786, 0, 1, 0, 0.24339786, 0, 0.96992654, -24.501652, 0, 0.41894758)
+script = ExtResource("3_0syac")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Nature_Log_3" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1445875773]
+transform = Transform3D(-0.8268561, 0, -0.5624136, 0, 1, 0, 0.5624136, 0, -0.8268561, -25.104591, 0, -2.9769716)
+script = ExtResource("3_0syac")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Chest_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1955603757]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -37.476658, 0, 0.70710677)
+script = ExtResource("5_bnvdk")
+kind = 2
+
+[node name="Pillar_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1810459263]
+transform = Transform3D(-0.3662911, 0, 0.9305003, 0, 1, 0, -0.9305003, 0, -0.3662911, -2.828427, 0, -16.970562)
+script = ExtResource("3_0syac")
+env_name = "Pillar"
+
+[node name="Pillar_Broken_2" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=205502271]
+transform = Transform3D(-0.5113367, 0, 0.8593804, 0, 1, 0, -0.8593804, 0, -0.5113367, -2.1213202, 0, -23.334524)
+script = ExtResource("3_0syac")
+env_name = "Pillar_Broken"
+
+[node name="Pillar_2" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=941216529]
+transform = Transform3D(-0.5497678, 0, 0.8353175, 0, 1, 0, -0.8353175, 0, -0.5497678, 4.9497476, 0, -23.334524)
+script = ExtResource("3_0syac")
+env_name = "Pillar"
+
+[node name="Fort_Stairs_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=945475535]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 8.485281, 0, -33.941124)
+script = ExtResource("3_0syac")
+env_name = "Fort_Stairs"
+collider = 3
+
+[node name="Bones_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1471468764]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -11.313708, 0, -19.79899)
+script = ExtResource("3_0syac")
+env_name = "Bones"
+
+[node name="Village_Cart_Broken_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1551743930]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 12.374369, 0, -21.566757)
+script = ExtResource("3_0syac")
+env_name = "Village_Cart_Broken"
+collider = 3
+
+[node name="Pack_bailey_west_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1289964988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.970562, 0, -4.2426405)
+script = ExtResource("6_qkugw")
+mode = 1
+encounter_id = "bailey_west"
+enemies = Array[String](["skeleton", "skeleton_archer", "ashbound_knight"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.1
+min_magic = 1
+
+[node name="Pack_bailey_east_1" type="Node3D" parent="Layout/Composed/OuterBailey" unique_id=1222901198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4142135, 0, -22.627417)
+script = ExtResource("6_qkugw")
+mode = 1
+encounter_id = "bailey_east"
+enemies = Array[String](["ashbound_knight", "skeleton"])
+count = 4
+spread = Vector2(2.5, 2.5)
+min_magic = 1
+
+[node name="SiegeYard" type="Node3D" parent="Layout/Composed" unique_id=1636946123]
+
+[node name="Hazard_SiegeFire_1" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=426430129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.698484, 0, -42.426407)
+script = ExtResource("7_oc251")
+size = Vector2(5, 5)
+
+[node name="Ground_embers_1" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=289759674]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -29.698484, 0, -42.426407)
+script = ExtResource("8_ws1hb")
+ground = "embers"
+size = Vector2(7, 6.5)
+layer = 3
+edge = 1.4
+
+[node name="Nature_Log_4" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1157262714]
+transform = Transform3D(0.019585323, 0, -0.9998082, 0, 1, 0, 0.9998082, 0, 0.019585323, -30.405592, 0, -38.183765)
+script = ExtResource("3_0syac")
+env_name = "Nature_Log"
+model_scale = 1.1
+
+[node name="Nature_Log_5" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=315737664]
+transform = Transform3D(0.6353026, 0, -0.7722633, 0, 1, 0, 0.7722633, 0, 0.6353026, -29.34493, 0, -47.022602)
+script = ExtResource("3_0syac")
+env_name = "Nature_Log"
+model_scale = 1.1
+
+[node name="Nature_Log_6" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1481655577]
+transform = Transform3D(-0.99929035, 0, -0.037666794, 0, 1, 0, 0.037666794, 0, -0.99929035, -34.294678, 0, -44.19417)
+script = ExtResource("3_0syac")
+env_name = "Nature_Log"
+model_scale = 1.1
+
+[node name="Village_Cart_Broken_2" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1946848000]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -23.688078, 0, -43.48707)
+script = ExtResource("3_0syac")
+env_name = "Village_Cart_Broken"
+collider = 3
+
+[node name="Village_Wagon_Trader_1" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1881051065]
+transform = Transform3D(-0.90630776, 0, 0.42261833, 0, 1, 0, -0.42261833, 0, -0.90630776, -25.455845, 0, -59.39697)
+script = ExtResource("3_0syac")
+env_name = "Village_Wagon_Trader"
+collider = 3
+
+[node name="Pillar_Broken_3" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=25973428]
+transform = Transform3D(0.84797543, 0, 0.53003556, 0, 1, 0, -0.53003556, 0, 0.84797543, -33.941124, 0, -25.455845)
+script = ExtResource("3_0syac")
+env_name = "Pillar_Broken"
+
+[node name="Wall_Broken_1" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1221821408]
+transform = Transform3D(-0.64949065, 0, -0.76036954, 0, 1, 0, 0.76036954, 0, -0.64949065, -11.313708, 0, -46.66905)
+script = ExtResource("3_0syac")
+env_name = "Wall_Broken"
+
+[node name="Wall_Broken_2" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=615169714]
+transform = Transform3D(0.9819754, 0, 0.18900892, 0, 1, 0, -0.18900892, 0, 0.9819754, -53.740116, 0, -16.970562)
+script = ExtResource("3_0syac")
+env_name = "Wall_Broken"
+
+[node name="Fort_Stairs_2" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1560631064]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -53.740116, 0, -11.313708)
+script = ExtResource("3_0syac")
+env_name = "Fort_Stairs"
+collider = 3
+
+[node name="Shrine_1" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1436704292]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -45.96194, 0, -12.020815)
+script = ExtResource("5_bnvdk")
+kind = 3
+
+[node name="Bones_2" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1334198488]
+transform = Transform3D(0.25173107, 0, 0.9677972, 0, 1, 0, -0.9677972, 0, 0.25173107, -47.376156, 0, -43.133514)
+script = ExtResource("3_0syac")
+env_name = "Bones"
+
+[node name="Bones_3" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=429911403]
+transform = Transform3D(0.8486676, 0, -0.52892655, 0, 1, 0, 0.52892655, 0, 0.8486676, -25.455845, 0, -29.698484)
+script = ExtResource("3_0syac")
+env_name = "Bones"
+
+[node name="Bones_4" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=136818881]
+transform = Transform3D(-0.9913818, 0, -0.1310042, 0, 1, 0, 0.1310042, 0, -0.9913818, -32.526913, 0, -60.811184)
+script = ExtResource("3_0syac")
+env_name = "Bones"
+
+[node name="Event_SiegeMuster_1" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=464535988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.305088, 0, -37.476658)
+script = ExtResource("9_i0ld3")
+event_id = "siege_muster"
+radius = 8.0
+start_text = "Horns sound from the walls – the garrison musters!"
+done_text = "The yard falls quiet."
+
+[node name="Wave_1" type="Node3D" parent="Layout/Composed/SiegeYard/Event_SiegeMuster_1" unique_id=1864336586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.192387, 0, 2.1213188)
+script = ExtResource("6_qkugw")
+encounter_id = "muster_wave_1"
+enemies = Array[String](["skeleton", "skeleton_archer"])
+count = 6
+spread = Vector2(3.5, 3)
+
+[node name="Wave_2" type="Node3D" parent="Layout/Composed/SiegeYard/Event_SiegeMuster_1" unique_id=1799784707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11.313709)
+script = ExtResource("6_qkugw")
+encounter_id = "muster_wave_2"
+enemies = Array[String](["ashbound_knight", "skeleton"])
+count = 4
+rarity = 1
+spread = Vector2(3, 3)
+
+[node name="Pack_yard_east_1" type="Node3D" parent="Layout/Composed/SiegeYard" unique_id=1736307875]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.970562, 0, -45.254833)
+script = ExtResource("6_qkugw")
+mode = 1
+encounter_id = "yard_east"
+enemies = Array[String](["skeleton_archer", "cultist"])
+count = 5
+spread = Vector2(3, 3)
+min_magic = 1
+
+[node name="BeaconTerrace" type="Node3D" parent="Layout/Composed" unique_id=1346405519]
+
+[node name="Ground_flagstone_1" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=2016448802]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -78.48885, 0, -55.861435)
+script = ExtResource("8_ws1hb")
+ground = "flagstone"
+size = Vector2(10, 9)
+layer = 3
+edge = 1.2
+
+[node name="Switch_1" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=2142957089]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -78.48885, 0, -55.861435)
+script = ExtResource("5_bnvdk")
+kind = 8
+label = "Light the beacon"
+style = 2
+flag = "ramparts_beacon_lit"
+text = "Fire climbs the old beacon. Below the keep, the inner gate's counterweights shudder loose."
+requires_flag = "ramparts_captain_1,ramparts_captain_2,ramparts_captain_3"
+locked_text = "The beacon's oil lies under three captains' seals. The Knight-Captains still hold the walls."
+
+[node name="Pillar_3" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=654243946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.19596, 0, -50.204582)
+script = ExtResource("3_0syac")
+env_name = "Pillar"
+model_scale = 0.9
+
+[node name="Pillar_4" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=1489287523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.832, 0, -56.568542)
+script = ExtResource("3_0syac")
+env_name = "Pillar"
+model_scale = 0.9
+
+[node name="Fort_Stairs_3" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=130741071]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -36.769554, 0, -79.19596)
+script = ExtResource("3_0syac")
+env_name = "Fort_Stairs"
+collider = 3
+
+[node name="Chest_2" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=32368693]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -52.3259, 0, -89.09545)
+script = ExtResource("5_bnvdk")
+kind = 2
+
+[node name="Bones_5" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=230896652]
+transform = Transform3D(-0.81920624, 0, -0.5734991, 0, 1, 0, 0.5734991, 0, -0.81920624, -72.12489, 0, -38.183765)
+script = ExtResource("3_0syac")
+env_name = "Bones"
+
+[node name="Wall_Broken_3" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=2084174232]
+transform = Transform3D(-0.8712265, 0, -0.49088123, 0, 1, 0, 0.49088123, 0, -0.8712265, -56.568542, 0, -62.225395)
+script = ExtResource("3_0syac")
+env_name = "Wall_Broken"
+
+[node name="Wall_Broken_4" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=792622574]
+transform = Transform3D(-0.5784523, 0, 0.8157162, 0, 1, 0, -0.8157162, 0, -0.5784523, -74.953316, 0, -66.46804)
+script = ExtResource("3_0syac")
+env_name = "Wall_Broken"
+
+[node name="Pack_terrace_south_1" type="Node3D" parent="Layout/Composed/BeaconTerrace" unique_id=589554773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.39697, 0, -53.740116)
+script = ExtResource("6_qkugw")
+mode = 1
+encounter_id = "terrace_south"
+enemies = Array[String](["ashbound_knight", "skeleton_archer", "bone_sentinel"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.12
+min_magic = 1
+
+[node name="InnerGate" type="Node3D" parent="Layout/Composed" unique_id=1255411533]
+
+[node name="Door_1" type="Node3D" parent="Layout/Composed/InnerGate" unique_id=1215974532]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -72.97342, 0, -72.97342)
+script = ExtResource("10_vlcgk")
+model = 1
+flags = Array[String](["ramparts_beacon_lit"])
+required_item = "keep_sigil"
+locked_text = "The inner gate will not move. The beacon must burn, and the gate answers only to the Keep Sigil."
+open_text = "The beacon's fire and the sigil's mark – the inner gate rises."
+
+[node name="Spawn_from_keep_1" type="Node3D" parent="Layout/Composed/InnerGate" unique_id=1011036221]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -70.00357, 0, -70.00357)
+script = ExtResource("5_bnvdk")
+spawn_name = "from_keep"
+
+[node name="Sign_1" type="Node3D" parent="Layout/Composed/InnerGate" unique_id=602560171]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -78.48885, 0, -78.48885)
+script = ExtResource("5_bnvdk")
+kind = 10
+label = "Read the marker"
+text = "The road climbs to the Ashen Keep. Its doors are barred for now."
+
+[node name="Light_8" type="Node3D" parent="Layout/Composed/InnerGate" unique_id=341427780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.781746, 3, -77.781746)
+script = ExtResource("4_2osdw")
+energy = 1.4
+color = Color(1, 0.55, 0.25, 1)
+flicker = false
+
+[node name="Captains" type="Node3D" parent="Layout/Composed" unique_id=702674520]
+
+[node name="Captain_1_1" type="Node3D" parent="Layout/Composed/Captains" unique_id=1501917731]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -5.656854, 0, -29.698484)
+script = ExtResource("6_qkugw")
+encounter_id = "captain_1"
+enemies = Array[String](["ashbound_knight"])
+count = 1
+rarity = 2
+unique_name = "Ser Varrick the Unburned"
+extra_modifiers = 1
+defeat_flag = "ramparts_captain_1"
+
+[node name="Pack_captain_1_guard_1" type="Node3D" parent="Layout/Composed/Captains" unique_id=1536258460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0104074, 0, -25.102291)
+script = ExtResource("6_qkugw")
+mode = 1
+encounter_id = "captain_1_guard"
+enemies = Array[String](["ashbound_knight", "skeleton"])
+spread = Vector2(2, 2)
+min_magic = 1
+
+[node name="Fort_Banner_7" type="Node3D" parent="Layout/Composed/Captains" unique_id=117092716]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -6.363961, 0, -33.23402)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Captain_2_1" type="Node3D" parent="Layout/Composed/Captains" unique_id=936199596]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -56.568542, 0, -31.112698)
+script = ExtResource("6_qkugw")
+encounter_id = "captain_2"
+enemies = Array[String](["ashbound_knight"])
+count = 1
+rarity = 2
+unique_name = "Dame Halsa of the Cinder Oath"
+extra_modifiers = 1
+defeat_flag = "ramparts_captain_2"
+
+[node name="Pack_captain_2_guard_1" type="Node3D" parent="Layout/Composed/Captains" unique_id=611550618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.972347, 0, -31.466251)
+script = ExtResource("6_qkugw")
+mode = 1
+encounter_id = "captain_2_guard"
+enemies = Array[String](["ashbound_knight", "skeleton"])
+spread = Vector2(2, 2)
+min_magic = 1
+
+[node name="Fort_Banner_8" type="Node3D" parent="Layout/Composed/Captains" unique_id=612867786]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -57.27565, 0, -34.64823)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Captain_3_1" type="Node3D" parent="Layout/Composed/Captains" unique_id=1478989955]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -54.447224, 0, -77.07464)
+script = ExtResource("6_qkugw")
+encounter_id = "captain_3"
+enemies = Array[String](["ashbound_knight"])
+count = 1
+rarity = 2
+unique_name = "Ser Odric Ashveil"
+extra_modifiers = 1
+defeat_flag = "ramparts_captain_3"
+
+[node name="Pack_captain_3_guard_1" type="Node3D" parent="Layout/Composed/Captains" unique_id=1340757498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.800774, 0, -72.47845)
+script = ExtResource("6_qkugw")
+mode = 1
+encounter_id = "captain_3_guard"
+enemies = Array[String](["ashbound_knight", "skeleton"])
+spread = Vector2(2, 2)
+min_magic = 1
+
+[node name="Fort_Banner_9" type="Node3D" parent="Layout/Composed/Captains" unique_id=661516770]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -55.154327, 0, -80.610176)
+script = ExtResource("3_0syac")
+env_name = "Fort_Banner"
+collider = 3
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=1453067346]
+
+[node name="Ground_earth_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1938192453]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -36.769554, 0, -36.769554)
+script = ExtResource("8_ws1hb")
+ground = "earth"
+size = Vector2(84, 136)
+
+[node name="Ground_cobble_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=941843929]
+transform = Transform3D(0.72985166, 0, 0.68360555, 0, 1, 0, -0.68360555, 0, 0.72985166, -12.727922, 0, -12.727922)
+script = ExtResource("8_ws1hb")
+ground = "cobble"
+size = Vector2(62, 33)
+layer = 1
+edge = 3.0
+
+[node name="Ground_cobble_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1778432135]
+transform = Transform3D(0.71990335, 0, 0.69407433, 0, 1, 0, -0.69407433, 0, 0.71990335, -38.183765, 0, -38.183765)
+script = ExtResource("8_ws1hb")
+ground = "cobble"
+size = Vector2(62, 33)
+layer = 1
+edge = 3.0
+
+[node name="Ground_cobble_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1109572444]
+transform = Transform3D(0.7203398, 0, 0.6936214, 0, 1, 0, -0.6936214, 0, 0.7203398, -62.932503, 0, -62.932503)
+script = ExtResource("8_ws1hb")
+ground = "cobble"
+size = Vector2(62, 31)
+layer = 1
+edge = 3.0
+
+[node name="Ground_scorch_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1027360753]
+transform = Transform3D(0.67066497, 0, 0.74176043, 0, 1, 0, -0.74176043, 0, 0.67066497, -22.627417, 0, -2.828427)
+script = ExtResource("8_ws1hb")
+ground = "scorch"
+size = Vector2(12, 9)
+layer = 2
+edge = 3.0
+
+[node name="Ground_scorch_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=588926612]
+transform = Transform3D(0.16265139, 0, 0.9866836, 0, 1, 0, -0.9866836, 0, 0.16265139, -29.698484, 0, -42.426407)
+script = ExtResource("8_ws1hb")
+ground = "scorch"
+size = Vector2(16, 12)
+layer = 2
+edge = 3.0
+
+[node name="Ground_scorch_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1030231070]
+transform = Transform3D(0.605532, 0, 0.79582095, 0, 1, 0, -0.79582095, 0, 0.605532, -55.154327, 0, -74.953316)
+script = ExtResource("8_ws1hb")
+ground = "scorch"
+size = Vector2(12, 10)
+layer = 2
+edge = 3.0
+
+[node name="Ground_scorch_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=1206315100]
+transform = Transform3D(0.98263633, 0, 0.1855421, 0, 1, 0, -0.1855421, 0, 0.98263633, -57.982758, 0, -29.698484)
+script = ExtResource("8_ws1hb")
+ground = "scorch"
+size = Vector2(10, 9)
+layer = 2
+edge = 3.0
+
+[node name="Ground_road_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=37726241]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -36.416, 0, -36.416)
+script = ExtResource("8_ws1hb")
+ground = "road"
+size = Vector2(5, 125.50001)
+layer = 2
+edge = 1.5

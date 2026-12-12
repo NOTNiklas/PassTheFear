@@ -94,10 +94,12 @@ const PIECES := {
 	"Fort_Wall_Breach": {"col": {"shapes": [
 		{"box": Vector3(2.8, 6.1, 3.6), "at": Vector3(-2.6, 3.05, 0.3)},
 		{"box": Vector3(2.8, 6.1, 3.6), "at": Vector3(2.6, 3.05, 0.3)}]}, "occluder": true},
-	"Fort_Tower": {"col": {"r": 3.4, "h": 11.0}, "occluder": true},
+	"Fort_Tower": {"col": {"r": 3.4, "h": 14.0}, "occluder": true},
 	"Fort_Gatehouse": {"col": {"shapes": [
-		{"box": Vector3(4.6, 11.0, 5.2), "at": Vector3(-4.9, 5.5, -0.5)},
-		{"box": Vector3(4.6, 11.0, 5.2), "at": Vector3(4.9, 5.5, -0.5)}]}, "occluder": true},
+		{"box": Vector3(4.6, 12.0, 5.2), "at": Vector3(-4.9, 6.0, -0.5)},
+		{"box": Vector3(4.6, 12.0, 5.2), "at": Vector3(4.9, 6.0, -0.5)},
+		# VS-01f: the arch over the passage – walkable below, but the camera's fade rays find it
+		{"box": Vector3(5.2, 7.0, 5.2), "at": Vector3(0.0, 8.5, -0.5)}]}, "occluder": true},
 	"Fort_Stairs": {"col": {"box": Vector3(3.4, 3.3, 3.4)}, "occluder": false},
 	"Fort_Banner": {"col": {}, "occluder": false},
 	# ---------------------------------------------------------------- mine

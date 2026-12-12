@@ -63,7 +63,7 @@ func _portals(a: AreaBase) -> Array:
 
 
 func test_markers_reference_existing_content() -> void:
-	for area_id in ["hub", "crucible", "fields", "mines"]:
+	for area_id in ["hub", "crucible", "fields", "mines", "ramparts"]:
 		var lay := _layout_of(area_id)
 		var bad: Array = []
 		var n := 0
@@ -182,7 +182,8 @@ func test_fields_layout_builds_road_village_and_bell_event() -> void:
 	runner.check(holders >= 250, "fields props built (%d)" % holders)
 	var res := a.layout.apply_populate(a)
 	var p := _portals(a)
-	runner.check(p.has("hub") and p.has("forest") and p.has("mines"), "exits to the camp, the forest and the mines %s" % str(p))
+	runner.check(p.has("hub") and p.has("forest") and p.has("mines") and p.has("ramparts"),
+		"exits to the camp, the forest, the mines and the ramparts %s" % str(p))
 	var kinds: Array = []
 	var bell := false
 	for c in a.props.get_children():
@@ -192,7 +193,6 @@ func test_fields_layout_builds_road_village_and_bell_event() -> void:
 				bell = true
 	runner.check(kinds.has("waypoint"), "Hollowbrook waypoint")
 	runner.check(kinds.count("chest") >= 2, "farmstead chests (%d)" % kinds.count("chest"))
-	runner.check(kinds.count("sign") >= 1, "the rampart sign (%d)" % kinds.count("sign"))
 	runner.check(bell, "the warning bell sets fields_bell_rung")
 	var ev: AreaEvent = res["events"].get("warning_bell")
 	runner.check(ev != null and ev.start_flag == "fields_bell_rung", "the Warning Bell event waits for the bell")
@@ -248,3 +248,75 @@ func test_mines_layout_builds_dungeon_levers_gate_and_boss() -> void:
 		enemies += (res["encounters"][id] as Array).size()
 	runner.check(enemies >= 18 and enemies <= 30, "packs in the chambers (%d)" % enemies)
 	await _cleanup()
+
+
+## VS-01f: the Broken Ramparts – fortress walls, magic in every pack, three named Knight-Captains whose
+## deaths unlock the beacon, and the inner gate that needs the beacon's fire and the Keep Sigil.
+func test_ramparts_layout_builds_courts_captains_beacon_and_inner_gate() -> void:
+	GameState.new_character("warden", "Layout")
+	var a := _stub("ramparts")
+	a.layout.apply_spawns(a)
+	for sp in ["default", "from_fields", "waypoint", "from_keep"]:
+		runner.check(a.spawns.has(sp), "ramparts spawn point " + sp)
+	a.layout.apply_build(a)
+	var walls := 0
+	for c in a.props.get_children():
+		if c.get_child_count() > 0 and c.get_child(0).scene_file_path.contains("ENV_Fort_"):
+			walls += 1
+	runner.check(walls >= 40, "fortress walls, towers and gatehouses (%d)" % walls)
+	var res := a.layout.apply_populate(a)
+	runner.check(_portals(a).has("fields"), "the way back to the fields")
+	var encs: Dictionary = res["encounters"]
+	for id in encs:
+		if str(id).begins_with("captain_") and not str(id).ends_with("_guard"):
+			continue
+		var magic := 0
+		for e: Enemy in encs[id]:
+			if e.rarity >= Enemy.Rarity.MAGIC:
+				magic += 1
+		runner.check(magic >= 1, "pack %s has a magic monster" % id)
+	var captains: Array = []
+	for i in 3:
+		var grp: Array = encs.get("captain_%d" % (i + 1), [])
+		runner.check(grp.size() == 1, "captain %d placed" % (i + 1))
+		if grp.size() == 1:
+			var cap: Enemy = grp[0]
+			captains.append(cap)
+			runner.check(cap.def.enemy_id == "ashbound_knight" and cap.rarity == Enemy.Rarity.RARE,
+				"captain %d is a rare Ashbound Knight" % (i + 1))
+			runner.check(cap.elite_mods.size() == 3, "captain %d has an extra modifier (%d)" % [i + 1, cap.elite_mods.size()])
+			runner.check(cap.unique_name != "" and cap.elite_name() == cap.unique_name, "captain %d named %s" % [i + 1, cap.unique_name])
+	var beacon: Interactable = null
+	for c in a.props.get_children():
+		if c is Interactable and c.kind == "switch" and c.style == "beacon":
+			beacon = c
+	runner.check(beacon != null and beacon.flag == "ramparts_beacon_lit", "the beacon")
+	var doors: Array = res.get("doors", [])
+	runner.check(doors.size() == 1 and not (doors[0] as Door).is_open, "the inner gate starts shut")
+	if beacon != null and captains.size() == 3:
+		runner.check(not beacon.requirement_met(), "the beacon is sealed while the captains live")
+		for i in 2:
+			captains[i].combatant.apply_damage(captains[i].combatant.life + 1.0, "physical", null)
+		await runner.get_tree().process_frame
+		runner.check(GameState.has_flag("ramparts_captain_1") and not beacon.requirement_met(),
+			"two captains are not enough")
+		captains[2].combatant.apply_damage(captains[2].combatant.life + 1.0, "physical", null)
+		await runner.get_tree().process_frame
+		runner.check(beacon.requirement_met(), "all three captains unlock the beacon")
+	if doors.size() == 1:
+		GameState.set_flag("ramparts_beacon_lit")
+		runner.check(not (doors[0] as Door).conditions_met(), "the beacon alone does not open the gate")
+		GameState.give_quest_item("keep_sigil")
+		runner.check((doors[0] as Door).conditions_met(), "beacon + Keep Sigil open the inner gate")
+	await _cleanup()
+
+
+## VS-01f: the camera fade uses alpha copies of the occluder's materials (Compatibility renderer).
+func test_occluder_fade_material_is_cached_alpha_copy() -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.5, 0.4, 0.3)
+	var f := IsoCameraRig.faded_material(m, 0.25) as StandardMaterial3D
+	runner.check(f != null and f != m, "a copy")
+	runner.check(f.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and is_equal_approx(f.albedo_color.a, 0.25), "alpha blended")
+	runner.check(IsoCameraRig.faded_material(m, 0.25) == f, "cached")
+	runner.check(is_equal_approx(m.albedo_color.a, 1.0), "the original is untouched")
