@@ -62,15 +62,34 @@ func _play(cid: String) -> void:
 	_r = r
 	var t0 := gt
 	var ok := await _enter("hub") != null
+	# VS-03: the story through its NPCs – Marr sends the player to Hollowbrook
+	ok = ok and await _accept("captain_marr", "q1_smoke", cid)
 	ok = ok and await _through_portal("fields", cid)
 	ok = ok and await _fields_bell(cid, r)
+	ok = ok and await _through_portal("hub", cid)
+	ok = ok and await _turn_in("captain_marr", "q1_smoke", cid)
+	ok = ok and await _accept("hesk", "q2_deep", cid)
+	ok = ok and await _accept("captain_marr", "q3_ramparts", cid)
+	ok = ok and await _through_portal("fields", cid)
 	ok = ok and await _through_portal("mines", cid)
 	ok = ok and await _mines(cid, r)
 	ok = ok and await _through_portal("fields", cid)
 	ok = ok and await _through_portal("ramparts", cid)
 	ok = ok and await _ramparts(cid, r)
+	# home by waypoint to report, then back to the ramparts and through the inner gate
+	ok = ok and await _waypoint("hub", cid)
+	ok = ok and await _turn_in("hesk", "q2_deep", cid)
+	ok = ok and await _turn_in("captain_marr", "q3_ramparts", cid)
+	ok = ok and await _accept("captain_marr", "q4_ash_king", cid)
+	ok = ok and await _waypoint("ramparts", cid)
+	if ok:
+		await _via([Vector2(0, 30), Vector2(0, 42), Vector2(0, 66), Vector2(0, 78), Vector2(0, 98)])
 	ok = ok and await _through_portal("keep", cid)
 	ok = ok and await _keep(cid, r)
+	ok = ok and await _turn_in("captain_marr", "q4_ash_king", cid)
+	if ok:
+		var heart := GameState.inventory.all_items().any(func(it): return (it as ItemInstance).base_id == "unique_ember_heart")
+		_check(heart, cid + ": the Ash King's reward (Emberheart) received")
 	r["route_s"] = snappedf(gt - t0, 0.1)
 	if ok:
 		r["level"] = GameState.level
@@ -83,6 +102,8 @@ func _play(cid: String) -> void:
 		for f in ["fields_bell_rung", "mines_lever_a", "mines_lever_b", "slag_overseer_defeated",
 				"ramparts_beacon_lit", "ash_king_defeated"]:
 			_check(GameState.has_flag(f), "%s: world flag %s survives save/load" % [cid, f])
+		for q in ["q1_smoke", "q2_deep", "q3_ramparts", "q4_ash_king"]:
+			_check(QuestManager.is_done(q), "%s: quest %s done after save/load" % [cid, q])
 	_finish(r, kill_cb, pick_cb, t0)
 
 
@@ -120,6 +141,56 @@ func _rest() -> void:
 			and a.player.combatant.life < a.player.combatant.max_life() * 0.8:
 		a.player.combatant.life = a.player.combatant.max_life()
 		_r["assists"] += 1
+
+
+# ----------------------------------------------------------------- VS-03 quests through the NPCs
+## Walks to an NPC in the current area and talks to it (the dialogue opens, talk objectives count).
+func _talk(npc_id: String, cid: String) -> bool:
+	var who: Interactable = null
+	for it in _interactables("npc"):
+		if it.npc_id == npc_id:
+			who = it
+	_check(who != null, "%s: %s is in %s" % [cid, npc_id, _area().area_id])
+	if who == null:
+		return false
+	await _walk_to(who.global_position, 1.8, 60.0)
+	who.interact(_area().player)
+	await _wait(0.3)
+	for d in get_tree().root.find_children("*", "DialoguePanel", true, false):
+		_check((d as DialoguePanel).visible and (d as DialoguePanel).npc_id == npc_id, "%s: talking to %s" % [cid, npc_id])
+		(d as DialoguePanel).close()
+	return true
+
+
+func _accept(npc_id: String, qid: String, cid: String) -> bool:
+	if not await _talk(npc_id, cid):
+		return false
+	_check(QuestManager.npc_topics(npc_id).has({"quest": qid, "role": "offer"}), "%s: %s offers %s" % [cid, npc_id, qid])
+	_check(QuestManager.accept(qid), "%s: %s accepted" % [cid, qid])
+	return QuestManager.status(qid) in ["active", "ready"]
+
+
+func _turn_in(npc_id: String, qid: String, cid: String) -> bool:
+	if not await _talk(npc_id, cid):
+		return false
+	_check(QuestManager.status(qid) == "ready", "%s: %s ready to hand in (%s %s)" % [cid, qid, QuestManager.status(qid),
+		QuestManager.objective_text(qid)])
+	_check(QuestManager.turn_in(qid), "%s: %s handed in to %s" % [cid, qid, npc_id])
+	return QuestManager.is_done(qid)
+
+
+## Travels by waypoint, as the waypoint panel does.
+func _waypoint(area_id: String, cid: String) -> bool:
+	_check(GameState.has_waypoint(area_id), "%s: waypoint %s discovered" % [cid, area_id])
+	if not GameState.has_waypoint(area_id):
+		return false
+	SceneRouter.go_to_area(area_id, "waypoint")
+	await EventBus.area_entered
+	await _wait(0.4)
+	death_area = area_id
+	death_spawn = "waypoint"
+	_route = []
+	return _area().area_id == area_id
 
 
 ## Screen-frame point (the layout scripts' S(): north = up on screen) to world.
@@ -254,6 +325,7 @@ func _boss(r: Dictionary, boss_id: String, cid: String) -> bool:
 	var in_arena := func(e: Enemy) -> bool: return e.global_position.distance_to(boss_at) < 30.0
 	var won := await _clear(r, in_arena, SECTION_CAP * 1.5, true)
 	won = won and dead[0]
+	r["boss_life"] = 0.0 if won else snappedf(boss.combatant.life / boss.combatant.max_life(), 0.01) if is_instance_valid(boss) else 1.0
 	if not won:
 		var p2 := _area().player
 		for n in get_tree().get_nodes_in_group("enemy"):
@@ -360,7 +432,8 @@ func _ramparts(cid: String, r: Dictionary) -> bool:
 	var gate := _area().find_children("*", "Door", true, false)
 	_check(gate.size() == 1 and (gate[0] as Door).is_open, cid + ": beacon + Keep Sigil open the inner gate")
 	await _shot("62_%s_beacon" % cid)
-	await _via([Vector2(0, 98)])  # in front of the inner gate: the keep portal lies straight north
+	# back down through the gatehouses to the waypoint at the outer gate
+	await _via([Vector2(0, 78), Vector2(0, 66), Vector2(0, 42), Vector2(0, 30), Vector2(6, 7)])
 	return GameState.has_flag("ramparts_beacon_lit")
 
 

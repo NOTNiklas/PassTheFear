@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_s")
 quest_id = "q_hollow_king"
+kind = "side"
 display_name = "The Hollow King"
 description = "A crowned shell sits on the throne beyond the forest. End its reign."
 prerequisites = PackedStringArray("q_mist")

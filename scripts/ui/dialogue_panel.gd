@@ -4,7 +4,9 @@ extends PanelContainer
 ## the NPC offers ("!"), takes back ("?"), is running or has finished; topics lead to the quest line
 ## with Accept / Complete / Back. Lines come from NpcDefinition.quest_lines[quest_id]:
 ##   offer, accepted, active, turn_in, done  (a missing line falls back to the quest text).
-## VS-03 adds branching dialogue and voice on top. Closes when the player walks away.
+## VS-03: the greeting follows world flags (NpcDefinition.current_greeting), conversation topics open
+## branching dialogue nodes (options can set world flags), and a quest with choices is handed in with
+## one of them. Closes when the player walks away.
 
 const WALK_AWAY := 4.0
 
@@ -76,7 +78,7 @@ func _clear() -> void:
 ## The NPC's first page: greeting and topics. Returns the topic button labels (for tests).
 func show_home() -> Array:
 	var d := DB.npc(npc_id)
-	_text.text = d.greeting if d != null else ""
+	_text.text = d.current_greeting() if d != null else ""
 	_clear()
 	var labels: Array = []
 	for t in QuestManager.npc_topics(npc_id):
@@ -99,8 +101,47 @@ func show_home() -> Array:
 				cb = func(): show_line(qid, "done", "You have my thanks.")
 		labels.append(txt)
 		_options.add_child(UIKit.button(txt, cb, 16))
+	if d != null:
+		for t in d.current_topics():
+			var node := str(t.get("node", ""))
+			var label := "Ask: " + str(t.get("text", node))
+			labels.append(label)
+			_options.add_child(UIKit.button(label, func(): show_node(node), 16))
 	_options.add_child(UIKit.button("Farewell", close, 16))
 	return labels
+
+
+## A dialogue node of the NPC: its text and the options whose requirements are met. Returns the option
+## labels (for tests).
+func show_node(node_id: String) -> Array:
+	var d := DB.npc(npc_id)
+	var node: Dictionary = d.dialogue.get(node_id, {}) if d != null else {}
+	_text.text = str(node.get("text", ""))
+	_clear()
+	var labels: Array = []
+	for o in node.get("options", []):
+		if not NpcDefinition.flags_met(str(o.get("requires_flag", ""))):
+			continue
+		var opt: Dictionary = o
+		labels.append(str(opt.get("text", "")))
+		_options.add_child(UIKit.button(str(opt.get("text", "")), func(): choose_option(opt), 16))
+	if labels.is_empty():
+		labels.append("Back")
+		_options.add_child(UIKit.button("Back", show_home, 16))
+	return labels
+
+
+## Follows a dialogue option: sets its flag, then closes, opens the next node or returns home.
+func choose_option(opt: Dictionary) -> void:
+	if str(opt.get("set_flag", "")) != "":
+		GameState.set_flag(str(opt["set_flag"]))
+	Sfx.play("ui")
+	if bool(opt.get("close", false)):
+		close()
+	elif str(opt.get("next", "")) != "":
+		show_node(str(opt["next"]))
+	else:
+		show_home()
 
 
 func show_offer(qid: String) -> void:
@@ -121,15 +162,32 @@ func accept(qid: String) -> void:
 
 
 func show_turn_in(qid: String) -> void:
+	var q: QuestDefinition = DB.quests[qid]
 	_text.text = _line(qid, "turn_in", "It is done, then.")
 	_clear()
-	_options.add_child(UIKit.button("Complete: " + DB.quests[qid].display_name, func(): complete(qid), 16))
+	if q.choices.is_empty():
+		_options.add_child(UIKit.button("Complete: " + q.display_name, func(): complete(qid), 16))
+	else:
+		for c in q.choices:  # VS-03: the decision is the hand-in
+			var cid := str(c.get("id", ""))
+			_options.add_child(UIKit.button(str(c.get("text", cid)), func(): complete(qid, cid), 16))
 	_options.add_child(UIKit.button("Back", show_home, 16))
 
 
-func complete(qid: String) -> void:
-	QuestManager.turn_in(qid)
-	show_home()
+func complete(qid: String, choice_id: String = "") -> void:
+	if not QuestManager.turn_in(qid, choice_id):
+		return
+	var answer := ""
+	for c in DB.quests[qid].choices:
+		if str(c.get("id", "")) == choice_id:
+			answer = str(c.get("line", ""))
+	if answer == "":
+		show_home()
+		return
+	_text.text = answer  # the NPC answers the decision before anything else
+	_clear()
+	_options.add_child(UIKit.button("Back", show_home, 16))
+	_options.add_child(UIKit.button("Farewell", close, 16))
 
 
 func show_line(qid: String, key: String, fallback: String) -> void:

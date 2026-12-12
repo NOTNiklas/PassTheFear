@@ -650,6 +650,8 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 ## A talking NPC (NpcDefinition): character model, name plate, quest marker ("!" / "?").
 func npc(npc_id: String, pos: Vector3, rot_y: float = 0.0) -> Interactable:
 	var d := DB.npc(npc_id)
+	if d != null and d.is_absent():
+		return null  # VS-03: the NPC's fate took it away (a quest choice)
 	var it := Interactable.new()
 	it.kind = "npc"
 	it.npc_id = npc_id

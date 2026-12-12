@@ -21,6 +21,7 @@ var boss_c: Combatant
 var feed: VBoxContainer
 var prompt: Label
 var quest_box: VBoxContainer
+const TRACKED := 3  # quests in the HUD tracker
 var points_label: Label
 var status_label: Label
 var status_icons: HBoxContainer
@@ -282,13 +283,15 @@ func _refresh_xp() -> void:
 func _refresh_quests() -> void:
 	for c in quest_box.get_children():
 		c.queue_free()
-	for qid in QuestManager.tracked_quests():
-		var q: QuestDefinition = DB.quests.get(qid)
-		if q == null:
-			continue
-		quest_box.add_child(UIKit.label(q.display_name, 17, UIKit.GOLD))
+	# VS-03: main story first, at most TRACKED quests, only the objectives still open
+	var ids: Array = QuestManager.tracked_quests().filter(func(id): return DB.quests.has(id))
+	ids.sort_custom(func(a, b): return int(DB.quests[a].kind == "main") > int(DB.quests[b].kind == "main"))
+	for qid in ids.slice(0, TRACKED):
+		var q: QuestDefinition = DB.quests[qid]
+		quest_box.add_child(UIKit.label(q.display_name, 17, UIKit.GOLD if q.kind == "main" else UIKit.TEXT))
 		for line in QuestManager.objective_text(qid):
-			quest_box.add_child(UIKit.label("  " + str(line), 14, UIKit.TEXT))
+			if not str(line).begins_with("[x]"):
+				quest_box.add_child(UIKit.label("  " + str(line).trim_prefix("[ ] "), 14, UIKit.TEXT))
 
 
 func _on_boss(display_name: String, c: Node) -> void:

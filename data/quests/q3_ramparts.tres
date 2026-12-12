@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q3_ramparts"
+kind = "main"
+display_name = "Ramparts of the Fallen"
+description = "Three knights who swore to hold the Broken Ramparts still hold them, long after death. Captain Marr asks you to release them and light the beacon, so the camp can see the way to the keep."
+prerequisites = PackedStringArray("q1_smoke")
+giver = "captain_marr"
+turn_in = "captain_marr"
+objectives = [{"id": "varrick", "text": "Slay Ser Varrick the Unburned", "type": "event", "target": "ramparts_captain_1", "count": 1}, {"id": "halsa", "text": "Slay Dame Halsa of the Cinder Oath", "type": "event", "target": "ramparts_captain_2", "count": 1}, {"id": "odric", "text": "Slay Ser Odric Ashveil", "type": "event", "target": "ramparts_captain_3", "count": 1}, {"id": "beacon", "text": "Light the beacon on the terrace", "type": "interact", "target": "ramparts_beacon_lit", "count": 1}]
+reward_xp = 900.0
+reward_items = PackedStringArray("shard_fortune")
+reward_passive_points = 1

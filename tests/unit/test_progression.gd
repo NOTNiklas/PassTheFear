@@ -54,6 +54,8 @@ func test_save_roundtrip() -> void:
 	GameState.save_slot = 9
 	GameState.add_xp(500.0)
 	GameState.inventory.add(ItemInstance.create("gold_ring", 5))
+	QuestManager.reset()
+	QuestManager.accept("q_mist")  # VS-03: S1 is given by Brother Caddoc
 	QuestManager.notify_reach("forest_shrine")
 	runner.check(SaveManager.save_game(9), "save ok")
 	var lvl := GameState.level

@@ -126,6 +126,38 @@ func test_enemy_and_quest_references() -> void:
 			var t := str(o.get("target", ""))
 			if str(o.get("type")) in ["kill", "kill_boss"] and t != "any":
 				runner.check(DB.enemies.has(t), "quest %s: target %s exists" % [qid, t])
+			runner.check(str(o.get("type")) in OBJECTIVE_TYPES, "quest %s: objective type %s known" % [qid, o.get("type")])
+			if str(o.get("type")) == "enter":
+				runner.check(SceneRouter.AREAS.has(t), "quest %s: area %s exists" % [qid, t])
+			if str(o.get("type")) == "item":
+				runner.check(DB.quest_item(t) != null, "quest %s: quest item %s exists" % [qid, t])
+		runner.check(q.kind in ["main", "side"], "quest %s: kind" % qid)
+		runner.check(q.giver == "" or DB.npc(q.giver) != null, "quest %s: giver %s exists" % [qid, q.giver])
+		runner.check(q.turn_in == "" or DB.npc(q.turn_in) != null, "quest %s: turn-in %s exists" % [qid, q.turn_in])
+		var choice_ids := {}
+		for c in q.choices:
+			runner.check(str(c.get("id", "")) != "" and not choice_ids.has(c["id"]), "quest %s: choice id unique" % qid)
+			choice_ids[str(c.get("id", ""))] = true
+			runner.check(str(c.get("flag", "")) != "" and str(c.get("text", "")) != "", "quest %s: choice %s has flag and text" % [qid, c.get("id")])
+			for iid in c.get("reward_items", []):
+				runner.check(DB.items.has(iid), "quest %s: choice reward %s exists" % [qid, iid])
+	# VS-03: NPC dialogue trees resolve (topics → nodes, options → nodes)
+	for nid in ["captain_marr", "hesk", "caddoc", "tamsin"]:
+		var d := DB.npc(nid)
+		runner.check(d != null, "npc %s defined" % nid)
+		if d == null:
+			continue
+		for t in d.topics:
+			runner.check(d.dialogue.has(str(t.get("node", ""))), "npc %s: topic node %s exists" % [nid, t.get("node")])
+		for node_id in d.dialogue:
+			for o in d.dialogue[node_id].get("options", []):
+				var nx := str(o.get("next", ""))
+				runner.check(nx == "" or d.dialogue.has(nx), "npc %s: option %s → %s exists" % [nid, node_id, nx])
+		for qid in d.quest_lines:
+			runner.check(DB.quests.has(qid), "npc %s: quest line for %s exists" % [nid, qid])
+
+
+const OBJECTIVE_TYPES := ["kill", "kill_boss", "reach", "collect", "talk", "interact", "event", "item", "enter"]
 
 
 func test_passive_tree_links() -> void:

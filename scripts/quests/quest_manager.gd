@@ -10,9 +10,11 @@ extends Node
 ## - ready → done: the player hands it in to its turn-in NPC, and the rewards are paid. A quest without
 ##   a turn-in NPC skips "ready" and pays out at once.
 ##
-## Objective types: kill, kill_boss, reach, collect, talk, interact, event, item (QuestDefinition).
-## interact / event objectives read world flags and item objectives the quest bag, so a lever pulled
-## or a sigil found before the quest started still counts (_sync_world).
+## Objective types: kill, kill_boss, reach, collect, talk, interact, event, item, enter (QuestDefinition).
+## interact / event objectives read world flags, item objectives the quest bag, enter objectives the
+## areas visited and kill_boss objectives the bosses defeated, so a lever pulled, a sigil found or a
+## boss slain before the quest started still counts (_sync_world).
+## VS-03: a quest with `choices` is handed in with one of them (turn_in(qid, choice_id)).
 
 const STATUSES := ["locked", "available", "active", "ready", "done"]
 
@@ -22,6 +24,7 @@ var states: Dictionary = {}  # quest_id -> {"status": one of STATUSES, "progress
 func _ready() -> void:
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.area_entered.connect(func(id: String): _progress("enter", id))
 	EventBus.world_flag_changed.connect(func(_id: String, on: bool):
 		if on:
 			_sync_all())
@@ -78,12 +81,32 @@ func accept(qid: String) -> bool:
 	return true
 
 
-## The player hands a ready quest in. Returns false if it is not ready.
-func turn_in(qid: String) -> bool:
+## The player hands a ready quest in. A quest with choices needs one of their ids. Returns false if it
+## is not ready or the choice is unknown.
+func turn_in(qid: String, choice_id: String = "") -> bool:
 	if status(qid) != "ready":
 		return false
-	_finish(qid)
+	var q: QuestDefinition = DB.quests[qid]
+	var choice := {}
+	if not q.choices.is_empty():
+		for c in q.choices:
+			if str(c.get("id", "")) == choice_id:
+				choice = c
+		if choice.is_empty():
+			return false
+	_finish(qid, choice)
 	return true
+
+
+## The choice taken when the quest was handed in ("" = none / not yet). Read from its world flag.
+func choice_made(qid: String) -> String:
+	var q: QuestDefinition = DB.quests.get(qid)
+	if q == null:
+		return ""
+	for c in q.choices:
+		if GameState.has_flag(str(c.get("flag", ""))):
+			return str(c.get("id", ""))
+	return ""
 
 
 ## Quests whose objectives the player is working on (they take progress).
@@ -173,6 +196,10 @@ func _sync_world(qid: String) -> void:
 				met = GameState.has_flag(str(o["target"]))
 			"item":
 				met = GameState.has_quest_item(str(o["target"]))
+			"enter":
+				met = (GameState.world.get("areas_visited", []) as Array).has(str(o["target"]))
+			"kill_boss":
+				met = GameState.boss_kills(str(o["target"])) > 0
 		var p: Dictionary = states[qid]["progress"]
 		if met and int(p.get(o["id"], 0)) < int(o["count"]):
 			p[o["id"]] = int(o["count"])
@@ -202,13 +229,19 @@ func _check_complete(qid: String) -> void:
 	_finish(qid)
 
 
-func _finish(qid: String) -> void:
+func _finish(qid: String, choice: Dictionary = {}) -> void:
 	var q: QuestDefinition = DB.quests[qid]
 	states[qid]["status"] = "done"
 	EventBus.message.emit("Quest complete: " + q.display_name, Color(1, 0.85, 0.4))
-	GameState.add_xp(q.reward_xp)
+	if str(choice.get("flag", "")) != "":
+		GameState.set_flag(str(choice["flag"]))
+	GameState.add_xp(q.reward_xp + float(choice.get("reward_xp", 0.0)))
 	GameState.passive_points += q.reward_passive_points
-	for id in q.reward_items:
+	if q.reward_passive_points > 0:
+		EventBus.message.emit("+%d passive point%s" % [q.reward_passive_points, "s" if q.reward_passive_points > 1 else ""],
+			Color(1, 0.85, 0.4))
+	var items: Array = Array(q.reward_items) + Array(choice.get("reward_items", []))
+	for id in items:
 		var it := ItemInstance.create(id, GameState.level)
 		if not GameState.inventory.add(it):
 			EventBus.message.emit("Inventory full – reward lost: " + it.display_name(), Color(1, 0.3, 0.3))

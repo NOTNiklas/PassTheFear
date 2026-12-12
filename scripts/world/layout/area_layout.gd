@@ -95,7 +95,9 @@ func apply_populate(area: AreaBase) -> Dictionary:
 			if b != null:
 				res["bosses"].append(b)
 		elif m is LayoutNPC:
-			res["npcs"].append(m.apply(area))
+			var who = m.apply(area)
+			if who != null:  # VS-03: an absent NPC (its fate) is not built
+				res["npcs"].append(who)
 		elif m is LayoutEvent:
 			res["events"][m.event_id] = m.apply(area)
 		elif m is LayoutHazard:

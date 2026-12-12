@@ -266,24 +266,50 @@ func _refresh_quests() -> void:
 	var b := UIKit.body(quests)
 	for i in range(b.get_child_count() - 1, 1, -1):
 		b.get_child(i).queue_free()
+	# VS-03: the running main story first, then side quests, offers, and a compact list of finished ones
+	var groups := {"main": [], "side": [], "offered": [], "done": []}
 	for qid in DB.quests:
 		var q: QuestDefinition = DB.quests[qid]
-		var st := QuestManager.status(qid)
-		if st == "locked":
+		match QuestManager.status(qid):
+			"active", "ready":
+				groups["main" if q.kind == "main" else "side"].append(qid)
+			"available":
+				groups["offered"].append(qid)
+			"done":
+				groups["done"].append(qid)
+	for g in [["main", "Main story"], ["side", "Side quests"]]:
+		if groups[g[0]].is_empty():
 			continue
-		if st == "available":  # offered by an NPC, not taken yet
+		b.add_child(UIKit.label(g[1], 15, UIKit.DIM))
+		for qid in groups[g[0]]:
+			var q: QuestDefinition = DB.quests[qid]
+			b.add_child(UIKit.label(q.display_name, 18, UIKit.GOLD))
+			var d := UIKit.label(q.description, 14, UIKit.TEXT)
+			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			d.custom_minimum_size = Vector2(340, 0)
+			b.add_child(d)
+			for line in QuestManager.objective_text(qid):
+				b.add_child(UIKit.label("  " + str(line), 14, UIKit.DIM))
+	if not groups["offered"].is_empty():
+		b.add_child(UIKit.label("Offered", 15, UIKit.DIM))
+		for qid in groups["offered"]:
+			var q: QuestDefinition = DB.quests[qid]
 			var giver := DB.npc(q.giver)
 			b.add_child(UIKit.label("%s  (speak to %s)" % [q.display_name, giver.display_name if giver != null else q.giver],
-				16, UIKit.DIM))
-			continue
-		b.add_child(UIKit.label(q.display_name + ("  (complete)" if st == "done" else ""), 18,
-			UIKit.DIM if st == "done" else UIKit.GOLD))
-		var d := UIKit.label(q.description, 14, UIKit.TEXT)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(340, 0)
-		b.add_child(d)
-		for line in QuestManager.objective_text(qid):
-			b.add_child(UIKit.label("  " + str(line), 14, UIKit.DIM))
+				15, UIKit.TEXT))
+	if not groups["done"].is_empty():
+		b.add_child(UIKit.label("Completed", 15, UIKit.DIM))
+		for qid in groups["done"]:
+			var q: QuestDefinition = DB.quests[qid]
+			var line := "  " + q.display_name
+			var choice := QuestManager.choice_made(qid)
+			for c in q.choices:
+				if str(c.get("id", "")) == choice:
+					line += "  – " + str(c.get("text", ""))
+			var l := UIKit.label(line, 14, UIKit.DIM)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(340, 0)
+			b.add_child(l)
 	# VS-01s: the quest bag
 	var bag: Array = GameState.world.get("quest_items", [])
 	if not bag.is_empty():

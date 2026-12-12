@@ -51,7 +51,8 @@ func _rich_character(cid: String, rng: RandomNumberGenerator) -> void:
 		GameState.inventory.add(LootGenerator.roll_item("gold_ring", 8, ItemInstance.Rarity.RARE, rng))
 	GameState.stash.add(LootGenerator.roll_item("knight_sword", 9, ItemInstance.Rarity.EPIC, rng))
 	GameState.stash.add(ItemInstance.create("ash_shard", 7))
-	# quests, world progress, location
+	# quests, world progress, location (S1 "q_mist" is given by Brother Caddoc since VS-03)
+	QuestManager.accept("q_mist")
 	for i in 5:
 		EventBus.enemy_killed.emit("skeleton", Vector3.ZERO, 1.0, false)
 	EventBus.boss_defeated.emit("hollow_king")
