@@ -217,6 +217,15 @@ Shadowblade → Arcanist → Summoner → Ranger → Runeknight → Bloodbinder 
 regions II–VII; campaign; endgame (Fragment Web); balancing; optimisation. Each region gets its own
 production plan.
 
+| ID | Task | Status |
+|---|---|---|
+| FP-01 | Shadowblade full build: learnable skills (Venom Fan L4, Umbral Cascade L8, `ClassDefinition.learnable_skills`), three exclusive masteries with capstones (Nightstalker: step marks + step reset; Venom Master: venom burst; Phantom + Legion of Shade), mastery exclusivity in tree/UI/tooltip, icons, tests, SHADOWBLADE.md | COMPLETED |
+| FP-02 | Arcanist full build: learnable skills, Cryomancer and Stormcaller masteries beside Pyromancer, capstones, tests, ARCANIST.md | NOT STARTED |
+| FP-03 | Summoner (core roster): class, mechanic, skills, masteries | NOT STARTED |
+| FP-04 | Ranger (core roster) full build | NOT STARTED |
+| FP-05 | Runeknight full build | NOT STARTED |
+| FP-06 | Bloodbinder full build | NOT STARTED |
+
 ## Carried over from the prototype plan (`docs/PLAN.md`)
 | ID | Task | Mapped to |
 |---|---|---|

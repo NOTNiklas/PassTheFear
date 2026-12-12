@@ -26,6 +26,7 @@ class_mechanic = "shadow_resonance"
 masteries = PackedStringArray("Phantom", "Nightstalker", "Venom Master")
 mechanic_description = "Shadow Resonance – critical hits, hits on Shadow-Marked enemies, kills and enemies cut by Phantom Step build Shadow Energy. Blood Blade spends up to 40: more damage and one shadow copy per 20 Energy that repeats the slash on nearby enemies."
 starting_skills = PackedStringArray("shadow_thrust", "blood_blade", "phantom_step", "deadly_mark", "smoke_dash")
+learnable_skills = ["venom_fan", "umbral_cascade"]
 starting_items = PackedStringArray("shade_dagger", "life_flask", "life_flask")
 move_speed = 5.5
 passive_start = "start_shadowblade"

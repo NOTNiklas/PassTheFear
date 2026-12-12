@@ -8,6 +8,8 @@ extends Node3D
 const LIFETIME := 0.75
 const STRIKE_AT := 0.22
 const SEARCH_RADIUS := 5.0
+## Umbral Cascade (a "nova" spender): copies seek enemies this far from the player.
+const CASCADE_RADIUS := 8.0
 const OFFSET := 1.15
 const COLOR := Color(0.32, 0.12, 0.5, 0.55)
 const EDGE := Color(0.75, 0.35, 1.0, 0.35)
@@ -26,7 +28,8 @@ static func strike(caster: Node3D, skill: SkillDefinition, mods: Dictionary, cen
 	var n := int(mods.get("shadow_copies", 0))
 	if n <= 0 or caster == null or not caster.is_inside_tree():
 		return out
-	var targets: Array = HitQuery.actors_in_radius(caster, center, SEARCH_RADIUS)
+	var radius := CASCADE_RADIUS if skill.behavior == "nova" else SEARCH_RADIUS
+	var targets: Array = HitQuery.actors_in_radius(caster, center, radius)
 	targets.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return a.global_position.distance_to(center) < b.global_position.distance_to(center))
 	var copy_mods := mods.duplicate()

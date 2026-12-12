@@ -469,6 +469,9 @@ func _mines(cid: String, r: Dictionary) -> bool:
 	if not await _boss(r, "slag_overseer", cid):
 		return false
 	_check(GameState.has_flag("slag_overseer_defeated"), cid + ": slag_overseer_defeated")
+	# a death in the fight respawns at the entrance (or a chase ends in the gallery): walk back to the forge
+	if _screen_y(_area().player.global_position) < 74.0:
+		await _via([Vector2(0, 32), Vector2(0, 49), Vector2(0, 61), Vector2(0, 70), Vector2(0, 80)])
 	for it in _interactables("quest_item"):
 		await _use(it)
 	_check(GameState.has_quest_item("keep_sigil"), cid + ": the Keep Sigil taken")

@@ -111,6 +111,11 @@ func cooldown_left(skill_id: String) -> float:
 	return float(cooldowns.get(skill_id, 0.0))
 
 
+## Makes a skill ready at once (FP-01 Nightstalker: a marked kill readies Phantom Step).
+func reset_cooldown(skill_id: String) -> void:
+	cooldowns.erase(skill_id)
+
+
 ## The player's class mechanic node (ClassMechanic) or null.
 func class_mechanic() -> ClassMechanic:
 	return actor.get("class_resource") as ClassMechanic if actor != null else null

@@ -12,7 +12,7 @@ const BLOOD := Color(0.75, 0.05, 0.1)
 
 ## Styles known to the executor (data integrity checks SkillDefinition.vfx_style against it).
 const STYLES := ["", "arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "shadow_thrust",
-	"blood_blade", "phantom_step", "deadly_mark"]
+	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade"]
 
 static var played: Dictionary = {}  # style -> count (tests)
 
@@ -60,6 +60,11 @@ static func play(style: String, from: Node3D, a: Vector3, b: Vector3, radius: fl
 			Vfx.ring(from, b, radius * 0.55, Color(0.9, 0.2, 0.3), 0.45, 0.1)
 			Vfx.beam(from, b, b + Vector3(0, 6.0, 0), Color(0.6, 0.25, 0.9, 0.6), 0.25, 0.5)
 			Vfx.sparks(from, b + Vector3(0, 0.3, 0), Color(0.5, 0.2, 0.8), 18, 3.0, 0.6, 2.0)
+		"umbral_cascade":  # FP-01: a dark ring cut around the Shadowblade, violet edge, smoke rising
+			Vfx.ring(from, a, radius, Color(0.12, 0.04, 0.18), 0.5, 0.4)
+			Vfx.ring(from, a, radius * 1.05, Color(0.7, 0.35, 1.0), 0.35, 0.12)
+			Vfx.flash(from, a + Vector3(0, 0.8, 0), radius * 0.6, Color(0.35, 0.1, 0.55, 0.55), 0.3)
+			Vfx.sparks(from, a + Vector3(0, 0.4, 0), Color(0.45, 0.15, 0.7), 34, 5.0, 0.7, 1.5)
 
 
 ## A burning crack along the line a→b: a dark fissure, a glowing strip and flame bursts that

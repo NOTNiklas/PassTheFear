@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "VS accepted; next: Full Production step 1 (Shadowblade)",
+  "current": "FP-01 done; next FP-02 Arcanist",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -60,6 +60,17 @@
       "title": "VS-04",
       "state": "done",
       "note": "prompts, focus menus, A, rumble"
+    },
+    {
+      "id": "FP-01",
+      "title": "Shadowblade full build (learnable skills, 3 masteries, capstones)",
+      "state": "done",
+      "note": "253/253, region run 0 failures"
+    },
+    {
+      "id": "FP-02",
+      "title": "Arcanist full build (Cryomancer, Stormcaller, learnable skills)",
+      "state": "todo"
     }
   ],
   "next": [
@@ -124,11 +135,15 @@
     {
       "time": "2026-12-12 08:25 UTC",
       "msg": "Finished VS-04 VS-04"
+    },
+    {
+      "time": "2026-12-12 12:48 UTC",
+      "msg": "Finished FP-01 Shadowblade full build (learnable skills, 3 masteries, capstones)"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 24
+    "spent": 30
   },
-  "updated": "2026-12-12 08:54 UTC"
+  "updated": "2026-12-12 12:48 UTC"
 }

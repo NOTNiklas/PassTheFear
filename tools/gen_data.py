@@ -240,6 +240,20 @@ SKILLS = [
           cooldown=6.0, cast_time=0.35, skill_range=12.0, area_radius=2.6, duration=0.3,
           status_effect="mark_shadow", status_chance=100.0, extra_status="poison", extra_status_chance=100.0,
           animation="Cast", vfx_color=C(0.65, 0.3, 0.95), icon_glyph="M", vfx_style="deadly_mark"),
+    # FP-01: Shadowblade skills learned with level (ClassDefinition.learnable_skills)
+    skill("venom_fan", "Venom Fan", "Fling a fan of five poisoned throwing knives. Each knife can poison; a knife "
+          "that strikes a Shadow-Marked enemy feeds the shadow like any hit.",
+          ["attack", "projectile", "physical", "chaos", "shadow"], "projectile", "physical", 2, 5,
+          weapon_damage_mult=0.55, mana_cost=6.0, cast_time=0.45, skill_range=11.0, projectile_count=5,
+          arc_degrees=40.0, projectile_speed=22.0, status_effect="poison", status_chance=35.0, animation="Attack",
+          vfx_color=C(0.45, 0.75, 0.3), icon_glyph="F", unlock_level=4),
+    skill("umbral_cascade", "Umbral Cascade", "Release the gathered shadow: a ring of darkness cuts everything "
+          "around you. Spends up to 100 Shadow Energy: up to 50% more damage and one shadow copy per 20 Energy, "
+          "each appearing beside an enemy within 8 metres to repeat the cut.",
+          ["attack", "melee", "area", "physical", "shadow"], "nova", "physical", 4, 8, weapon_damage_mult=0.9,
+          mana_cost=10.0, cooldown=5.0, cast_time=0.5, area_radius=3.0, status_effect="bleed", status_chance=40.0,
+          animation="Attack2", vfx_color=C(0.5, 0.2, 0.75), icon_glyph="U", vfx_style="umbral_cascade",
+          class_resource_spend=100.0, spend_bonus={"damage_more": 50.0}, unlock_level=8),
     # Warrior
     skill("heavy_strike", "Heavy Strike", "A forceful weapon blow. Chance to stun.",
           ["attack", "melee", "physical"], "melee_arc", "physical", 2, 4, weapon_damage_mult=1.3,
@@ -476,6 +490,7 @@ CLASSES = [
                               "cut by Phantom Step build Shadow Energy. Blood Blade spends up to 40: more damage and "
                               "one shadow copy per 20 Energy that repeats the slash on nearby enemies.",
          starting_skills=["shadow_thrust", "blood_blade", "phantom_step", "deadly_mark", "smoke_dash"],
+         learnable_skills=["venom_fan", "umbral_cascade"],
          starting_items=["shade_dagger", "life_flask", "life_flask"], move_speed=5.5),
     dict(class_id="warrior", display_name="Warrior", role="Resilient melee bruiser",
          description="An oath-breaker knight who survived the fall of the old kingdom. Heavy armour, "
@@ -982,6 +997,36 @@ CLASS_CLUSTERS = {
                      "copies deal 25% more damage.")],
 }
 
+# FP-01: the Shadowblade's three masteries (Master Plan §10), mutually exclusive. Mechanic stats:
+# step_marks (Phantom Step brands what it cuts), marked_kill_resets_step (killing a marked enemy readies Phantom
+# Step), venom_burst (a poisoned enemy you kill bursts and poisons its neighbours) – ShadowResonance.
+MASTERY_BRANCHES = {
+    "shadowblade": [
+        dict(root="shadowblade_c1", notable_id="shadowblade_mastery", name="Phantom",
+             cap=("shadowblade_phantom_cap", "Legion of Shade", {"shadow_copy_damage": 25.0, "crit_multi": 20.0},
+                  "Phantom capstone: your copies strike harder still."), cap_at=(481, 10.8),
+             notable_at=(410, 6.8)),
+        dict(root="shadowblade_c1", notable_id="shadowblade_nightstalker", name="Nightstalker",
+             minor=("shadowblade_n0", "Silent Step", {"move_speed": 4.0, "evasion_inc": 12.0}), minor_at=(367, 1.1),
+             notable_at=(506, 3.0),
+             stats={"step_marks": 1.0, "marked_kill_resets_step": 1.0, "move_speed": 6.0},
+             desc="Shadowblade mastery (Nightstalker): Phantom Step brands every enemy it cuts with a Shadow Mark, and "
+                  "killing a marked enemy readies Phantom Step at once.",
+             cap=("shadowblade_nightstalker_cap", "Unseen", {"evasion_inc": 30.0, "crit_chance": 20.0,
+                                                             "move_speed": 4.0},
+                  "Nightstalker capstone: harder to see, easier to kill with."), cap_at=(605, 5.3)),
+        dict(root="shadowblade_c1", notable_id="shadowblade_venom", name="Venom Master",
+             minor=("shadowblade_v0", "Black Vial", {"poison_chance": 10.0, "dot_damage": 10.0}), minor_at=(315, 14.7),
+             notable_at=(406, 16.9),
+             stats={"venom_burst": 1.0, "poison_chance": 15.0, "dot_damage": 20.0},
+             desc="Shadowblade mastery (Venom Master): a poisoned enemy you kill bursts, dealing chaos damage and "
+                  "poisoning everything within 3 metres.",
+             cap=("shadowblade_venom_cap", "Plaguebearer", {"dot_damage": 30.0, "damage_chaos": 20.0,
+                                                            "poison_chance": 10.0},
+                  "Venom Master capstone: your poisons run deeper."), cap_at=(544, 14.1)),
+    ],
+}
+
 
 def build_tree():
     order = ["warrior", "mercenary", "ranger", "monk", "sorcerer", "witch"]  # around the circle
@@ -1058,24 +1103,37 @@ def build_tree():
         for k, (suffix, nm, ntype, stats, desc) in enumerate(CLASS_CLUSTERS[cid]):
             x, y = pol(268 + 52 * k, math.radians(ang + (3 + 3.2 * k) * CORE_BEND[cid]))
             prev = add(f"{cid}_{suffix}", nm, ntype, x, y, stats, [prev], desc, class_id=cid)
+    # FP-01: full mastery branches. Each branch leaves the class spine at `root`, runs through a minor node to
+    # its mastery notable (flag "mastery": a class can hold only one mastery notable) and ends in a capstone.
+    # A branch whose notable already exists (the VS hook) only gains the capstone, so old saves stay valid.
+    by_id = {n["id"]: n for n in nodes}
+    for cid, branches in MASTERY_BRANCHES.items():
+        ang = CORE_STARTS[cid][0]
+        for b in branches:
+            if b["notable_id"] in by_id:
+                by_id[b["notable_id"]]["mastery"] = cid
+                prev = b["notable_id"]
+                if "notable_at" in b:  # FP-01: the VS hook moves out to make room for its siblings
+                    r, da = b["notable_at"]
+                    by_id[prev]["pos"] = V2(*pol(r, math.radians(ang + da)))
+            else:
+                r, da = b["minor_at"]
+                x, y = pol(r, math.radians(ang + da))
+                prev = add(b["minor"][0], b["minor"][1], "small", x, y, b["minor"][2], [b["root"]], class_id=cid)
+                r, da = b["notable_at"]
+                x, y = pol(r, math.radians(ang + da))
+                prev = add(b["notable_id"], b["name"], "notable", x, y, b["stats"], [prev], b["desc"], class_id=cid)
+                nodes[-1]["mastery"] = cid
+            r, da = b["cap_at"]
+            x, y = pol(r, math.radians(ang + da))
+            add(b["cap"][0], b["cap"][1], "notable", x, y, b["cap"][2], [prev], b["cap"][3], class_id=cid)
     return nodes
 
 
 # ----------------------------------------------------------------------------- quests
-QUESTS = [
-    dict(quest_id="q_mist", display_name="Into the Mist",
-         description="Scouts vanished in the Cursed Forest. Find out what stirs among the dead trees.",
-         objectives=[{"id": "kill", "text": "Slay the risen dead", "type": "kill", "target": "any", "count": 20},
-                     {"id": "shrine", "text": "Reach the old shrine", "type": "reach", "target": "forest_shrine",
-                      "count": 1}],
-         reward_xp=200.0, reward_items=["shard_ascension"]),
-    dict(quest_id="q_hollow_king", display_name="The Hollow King",
-         description="A crowned shell sits on the throne beyond the forest. End its reign.",
-         prerequisites=["q_mist"],
-         objectives=[{"id": "boss", "text": "Defeat the Hollow King", "type": "kill_boss", "target": "hollow_king",
-                      "count": 1}],
-         reward_xp=800.0, reward_items=["shard_fortune", "shard_renewal"], reward_passive_points=1),
-]
+# Quests and NPCs are authored data since VS-03 (data/quests, data/npcs; QUESTS_AND_DIALOGUE.md). The
+# generator no longer writes them, so a run cannot bring back the spike's q_hollow_king or the old q_mist.
+QUESTS = []
 
 
 def main():

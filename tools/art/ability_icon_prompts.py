@@ -40,6 +40,11 @@ SKILLS = {
     "frost_prison": ("cold", "a ring of tall jagged ice pillars rising in a circle like a cage"),
     "phantom_step": ("echo", "three ghostly blade afterimages streaking forward through a trail of dark smoke"),
     "shadow_thrust": ("chaos", "a thin dagger thrusting straight forward wreathed in dark smoke"),
+    # FP-01 (image_to_image edits of skills/shadow_thrust, accent text given in full in the prompt)
+    "venom_fan": ("chaos", "five slim throwing knives fanned out in a spread, flying forward, dripping glowing poison "
+                  "[accent: sickly green poison]"),
+    "umbral_cascade": ("chaos", "a ring of dark shadow blades bursting outward in a circle from a central point, smoky "
+                       "shadow tendrils, ghostly dagger silhouettes around the ring"),
     "arrow_rain": ("physical", "a dense volley of arrows falling steeply from above into the ground"),
     "blight_field": ("chaos", "a patch of cracked ground exhaling poisonous violet fumes and bubbling rot"),
     "bolt_shot": ("physical", "a heavy crossbow bolt flying straight forward with a motion trail"),

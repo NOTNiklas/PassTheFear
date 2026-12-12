@@ -5,6 +5,8 @@ extends Node
 ##     .tools/godot --rendering-driver opengl3 --path . res://tools/preview/ui_gallery.tscn
 ## OUT: output directory (default user://ui_gallery). TAG: file name prefix (default "ui").
 ## SHOTS: optional comma list of shot names to take (default all). One PNG per shot, log line "SHOT <file>".
+## GALLERY_CLASS: class id for the gallery character (default warden), e.g. to frame another start on the tree.
+## GALLERY_ZOOM: optional passive-tree zoom for 32_passives, centred on the class cluster beyond the start.
 ## The character is a level 12 Warden in Ashfall Camp with a stocked inventory (every rarity, every
 ## item class), so icons, frames and tooltips are all on screen.
 
@@ -54,7 +56,7 @@ class _Driver extends Node:
 		return get_tree().current_scene
 
 	func _stock() -> void:
-		GameState.new_character("warden", "Gallery")
+		GameState.new_character(OS.get_environment("GALLERY_CLASS") if OS.get_environment("GALLERY_CLASS") != "" else "warden", "Gallery")
 		QuestManager.reset()
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 7
@@ -172,6 +174,11 @@ class _Driver extends Node:
 		ui.passives.position = Vector2.ZERO
 		ui.passives.size = ui.passives.get_viewport_rect().size  # full-rect anchors resolve late off-tree
 		ui.passives.call("_center_on_start")
+		var gz := OS.get_environment("GALLERY_ZOOM")
+		if gz != "":  # zoomed view of the class' own cluster (start -> mastery)
+			var n: Dictionary = DB.passive_tree.get_node_data(GameState.class_def().passive_start)
+			ui.passives.zoom = gz.to_float()
+			ui.passives.offset = -(n["pos"] as Vector2) * 1.6 * ui.passives.zoom
 		ui.passives.queue_redraw()
 		ui.relayout()
 		await _wait(0.3)

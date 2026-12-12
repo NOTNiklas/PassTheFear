@@ -110,10 +110,16 @@ static func passive(id: String) -> String:
 			UIKit.stat_name(k).trim_prefix("Maximum ").trim_prefix("% increased ")]
 	if pn.description != "":
 		s += "\n[i]%s[/i]" % pn.description
+	var rival := DB.passive_tree.mastery_conflict(id, GameState.allocated)
+	if pn.mastery != "":
+		s += "\n[color=#c98fe8]Mastery – a %s follows only one.[/color]" % (DB.class_def(pn.mastery).display_name
+			if DB.class_def(pn.mastery) != null else pn.mastery)
 	if GameState.allocated.has(id):
 		s += "\n[color=#66dd66]Allocated[/color] [color=#8a857c](right click / X to refund)[/color]"
 	elif GameState.can_allocate(id):
 		s += "\n[color=#8a857c]Left click / A to allocate[/color]"
+	elif rival != "":
+		s += "\n[color=#e07a5f]You follow %s. Refund it to choose this mastery.[/color]" % DB.passive_tree.node(rival).display_name
 	elif GameState.passive_points <= 0:
 		s += "\n[color=#8a857c]No passive points left[/color]"
 	else:

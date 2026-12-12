@@ -1,6 +1,6 @@
 # SHADOWBLADE
 
-Status: VS-02 (2026-12-11). Core roster class. Model: `class:shadowblade` in the asset registry (Meshy
+Status: FP-01 (2026-12-12), full build: 6 skills, 3 masteries with capstones. VS-02 (2026-12-11) core roster class. Model: `class:shadowblade` in the asset registry (Meshy
 HQ character, fallback `CHR_Monk.glb`).
 
 **Fantasy:** an assassin who fights beside her own shadow. She marks a victim, slips through the crowd,
@@ -16,7 +16,7 @@ fight.
 | Move speed | 5.5 |
 | Start gear | Shade Dagger (4–9, 1.55 attacks/s, 8 % crit, range 2.2), 2 life flasks |
 | Passive start | `start_shadowblade` (156°, links into `ranger_in` and `monk_in`) |
-| Class area | Keen Edge (+12 % crit chance) → Toxin Edge (+10 % poison chance, +8 % chaos) → **Phantom** (mastery) |
+| Class area | Keen Edge (+12 % crit chance) → Toxin Edge (+10 % poison chance, +8 % chaos) → three mastery branches (below) |
 | Later dagger | Nightglass Dirk (req. level 10, 9–17) |
 
 ## Class mechanic – Shadow Resonance (`scripts/classes/shadow_resonance.gd`)
@@ -64,11 +64,51 @@ Loop: Deadly Mark the pack → Shadow Thrust crits (Energy +12, +5 on marked tar
 Phantom Step through the pack (+8 each) → Blood Blade at 40 Energy: +60 % and two copies repeat it on
 the nearest other enemies, bleeding them.
 
-## Mastery hook (VS) – Phantom
+## Learnable skills (FP-01)
 
-Class notable `shadowblade_mastery` "Phantom": a full Blood Blade spend calls **one more shadow copy**
-(`shadow_copy_add`), copies deal **25 % more** (`shadow_copy_damage`), +15 % crit multiplier.
-Nightstalker and Venom Master are listed in `ClassDefinition.masteries` and are post-VS.
+`ClassDefinition.learnable_skills` lists skills the class learns on level-up (`SkillData.unlock_level`).
+`GameState.class_skills()` = starting skills + learnable skills at or below the character's level; the
+skills panel offers them for any key, and a level-up that teaches one posts the message
+"New skill: X. Put it on a key in the skills panel." Nothing is put on the bar automatically.
+
+| Level | Skill | Kind | Base | Notes |
+|---|---|---|---|---|
+| 4 | **Venom Fan** | 5 projectiles, 40° fan, range 11, speed 22 | 2–5 + weapon ×0.55, mana 6, cast 0.45 s | 35 % poison each; the ranged answer to a pack she cannot reach |
+| 8 | **Umbral Cascade** | nova r 3 m around her | 4–8 + weapon ×0.9, mana 10, cd 5 s, cast 0.5 s | 40 % bleed; **spends up to 100 Energy**: up to +50 % more and one copy per 20 Energy paid |
+
+Umbral Cascade is the big spender: a full 100-Energy cascade calls **five copies** (six with Phantom),
+which pick enemies within **8 m** of her (a nova's copies search wider than a melee strike's 5 m) and
+repeat the nova's hit on each. Visual style `umbral_cascade`: dark ground ring, violet outer ring, flash
+and rising sparks. Icons: `assets/ui/icons/skills/venom_fan.png`, `umbral_cascade.png` (Meshy
+image-to-image from the Shadow Thrust master, framed by `tools/art/frame_icons.py`).
+
+## Masteries (FP-01)
+
+Three branches leave Toxin Edge; each runs minor → **mastery notable** → capstone. Mastery notables
+carry `"mastery": "shadowblade"` in the tree data, and a character can hold **only one**:
+`PassiveTreeData.mastery_conflict()` blocks the others (`can_allocate` is false), the tooltip says
+"You follow X. Refund it to choose this mastery.", and the tree draws masteries with a violet ring
+(dimmed while a rival is chosen). Refunding the mastery notable (and its capstone) frees the choice.
+
+| Mastery | Minor | Notable (mastery) | Capstone |
+|---|---|---|---|
+| **Nightstalker** (mobility, marks) | Silent Step: +4 % move speed, +12 % evasion | **Nightstalker**: Phantom Step brands every enemy it cuts with a **Shadow Mark** (`step_marks`); killing a marked enemy **readies Phantom Step at once** (`marked_kill_resets_step`); +6 % move speed | **Unseen**: +30 % evasion, +20 % crit chance, +4 % move speed |
+| **Venom Master** (poison) | Black Vial: +10 % poison chance, +10 % DoT damage | **Venom Master**: a poisoned enemy you kill **bursts** (`venom_burst`): chaos hit of 6 (+10 % per level) + 12 % of the corpse's maximum life on every enemy within 3 m, which are poisoned (25 % of the hit per second, 4 s); burst kills burst again, at most 3 deep; +15 % poison chance, +20 % DoT | **Plaguebearer**: +30 % DoT, +20 % chaos damage, +10 % poison chance |
+| **Phantom** (shadow copies) | – (the VS hook links straight to Toxin Edge) | **Phantom**: a full spend calls one more copy (`shadow_copy_add`), copies +25 % damage, +15 % crit multiplier | **Legion of Shade**: copies +25 % damage, +20 % crit multiplier |
+
+Node ids: `shadowblade_n0`, `shadowblade_nightstalker`, `shadowblade_nightstalker_cap`, `shadowblade_v0`,
+`shadowblade_venom`, `shadowblade_venom_cap`, `shadowblade_mastery` (Phantom, id kept from the VS so old
+saves stay valid), `shadowblade_phantom_cap`. The branches are generated from `MASTERY_BRANCHES` in
+`tools/gen_data.py`; their positions were laid out so that nodes, links and labels do not overlap at
+zoom 1 (Venom Master above, Phantom in the middle, Nightstalker below). Check with
+`GALLERY_CLASS=shadowblade GALLERY_ZOOM=1.0 SHOTS=32_passives` in `tools/preview/ui_gallery.gd`.
+
+Loops per mastery:
+* **Nightstalker:** Phantom Step through the pack marks everyone → crits on marked enemies (+5 Energy, Phantom
+  Burst) → a marked kill resets the step → step again. She never stands still.
+* **Venom Master:** Venom Fan / Deadly Mark poison the pack → one kill bursts and spreads poison → the
+  next kills burst in turn.
+* **Phantom:** build to 100 Energy → Umbral Cascade calls six copies across the whole pack.
 
 ## Difference from the prototype classes
 
@@ -92,3 +132,9 @@ Skill styles in `scripts/abilities/skill_vfx.gd`: `shadow_thrust` (narrow violet
 strike enemies beyond the arc, copies never echo themselves, Shadow Thrust/Blood Blade hits and
 ailments, Phantom Step movement + Energy, Deadly Mark area + poison + Phantom Burst, Blood Blaze, full
 kill loop through `AbilityRunner.activate`.
+
+`tests/integration/test_shadowblade_masteries.gd` (5): learnable skills unlock on level-up (message, panel,
+save round-trip); masteries are exclusive (allocation blocked, tooltip names the chosen one); Nightstalker's
+step marks and reset; Venom Master's burst (near enemies hit and poisoned, far ones spared); Venom Fan
+and Umbral Cascade in combat (fan reach, 100-Energy spend, five copies, a copy hits an enemy 6.4 m away,
+VFX).

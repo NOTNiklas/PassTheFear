@@ -117,7 +117,8 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 			Sfx.play("cast", origin)
 	# Shadow Resonance: shadow copies repeat the strike around its target area (never for echoes)
 	if int(mods.get("shadow_copies", 0)) > 0 and not mods.has("_echo"):
-		ShadowCopy.strike(caster, skill, mods, origin + fwd * minf(skill.skill_range, 2.0))
+		var copy_at := origin if behavior == "nova" else origin + fwd * minf(skill.skill_range, 2.0)
+		ShadowCopy.strike(caster, skill, mods, copy_at)
 
 
 ## Projectile hit callback holding only a weak reference to the caster (projectiles may outlive it).

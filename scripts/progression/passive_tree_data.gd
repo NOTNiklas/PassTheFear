@@ -63,10 +63,25 @@ func can_allocate(id: String, allocated: Array) -> bool:
 		return false
 	if str(get_node_data(id).get("type", "")) == "start":
 		return false
+	if mastery_conflict(id, allocated) != "":
+		return false
 	for nb in neighbours(id):
 		if allocated.has(nb):
 			return true
 	return false
+
+
+## FP-01: the mastery notable already chosen that rules out `id` (a different mastery of the same class),
+## or "" when there is none.
+func mastery_conflict(id: String, allocated: Array) -> String:
+	var n := node(id)
+	if n == null or n.mastery == "":
+		return ""
+	for a in allocated:
+		var o := node(str(a))
+		if o != null and o.node_id != id and o.mastery == n.mastery:
+			return o.node_id
+	return ""
 
 
 ## A node can be refunded only if every other allocated node stays connected to the start.

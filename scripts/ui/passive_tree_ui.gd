@@ -137,6 +137,10 @@ func _draw() -> void:
 			fill = cd.color.darkened(0.4) if cd != null else fill
 		if n["type"] == "keystone":
 			fill = fill.lerp(Color(0.4, 0.15, 0.4), 0.5)
+		if str(n.get("mastery", "")) != "" and not is_alloc:
+			# FP-01: masteries wear a violet ring; a rival mastery already chosen dims them
+			edge = Color(0.35, 0.25, 0.4) if DB.passive_tree.mastery_conflict(n["id"], alloc) != "" else \
+				(edge if can else Color(0.6, 0.35, 0.8))
 		draw_circle(p, r, fill)
 		draw_arc(p, r, 0, TAU, 32, edge, 3.0 if n["id"] == _hover else 2.0, true)
 		if n["type"] in ["notable", "keystone", "start"] and zoom > 0.35:

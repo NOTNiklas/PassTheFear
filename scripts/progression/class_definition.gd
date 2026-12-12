@@ -20,6 +20,9 @@ extends Resource
 @export var base_evasion: float = 0.0
 ## skill ids: [basic attack (LMB), RMB, Q, E, R]
 @export var starting_skills: PackedStringArray = []
+## FP-01: further class skills, each available from its SkillDefinition.unlock_level (GameState.class_skills;
+## swapped onto the bar in the skills panel).
+@export var learnable_skills: PackedStringArray = []
 @export var starting_items: PackedStringArray = []
 @export var passive_start: String = ""
 ## Class mechanic node created on the player (ClassMechanic.IDS): "" | "combat_focus" | "arcane_energy" |
