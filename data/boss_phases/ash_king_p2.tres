@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "ash_king_p2"
+boss_id = "ash_king"
+phase_index = 2
+life_threshold = 0.66
+patterns = PackedStringArray("cleave", "slam", "rifts")
+ranged_pattern = "leap"
+speed_mult = 0.9
+gap_close_chance = 0.012
+gap_close_range = 14.0
+rift_count = 4
+cracks_on_slam = true
+followup_slam = true
+summon_enemy_id = "ashbound_knight"
+summon_count = 2
+summon_radius = 5.0
+message = "\"Rise, my sworn!\" – two Ashbound Knights answer the King."

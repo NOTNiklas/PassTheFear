@@ -106,6 +106,23 @@ static func roll_drop(area_level: int, rng: RandomNumberGenerator, rarity_bonus:
 	return roll_item(base_id, ilvl, rarity, rng)
 
 
+## VS-01g: an equipment drop of rare rarity or better (boss guarantees). Null if no equipment base rolls.
+static func roll_rare_or_better(area_level: int, rng: RandomNumberGenerator, rarity_bonus: float = 0.0) -> ItemInstance:
+	for attempt in 30:
+		var base_id := roll_base_id(area_level, rng)
+		if base_id == "" or DB.item(base_id).slot == "":
+			continue
+		var ilvl := clampi(area_level + rng.randi_range(0, 1), 1, 100)
+		var rarity := maxi(roll_rarity(rng, rarity_bonus), ItemInstance.Rarity.RARE)
+		if rarity >= ItemInstance.Rarity.LEGENDARY:
+			var uniq := unique_for_level(area_level, rng)
+			if uniq != "":
+				return roll_legendary(uniq, ilvl, rarity == ItemInstance.Rarity.MYTHIC, rng)
+			rarity = ItemInstance.Rarity.EPIC
+		return roll_item(base_id, ilvl, rarity, rng)
+	return null
+
+
 ## A Legendary base; as Mythic it gets +25 % base values (ItemInstance.MYTHIC_MULT) and one affix.
 static func roll_legendary(base_id: String, ilvl: int, mythic: bool, rng: RandomNumberGenerator) -> ItemInstance:
 	var it := ItemInstance.create(base_id, ilvl, ItemInstance.Rarity.MYTHIC if mythic else ItemInstance.Rarity.LEGENDARY)

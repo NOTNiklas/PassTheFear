@@ -9,7 +9,7 @@ extends RegionComposition
 ##   siege yard       burning siege wreckage (hazard), a shrine, the muster (an event); Dame Halsa
 ##   beacon terrace   the beacon (lit only once all three captains have fallen); Ser Odric; a chest
 ##   inner gate       an iron gate under the north gatehouse: it opens to the beacon's fire, and only
-##                    for a bearer of the Keep Sigil. Beyond it the road to the Ashen Keep (VS-01g).
+##                    for a bearer of the Keep Sigil. Beyond it the road to the Ashen Keep.
 ## Elite rules: every pack has at least one magic monster; each Knight-Captain is a named rare Ashbound
 ## Knight with an extra modifier. Their flags (ramparts_captain_1..3) unlock the beacon.
 
@@ -23,7 +23,6 @@ const AREA := Rect2(-34, -10, 68, 124)
 const SIDE := 32.0
 const LINES := [0.0, 36.0, 72.0, 106.0]
 const GATE_HALF := 7.4  # half the gatehouse width
-const WALL_STEP := 7.8  # a Fort_Wall piece is 8 m long
 const BRAZIER := Color(1.0, 0.55, 0.25)
 
 const CAPTAINS := [
@@ -63,18 +62,6 @@ static func E(ids: Array) -> Array[String]:
 
 
 # ----------------------------------------------------------------- walls
-## Fort_Wall pieces along the screen segment a → b. `yaw`: the pieces' facing (screen yaw constant).
-## `breach`: chance per piece of a Fort_Wall_Breach instead (a narrow gap in the middle).
-func wall_run(a: Vector2, b: Vector2, yaw: float, breach: float = 0.0) -> void:
-	var length := a.distance_to(b)
-	var n := maxi(1, int(ceil(length / WALL_STEP)))
-	for i in n:
-		var p := a.lerp(b, (float(i) + 0.5) / float(n))
-		var name := "Fort_Wall_Breach" if c.rng.randf() < breach else "Fort_Wall"
-		c.prop(name, S(p.x, p.y), yaw + (180.0 if c.rng.randf() < 0.5 and name == "Fort_Wall" else 0.0), 1.0,
-			{"fade": true})
-
-
 func _walls() -> void:
 	c.begin("Walls")
 	var wx := SIDE + 1.8
@@ -82,14 +69,14 @@ func _walls() -> void:
 	for i in LINES.size() - 1:
 		var y0: float = LINES[i] + 4.0
 		var y1: float = LINES[i + 1] - 4.0
-		wall_run(Vector2(-wx, y0), Vector2(-wx, y1), RIGHT)
-		wall_run(Vector2(wx, y0), Vector2(wx, y1), LEFT)
+		fort_wall(Vector2(-wx, y0), Vector2(-wx, y1), RIGHT)
+		fort_wall(Vector2(wx, y0), Vector2(wx, y1), LEFT)
 	# cross walls with a gatehouse in the middle; the second line is breached in places
 	for i in LINES.size():
 		var y: float = LINES[i] + 1.2
 		var breach := 0.35 if i == 1 else 0.0
-		wall_run(Vector2(-wx + 3.6, y), Vector2(-GATE_HALF, y), DOWN, breach)
-		wall_run(Vector2(GATE_HALF, y), Vector2(wx - 3.6, y), DOWN, breach)
+		fort_wall(Vector2(-wx + 3.6, y), Vector2(-GATE_HALF, y), DOWN, breach)
+		fort_wall(Vector2(GATE_HALF, y), Vector2(wx - 3.6, y), DOWN, breach)
 		c.prop("Fort_Gatehouse", S(0.0, LINES[i] + 1.2), DOWN, 1.0, {"fade": true})
 		for sx in [-wx, wx]:
 			c.prop("Fort_Tower", S(sx, y), c.rng.randf() * 360.0, 1.0, {"fade": true})
@@ -202,8 +189,8 @@ func _inner_gate() -> void:
 		"The inner gate will not move. The beacon must burn, and the gate answers only to the Keep Sigil.",
 		"The beacon's fire and the sigil's mark – the inner gate rises.", "keep_sigil")
 	c.spawn("from_keep", S(0.0, 99.0), DOWN)
-	c.point(LayoutPoint.Kind.SIGN, S(0.0, 111.0), DOWN, {"label": "Read the marker",
-		"text": "The road climbs to the Ashen Keep. Its doors are barred for now."})
+	c.point(LayoutPoint.Kind.PORTAL, S(0.0, 111.0), UP, {"target_area": "keep", "target_spawn": "from_ramparts",
+		"label": "The Ashen Keep", "model": "none"})
 	c.light(S(0.0, 110.0) + Vector3(0, 3.0, 0), 1.4, 7.0, BRAZIER, false)
 
 

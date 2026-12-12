@@ -73,3 +73,15 @@ func border(pts: Array, step: float, names: Array, fade: bool = true, depth: flo
 			var yaw := rad_to_deg(atan2(-w.z, w.x)) + c.rng.randf_range(-12.0, 12.0) + (180.0 if c.rng.randf() < 0.5 else 0.0)
 			var col := {"fade": true} if fade else {}
 			c.prop(name, S(p.x, p.y), yaw, c.rng.randf_range(0.95, 1.25), col)
+
+
+## Fort_Wall pieces (8 m) along the screen segment a → b, facing `yaw` (a screen yaw constant); camera fade
+## on. `breach`: chance per piece of a Fort_Wall_Breach (a narrow gap in the middle). VS-01f/g.
+func fort_wall(a: Vector2, b: Vector2, yaw: float, breach: float = 0.0, step: float = 7.8) -> void:
+	var length := a.distance_to(b)
+	var n := maxi(1, int(ceil(length / step)))
+	for i in n:
+		var p := a.lerp(b, (float(i) + 0.5) / float(n))
+		var name := "Fort_Wall_Breach" if c.rng.randf() < breach else "Fort_Wall"
+		c.prop(name, S(p.x, p.y), yaw + (180.0 if c.rng.randf() < 0.5 and name == "Fort_Wall" else 0.0), 1.0,
+			{"fade": true})

@@ -142,9 +142,17 @@ func respawn_player() -> void:
 
 
 # ----------------------------------------------------------------- building helpers
+## The model file of a kit piece or a registry hero prop ("prop:<id>").
+static func env_path(env_name: String) -> String:
+	if env_name.begins_with("prop:"):
+		return AssetRegistry.resolve(env_name, "")
+	return ENV % env_name
+
+
+## `env_name`: a kit piece (ENV_<name>.glb) or, VS-01g, a registry hero prop target ("prop:ash_king_statue").
 func model(env_name: String) -> Node3D:
 	if not _cache.has(env_name):
-		_cache[env_name] = load(ENV % env_name)
+		_cache[env_name] = load(env_path(env_name))
 	var ps: PackedScene = _cache[env_name]
 	return ps.instantiate() as Node3D
 
@@ -154,7 +162,7 @@ func model(env_name: String) -> Node3D:
 func prop(env_name: String, pos: Vector3, rot_y: float = 0.0, scl: float = 1.0, col: Dictionary = {},
 		occluder: bool = false) -> Node3D:
 	var holder := Node3D.new()
-	holder.name = env_name
+	holder.name = env_name.replace(":", "_")
 	props.add_child(holder)
 	holder.position = pos
 	holder.rotation.y = rot_y

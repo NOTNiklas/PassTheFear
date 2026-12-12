@@ -96,8 +96,8 @@ func size_of(env_name: String) -> AABB:
 	if _sizes.has(env_name):
 		return _sizes[env_name]
 	var box := AABB()
-	if ResourceLoader.exists(ENV % env_name):
-		var inst := (load(ENV % env_name) as PackedScene).instantiate() as Node3D
+	if ResourceLoader.exists(AreaBase.env_path(env_name)):
+		var inst := (load(AreaBase.env_path(env_name)) as PackedScene).instantiate() as Node3D
 		var first := true
 		var stack: Array = [[inst, Transform3D.IDENTITY]]
 		while not stack.is_empty():

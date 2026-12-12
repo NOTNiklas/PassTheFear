@@ -1,0 +1,282 @@
+extends "res://tests/integration/loop_driver.gd"
+## VS-01g region loop driver: plays Region Ashmark end to end with the loop bot, per class, through the
+## real portals and objectives (REGION_ASHMARK.md §3, the Q1–Q4 objective chain):
+##   camp → Cinder Fields: ring the warning bell, win "The Warning Bell"
+##   → Smoldering Mines: pull both levers, the gate opens, defeat the Slag Overseer, take the Keep Sigil
+##   → back through the fields → Broken Ramparts: slay the three Knight-Captains, light the beacon,
+##     the inner gate opens (beacon + sigil) → Ashen Keep: defeat the Ash King → portal home → save/load.
+## Run: REGION=1 godot --headless --path . res://tests/smoke.tscn
+## Options: LOOP_CLASSES=a,b, LOOP_SPEED=n (default 3), LOOP_SEED=n, REGION_LEVEL=n (starting level,
+## default 8: the bot skips the side areas a player would level in), SMOKE_SHOTS=dir.
+## Like the loop driver the bot steps its position (no wall collision); it follows the areas' routes
+## through their gates, so the objectives, triggers, doors and portals are the real ones.
+
+const SECTION_CAP := 240.0
+
+var _r: Dictionary = {}
+var _hits: Array = []
+var _was_dead := false
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	var a := _area()
+	var p: Player = a.player if a != null else null
+	var dead := p != null and p.is_dead()
+	if dead and not _was_dead:
+		print("    last hits before death: ", _hits, " max life %.0f level %d" % [p.combatant.max_life(), GameState.level])
+	_was_dead = dead
+
+
+func _ready() -> void:
+	shots = OS.get_environment("SMOKE_SHOTS")
+	var sp := OS.get_environment("LOOP_SPEED")
+	Engine.time_scale = float(sp) if sp != "" else 3.0
+	EventBus.damage_number.connect(func(pos: Vector3, amount: float, _crit: bool, kind: String, on_player: bool):
+		if on_player:
+			_hits.append("%s %.0f @%.0f,%.0f" % [kind, amount, pos.x, pos.z])
+			if _hits.size() > 8:
+				_hits.pop_front())
+	await get_tree().process_frame
+	await _run()
+
+
+func _play(cid: String) -> void:
+	_seed_run(cid)
+	GameState.new_character(cid, "Region")
+	QuestManager.reset()
+	GameState.save_slot = SLOT
+	var lv := int(OS.get_environment("REGION_LEVEL")) if OS.get_environment("REGION_LEVEL") != "" else 8
+	while GameState.level < lv:
+		GameState.add_xp(GameState.xp_needed())
+	_allocate_passives()
+	var r := {"class": cid, "kills": 0, "deaths": 0, "picked": 0, "equipped": 0, "passives": 0, "crafted": "",
+		"route_s": 0.0, "boss_s": 0.0, "total_s": 0.0, "level": GameState.level,
+		"casts": 0, "dodges": 0, "boss_life": 1.0, "assists": 0}
+	var kill_cb := func(_a, _b, _c, _d): r["kills"] += 1
+	var pick_cb := func(_i): r["picked"] += 1
+	EventBus.enemy_killed.connect(kill_cb)
+	EventBus.item_picked.connect(pick_cb)
+	_r = r
+	var t0 := gt
+	var ok := await _enter("hub") != null
+	ok = ok and await _through_portal("fields", cid)
+	ok = ok and await _fields_bell(cid, r)
+	ok = ok and await _through_portal("mines", cid)
+	ok = ok and await _mines(cid, r)
+	ok = ok and await _through_portal("fields", cid)
+	ok = ok and await _through_portal("ramparts", cid)
+	ok = ok and await _ramparts(cid, r)
+	ok = ok and await _through_portal("keep", cid)
+	ok = ok and await _keep(cid, r)
+	r["route_s"] = snappedf(gt - t0, 0.1)
+	if ok:
+		r["level"] = GameState.level
+		_check(SaveManager.save_game(SLOT), cid + ": save")
+		var before := SaveSnapshot.take()
+		GameState.new_character("warrior", "Other")
+		_check(SaveManager.load_game(SLOT), cid + ": load")
+		var diff := SaveSnapshot.diff(before, SaveSnapshot.take())
+		_check(diff == "", "%s: loaded state equals saved state %s" % [cid, diff])
+		for f in ["fields_bell_rung", "mines_lever_a", "mines_lever_b", "slag_overseer_defeated",
+				"ramparts_beacon_lit", "ash_king_defeated"]:
+			_check(GameState.has_flag(f), "%s: world flag %s survives save/load" % [cid, f])
+	_finish(r, kill_cb, pick_cb, t0)
+
+
+# ----------------------------------------------------------------- helpers
+## Walking between objectives is assisted like fighting (the route runs past packs).
+func _step_towards(p: Player, dest: Vector3, stop: float, time: float) -> void:
+	if is_instance_valid(p) and not p.is_dead() and not _r.is_empty():
+		_flasks(p, _r)
+	await super._step_towards(p, dest, stop, time)
+
+
+func _interactables(kind: String) -> Array:
+	var out: Array = []
+	for it in get_tree().get_nodes_in_group("interactable"):
+		if it is Interactable and it.kind == kind:
+			out.append(it)
+	return out
+
+
+## Walks to the portal to `area_id` and takes it.
+func _through_portal(area_id: String, cid: String) -> bool:
+	var from := _area().area_id
+	var portal: Interactable = null
+	for it in _interactables("portal"):
+		if it.target_area == area_id:
+			portal = it
+	_check(portal != null, "%s: %s has a portal to %s" % [cid, from, area_id])
+	if portal == null:
+		return false
+	await _walk_to(portal.global_position, 1.2, 60.0)
+	if not portal.requirement_met():
+		_check(false, "%s: portal %s → %s is locked" % [cid, from, area_id])
+		return false
+	portal.interact(_area().player)
+	await EventBus.area_entered
+	await _wait(0.4)
+	_check(_area().area_id == area_id, "%s: %s → %s" % [cid, from, area_id])
+	death_area = area_id
+	death_spawn = GameState.spawn_point if GameState.spawn_point != "" else "default"
+	await _shot("60_%s_%s" % [cid, area_id])
+	return _area().area_id == area_id
+
+
+## Fights everything within `radius` of `at` (screen of the bot), then walks there.
+func _clear_near(r: Dictionary, at: Vector3, radius: float, cap: float = SECTION_CAP) -> bool:
+	await _walk_to(at, 6.0, 60.0)
+	var near := func(e: Enemy) -> bool: return Vector2(e.global_position.x - at.x, e.global_position.z - at.z).length() < radius
+	return await _clear(r, near, cap)
+
+
+func _use(it: Interactable) -> void:
+	await _walk_to(it.global_position, 1.5, 60.0)
+	it.interact(_area().player)
+	await _wait(0.3)
+
+
+func _switch(style: String, flag: String = "") -> Interactable:
+	for it in _interactables("switch"):
+		if it.style == style and (flag == "" or it.flag == flag):
+			return it
+	return null
+
+
+## Fights the area's boss (and its summons) after walking into the arena.
+func _boss(r: Dictionary, boss_id: String, cid: String) -> bool:
+	var boss: Enemy = null
+	for b in get_tree().get_nodes_in_group("boss"):
+		if (b as Enemy).def.enemy_id == boss_id:
+			boss = b
+	_check(boss != null, "%s: %s is in the arena" % [cid, boss_id])
+	if boss == null:
+		return false
+	var dead := [false]
+	var on_def := func(id: String): if id == boss_id: dead[0] = true
+	EventBus.boss_defeated.connect(on_def)
+	var t := gt
+	await _rest()
+	var p := _area().player
+	if p.combatant.life < p.combatant.max_life() * 0.9:  # assisted: start the boss fight at full life
+		p.combatant.life = p.combatant.max_life()
+		r["assists"] += 1
+	var boss_at := boss.global_position
+	await _walk_to(boss_at, 6.0, 60.0)
+	var in_arena := func(e: Enemy) -> bool: return e.global_position.distance_to(boss_at) < 30.0
+	var won := await _clear(r, in_arena, SECTION_CAP * 1.5, true)
+	won = won and dead[0]
+	EventBus.boss_defeated.disconnect(on_def)
+	r["boss_s"] = float(r["boss_s"]) + snappedf(gt - t, 0.1)
+	_check(won, "%s: %s defeated (deaths %d)" % [cid, boss_id, r["deaths"]])
+	await _wait(3.8)  # the return portal opens after the defeat
+	await _collect_loot()
+	r["equipped"] += _equip_upgrades()
+	r["passives"] += _allocate_passives()
+	return won
+
+
+# ----------------------------------------------------------------- the areas
+func _fields_bell(cid: String, r: Dictionary) -> bool:
+	var bell := _switch("bell", "fields_bell_rung")
+	_check(bell != null, cid + ": the warning bell")
+	if bell == null:
+		return false
+	await _clear_near(r, bell.global_position, 14.0)
+	bell = _switch("bell", "fields_bell_rung")
+	await _use(bell)
+	_check(GameState.has_flag("fields_bell_rung"), cid + ": the bell is rung")
+	var bell_at := bell.global_position
+	var t := gt
+	var near_bell := func(e: Enemy) -> bool: return e.global_position.distance_to(bell_at) < 24.0
+	while not GameState.has_flag("warning_bell") and gt - t < SECTION_CAP:
+		await _clear(r, near_bell, 20.0)
+		await _wait(0.5)
+	if not GameState.has_flag("warning_bell"):
+		for ev in _area().find_children("*", "AreaEvent", true, false):
+			var alive_at: Array = []
+			for e in ev.alive:
+				if is_instance_valid(e):
+					alive_at.append("%s %.0f m dead=%s" % [e.def.enemy_id, e.global_position.distance_to(bell_at), e.combatant.dead])
+			print("  event %s state %s wave %d/%d alive %s" % [ev.event_id, ev.state, ev.wave, ev.waves.size(), alive_at])
+	_check(GameState.has_flag("warning_bell"), cid + ": The Warning Bell won (event flag)")
+	await _shot("61_%s_bell" % cid)
+	return GameState.has_flag("warning_bell")
+
+
+func _mines(cid: String, r: Dictionary) -> bool:
+	for flag in ["mines_lever_a", "mines_lever_b"]:
+		var lever := _switch("lever", flag)
+		_check(lever != null, "%s: lever %s" % [cid, flag])
+		if lever == null:
+			return false
+		await _clear_near(r, lever.global_position, 11.0)
+		lever = _switch("lever", flag)
+		await _use(lever)
+		_check(GameState.has_flag(flag), "%s: %s pulled" % [cid, flag])
+	await _wait(1.0)
+	var gate := _area().find_children("*", "Door", true, false)
+	_check(gate.size() == 1 and (gate[0] as Door).is_open, cid + ": both levers open the flooded gate")
+	if not await _boss(r, "slag_overseer", cid):
+		return false
+	_check(GameState.has_flag("slag_overseer_defeated"), cid + ": slag_overseer_defeated")
+	for it in _interactables("quest_item"):
+		await _use(it)
+	_check(GameState.has_quest_item("keep_sigil"), cid + ": the Keep Sigil taken")
+	return GameState.has_quest_item("keep_sigil")
+
+
+func _ramparts(cid: String, r: Dictionary) -> bool:
+	var beacon := _switch("beacon")
+	_check(beacon != null and not beacon.requirement_met(), cid + ": the beacon is sealed at first")
+	if beacon == null:
+		return false
+	for i in 3:
+		var flag := "ramparts_captain_%d" % (i + 1)
+		var cap: Enemy = null
+		for n in get_tree().get_nodes_in_group("enemy"):
+			if n is Enemy and (n as Enemy).unique_name != "" and not (n as Enemy).combatant.dead and cap == null:
+				cap = n
+		if cap == null:
+			break
+		var at := cap.global_position
+		await _clear_near(r, at, 10.0)
+		_check(cap.combatant.dead, "%s: Knight-Captain %s slain" % [cid, cap.unique_name])
+	for i in 3:
+		_check(GameState.has_flag("ramparts_captain_%d" % (i + 1)), "%s: ramparts_captain_%d" % [cid, i + 1])
+	beacon = _switch("beacon")
+	await _use(beacon)
+	_check(GameState.has_flag("ramparts_beacon_lit"), cid + ": the beacon is lit")
+	await _wait(1.0)
+	var gate := _area().find_children("*", "Door", true, false)
+	_check(gate.size() == 1 and (gate[0] as Door).is_open, cid + ": beacon + Keep Sigil open the inner gate")
+	await _shot("62_%s_beacon" % cid)
+	return GameState.has_flag("ramparts_beacon_lit")
+
+
+func _keep(cid: String, r: Dictionary) -> bool:
+	var hall := Vector3.ZERO
+	for b in get_tree().get_nodes_in_group("boss"):
+		hall = (b as Node3D).global_position
+	# the King's guard in the approach hall first
+	var area_now := _area()
+	var guard := func(e: Enemy) -> bool: return not e.combatant.is_boss and e.global_position.distance_to(hall) > 16.0
+	await _clear(r, guard, SECTION_CAP)
+	if not await _boss(r, "ash_king", cid):
+		return false
+	_check(GameState.has_flag("ash_king_defeated"), cid + ": ash_king_defeated")
+	_check(area_now.seal == null, cid + ": the throne hall unsealed")
+	var home: Interactable = null
+	for it in _interactables("portal"):
+		if it.target_area == "hub":
+			home = it
+	_check(home != null, cid + ": a portal home after the King")
+	if home == null:
+		return false
+	await _walk_to(home.global_position, 1.2, 60.0)
+	home.interact(_area().player)
+	await EventBus.area_entered
+	await _wait(0.4)
+	_check(_area().area_id == "hub", cid + ": back in Ashfall Camp")
+	return _area().area_id == "hub"

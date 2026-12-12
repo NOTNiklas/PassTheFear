@@ -211,7 +211,7 @@ func test_skill_modifier_definitions() -> void:
 		runner.check(families.has(f), "family %s has at least one modifier" % f)
 
 
-const BOSS_PATTERNS := ["cleave", "slam", "rifts"]
+const BOSS_PATTERNS := ["cleave", "slam", "rifts", "leap"]
 
 
 func test_boss_and_elite_definitions() -> void:

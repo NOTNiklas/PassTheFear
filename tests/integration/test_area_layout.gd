@@ -63,13 +63,13 @@ func _portals(a: AreaBase) -> Array:
 
 
 func test_markers_reference_existing_content() -> void:
-	for area_id in ["hub", "crucible", "fields", "mines", "ramparts"]:
+	for area_id in ["hub", "crucible", "fields", "mines", "ramparts", "keep"]:
 		var lay := _layout_of(area_id)
 		var bad: Array = []
 		var n := 0
 		for m in lay.markers():
 			n += 1
-			if m is LayoutProp and not ResourceLoader.exists(LayoutNode.ENV % m.env_name):
+			if m is LayoutProp and not ResourceLoader.exists(AreaBase.env_path(m.env_name)):
 				bad.append(m.env_name)
 			elif m is LayoutFloor and not ResourceLoader.exists(LayoutNode.ENV % m.tile):
 				bad.append(m.tile)
@@ -320,3 +320,41 @@ func test_occluder_fade_material_is_cached_alpha_copy() -> void:
 	runner.check(f.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and is_equal_approx(f.albedo_color.a, 0.25), "alpha blended")
 	runner.check(IsoCameraRig.faded_material(m, 0.25) == f, "cached")
 	runner.check(is_equal_approx(m.albedo_color.a, 1.0), "the original is untouched")
+
+
+## VS-01g: the Ashen Keep – gate court, approach hall, the Ash King's throne hall with his statues.
+func test_keep_layout_builds_halls_statues_and_ash_king() -> void:
+	GameState.new_character("warden", "Layout")
+	var a := _stub("keep")
+	a.layout.apply_spawns(a)
+	for sp in ["default", "from_ramparts", "waypoint"]:
+		runner.check(a.spawns.has(sp), "keep spawn point " + sp)
+	a.layout.apply_build(a)
+	var statues := 0
+	for c in a.props.get_children():
+		if c.get_child_count() > 0 and c.get_child(0).scene_file_path.ends_with("PROP_AshKingStatue_HQ.glb"):
+			statues += 1
+	runner.check(statues == 2, "two statues of the King (registry hero prop, %d)" % statues)
+	var res := a.layout.apply_populate(a)
+	runner.check(_portals(a).has("ramparts"), "the way back to the ramparts")
+	var bosses: Array = res["bosses"]
+	runner.check(bosses.size() == 1 and bosses[0] is Boss and bosses[0].def.enemy_id == "ash_king", "the Ash King")
+	if bosses.size() == 1:
+		runner.check(bosses[0].phases.size() == 3, "three phases")
+		runner.check(bosses[0].area_level == a.area_level + 1, "boss level = area level + 1")
+	var enemies := 0
+	for id in res["encounters"]:
+		enemies += (res["encounters"][id] as Array).size()
+	runner.check(enemies >= 8 and enemies <= 14, "the King's guard in the hall (%d)" % enemies)
+	await _cleanup()
+
+
+## VS-01g: the ramparts' inner gate leads on to the keep.
+func test_ramparts_inner_gate_leads_to_keep() -> void:
+	GameState.new_character("warden", "Layout")
+	var a := _stub("ramparts")
+	a.layout.apply_spawns(a)
+	a.layout.apply_build(a)
+	a.layout.apply_populate(a)
+	runner.check(_portals(a).has("keep"), "a portal to the keep behind the inner gate")
+	await _cleanup()

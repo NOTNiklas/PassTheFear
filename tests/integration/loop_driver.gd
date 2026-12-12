@@ -27,6 +27,9 @@ var _slot := 0
 var _strafe := 1.0
 ## LOOP_UNASSISTED=1: no refills, deaths count (balance run). Default: assisted (systems run).
 var unassisted := false
+## Where a death in _clear re-enters (the region driver changes it per area).
+var death_area := "crucible"
+var death_spawn := "default"
 
 
 func _ready() -> void:
@@ -229,7 +232,7 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 			await _wait(2.0)
 			area.respawn_player()
 			await EventBus.area_entered
-			await _enter("crucible")
+			await _enter(death_area, death_spawn)
 			continue  # the area reset: clear from the start again (nearest enemy first)
 		var target: Enemy = null
 		for n in get_tree().get_nodes_in_group("enemy"):

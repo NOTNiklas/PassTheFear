@@ -293,6 +293,10 @@ func _drop_loot() -> void:
 				var gi := ItemInstance.create(bid, area_level)
 				if gi != null:
 					scene.drop_item(gi, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
+			for i in bd.guaranteed_rare:
+				var ri := LootGenerator.roll_rare_or_better(area_level, rng, bonus)
+				if ri != null:
+					scene.drop_item(ri, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
 	for i in rolls:
 		if rng.randf() < def.loot_chance or i > 0:
 			var item := LootGenerator.roll_drop(area_level, rng, bonus + GameState.stats.get_stat("item_rarity"))

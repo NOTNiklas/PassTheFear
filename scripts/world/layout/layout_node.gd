@@ -32,7 +32,8 @@ func _build_preview(_root: Node3D) -> void:
 
 
 static func env_model(env_name: String) -> Node3D:
-	var ps: PackedScene = load(ENV % env_name) if ResourceLoader.exists(ENV % env_name) else null
+	var path := AreaBase.env_path(env_name)
+	var ps: PackedScene = load(path) if path != "" and ResourceLoader.exists(path) else null
 	return ps.instantiate() as Node3D if ps != null else null
 
 

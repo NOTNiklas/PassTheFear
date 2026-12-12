@@ -2,7 +2,9 @@ class_name Boss
 extends Enemy
 ## Generic data-driven boss controller (Day 12). Behaviour comes from BossData (engage range,
 ## immunities, rewards) and BossPhaseData (thresholds, pattern lists, speed, summons, rifts, cracks).
-## Pattern library: "cleave" (wide cone), "slam" (long line), "rifts" (circles around the target).
+## Pattern library: "cleave" (wide cone), "slam" (long line), "rifts" (circles around the target),
+## "leap" (VS-01g: jumps onto the target's telegraphed spot). Phases may add a timed nova and a burning
+## arena edge (BossPhaseData "Arena").
 ## documentation/gameplay/BOSSES_AND_ELITES.md
 
 var boss_data: BossData
@@ -10,6 +12,11 @@ var phases: Array = []  # BossPhaseData sorted by index
 var phase := 1
 var engaged := false
 var _pattern := 0
+## Where the fight began (set on engage); the burning edge is measured from here.
+var arena_center := Vector3.INF
+var novas_cast := 0
+var _nova_t := 0.0
+var _edge_decals: Array = []
 
 
 func _ready() -> void:
@@ -38,6 +45,7 @@ func _physics_process(delta: float) -> void:
 		var p := get_tree().get_first_node_in_group("player") as Node3D
 		if p != null and p.global_position.distance_to(global_position) < _engage_range():
 			engaged = true
+			arena_center = global_position
 			_aggro(p)
 			EventBus.boss_engaged.emit(def.display_name, combatant)
 			CombatEvents.emit_event("boss_engaged", {"boss": self, "boss_id": def.enemy_id})
@@ -48,7 +56,38 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		visual.play("Idle")
 		return
+	_tick_nova(delta)
 	super._physics_process(delta)
+
+
+func accent() -> Color:
+	return boss_data.accent_color if boss_data != null else Color(0.6, 0.2, 1.0)
+
+
+func _tick_nova(delta: float) -> void:
+	var ph := current_phase()
+	if ph == null or ph.nova_interval <= 0.0 or state == "dead":
+		return
+	_nova_t -= delta
+	if _nova_t > 0.0 or state != "chase":
+		return
+	_nova_t = ph.nova_interval
+	cast_nova(ph.nova_radius)
+
+
+## A telegraphed burst round the boss (phase nova).
+func cast_nova(radius: float) -> void:
+	novas_cast += 1
+	if not is_inside_tree():
+		return
+	var wind := 1.1
+	state = "windup"
+	_state_t = wind + 0.1
+	visual.play_timed("Cast", wind + 0.3)
+	var t := Telegraph.spawn(get_tree().current_scene, global_position, Vector3.FORWARD, "circle", wind,
+		{"radius": radius, "color": Color(accent(), 0.5)})
+	t.resolved.connect(func(ts: Array): _hit_all(ts, 1.3, "nova", global_position))
+	Sfx.play("telegraph", global_position, -2.0)
 
 
 func _on_health(cur: float, maxv: float) -> void:
@@ -71,12 +110,16 @@ func _enter_phase(ph: BossPhaseData) -> void:
 		EventBus.message.emit(ph.message, Color(1, 0.5, 0.3))
 	if is_inside_tree():
 		Sfx.play("boss_roar", global_position)
-		Vfx.ring(self, global_position, 6.0, Color(0.6, 0.2, 1.0), 0.8, 0.6)
+		Vfx.ring(self, global_position, 6.0, accent(), 0.8, 0.6)
 		var rig = get_tree().get_first_node_in_group("camera_rig")
 		if rig != null:
 			rig.add_shake(0.6)
 		if ph.summon_count > 0 and ph.summon_enemy_id != "":
 			_summon(ph)
+	if ph.nova_interval > 0.0:
+		_nova_t = minf(_nova_t, 3.0) if _nova_t > 0.0 else 3.0
+	if ph.edge_radius > 0.0:
+		_burning_edge(ph)
 
 
 func _summon(ph: BossPhaseData) -> void:
@@ -86,7 +129,7 @@ func _summon(ph: BossPhaseData) -> void:
 	for i in ph.summon_count:
 		var ang := TAU * i / float(ph.summon_count)
 		var pos := global_position + Vector3(cos(ang), 0, sin(ang)) * ph.summon_radius
-		Vfx.ring(self, pos, 1.2, Color(0.6, 0.2, 1.0), 0.6)
+		Vfx.ring(self, pos, 1.2, accent(), 0.6)
 		scene.spawn_enemy(ph.summon_enemy_id, pos, area_level, 0)
 
 
@@ -143,8 +186,10 @@ func _begin_attack() -> void:
 			for i in n:
 				var off := Vector3.ZERO if i == 0 else Vector3(randf_range(-4, 4), 0, randf_range(-4, 4))
 				var tr := Telegraph.spawn(scene, target.global_position + off, Vector3.FORWARD, "circle",
-					wind + 0.35 + 0.12 * i, {"radius": 2.0, "color": Color(0.6, 0.2, 1.0, 0.5)})
+					wind + 0.35 + 0.12 * i, {"radius": 2.0, "color": Color(accent(), 0.5)})
 				tr.resolved.connect(func(ts: Array): _hit_all(ts, 0.9, "rift", tr.global_position))
+		"leap":
+			_leap(wind * 1.1)
 	Sfx.play("telegraph", global_position, -4.0)
 
 
@@ -183,14 +228,21 @@ func _hit_all(targets: Array, mult: float, kind: String, at: Vector3 = Vector3.I
 			if ph != null and ph.cracks_on_slam:
 				_spawn_crack(global_position.lerp(end, 0.6))
 		"rift":
-			Vfx.flash(self, at + Vector3(0, 0.5, 0), 1.6, Color(0.6, 0.2, 1.0, 0.7), 0.3)
-			Vfx.sparks(self, at + Vector3(0, 0.3, 0), Color(0.7, 0.3, 1.0), 16, 5.0, 0.5)
-			Sfx.play("chaos", at, -4.0)
+			Vfx.flash(self, at + Vector3(0, 0.5, 0), 1.6, Color(accent(), 0.7), 0.3)
+			Vfx.sparks(self, at + Vector3(0, 0.3, 0), accent().lightened(0.15), 16, 5.0, 0.5)
+			Sfx.play("chaos" if def.damage_type == "chaos" else "fire", at, -4.0)
+		"nova", "leap":
+			var radius := current_phase().nova_radius if kind == "nova" and current_phase() != null else 3.0
+			Vfx.ring(self, at, radius, accent(), 0.45, 0.5)
+			Vfx.sparks(self, at + Vector3(0, 0.4, 0), accent().lightened(0.2), 28, 7.0, 0.6)
+			Sfx.play("slam", at)
+			if rig != null:
+				rig.add_shake(0.6)
 
 
 ## Burning ground left by slams (cracks_on_slam): damages the player team standing in it.
 func _spawn_crack(p: Vector3) -> void:
-	var decal := Vfx.ground_decal(self, p, 1.8, Color(0.7, 0.2, 1.0, 0.35), 6.0)
+	var decal := Vfx.ground_decal(self, p, 1.8, Color(accent(), 0.35), 6.0)
 	for i in 12:
 		await get_tree().create_timer(0.5).timeout
 		if not is_instance_valid(self) or state == "dead":
@@ -202,8 +254,62 @@ func _spawn_crack(p: Vector3) -> void:
 		decal.queue_free()
 
 
+## Gap closer: the boss leaps onto the target's telegraphed spot and lands with a burst.
+func _leap(wind: float) -> void:
+	var dest := target.global_position
+	dest.y = global_position.y
+	_state_t = wind + 0.15
+	visual.play_timed("Attack2", wind + 0.4)
+	var t := Telegraph.spawn(get_tree().current_scene, dest, Vector3.FORWARD, "circle", wind,
+		{"radius": 3.0, "color": Color(accent(), 0.5)})
+	t.resolved.connect(func(ts: Array): _hit_all(ts, 1.4, "leap", dest))
+	var tw := create_tween()
+	tw.tween_interval(wind * 0.35)
+	tw.tween_property(self, "global_position", dest, wind * 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	var up := create_tween()
+	up.tween_interval(wind * 0.35)
+	up.tween_property(visual, "position:y", 2.2, wind * 0.32).set_ease(Tween.EASE_OUT)
+	up.tween_property(visual, "position:y", 0.0, wind * 0.33).set_ease(Tween.EASE_IN)
+
+
+## True when `p` stands in the burning edge of the current phase.
+func in_burning_edge(p: Vector3) -> bool:
+	var ph := current_phase()
+	if ph == null or ph.edge_radius <= 0.0 or arena_center == Vector3.INF:
+		return false
+	return Vector2(p.x - arena_center.x, p.z - arena_center.z).length() > ph.edge_radius
+
+
+## The arena edge burns until the boss dies: fire decals on the ring, damage outside it.
+func _burning_edge(ph: BossPhaseData) -> void:
+	if arena_center == Vector3.INF:
+		arena_center = global_position
+	if is_inside_tree():
+		var n := 18
+		for i in n:
+			var a := TAU * float(i) / float(n)
+			var p := arena_center + Vector3(cos(a), 0, sin(a)) * (ph.edge_radius + 1.6)
+			_edge_decals.append(Vfx.ground_decal(self, p, 2.0, Color(accent(), 0.4), 900.0))
+	while is_instance_valid(self) and state != "dead" and is_inside_tree():
+		await get_tree().create_timer(0.5).timeout
+		if not is_instance_valid(self) or state == "dead":
+			break
+		for t in get_tree().get_nodes_in_group("player_team"):
+			if in_burning_edge((t as Node3D).global_position):
+				_deal(t, ph.edge_damage)
+	_clear_edge()
+
+
+func _clear_edge() -> void:
+	for d in _edge_decals:
+		if is_instance_valid(d):
+			d.queue_free()
+	_edge_decals.clear()
+
+
 func _on_died(killer: Combatant) -> void:
 	super._on_died(killer)
+	_clear_edge()
 	EventBus.boss_defeated.emit(def.enemy_id)
 	CombatEvents.emit_event("boss_defeated", {"boss": self, "boss_id": def.enemy_id})
 	if boss_data != null and boss_data.defeat_message != "":

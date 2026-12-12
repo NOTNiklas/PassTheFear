@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "ash_king"
+display_name = "The Ash King"
+model_path = "res://assets/enemies/BOS_HollowKing.glb"
+model_scale = 1.0
+archetype = "boss"
+base_life = 980.0
+life_per_level = 130.0
+base_damage = 15.0
+damage_per_level = 3.0
+damage_type = "fire"
+move_speed = 3.4
+attack_range = 4.0
+attack_windup = 0.9
+attack_recover = 0.85
+attack_cooldown = 1.4
+attack_shape = "cone"
+attack_radius = 4.8
+xp = 600.0
+armor = 140.0
+resistances = {"fire": 50.0, "cold": 20.0, "lightning": 20.0, "chaos": 30.0}
+body_radius = 1.05
+stagger_threshold = 0.5
+loot_chance = 1.0
