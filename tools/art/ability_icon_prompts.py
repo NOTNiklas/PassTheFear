@@ -26,7 +26,7 @@ MASTER_URL_NOTE = "frost master = skills/glacial_burst (text_to_image), ember ma
 ACCENT = {
     "physical": "warm bone-white steel", "fire": "orange fire", "cold": "pale ice-blue", "lightning":
     "pale yellow lightning", "chaos": "sickly violet", "amplify": "amber gold", "morph": "pale teal",
-    "trigger": "blood red", "echo": "pale ghostly blue", "sacrifice": "deep crimson blood", "buff": "amber gold",
+    "trigger": "blood red", "echo": "pale ghostly blue", "sacrifice": "deep crimson blood", "buff": "amber gold", "soul": "pale teal soul-fire",
 }
 
 # id: (accent key, subject)
@@ -49,6 +49,11 @@ SKILLS = {
     "rime_shards": ("cold", "four long jagged shards of rime ice flying forward in a narrow fan, frost trails"),
     "tempest_sigil": ("lightning", "a glowing circular rune sigil on dark ground struck from above by forked "
                       "lightning bolts"),
+    # FP-03 Summoner (same pipeline; "soul" accent)
+    "skeleton_warden": ("soul", "a skeletal warrior with a tall tower shield and a rusted sword rising from a cracked grave"),
+    "soul_drain": ("soul", "a pale glowing wisp of soul being torn from a dark silhouette and drawn into an open hand"),
+    "bone_explosion": ("soul", "a burst of jagged bone splinters exploding outward from a pile of remains on the ground"),
+    "army_of_the_dead": ("soul", "a row of skeletal soldiers with spears rising from the ground under a glowing soul-wave"),
     "arrow_rain": ("physical", "a dense volley of arrows falling steeply from above into the ground"),
     "blight_field": ("chaos", "a patch of cracked ground exhaling poisonous violet fumes and bubbling rot"),
     "bolt_shot": ("physical", "a heavy crossbow bolt flying straight forward with a motion trail"),

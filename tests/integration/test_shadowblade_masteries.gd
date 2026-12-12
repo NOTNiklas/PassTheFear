@@ -73,10 +73,18 @@ func test_nightstalker_step_marks_and_resets() -> void:
 	var sr: ShadowResonance = p.class_resource
 	await a.activate(p, STEP, e.global_position)
 	runner.check(not e.combatant.has_status("mark_shadow"), "without Nightstalker the step leaves no mark")
-	p.combatant.stats.set_source("test_mastery", {"step_marks": 1.0, "marked_kill_resets_step": 1.0})
-	await a.wait(0.4)  # let the first step settle before stepping again
+	# no crits: a crit on the fresh mark would set off Phantom Burst, which consumes it (correct, but random)
+	p.combatant.stats.set_source("test_mastery", {"step_marks": 1.0, "marked_kill_resets_step": 1.0,
+		"crit_chance": -1000.0})
+	# let the first step finish (the dash moves the body over physics frames; under load that takes longer)
+	var t := 0.0
+	while p.motor.mode != PlayerMotor.Mode.FREE and t < 3.0:
+		await a.wait(0.05)
+		t += 0.05
 	p.global_position = Vector3.ZERO
-	await a.frames(2)
+	p.velocity = Vector3.ZERO
+	await a.wait(0.1)
+	p.global_position = Vector3.ZERO
 	runner.check(await a.activate(p, STEP, e.global_position) >= 0.0, "second step used")
 	runner.check(e.combatant.has_status("mark_shadow") and sr.marks_from_steps >= 1, "Nightstalker: the step brands")
 	runner.check(p.runner.cooldown_left("phantom_step") > 0.0, "Phantom Step on cooldown")

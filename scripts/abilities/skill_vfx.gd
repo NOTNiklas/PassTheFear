@@ -5,6 +5,8 @@ extends RefCounted
 ## (VFX_AND_AUDIO.md §8 "per-skill bespoke VFX"). Everything is cosmetic: Vfx caps and quality tiers
 ## apply, unique meshes free themselves with their tween.
 
+const SOUL := Color(0.35, 0.9, 0.8)
+const BONE := Color(0.9, 0.86, 0.72)
 const ELEMENT_COLORS := {"fire": Color(1.0, 0.45, 0.12), "cold": Color(0.55, 0.88, 1.0),
 	"lightning": Color(0.78, 0.68, 1.0), "chaos": Color(0.5, 0.95, 0.3), "physical": Color(0.9, 0.85, 0.75)}
 const SHADOW := Color(0.45, 0.15, 0.7)
@@ -12,7 +14,8 @@ const BLOOD := Color(0.75, 0.05, 0.1)
 
 ## Styles known to the executor (data integrity checks SkillDefinition.vfx_style against it).
 const STYLES := ["", "arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "shadow_thrust",
-	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade", "tempest_sigil"]
+	"blood_blade", "phantom_step", "deadly_mark", "umbral_cascade", "tempest_sigil",
+	"skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead"]
 
 static var played: Dictionary = {}  # style -> count (tests)
 
@@ -73,6 +76,27 @@ static func play(style: String, from: Node3D, a: Vector3, b: Vector3, radius: fl
 			Vfx.ring(from, b, radius * 0.55, Color(0.9, 0.2, 0.3), 0.45, 0.1)
 			Vfx.beam(from, b, b + Vector3(0, 6.0, 0), Color(0.6, 0.25, 0.9, 0.6), 0.25, 0.5)
 			Vfx.sparks(from, b + Vector3(0, 0.3, 0), Color(0.5, 0.2, 0.8), 18, 3.0, 0.6, 2.0)
+		"skeleton_warden":  # FP-03: bones claw up out of a pale grave-ring where the warden rises
+			Vfx.ring(from, b, radius, Color(SOUL, 0.85), 0.5, 0.12)
+			Vfx.ground_decal(from, b, radius * 0.9, Color(0.1, 0.12, 0.1, 0.6), 0.9)
+			Vfx.sparks(from, b + Vector3(0, 0.2, 0), BONE, 22, 3.5, 0.6, 2.5)
+			Vfx.pillar(from, b, 2.4, Color(SOUL, 0.5), 0.6)
+		"soul_drain":  # FP-03: a teal wisp leaves the Summoner's hand
+			var hand := a + Vector3(0, 1.3, 0) + (b - a).normalized() * 0.5
+			Vfx.flash(from, hand, 0.5, Color(SOUL, 0.7), 0.2)
+			Vfx.sparks(from, hand, SOUL, 10, 2.5, 0.45, -1.0)
+		"bone_explosion":  # FP-03: bone splinters burst from the ground; on remains a bigger, bloodier blast
+			var big := bool(ctx.get("remains", false))
+			Vfx.flash(from, b + Vector3(0, 0.5, 0), radius * (0.7 if big else 0.45), Color(BONE, 0.7), 0.25)
+			Vfx.sparks(from, b + Vector3(0, 0.3, 0), BONE, 40 if big else 18, 7.0 if big else 4.5, 0.6, 3.0)
+			if big:
+				Vfx.sparks(from, b + Vector3(0, 0.4, 0), Color(0.6, 0.05, 0.05), 18, 5.0, 0.5, 2.0)
+				Vfx.ring(from, b, radius, Color(SOUL, 0.7), 0.4, 0.15)
+		"army_of_the_dead":  # FP-03: a soul-wave rolls outward, pale pillars where the soldiers rise
+			Vfx.ring(from, a, radius, Color(SOUL, 0.9), 0.55, 0.25)
+			Vfx.ring(from, a, radius * 0.5, Color(0.1, 0.25, 0.22), 0.45, 0.3)
+			Vfx.flash(from, a + Vector3(0, 0.8, 0), radius * 0.5, Color(SOUL, 0.5), 0.35)
+			Vfx.sparks(from, a + Vector3(0, 0.3, 0), SOUL, 40, 5.0, 0.8, -1.5)
 		"umbral_cascade":  # FP-01: a dark ring cut around the Shadowblade, violet edge, smoke rising
 			Vfx.ring(from, a, radius, Color(0.12, 0.04, 0.18), 0.5, 0.4)
 			Vfx.ring(from, a, radius * 1.05, Color(0.7, 0.35, 1.0), 0.35, 0.12)

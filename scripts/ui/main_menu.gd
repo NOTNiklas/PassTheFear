@@ -173,12 +173,19 @@ func _build_select() -> void:
 	add_child(select_root)
 	class_box = VBoxContainer.new()
 	UILayout.pin(class_box, Vector2(86, 230), Vector2(0, 0))
-	class_box.add_theme_constant_override("separation", 8)
+	class_box.add_theme_constant_override("separation", 5)
 	select_root.add_child(class_box)
+	# FP-03: ten classes – compact buttons, a small gap between the core roster and the legacy classes
+	var last_roster := ""
 	for cid in DB.class_order():
 		var cdef := DB.class_def(cid)
-		var b := UIKit.button(cdef.display_name, func(): preview(cid), 20)
-		b.custom_minimum_size = Vector2(220, 44)
+		if last_roster == "core" and cdef.roster != "core":
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(0, 8)
+			class_box.add_child(gap)
+		last_roster = cdef.roster
+		var b := UIKit.button(cdef.display_name, func(): preview(cid), 19)
+		b.custom_minimum_size = Vector2(220, 38)
 		b.focus_entered.connect(func(): preview(cid))  # gamepad browsing shows each class
 		class_box.add_child(b)
 	var panel := PanelContainer.new()
@@ -192,7 +199,7 @@ func _build_select() -> void:
 	info.add_theme_font_size_override("normal_font_size", 15)
 	panel.add_child(info)
 	var row := HBoxContainer.new()
-	UILayout.pin(row, Vector2(86, 720), Vector2(0, 1))
+	UILayout.pin(row, Vector2(86, 782), Vector2(0, 1))  # FP-03: below the ten class buttons
 	row.add_theme_constant_override("separation", 10)
 	select_root.add_child(row)
 	name_edit = LineEdit.new()

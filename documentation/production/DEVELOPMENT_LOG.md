@@ -2449,7 +2449,7 @@ Pyromancer / Cryomancer / Stormcaller) and §77.
   - smoke 0 failures;
   - test_arcanist_masteries green on its first run;
   - Shadowblade region re-run 0 failures (185 kills, 0 deaths);
-  - Arcanist region run: ARCANIST_REGION_RESULT (filled in when the run ends).
+  - Arcanist region run with the FP-02 code: 0 failures, 174 kills, 1 death, level 11, 1175 s, Ash King 126 s.
 - **Failed tests (fixed):** none in the new code. The region driver's far pickup is fixed (above).
 - **Fixed bugs:** a passive stat that does nothing (`cast_speed_inc` on a node) was avoided; mechanic
   switches showed as stat lines.

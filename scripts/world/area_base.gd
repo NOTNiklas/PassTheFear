@@ -326,24 +326,10 @@ func spawn_enemy(id: String, pos: Vector3, lvl: int, rarity: int = 0, named: Dic
 	return e
 
 
-## Player summons (Bone Sentinel). Max 3 alive; oldest dies first.
-func spawn_minion(id: String, pos: Vector3, owner_actor: Node3D, duration: float) -> void:
-	var alive := get_tree().get_nodes_in_group("minion")
-	if alive.size() >= 3:
-		var oldest = alive[0]
-		oldest.combatant.apply_damage(oldest.combatant.life + 1.0, "physical", null)
-	var d := DB.enemy(id)
-	if d == null:
-		return
-	var e := Enemy.new()
-	e.def = d
-	e.is_minion = true
-	e.summoner = owner_actor
-	e.lifetime = duration
-	e.area_level = GameState.level
-	actors.add_child(e)
-	e.add_to_group("minion")
-	e.global_position = pos + Vector3(0, 0.1, 0)
+## Raises a player minion into this area's actor layer (Minions.spawn has the rules).
+func spawn_minion(id: String, pos: Vector3, owner_actor: Node3D, duration: float, cap: int = 3,
+		temporary: bool = false) -> Enemy:
+	return Minions.spawn(actors, id, pos, owner_actor, duration, cap, temporary)
 
 
 func drop_item(item: ItemInstance, pos: Vector3) -> void:

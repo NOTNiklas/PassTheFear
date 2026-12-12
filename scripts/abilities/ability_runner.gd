@@ -174,6 +174,7 @@ func activate(slot: int, point: Vector3) -> float:
 		EventBus.message.emit("Not enough mana", Color(0.4, 0.6, 1.0))
 		return -1.0
 	_spend_class_resource(skill, mods)
+	mods["target_point"] = point  # FP-03: mechanics that look at the aim (Bone Explosion's remains)
 	var mech := class_mechanic()
 	if mech != null:
 		mech.modify_activation(skill, mods)  # resonance bonuses, discharges, counters, shadow copies

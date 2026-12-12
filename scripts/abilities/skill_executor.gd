@@ -98,12 +98,14 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 		"leap_slam":
 			_slam(skill, mods, caster, c, fwd)
 		"summon":
-			var scene := caster.get_tree().current_scene
-			if scene.has_method("spawn_minion"):
-				var pos := origin + fwd * 1.8
-				scene.spawn_minion(skill.summon_enemy_id, pos, caster, skill.duration)
+			var pos := origin + fwd * 1.8
+			var cap := skill.summon_cap
+			if cap > 0 and c != null:
+				cap += int(c.stats.get_stat("minion_add"))
+			if Minions.raise(caster, skill.summon_enemy_id, pos, skill.duration, cap) != null:
 				Vfx.ring(caster, pos, 1.5, col, 0.5)
 				Vfx.sparks(caster, pos + Vector3(0, 0.5, 0), col, 24, 4.0, 0.6)
+				SkillVfx.play(skill.vfx_style, caster, origin, pos, 1.5)
 			Sfx.play("cast", origin)
 		"buff":
 			if caster.has_method("apply_buff"):
@@ -186,6 +188,9 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 		to = to.normalized() * rng_max
 	var p := origin + to
 	p.y = origin.y
+	if mods.has("ground_point"):  # FP-03: a mechanic re-aimed the blast (Bone Explosion on remains)
+		p = mods["ground_point"]
+		p.y = origin.y
 	var r := skill.area_radius * area_mult(skill, mods, c)
 	var persistent := skill.duration >= 1.5
 	var delay := 0.25 if persistent else skill.duration
@@ -230,8 +235,8 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 				Vfx.ring(caster, p, r, col, 0.35, 0.4)
 				Vfx.flash(caster, p + Vector3(0, 0.4, 0), r * 0.6, Color(col, 0.6), 0.3)
 				Vfx.sparks(caster, p + Vector3(0, 0.3, 0), col, 26, 6.0, 0.6)
-			if skill.vfx_style in ["deadly_mark"]:
-				SkillVfx.play(skill.vfx_style, caster, origin, p, r)
+			if skill.vfx_style in ["deadly_mark", "bone_explosion"]:
+				SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"remains": bool(mods.get("remains", false))})
 			Sfx.play("slam" if not persistent else Sfx.element_sound(skill.damage_type), p)
 			_shake(caster, 0.35 if not persistent else 0.1)
 		elif line and i % 2 == 0:

@@ -60,6 +60,9 @@ extends Resource
 ## Skill icon override; empty = res://assets/ui/icons/skills/<skill_id>.png (IconLibrary).
 @export var icon: Texture2D
 @export var summon_enemy_id: String = ""
+## FP-03: most of this summon that may stand at once (+ the caster's "minion_add" stat); 0 = no cap.
+## duration <= 0 on a summon skill: the minion stays until destroyed.
+@export var summon_cap: int = 3
 @export var buff_stats: Dictionary = {}
 ## Ground target shape: "circle" (area_radius around the point) or "line" (a rift of line_length metres
 ## from the caster toward the point, area_radius half width).
@@ -77,7 +80,7 @@ extends Resource
 
 const KNOWN_TAGS := ["attack", "spell", "melee", "projectile", "area", "chain", "movement", "minion",
 	"duration", "physical", "fire", "cold", "lightning", "chaos", "poison", "blood", "shadow", "summon",
-	"channeling", "dot", "ground", "trap", "mark", "aura", "curse", "warcry", "buff"]
+	"channeling", "dot", "ground", "trap", "mark", "aura", "curse", "warcry", "buff", "soul", "bone"]
 
 
 func level_damage_mult(skill_level: int) -> float:

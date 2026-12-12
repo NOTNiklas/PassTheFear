@@ -37,11 +37,14 @@ const STAT_NAMES := {
 	"freeze_chance": "% Chance to Freeze", "shock_chance": "% Chance to Shock",
 	"resonance_cold_energy": "Arcane Energy per resonant Cold spell",
 	"resonance_lightning_energy": "Arcane Energy per resonant Lightning spell",
+	"soul_gain": "% increased Soul Energy gained", "minion_add": "to maximum Skeleton Wardens",
+	"army_duration": "% increased Army of the Dead duration", "bleed_chance": "% Chance to Bleed",
 }
 
 ## Mechanic switches of mastery notables (value 1 = on). The node's description explains them, so stat lists
 ## leave them out instead of printing "+1 Venom Burst".
-const FLAG_STATS := ["step_marks", "marked_kill_resets_step", "venom_burst", "shatter", "storm_bolt"]
+const FLAG_STATS := ["step_marks", "marked_kill_resets_step", "venom_burst", "shatter", "storm_bolt",
+	"soul_siphon", "soul_ward", "bone_chain"]
 
 
 ## Default arguments give the framed panel chrome; explicit colours give a flat box (legacy callers).

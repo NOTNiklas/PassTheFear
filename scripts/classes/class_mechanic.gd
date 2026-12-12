@@ -10,7 +10,7 @@ extends Node
 signal changed(value: float, maximum: float)
 
 ## Mechanic ids used by ClassDefinition.class_mechanic.
-const IDS := ["combat_focus", "arcane_energy", "shadow_resonance"]
+const IDS := ["combat_focus", "arcane_energy", "shadow_resonance", "soul_energy"]
 
 var owner_combatant: Combatant
 var value := 0.0
@@ -31,6 +31,8 @@ static func create(id: String, c: Combatant) -> ClassMechanic:
 			m = ArcaneEnergy.new()
 		"shadow_resonance":
 			m = ShadowResonance.new()
+		"soul_energy":
+			m = SoulEnergy.new()
 	if m != null:
 		m.name = m.display_name().replace(" ", "")
 		m.setup(c)

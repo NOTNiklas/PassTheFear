@@ -218,6 +218,28 @@ SKILLS = [
           status_effect="shock", status_chance=50.0, animation="Attack2", vfx_color=C(0.7, 0.5, 1.0),
           icon_glyph="O", vfx_style="arcane_overload", class_resource_spend=100.0,
           spend_bonus={"damage_more": 150.0, "area_inc": 50.0, "status_chance_add": 50.0}),
+    # FP-03: Summoner (documentation/gameplay/classes/SUMMONER.md) – kills, Soul Marks and Soul Drain build Soul Energy
+    skill("skeleton_warden", "Skeleton Warden", "Raise a skeletal warden with a tower shield and a rusted blade that "
+          "guards you until it is destroyed. Up to three stand at once.", ["spell", "minion"], "summon", "physical",
+          0, 0, mana_cost=16.0, cooldown=1.0, cast_time=0.6, skill_range=3.0, duration=0.0,
+          summon_enemy_id="skeleton_warden", summon_cap=3, animation="Cast", vfx_color=C(0.75, 0.9, 0.85),
+          icon_glyph="W", vfx_style="skeleton_warden"),
+    skill("soul_drain", "Soul Drain", "Tear a thread of soul from an enemy: chaos damage that brands it with a Soul "
+          "Mark. Each hit feeds 3 Soul Energy; a marked enemy that dies gives up 10 more.",
+          ["spell", "projectile", "chaos", "soul"], "projectile", "chaos", 5, 9, mana_cost=5.0, cast_time=0.45,
+          skill_range=18.0, projectile_speed=20.0, status_effect="mark_soul", status_chance=100.0,
+          animation="Attack", vfx_color=C(0.4, 0.9, 0.85), icon_glyph="D", vfx_style="soul_drain"),
+    skill("bone_explosion", "Bone Explosion", "Detonate the remains of the dead at the target. With remains within 3 "
+          "metres the blast deals 80% more damage over a 50% larger area and feeds 4 Soul Energy; without, a weaker "
+          "burst of bone splinters.", ["spell", "area", "physical", "bone"], "ground_target", "physical", 10, 16,
+          mana_cost=10.0, cooldown=1.5, cast_time=0.5, skill_range=14.0, area_radius=2.5, status_effect="bleed",
+          status_chance=25.0, animation="Cast", vfx_color=C(0.9, 0.85, 0.7), icon_glyph="B",
+          vfx_style="bone_explosion"),
+    skill("army_of_the_dead", "Army of the Dead", "Call the dead to war. Spends up to 100 Soul Energy: a soul-wave "
+          "around you and one risen soldier per 20 Energy, fighting beside you for 10 seconds.",
+          ["spell", "area", "chaos", "minion"], "nova", "chaos", 6, 10, mana_cost=12.0, cooldown=6.0, cast_time=0.6,
+          area_radius=4.0, animation="Attack2", vfx_color=C(0.35, 0.85, 0.8), icon_glyph="A",
+          vfx_style="army_of_the_dead", class_resource_spend=100.0, spend_bonus={"damage_more": 60.0}),
     # FP-02: Arcanist learnable skills (ClassDefinition.learnable_skills, unlocked by level)
     skill("rime_shards", "Rime Shards", "Hurl four shards of rime in a narrow fan. Each can chill; a chilled "
           "enemy is slowed. A cold spell for Arcane Resonance.", ["spell", "projectile", "cold"], "projectile",
@@ -492,6 +514,18 @@ CLASSES = [
          starting_skills=["arcane_missiles", "flame_rift", "frost_prison", "arcane_overload", "rift_step"],
          learnable_skills=["rime_shards", "tempest_sigil"],
          starting_items=["resonant_rod", "life_flask", "mana_flask"], move_speed=4.9),
+    dict(class_id="summoner", display_name="Summoner", role="Necromancer of souls", roster="core",
+         description="A grave-speaker of the drowned crypts who never fights alone. Skeletal wardens hold the "
+                     "line while the Summoner drains souls, harvests the fallen and bursts their bones.",
+         model_path="res://assets/characters/CHR_Witch.glb", color=C(0.3, 0.8, 0.75),
+         base_strength=8, base_dexterity=8, base_intelligence=22, base_vitality=12, base_willpower=20,
+         base_life=52.0, base_mana=76.0, life_per_level=9.0, mana_per_level=6.5, base_armor=10.0,
+         base_evasion=12.0, class_mechanic="soul_energy", masteries=["Necromancer", "Soulweaver", "Bonecaller"],
+         mechanic_description="Soul Energy – enemies slain by you or your minions give up their souls (Soul-Marked "
+                              "ones give more), and every Soul Drain hit feeds it. Army of the Dead spends it to "
+                              "raise soldiers; Bone Explosion detonates the remains the fallen leave behind.",
+         starting_skills=["skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead", "rift_step"],
+         starting_items=["bone_wand", "skull_focus", "mana_flask"], move_speed=4.9),
     dict(class_id="shadowblade", display_name="Shadowblade", role="Shadow assassin", roster="core",
          description="A killer of the night courts who walks half in shadow. Precise strikes, poison and open "
                      "wounds; every critical hit feeds the shadow, which answers with copies of the blade.",
@@ -586,6 +620,14 @@ ENEMIES = [
          model_scale=1.05, archetype="melee", base_life=60.0, life_per_level=14.0, base_damage=7.0,
          damage_per_level=2.2, move_speed=5.0, attack_range=1.9, attack_shape="cone", attack_radius=2.2,
          xp=0.0, armor=40.0, loot_chance=0.0),
+    dict(enemy_id="skeleton_warden", display_name="Skeleton Warden", model_path="res://assets/enemies/ENM_Skeleton.glb",
+         model_scale=1.1, archetype="melee", base_life=80.0, life_per_level=18.0, base_damage=8.0,
+         damage_per_level=2.4, move_speed=5.0, attack_range=1.9, attack_shape="cone", attack_radius=2.2,
+         xp=0.0, armor=60.0, loot_chance=0.0),
+    dict(enemy_id="risen_soldier", display_name="Risen Soldier", model_path="res://assets/enemies/ENM_Skeleton.glb",
+         model_scale=0.95, archetype="melee", base_life=40.0, life_per_level=10.0, base_damage=6.0,
+         damage_per_level=2.0, move_speed=5.6, attack_range=1.8, attack_shape="cone", attack_radius=2.0,
+         xp=0.0, armor=20.0, loot_chance=0.0),
     dict(enemy_id="hollow_king", display_name="The Hollow King", model_path="res://assets/enemies/BOS_HollowKing.glb",
          archetype="boss", base_life=900.0, life_per_level=120.0, base_damage=16.0, damage_per_level=3.0,
          move_speed=3.2, attack_range=4.0, attack_windup=0.9, attack_recover=0.9, attack_cooldown=1.4,
@@ -990,8 +1032,8 @@ GENERIC = [("life", 8.0, "Life", " to maximum Life"), ("mana", 8.0, "Mana", " to
 # nodes. Stats of the class mechanics: focus_gain_inc, focus_on_block (Combat Focus), resonance_more,
 # resonance_<element>_energy (Arcane Energy), shadow_copy_damage, shadow_copy_add (Shadow Resonance).
 CORE_STARTS = {"warden": (-9, []), "arcanist": (276, ["sorcerer_in", "witch_in"]),
-               "shadowblade": (156, ["ranger_in", "monk_in"])}
-CORE_BEND = {"warden": -1.0, "arcanist": 1.0, "shadowblade": 1.0}
+               "shadowblade": (156, ["ranger_in", "monk_in"]), "summoner": (216, ["monk_in", "sorcerer_in"])}
+CORE_BEND = {"warden": -1.0, "arcanist": 1.0, "shadowblade": 1.0, "summoner": 1.0}
 CLASS_CLUSTERS = {
     "warden": [("c0", "Shieldwall", "small", {"block": 3.0}, ""),
                ("c1", "Tempered Focus", "small", {"focus_gain_inc": 15.0, "armor_inc": 10.0}, ""),
@@ -1002,6 +1044,11 @@ CLASS_CLUSTERS = {
                  ("mastery", "Pyromancer", "notable", {"damage_fire": 20.0, "burn_chance": 15.0,
                                                        "resonance_fire_energy": 10.0},
                   "Arcanist mastery (Pyromancer): resonant fire spells grant 10 more Arcane Energy.")],
+    "summoner": [("c0", "Grave Whisper", "small", {"minion_life": 10.0, "damage_chaos": 6.0}, ""),
+                 ("c1", "Soul Hunger", "small", {"soul_gain": 15.0, "damage_minion": 8.0}, ""),
+                 ("mastery", "Necromancer", "notable", {"minion_add": 1.0, "damage_minion": 25.0, "minion_life": 20.0},
+                  "Summoner mastery (Necromancer): one more Skeleton Warden may stand at once; minions deal 25% "
+                  "more damage and have 20% more life.")],
     "shadowblade": [("c0", "Keen Edge", "small", {"crit_chance": 12.0}, ""),
                     ("c1", "Toxin Edge", "small", {"poison_chance": 10.0, "damage_chaos": 8.0}, ""),
                     ("mastery", "Phantom", "notable", {"shadow_copy_damage": 25.0, "shadow_copy_add": 1.0,
@@ -1040,6 +1087,30 @@ MASTERY_BRANCHES = {
              cap=("arcanist_storm_cap", "Eye of the Storm", {"damage_lightning": 25.0, "shock_chance": 15.0,
                                                              "cast_speed": 8.0},
                   "Stormcaller capstone: the storm answers faster."), cap_at=(555, 13.4)),
+    ],
+    # FP-03: Summoner (Master Plan §12). Mechanic stats: soul_siphon (Soul Drain hits heal and feed more Energy),
+    # soul_ward (spending Soul Energy wards you), bone_chain (a remains blast sets off more remains) – SoulEnergy.
+    "summoner": [
+        dict(root="summoner_c1", notable_id="summoner_mastery", name="Necromancer",
+             cap=("summoner_necro_cap", "Lord of the Grave", {"army_duration": 50.0, "damage_minion": 25.0},
+                  "Necromancer capstone: the risen stay half again as long."), cap_at=(563, 5.5),
+             notable_at=(457, 8.9)),
+        dict(root="summoner_c1", notable_id="summoner_soulweaver", name="Soulweaver",
+             minor=("summoner_w0", "Pale Thread", {"soul_gain": 15.0, "damage_chaos": 8.0}), minor_at=(402, 4.6),
+             notable_at=(533, -1.7),
+             stats={"soul_siphon": 1.0, "soul_ward": 1.0, "damage_chaos": 15.0},
+             desc="Summoner mastery (Soulweaver): every Soul Drain hit heals you for 2% of your maximum life and feeds "
+                  "2 more Soul Energy; spending Soul Energy wards you (25% less damage taken) for 6 seconds.",
+             cap=("summoner_soul_cap", "Weaver of Souls", {"damage_chaos": 25.0, "soul_gain": 25.0, "life_leech": 1.0},
+                  "Soulweaver capstone: every soul feeds you."), cap_at=(625, -10.1)),
+        dict(root="summoner_c1", notable_id="summoner_bonecaller", name="Bonecaller",
+             minor=("summoner_b0", "Marrow", {"damage_physical": 10.0, "area_inc": 5.0}), minor_at=(299, 15.3),
+             notable_at=(396, 19.1),
+             stats={"bone_chain": 2.0, "damage_physical": 15.0, "area_inc": 10.0},
+             desc="Summoner mastery (Bonecaller): a Bone Explosion on remains sets off up to 2 more remains within 5 "
+                  "metres, each a full blast of its own.",
+             cap=("summoner_bone_cap", "Ossuary King", {"damage_physical": 25.0, "area_inc": 15.0, "bleed_chance": 15.0},
+                  "Bonecaller capstone: the dead break wider."), cap_at=(524, 12.8)),
     ],
     "shadowblade": [
         dict(root="shadowblade_c1", notable_id="shadowblade_mastery", name="Phantom",
