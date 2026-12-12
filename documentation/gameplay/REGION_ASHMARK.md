@@ -241,6 +241,38 @@ packs leads to the sealed throne arena.
 
 Reward: guaranteed rare-or-better item, ash shards, a passive point via the quest. The return portal leads to the camp.
 
+#### Built in VS-01g
+A new area `keep` (level 6) replaces the plan's rebuilt `throne`: the legacy Hollow King throne stays
+as a dev area until the VS acceptance pass. Composed by `tools/layout/areas/keep.gd` (seed 8803,
+119 markers).
+- **Way in:** the inner gate of the Broken Ramparts (beacon + Keep Sigil) leads to a portal `keep`
+  (spawn `from_ramparts`); the gate court has the portal back (spawn `from_keep`).
+- **Gate court** (22 × 16 m): the keep's south gatehouse, the waypoint, a chest, braziers, a cart.
+- **Approach hall** (16 × 32 m): two pillar rows, braziers and banners of the King, two guard packs
+  (`hall_guard_1/2`: Ashbound Knights with skeletons, archers, a cultist and a bone sentinel; at least
+  one magic monster each).
+- **Throne hall** (36 × 32 m): the throne on a dais, flanked by two **Ash King statues** (registry hero
+  prop `prop:ash_king_statue`, Meshy model), braziers along the walls.
+  - The **Ash King** waits before the throne. It uses its own model through the registry
+    (`BOS_AshKing_HQ`, fallback: the Hollow King body) with the orange boss accent.
+  - Engaging seals the hall's south gate (6 m seal, `seal_yaw` 45).
+  - Defeat sets `ash_king_defeated` and opens a portal home to Ashfall Camp.
+- **Boss mechanics:** see BOSSES_AND_ELITES.md, "Ash King data": the new `leap` ranged pattern, the
+  phase-3 nova and burning edge, and the `guaranteed_rare` reward.
+- **Code that came with it:**
+  - Hero props: `AreaBase.env_path(name)` resolves `prop:<id>` through the asset registry, else the
+    kit piece `ENV_<name>.glb`. The composer, `LayoutNode` and `model()` use it.
+  - `RegionComposition.fort_wall(a, b, yaw, breach, step)`: a run of `Fort_Wall` pieces, shared by the
+    ramparts and the keep.
+- **Region loop driver** (`tests/integration/region_driver.gd`, `REGION=1`): the bot plays the whole
+  region per class, from the camp through the bell event, the mine levers and the Slag Overseer, the
+  Keep Sigil, the three Knight-Captains, the beacon and the inner gate, to the Ash King. It finishes
+  with the portal home and a save/load round trip of all world flags. It fights its way along every
+  walk, as a player clears the path.
+
+![The Ash King's throne hall with his statues](img/keep_throne_hall.jpg)
+![The approach hall: the King's guard](img/keep_guard_hall.jpg)
+
 ## 4. Quests (VS-03 builds the dialogue; the region provides the objectives)
 
 | Quest | Giver | Objectives | Reward |

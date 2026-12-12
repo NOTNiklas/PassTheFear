@@ -2043,7 +2043,8 @@ The art branch was merged after VS-01d without conflicts.
 - **Open problems:**
   - The keep road is a marker until VS-01g.
   - Knight-Captains have no unique loot yet (VS-03 quest rewards).
-  - Knights use the shared knight clips; the HQ Block/Charge clips are now used.
+  - Knights play the HQ model's Block and Charge clips during guard and charge (Idle/Run where a model
+    lacks them); the charge windup has no own clip yet.
 - **Technical risks:** alpha-blended faded walls can sort wrongly against other transparent effects. This
   is acceptable for a 0.12 s camera feature.
 - **Architecture changes:**

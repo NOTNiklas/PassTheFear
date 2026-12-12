@@ -92,6 +92,34 @@ func _step_towards(p: Player, dest: Vector3, stop: float, time: float) -> void:
 	await super._step_towards(p, dest, stop, time)
 
 
+## Walks to `dest` fighting whatever comes within 8 m on the way (a player clears the path rather than
+## dragging every pack along). A death is handled by _clear (respawn at the area entrance) and the walk
+## resumes from there.
+func _fight_to(dest: Vector3, stop: float, cap: float = 180.0) -> void:
+	var t := gt
+	var close := func(e: Enemy) -> bool:
+		var a := _area()
+		return a != null and a.player != null and e.global_position.distance_to(a.player.global_position) < 8.0
+	while gt - t < cap:
+		await _clear(_r, close, 40.0)
+		var p: Player = _area().player
+		if p == null or p.is_dead():
+			continue
+		if p.global_position.distance_to(Vector3(dest.x, p.global_position.y, dest.z)) <= stop:
+			return
+		await _walk_to(dest, stop, 2.0)
+
+
+## Resting is assisted too: regeneration is slow at the region's level, and a player would drink.
+func _rest() -> void:
+	await super._rest()
+	var a := _area()
+	if a != null and a.player != null and not a.player.is_dead() and not _r.is_empty() \
+			and a.player.combatant.life < a.player.combatant.max_life() * 0.8:
+		a.player.combatant.life = a.player.combatant.max_life()
+		_r["assists"] += 1
+
+
 func _interactables(kind: String) -> Array:
 	var out: Array = []
 	for it in get_tree().get_nodes_in_group("interactable"):
@@ -110,7 +138,7 @@ func _through_portal(area_id: String, cid: String) -> bool:
 	_check(portal != null, "%s: %s has a portal to %s" % [cid, from, area_id])
 	if portal == null:
 		return false
-	await _walk_to(portal.global_position, 1.2, 60.0)
+	await _fight_to(portal.global_position, 1.2)
 	if not portal.requirement_met():
 		_check(false, "%s: portal %s → %s is locked" % [cid, from, area_id])
 		return false
@@ -126,12 +154,30 @@ func _through_portal(area_id: String, cid: String) -> bool:
 
 ## Fights everything within `radius` of `at` (screen of the bot), then walks there.
 func _clear_near(r: Dictionary, at: Vector3, radius: float, cap: float = SECTION_CAP) -> bool:
-	await _walk_to(at, 6.0, 60.0)
+	await _fight_to(at, 6.0)
 	var near := func(e: Enemy) -> bool: return Vector2(e.global_position.x - at.x, e.global_position.z - at.z).length() < radius
 	return await _clear(r, near, cap)
 
 
+## Hunts a named elite (re-found every round: it charges about, and a death resets the area) and its escort.
+func _slay_named(r: Dictionary, uname: String) -> bool:
+	var t := gt
+	while gt - t < SECTION_CAP:
+		var cap: Enemy = null
+		for n in get_tree().get_nodes_in_group("enemy"):
+			if n is Enemy and (n as Enemy).unique_name == uname and not (n as Enemy).combatant.dead:
+				cap = n
+		if cap == null:
+			return true
+		var at := cap.global_position
+		await _fight_to(at, 6.0, 60.0)
+		var near := func(e: Enemy) -> bool: return e == cap or (is_instance_valid(cap) and e.global_position.distance_to(cap.global_position) < 9.0)
+		await _clear(r, near, 30.0)
+	return false
+
+
 func _use(it: Interactable) -> void:
+	await _fight_to(it.global_position, 2.5)
 	await _walk_to(it.global_position, 1.5, 60.0)
 	it.interact(_area().player)
 	await _wait(0.3)
@@ -163,10 +209,18 @@ func _boss(r: Dictionary, boss_id: String, cid: String) -> bool:
 		p.combatant.life = p.combatant.max_life()
 		r["assists"] += 1
 	var boss_at := boss.global_position
-	await _walk_to(boss_at, 6.0, 60.0)
+	await _fight_to(boss_at, 12.0)
 	var in_arena := func(e: Enemy) -> bool: return e.global_position.distance_to(boss_at) < 30.0
 	var won := await _clear(r, in_arena, SECTION_CAP * 1.5, true)
 	won = won and dead[0]
+	if not won:
+		var p2 := _area().player
+		for n in get_tree().get_nodes_in_group("enemy"):
+			var e := n as Enemy
+			if e != null and not e.combatant.dead and in_arena.call(e):
+				print("    left: %s at %s state %s life %.0f/%.0f dist %.1f" % [e.def.enemy_id, e.global_position.snapped(Vector3.ONE * 0.1),
+					e.state, e.combatant.life, e.combatant.max_life(), e.global_position.distance_to(p2.global_position)])
+		print("    player at %s" % p2.global_position.snapped(Vector3.ONE * 0.1))
 	EventBus.boss_defeated.disconnect(on_def)
 	r["boss_s"] = float(r["boss_s"]) + snappedf(gt - t, 0.1)
 	_check(won, "%s: %s defeated (deaths %d)" % [cid, boss_id, r["deaths"]])
@@ -189,7 +243,12 @@ func _fields_bell(cid: String, r: Dictionary) -> bool:
 	_check(GameState.has_flag("fields_bell_rung"), cid + ": the bell is rung")
 	var bell_at := bell.global_position
 	var t := gt
-	var near_bell := func(e: Enemy) -> bool: return e.global_position.distance_to(bell_at) < 24.0
+	# the event's own wave members, wherever they stand (chanters keep their distance), plus the bell yard
+	var near_bell := func(e: Enemy) -> bool:
+		for ev in _area().find_children("*", "AreaEvent", true, false):
+			if e in ev.alive:
+				return true
+		return e.global_position.distance_to(bell_at) < 24.0
 	while not GameState.has_flag("warning_bell") and gt - t < SECTION_CAP:
 		await _clear(r, near_bell, 20.0)
 		await _wait(0.5)
@@ -232,17 +291,13 @@ func _ramparts(cid: String, r: Dictionary) -> bool:
 	_check(beacon != null and not beacon.requirement_met(), cid + ": the beacon is sealed at first")
 	if beacon == null:
 		return false
-	for i in 3:
-		var flag := "ramparts_captain_%d" % (i + 1)
-		var cap: Enemy = null
-		for n in get_tree().get_nodes_in_group("enemy"):
-			if n is Enemy and (n as Enemy).unique_name != "" and not (n as Enemy).combatant.dead and cap == null:
-				cap = n
-		if cap == null:
-			break
-		var at := cap.global_position
-		await _clear_near(r, at, 10.0)
-		_check(cap.combatant.dead, "%s: Knight-Captain %s slain" % [cid, cap.unique_name])
+	var names: Array = []
+	for n in get_tree().get_nodes_in_group("enemy"):
+		if n is Enemy and (n as Enemy).unique_name != "":
+			names.append((n as Enemy).unique_name)
+	_check(names.size() == 3, "%s: three Knight-Captains (%s)" % [cid, names])
+	for cname in names:
+		_check(await _slay_named(r, cname), "%s: Knight-Captain %s slain" % [cid, cname])
 	for i in 3:
 		_check(GameState.has_flag("ramparts_captain_%d" % (i + 1)), "%s: ramparts_captain_%d" % [cid, i + 1])
 	beacon = _switch("beacon")
