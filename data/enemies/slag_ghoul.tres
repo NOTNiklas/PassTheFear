@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "slag_ghoul"
+display_name = "Slag Ghoul"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 1.1
+archetype = "melee"
+base_life = 30.0
+life_per_level = 10.0
+base_damage = 5.5
+damage_type = "fire"
+move_speed = 4.2
+attack_range = 1.7
+attack_windup = 0.45
+attack_recover = 0.45
+attack_cooldown = 1.0
+attack_shape = "cone"
+attack_radius = 2.0
+xp = 10.0
+armor = 15.0
+resistances = {"fire": 40.0}
+status_effect = "burn"
+status_chance = 25.0
+loot_chance = 0.3

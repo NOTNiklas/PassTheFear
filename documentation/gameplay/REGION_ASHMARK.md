@@ -150,6 +150,38 @@ Narrow rock tunnels and timbered chambers, about 6 rooms connected by corridors.
 | Flooded gate | iron gate: opens when levers A and B are pulled |
 | Overseer's forge | mini-boss **Slag Overseer** (2 phases, summons slag ghouls), drops the **Keep Sigil** (quest item) |
 
+#### Built in VS-01e
+Composed by `tools/layout/areas/mines.gd` (seed 6217, about 290 markers). Level 4.
+- **Construction:**
+  - The six chambers and the corridors are screen rectangles walled with `Mine_Wall` pieces (rock face
+    inward, colliders, fade when they hide the player).
+  - The corridors are 7 m wide with timber supports.
+  - The way in is the `Mine_Entrance` in the north-west of the Cinder Fields (portal `mines`, spawn
+    `from_fields`; back to the fields at spawn `from_mines`).
+- **Entrance hall:** the waypoint, rails with carts, ore, lanterns, a pack of skeletons and ghouls.
+- **Lower gallery:** timber frames, rails, two packs, and lever A (`mines_lever_a`) on the ledge in the
+  north-west corner.
+- **Collapsed shaft** (west): fallen rock and bones; the event `shaft_ambush` starts when the player steps
+  in. It has two waves (ghouls, then skeletons with a magic leader) and ends with the reward chest.
+- **Ember pit** (east): three patches of burning ground; lever B (`mines_lever_b`) behind them; a pack of
+  slag ghouls and cultists.
+- **Flooded gate:** an iron gate in the north corridor that opens only when both levers are pulled. The
+  locked notice says where the levers are. Behind it is a guard pack (skeletons, a bone sentinel, at least
+  one magic).
+- **The Overseer's forge:**
+  - the forge building at the back wall, braziers, slag, ember crystals.
+  - **The Slag Overseer** (`slag_overseer`, boss data and two phases): phase 2 at 50 % life adds
+    cracking slams and summons three **slag ghouls** (new enemy, fire, burns).
+  - The arena seals behind the player (`LayoutBoss.seal_yaw`).
+  - Defeat sets `slag_overseer_defeated`, drops the **Keep Sigil** and opens a portal back to the camp.
+- **Look:** near-black background, dark fog, low ambient light, warm lantern and ember lights.
+- **Fixed with it:** the kit's emissive materials (ember veins, crystals, lantern glass) clipped to white in
+  the Compatibility renderer. Their emission now uses the linear ember colour at a fifth of the Cycles strength (at most 1.4), with a darker base
+  colour, in the generator and the library. The hazard glow is softer.
+
+![Ember pit](img/mines_ember_pit.jpg)
+![The flooded gate](img/mines_gate.jpg)
+
 ### 3.4 The Broken Ramparts (elite area, VS-01f)
 The outer wall ring of the old fortress, about 60 × 120 m. Courtyards linked by gate passages. Level 5.
 - **Undead knights:** the new enemy *Ashbound Knight*, a heavy melee knight with shield block and a charge.

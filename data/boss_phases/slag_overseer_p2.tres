@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "slag_overseer_p2"
+boss_id = "slag_overseer"
+phase_index = 2
+life_threshold = 0.5
+patterns = PackedStringArray("slam", "cleave", "rifts")
+ranged_pattern = "rifts"
+speed_mult = 0.85
+gap_close_chance = 0.015
+rift_count = 4
+cracks_on_slam = true
+summon_enemy_id = "slag_ghoul"
+summon_count = 3
+summon_radius = 4.5
+message = "The Overseer pours out the slag – the ghouls rise!"

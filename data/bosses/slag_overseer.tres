@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "slag_overseer"
+engage_range = 13.0
+immune_statuses = PackedStringArray("taunted")
+loot_rolls = 4
+guaranteed_items = PackedStringArray("ash_shard", "ash_shard", "rune_dust")
+loot_rarity_bonus = 220.0
+defeat_message = "The Slag Overseer collapses into cooling slag."

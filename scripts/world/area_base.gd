@@ -28,6 +28,7 @@ var seal: StaticBody3D
 var _seal_boss: Enemy
 var _seal_at := Vector3.ZERO
 var _seal_width := 12.0
+var _seal_yaw := 0.0
 var _on_seal_engage := func(ctx: Dictionary): if ctx.get("boss") == _seal_boss: set_sealed(true)
 var _on_seal_defeat := func(ctx: Dictionary): if ctx.get("boss") == _seal_boss: set_sealed(false)
 
@@ -519,10 +520,11 @@ func scatter(names: Array, count: int, area: Rect2, avoid: Array, col: Dictionar
 
 
 ## Seals the arena entrance at `at` (a `width` m wide barrier) while `boss` is engaged.
-func seal_boss_arena(boss_enemy: Enemy, at: Vector3, width: float) -> void:
+func seal_boss_arena(boss_enemy: Enemy, at: Vector3, width: float, yaw: float = 0.0) -> void:
 	_seal_boss = boss_enemy
 	_seal_at = at
 	_seal_width = width
+	_seal_yaw = yaw
 	CombatEvents.subscribe("boss_engaged", _on_seal_engage)
 	CombatEvents.subscribe("boss_defeated", _on_seal_defeat)
 	tree_exiting.connect(func():
@@ -554,6 +556,7 @@ func set_sealed(on: bool) -> void:
 		seal.add_child(mi)
 		add_child(seal)
 		seal.global_position = _seal_at
+		seal.rotation.y = _seal_yaw
 		EventBus.message.emit("The way back is sealed.", Color(0.8, 0.6, 1.0))
 	elif not on and seal != null:
 		seal.queue_free()

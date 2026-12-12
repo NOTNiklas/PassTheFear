@@ -8,7 +8,7 @@ extends RegionComposition
 ##   centre     Hollowbrook: eight burned houses round a square, the well, the bell tower, the waypoint;
 ##              the warning bell starts "The Warning Bell" (3 waves from the pyres, a reward chest)
 ##   west       the road to the Cursed Forest
-##   north-west the mine entrance (rockfall until VS-01e opens The Smoldering Mines)
+##   north-west the mine entrance into The Smoldering Mines (VS-01e)
 ##   north-east the ruined outer gatehouse of the ramparts (rubble until VS-01f)
 ## Cliffs (north and west) and charred woods (east and south) close the borders.
 
@@ -148,13 +148,12 @@ func _exits() -> void:
 	c.point(LayoutPoint.Kind.PORTAL, S(-53.5, 8.0), LEFT, {"target_area": "forest", "target_spawn": "default",
 		"label": "The Cursed Forest", "model": "none"})
 	c.prop("Village_Signpost", S(-44.0, 11.5), RIGHT)
-	# north-west: the mine entrance, sealed until VS-01e
+	# north-west: the mine entrance, the way down into The Smoldering Mines (VS-01e)
 	var mine := S(-36.0, 69.0)
 	c.prop("Mine_Entrance", mine, DOWN + 25.0)
-	c.point(LayoutPoint.Kind.SIGN, S(-33.0, 63.0), DOWN, {"label": "Read the warning",
-		"text": "A rockfall seals the old ember mine. Hesk in the camp swears there is another way down."})
-	c.prop("Nature_Rock_Ash", S(-35.0, 66.0), 10.0, 1.2)
-	c.prop("Nature_Rock_Ash", S(-37.5, 65.5), 80.0, 0.9)
+	c.point(LayoutPoint.Kind.PORTAL, LayoutComposer.at(mine, DOWN + 25.0, Vector3(0, 0, 0.6)), DOWN + 25.0, {"target_area": "mines",
+		"target_spawn": "from_fields", "label": "The Smoldering Mines", "model": "none"})
+	c.prop("Nature_Rock_Ash", S(-41.0, 66.0), 10.0, 1.2)
 	c.prop("Mine_Cart", S(-30.0, 61.0), 30.0)
 	var ra := S(-30.0, 57.0)
 	var rb := S(-34.5, 66.0)

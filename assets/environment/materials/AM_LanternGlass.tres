@@ -2,9 +2,9 @@
 
 [resource]
 resource_name = "AM_LanternGlass"
-albedo_color = Color(1.0000, 0.8543, 0.6262, 1)
+albedo_color = Color(0.5500, 0.4699, 0.3444, 1)
 metallic = 0.000
 roughness = 0.700
 emission_enabled = true
-emission = Color(1.0000, 0.8095, 0.5371, 1)
-emission_energy_multiplier = 4.00
+emission = Color(1.0000, 0.6200, 0.2500, 1)
+emission_energy_multiplier = 1.00

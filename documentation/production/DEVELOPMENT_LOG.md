@@ -1888,3 +1888,80 @@ The art branch was merged after VS-01d without conflicts.
   - about 5 weak ability icons;
   - icons for the enemy status markers;
   - an occasional `projectile.gd:86` error log in test runs.
+
+## VS-01e – The Smoldering Mines (dungeon, Slag Overseer)
+
+### Work steps
+1. **Boss content:**
+   - `data/enemies/slag_overseer.tres` (boss archetype; fire; 520 + 80/level life; fire resistance 60 %);
+   - `data/bosses/slag_overseer.tres` (engage range 13, 4 loot rolls, 2 ash shards + rune dust guaranteed);
+   - two phases:
+     - phase 1: cleave, slam, 3 rifts;
+     - phase 2 at 50 %: faster, cracking slams, summons 3 slag ghouls.
+   - The model comes from the registry (`enemy:slag_overseer`, characters agent).
+2. **New enemy** `slag_ghoul` (melee, fire hits with a 25 % burn chance, fire resistance 40 %).
+3. **Turned arena seal:**
+   - `AreaBase.seal_boss_arena(boss, at, width, yaw)` and `LayoutBoss.seal_yaw`;
+   - the seal wall lines up with a corridor that runs along a screen axis.
+4. **The Smoldering Mines** (`tools/layout/areas/mines.gd`, seed 6217, about 290 markers, level 4,
+   `scripts/world/mines.gd`, SceneRouter `mines`):
+   - Six chambers walled with `Mine_Wall` (`room()` / `corridor()` helpers), with supports along the
+     corridors: entrance hall, lower gallery, collapsed shaft, ember pit, flooded gate, the Overseer's forge.
+   - Lever A in the gallery and lever B in the ember pit open the iron gate (`mines_lever_a` + `mines_lever_b`).
+   - Ambush event `shaft_ambush` (proximity start, 2 waves of 5).
+   - Three ember hazards.
+   - Five packs: 24 monsters in total.
+   - The boss marker with a seal, a return portal and the **Keep Sigil** drop (`slag_overseer_defeated`).
+5. **Fields link:** the north-west mine entrance in the Cinder Fields is now a portal to the mines; the
+   rockfall sign and the blocking rocks were removed.
+6. **Emissive materials:**
+   - The problem: the Compatibility renderer has no tonemapping, so ember veins, crystals and lantern glass
+     clipped to white or yellow.
+   - The kit generator now writes the linear emission colour at a fifth of the Cycles strength (0.8–1.4),
+     with a 0.55× base colour.
+   - The three library materials were updated to match.
+   - The hazard ground glow is softer.
+7. **Test** `test_mines_layout_builds_dungeon_levers_gate_and_boss`:
+   - spawns, the waypoint, the fields portal;
+   - at least 80 wall pieces (counted by model path);
+   - the gate shut, still shut with one lever, open with both;
+   - the ambush with 2 waves, the hazards;
+   - the boss with 2 phases and level +1;
+   - an enemy count of 18–30.
+   - The fields test now expects the mines portal; the content-reference test covers the mines.
+8. **Review stills:** `documentation/gameplay/img/mines_ember_pit.jpg`, `mines_gate.jpg`.
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Smoldering Mines; the Slag Overseer (data + 2 phases); the slag ghoul; turned arena
+  seals; the fields → mines link; emission levels for the Compatibility renderer.
+- **Changed / new files:**
+  - new:
+    - `tools/layout/areas/mines.gd`, `scripts/world/mines.gd`, `scenes/world/mines.tscn`;
+    - `data/enemies/{slag_overseer, slag_ghoul}.tres`, `data/bosses/slag_overseer.tres`,
+      `data/boss_phases/slag_overseer_p{1,2}.tres`;
+  - changed:
+    - `tools/layout/areas/fields.gd`, `scenes/world/fields.tscn`, `scripts/core/scene_router.gd`;
+    - `scripts/world/{area_base.gd, hazard.gd}`, `scripts/world/layout/layout_boss.gd`;
+    - `blender/environment/build_ashmark_kit.py`, `assets/environment/materials/AM_{Ember, EmberCrystal, LanternGlass}.tres`;
+    - `tests/integration/test_area_layout.gd`;
+  - docs: REGION_ASHMARK §3.3, this log.
+- **Successful tests:**
+  - suite 224/224;
+  - smoke 0 failures;
+  - perf mines: 0 budget warnings (2 010 nodes, 24 enemies, enemy AI 0.45 ms, process 2.63 ms, physics 6.19 ms,
+    static batch 227 models / 38 multimeshes);
+  - perf fields after the change: 0 warnings (3 415 nodes, 48 enemies).
+- **Failed tests:** none. During development the wall count failed because duplicate holder names are
+  renamed; walls are now counted by model path.
+- **Fixed bugs:** emissive kit materials clipping to white.
+- **Open problems:**
+  - The Ramparts sign in the fields still has to become a portal (VS-01f).
+  - Physics time in the mines (6.2 ms) is the highest of all areas because of the wall colliders, but it is
+    within budget.
+  - The mines are not yet in a loop driver route (region loop driver in VS-01g).
+- **Technical risks:** dark areas rely on lantern lights; the Compatibility renderer allows a limited number
+  of lights per object, so the Keep must keep its light count moderate.
+- **Architecture changes:** `LayoutBoss.seal_yaw`.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01f – The Broken Ramparts (Ashbound Knights, 3 Knight-Captains, beacon).
+- **Acceptance status:** ACCEPTED

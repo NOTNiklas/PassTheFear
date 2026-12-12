@@ -63,7 +63,7 @@ func _portals(a: AreaBase) -> Array:
 
 
 func test_markers_reference_existing_content() -> void:
-	for area_id in ["hub", "crucible", "fields"]:
+	for area_id in ["hub", "crucible", "fields", "mines"]:
 		var lay := _layout_of(area_id)
 		var bad: Array = []
 		var n := 0
@@ -182,7 +182,7 @@ func test_fields_layout_builds_road_village_and_bell_event() -> void:
 	runner.check(holders >= 250, "fields props built (%d)" % holders)
 	var res := a.layout.apply_populate(a)
 	var p := _portals(a)
-	runner.check(p.has("hub") and p.has("forest"), "exits to the camp and the forest %s" % str(p))
+	runner.check(p.has("hub") and p.has("forest") and p.has("mines"), "exits to the camp, the forest and the mines %s" % str(p))
 	var kinds: Array = []
 	var bell := false
 	for c in a.props.get_children():
@@ -192,7 +192,7 @@ func test_fields_layout_builds_road_village_and_bell_event() -> void:
 				bell = true
 	runner.check(kinds.has("waypoint"), "Hollowbrook waypoint")
 	runner.check(kinds.count("chest") >= 2, "farmstead chests (%d)" % kinds.count("chest"))
-	runner.check(kinds.count("sign") >= 2, "mine and rampart signs (%d)" % kinds.count("sign"))
+	runner.check(kinds.count("sign") >= 1, "the rampart sign (%d)" % kinds.count("sign"))
 	runner.check(bell, "the warning bell sets fields_bell_rung")
 	var ev: AreaEvent = res["events"].get("warning_bell")
 	runner.check(ev != null and ev.start_flag == "fields_bell_rung", "the Warning Bell event waits for the bell")
@@ -204,4 +204,47 @@ func test_fields_layout_builds_road_village_and_bell_event() -> void:
 			enemies += (res["encounters"][id] as Array).size()
 	runner.check(enemies >= 45 and enemies <= 55, "about fifty monsters in packs (%d)" % enemies)
 	runner.check(res["hazards"].size() >= 1, "the burning barn is a hazard")
+	await _cleanup()
+
+
+## VS-01e: the Smoldering Mines – walls, the two levers and the iron gate, the ambush, the pit, the boss.
+func test_mines_layout_builds_dungeon_levers_gate_and_boss() -> void:
+	GameState.new_character("warden", "Layout")
+	var a := _stub("mines")
+	a.layout.apply_spawns(a)
+	for sp in ["default", "from_fields", "waypoint"]:
+		runner.check(a.spawns.has(sp), "mines spawn point " + sp)
+	a.layout.apply_build(a)
+	var walls := 0
+	for c in a.props.get_children():
+		if c.get_child_count() > 0 and c.get_child(0).scene_file_path.ends_with("ENV_Mine_Wall.glb"):
+			walls += 1
+	runner.check(walls >= 80, "the chambers are walled (%d Mine_Wall)" % walls)
+	var res := a.layout.apply_populate(a)
+	runner.check(_portals(a).has("fields"), "the way back to the fields")
+	var levers: Array = []
+	for c in a.props.get_children():
+		if c is Interactable and c.kind == "switch" and c.style == "lever":
+			levers.append(c.flag)
+	runner.check(levers.has("mines_lever_a") and levers.has("mines_lever_b"), "two levers %s" % str(levers))
+	var doors: Array = res.get("doors", [])
+	runner.check(doors.size() == 1 and not (doors[0] as Door).is_open, "the flooded gate starts shut")
+	if doors.size() == 1:
+		GameState.set_flag("mines_lever_a")
+		runner.check(not (doors[0] as Door).conditions_met(), "one lever is not enough")
+		GameState.set_flag("mines_lever_b")
+		runner.check((doors[0] as Door).conditions_met(), "both levers open the gate")
+	var ev: AreaEvent = res["events"].get("shaft_ambush")
+	runner.check(ev != null and ev.start_flag == "" and ev.waves.size() == 2, "the shaft ambush wakes on entry (2 waves)")
+	runner.check(res["hazards"].size() >= 3, "burning ground in the ember pit (%d)" % res["hazards"].size())
+	var bosses: Array = res["bosses"]
+	runner.check(bosses.size() == 1 and bosses[0] is Boss and bosses[0].def.enemy_id == "slag_overseer",
+		"the Slag Overseer waits in the forge")
+	if bosses.size() == 1:
+		runner.check(bosses[0].phases.size() == 2, "two phases")
+		runner.check(bosses[0].area_level == a.area_level + 1, "boss level = area level + 1")
+	var enemies := 0
+	for id in res["encounters"]:
+		enemies += (res["encounters"][id] as Array).size()
+	runner.check(enemies >= 18 and enemies <= 30, "packs in the chambers (%d)" % enemies)
 	await _cleanup()

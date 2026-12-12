@@ -18,6 +18,8 @@ extends LayoutNode
 	set(v):
 		seal_width = v
 		refresh_preview()
+## VS-01e: yaw of the seal wall in degrees (0 = across the X axis), for passages that are not axis-aligned.
+@export var seal_yaw := 0.0
 ## Return portal after the defeat ("" target = none).
 @export var return_target := "hub"
 @export var return_spawn := "default"
@@ -35,7 +37,7 @@ func apply(area: AreaBase) -> Enemy:
 	if boss == null:
 		return null
 	boss.visual.face(Vector3(sin(rotation.y), 0, cos(rotation.y)), true)
-	area.seal_boss_arena(boss, seal_point, seal_width)
+	area.seal_boss_arena(boss, seal_point, seal_width, deg_to_rad(seal_yaw))
 	if drop_quest_item != "" or defeat_flag != "":
 		boss.defeated.connect(func(e: Enemy):
 			GameState.set_flag(defeat_flag)
@@ -61,3 +63,4 @@ func _build_preview(root: Node3D) -> void:
 	seal.top_level = true
 	root.add_child(seal)
 	seal.global_position = seal_point + Vector3(0, 1.5, 0)
+	seal.rotation.y = deg_to_rad(seal_yaw)

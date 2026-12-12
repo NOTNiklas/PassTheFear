@@ -4,6 +4,7 @@ extends Node
 const AREAS := {
 	"hub": {"scene": "res://scenes/world/hub.tscn", "name": "Ashfall Camp", "level": 1},
 	"fields": {"scene": "res://scenes/world/fields.tscn", "name": "The Cinder Fields", "level": 2},
+	"mines": {"scene": "res://scenes/world/mines.tscn", "name": "The Smoldering Mines", "level": 4},
 	"forest": {"scene": "res://scenes/world/forest.tscn", "name": "The Cursed Forest", "level": 2},
 	"throne": {"scene": "res://scenes/world/throne.tscn", "name": "The Hollow Throne", "level": 5},
 	"crucible": {"scene": "res://scenes/world/crucible.tscn", "name": "The Ember Crucible", "level": 2},

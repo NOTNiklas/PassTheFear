@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "VS-01e Smoldering Mines",
+  "current": "VS-01f Broken Ramparts",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -30,12 +30,13 @@
     {
       "id": "VS-01e",
       "title": "The Smoldering Mines (dungeon, levers, gate, hazards, Slag Overseer, Keep Sigil)",
-      "state": "doing"
+      "state": "done",
+      "note": "Mines, Slag Overseer, 224/224"
     },
     {
       "id": "VS-01f",
       "title": "The Broken Ramparts (elite area, Knight-Captains, beacon)",
-      "state": "todo"
+      "state": "doing"
     },
     {
       "id": "VS-01g",
@@ -86,11 +87,19 @@
     {
       "time": "2026-12-11 23:57 UTC",
       "msg": "Icons for the VS-02 content: 3 item renders, 8 Meshy skill icons (24 credits)"
+    },
+    {
+      "time": "2026-12-12 00:42 UTC",
+      "msg": "Finished VS-01e The Smoldering Mines (dungeon, levers, gate, hazards, Slag Overseer, Keep Sigil)"
+    },
+    {
+      "time": "2026-12-12 00:42 UTC",
+      "msg": "VS-01e Smoldering Mines done: 6 chambers, levers + gate, ambush, Slag Overseer, emission fix"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 24
   },
-  "updated": "2026-12-11 23:57 UTC"
+  "updated": "2026-12-12 00:42 UTC"
 }

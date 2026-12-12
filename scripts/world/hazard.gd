@@ -43,14 +43,14 @@ func build() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.albedo_color = Color(1.0, 0.35, 0.08, 0.55)
+	m.albedo_color = Color(1.0, 0.35, 0.08, 0.32)
 	_glow.material_override = m
 	_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_glow.position.y = 0.03
 	add_child(_glow)
 	var tw := _glow.create_tween().set_loops()
-	tw.tween_property(m, "albedo_color:a", 0.35, 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(m, "albedo_color:a", 0.6, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(m, "albedo_color:a", 0.2, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(m, "albedo_color:a", 0.36, 1.1).set_trans(Tween.TRANS_SINE)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.45, 0.15)
 	_light.light_energy = 1.2
