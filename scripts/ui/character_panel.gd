@@ -75,7 +75,12 @@ func refresh() -> void:
 	_head("Resources")
 	_stat_row("Life", "life", str(int(s.get_stat("life"))), Color(1, 0.5, 0.45))
 	_stat_row("Mana", "mana", str(int(s.get_stat("mana"))), Color(0.5, 0.65, 1))
-	_stat_row("Life Regen / s", "life_regen", "%.1f" % s.get_stat("life_regen"))
+	var lr := s.get_stat("life_regen") + s.get_stat("life") * s.get_stat("life_regen_pct") / 100.0
+	_stat_row("Life Regen / s", "life_regen", "%.1f" % lr)
+	if absf(s.raw("healing_received")) > 0.0 or s.more("healing_received") != 1.0:
+		var hm := (1.0 + s.raw("healing_received") / 100.0) * s.more("healing_received")
+		_stat_row("Healing received", "healing_received", "%d%%" % int(round(hm * 100.0)),
+			Color(1, 0.5, 0.5) if hm < 1.0 else UIKit.TEXT)
 	_stat_row("Mana Regen / s", "mana_regen", "%.1f" % s.get_stat("mana_regen"))
 	_head("Defence")
 	_stat_row("Armour", "armor", str(int(s.get_stat("armor"))))

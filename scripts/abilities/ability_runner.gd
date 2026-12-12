@@ -155,7 +155,10 @@ func can_afford(skill: SkillDefinition, mods: Dictionary) -> bool:
 
 
 func cost_of(skill: SkillDefinition, mods: Dictionary) -> float:
-	return skill.mana_cost_at(int(mods.get("skill_level", 1))) * float(mods.get("mana_mult", 1.0))
+	var cost := skill.mana_cost_at(int(mods.get("skill_level", 1))) * float(mods.get("mana_mult", 1.0))
+	if combatant != null and skill.damage_type == "fire" and skill.has_tag("spell"):
+		cost *= 1.0 + combatant.stats.get_stat("fire_spell_cost") / 100.0  # FP-07 Volcanic Heart
+	return maxf(0.0, cost)
 
 
 func use_time(skill: SkillDefinition, mods: Dictionary) -> float:

@@ -26,7 +26,8 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 	var t := duration if duration >= 0.0 else def.default_duration
 	if def.is_debuff and source != null and is_instance_valid(source) and source != owner:
 		# Day 13 affix "status_duration": longer statuses inflicted by the source
-		t *= 1.0 + maxf(-90.0, source.stats.get_stat("status_duration")) / 100.0
+		t *= 1.0 + maxf(-90.0, source.stats.get_stat("status_duration")
+				+ source.stats.get_stat(status_id + "_duration")) / 100.0
 	if def.is_debuff:
 		# Willpower (AttributeRules): shorter harmful statuses
 		t *= 1.0 - clampf(owner.stats.get_stat("status_duration_reduction"), 0.0, AttributeRules.MAX_STATUS_REDUCTION) / 100.0

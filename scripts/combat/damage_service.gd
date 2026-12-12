@@ -115,7 +115,8 @@ static func _more_mult(stats: Stats, mods: Dictionary) -> float:
 static func _scaled(amount: float, dtype: String, stats: Stats, skill: SkillDefinition, _mods: Dictionary,
 		is_attack: bool, is_minion: bool, more: float) -> float:
 	var inc := increased_pct(stats, dtype, skill.tags, is_attack, is_minion) + skill.attribute_bonus(stats)
-	return max(amount * (1.0 + inc / 100.0) * more, 0.0)
+	# per-type "more" (keystones such as Cold Perfection: more cold, less fire)
+	return max(amount * (1.0 + inc / 100.0) * more * stats.more("damage_" + dtype), 0.0)
 
 
 ## Non-crit damage range per type for a skill hit (tooltips): the same steps as roll_skill_hit
@@ -241,6 +242,14 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 		var leech := hit.source.stats.get_stat("life_leech")
 		if leech > 0.0:
 			hit.source.heal(total * leech / 100.0)
+		# FP-07 "elemental_mana_leech" (Arcane Circulation): elemental damage dealt restores mana
+		var mleech := hit.source.stats.get_stat("elemental_mana_leech")
+		if mleech > 0.0:
+			var elem := 0.0
+			for e in ELEMENTS:
+				elem += float(dealt.get(e, 0.0))
+			if elem > 0.0:
+				hit.source.restore_mana(elem * mleech / 100.0)
 	return total
 
 

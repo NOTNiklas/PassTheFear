@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-07 passive tree expansion",
+  "current": "FP-08: all skill variants",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -99,14 +99,14 @@
     },
     {
       "id": "FP-07",
-      "title": "FP-07",
-      "state": "todo",
-      "note": "Passive tree expansion"
+      "title": "Passive tree expansion",
+      "state": "done",
+      "note": "202 nodes, Warden masteries, Covenant Ring, 3 keystones, respec"
     }
   ],
   "next": [
-    "FP-07 passive tree expansion",
-    "FP-08 skill variants"
+    "FP-08 all skill variants",
+    "FP-09 Region II"
   ],
   "log": [
     {
@@ -204,11 +204,19 @@
     {
       "time": "2026-12-12 19:33 UTC",
       "msg": "FP-06 Bloodbinder complete: blood exchange, Vitae, Pact-Bound curse, masteries, HQ model; boss slow under the bot (R-36)"
+    },
+    {
+      "time": "2026-12-12 21:50 UTC",
+      "msg": "Finished FP-07 Passive tree expansion"
+    },
+    {
+      "time": "2026-12-12 21:50 UTC",
+      "msg": "FP-07 done: passive tree 159 -> 202 nodes; Warmaster/Earthbreaker; Covenant Ring; Cold Perfection, Undying Pact, Lord of Shadows; dead area_inc fixed; respec"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 284
   },
-  "updated": "2026-12-12 19:40 UTC"
+  "updated": "2026-12-12 21:50 UTC"
 }

@@ -284,6 +284,21 @@ func refund_passive(id: String) -> bool:
 	return true
 
 
+## FP-07 (§28 respec): refunds every allocated node at once. Returns the points given back.
+func respec_all() -> int:
+	var start := class_def().passive_start
+	var n := 0
+	for id in allocated:
+		if id != start:
+			n += 1
+	if n == 0:
+		return 0
+	allocated = [start]
+	passive_points += n
+	rebuild_stats()
+	return n
+
+
 # ------------------------------------------------------------------ skills & supports
 func skill_in_slot(slot: int) -> SkillDefinition:
 	if slot < 0 or slot >= skill_bar.size():

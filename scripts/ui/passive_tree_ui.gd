@@ -9,12 +9,46 @@ var _drag_moved := 0.0
 var _hover := ""
 
 
+var reset_button: Button
+var _reset_armed := 0.0
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	# FP-07 (§28 respec): refund the whole tree; the first press arms, a second within 3 s confirms
+	reset_button = Button.new()
+	reset_button.name = "ResetTree"
+	reset_button.text = "Refund all points"
+	reset_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	reset_button.position = Vector2(-220, 18)
+	reset_button.size = Vector2(196, 34)
+	reset_button.pressed.connect(press_reset)
+	add_child(reset_button)
 	EventBus.player_stats_changed.connect(queue_redraw)
 	_center_on_start()
+
+
+func press_reset() -> void:
+	if _reset_armed <= 0.0:
+		_reset_armed = 3.0
+		reset_button.text = "Click again to confirm"
+		return
+	_reset_armed = 0.0
+	reset_button.text = "Refund all points"
+	var n := GameState.respec_all()
+	if n > 0:
+		Sfx.play("ui", null, -4.0)
+		EventBus.message.emit("Passive tree reset: %d point(s) refunded" % n, UIKit.GOLD)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _reset_armed > 0.0:
+		_reset_armed -= delta
+		if _reset_armed <= 0.0:
+			reset_button.text = "Refund all points"
 
 
 func _center_on_start() -> void:
@@ -104,6 +138,48 @@ func _notification(what: int) -> void:
 		Tooltips.hide_tip(self)
 
 
+## FP-07: labels drawn on top of every node, most important first; a label that would overlap one already
+## drawn is left out (its node still shows its name in the tooltip, and zooming in brings it back).
+var labels_drawn := 0
+var labels_hidden := 0
+
+
+func _label_priority(n: Dictionary, is_alloc: bool) -> int:
+	if n["id"] == _hover:
+		return 0
+	if n["type"] == "start" or is_alloc:
+		return 1
+	if n["type"] == "keystone":
+		return 2
+	if str(n.get("mastery", "")) != "":
+		return 3
+	return 4
+
+
+func _draw_labels(f: Font, labels: Array) -> void:
+	labels.sort_custom(func(a, b): return a["prio"] < b["prio"])
+	var taken: Array[Rect2] = []
+	labels_drawn = 0
+	labels_hidden = 0
+	for l in labels:
+		var nm: String = l["name"]
+		var w := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var base: Vector2 = l["at"] + Vector2(-w * 0.5, float(l["r"]) + 16.0)
+		var rect := Rect2(base + Vector2(-2, -12), Vector2(w + 4, 16))
+		var clash := false
+		for t in taken:
+			if t.intersects(rect):
+				clash = true
+				break
+		if clash:
+			labels_hidden += 1
+			continue
+		taken.append(rect)
+		labels_drawn += 1
+		draw_string_outline(f, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
+		draw_string(f, base, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIKit.TEXT)
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.025, 0.97))
 	var tree := DB.passive_tree
@@ -118,6 +194,7 @@ func _draw() -> void:
 			var col := UIKit.GOLD if both else (Color(0.45, 0.4, 0.32) if one else Color(0.22, 0.2, 0.18))
 			draw_line(_to_screen(n["pos"]), _to_screen(o["pos"]), col, 3.0 if both else 2.0, true)
 	var f := get_theme_default_font()
+	var labels: Array = []
 	for n in tree.nodes:
 		var p := _to_screen(n["pos"])
 		if p.x < -40 or p.y < -40 or p.x > size.x + 40 or p.y > size.y + 40:
@@ -144,10 +221,8 @@ func _draw() -> void:
 		draw_circle(p, r, fill)
 		draw_arc(p, r, 0, TAU, 32, edge, 3.0 if n["id"] == _hover else 2.0, true)
 		if n["type"] in ["notable", "keystone", "start"] and zoom > 0.35:
-			var nm: String = n["name"]
-			var w := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			draw_string_outline(f, p + Vector2(-w * 0.5, r + 16), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
-			draw_string(f, p + Vector2(-w * 0.5, r + 16), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIKit.TEXT)
+			labels.append({"id": n["id"], "name": n["name"], "at": p, "r": r, "prio": _label_priority(n, is_alloc)})
+	_draw_labels(f, labels)
 	var head := "Passive Skill Tree — %d point(s) available" % GameState.passive_points
 	draw_string_outline(f, Vector2(24, 36), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 5, Color.BLACK)
 	draw_string(f, Vector2(24, 36), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIKit.GOLD)

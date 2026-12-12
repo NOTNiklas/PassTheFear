@@ -12,6 +12,8 @@ const EDGE := UIPalette.BRONZE_500
 const STAT_NAMES := {
 	"life": "Maximum Life", "mana": "Maximum Mana", "armor": "Armour", "evasion": "Evasion",
 	"life_regen": "Life Regeneration per second", "mana_regen": "Mana Regeneration per second",
+	"life_regen_pct": "% of maximum Life Regenerated per second", "healing_received": "% increased Healing received",
+	"area": "% increased Area of Effect", "stun_chance": "% Chance to Stun",
 	"str": "Strength", "dex": "Dexterity", "int": "Intelligence", "vit": "Vitality", "will": "Willpower",
 	"status_duration_reduction": "% shorter Statuses on you", "damage_melee": "% increased Melee Damage",
 	"damage_projectile": "% increased Projectile Damage", "damage_spell": "% increased Spell Damage",
@@ -50,7 +52,7 @@ const STAT_NAMES := {
 ## leave them out instead of printing "+1 Venom Burst".
 const FLAG_STATS := ["step_marks", "marked_kill_resets_step", "venom_burst", "shatter", "storm_bolt",
 	"soul_siphon", "soul_ward", "bone_chain", "deadeye", "trap_snare", "elemental_arrows",
-	"rune_break", "aegis", "stormblade", "blood_mage", "contagion", "pact_burst"]
+	"rune_break", "aegis", "stormblade", "blood_mage", "contagion", "pact_burst", "warmaster", "earthbreaker"]
 
 
 ## Default arguments give the framed panel chrome; explicit colours give a flat box (legacy callers).

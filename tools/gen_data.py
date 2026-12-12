@@ -1191,6 +1191,34 @@ CLASS_CLUSTERS = {
 # step_marks (Phantom Step brands what it cuts), marked_kill_resets_step (killing a marked enemy readies Phantom
 # Step), venom_burst (a poisoned enemy you kill bursts and poisons its neighbours) – ShadowResonance.
 MASTERY_BRANCHES = {
+    # FP-07: Warden (Master Plan §9). Bastion was the VS hook; Warmaster and Earthbreaker complete the choice.
+    # Mechanic stats: warmaster (War Rhythm: melee attacks at 50+ Focus deal more damage, melee hits feed more
+    # Focus, a Counter readies Challenging Shout), earthbreaker (Ground Breaker and Shattering Blow send an
+    # aftershock that leaves enemies Brittle) – CombatFocus.
+    "warden": [
+        dict(root="warden_c1", notable_id="warden_mastery", name="Bastion",
+             cap=("warden_bastion_cap", "Unbroken Line", {"block": 6.0, "armor_inc": 25.0, "life": 15.0},
+                  "Bastion capstone: the wall does not move."), cap_at=(419, -7.5),
+             notable_at=(354, -18.3)),
+        dict(root="warden_c1", notable_id="warden_warmaster", name="Warmaster",
+             minor=("warden_w0", "Drill", {"damage_melee": 10.0, "attack_speed": 4.0}), minor_at=(414, 1.3),
+             notable_at=(527, -3.4),
+             stats={"warmaster": 1.0, "damage_melee": 15.0, "focus_gain_inc": 10.0},
+             desc="Warden mastery (Warmaster): a melee attack used with 50 or more Combat Focus deals 25% more "
+                  "damage (War Rhythm); melee hits grant 3 more Focus; a Counter readies Challenging Shout.",
+             cap=("warden_war_cap", "Field Marshal", {"damage_melee": 25.0, "attack_speed": 8.0, "crit_multi": 20.0},
+                  "Warmaster capstone: the rhythm of the line becomes the rhythm of the blade."),
+             cap_at=(567, -16.2)),
+        dict(root="warden_c0", notable_id="warden_earthbreaker", name="Earthbreaker",
+             minor=("warden_e0", "Bedrock", {"damage_physical": 10.0, "area": 6.0}), minor_at=(331, -26.5),
+             notable_at=(458, -31.0),
+             stats={"earthbreaker": 1.0, "damage_physical": 15.0, "area": 10.0},
+             desc="Warden mastery (Earthbreaker): the first hit of Ground Breaker or Shattering Blow sends an "
+                  "aftershock half a second later – half that hit again as physical damage within 3.5 metres, "
+                  "leaving everything it strikes Brittle.",
+             cap=("warden_earth_cap", "Faultline", {"damage_physical": 25.0, "area": 15.0, "stun_chance": 10.0},
+                  "Earthbreaker capstone: the ground breaks where you point."), cap_at=(434, -39.3)),
+    ],
     # FP-02: Arcanist (Master Plan §11). Mechanic stats: shatter (a frozen or chilled enemy you kill shatters
     # and chills its neighbours), storm_bolt (each resonant cast calls a bolt onto the nearest enemy) – ArcaneEnergy.
     "arcanist": [
@@ -1233,12 +1261,12 @@ MASTERY_BRANCHES = {
                                                    "projectile_speed": 15.0},
                   "Sharpshooter capstone: nothing escapes the long shot."), cap_at=(756, -8.5)),
         dict(root="ranger_s3", notable_id="ranger_trapper", name="Trapper",
-             minor=("ranger_t0", "Snare Wire", {"area_inc": 6.0, "damage_chaos": 8.0}), minor_at=(509, 9.5),
+             minor=("ranger_t0", "Snare Wire", {"area": 6.0, "damage_chaos": 8.0}), minor_at=(509, 9.5),
              notable_at=(571, 10.1),
              stats={"trap_add": 1.0, "trap_snare": 1.0, "dot_damage": 15.0},
              desc="Ranger mastery (Trapper): one more trap may wait at once; a sprung trap chills everything in "
                   "its cloud and feeds 6 more Hunter's Instinct.",
-             cap=("ranger_trap_cap", "Killing Ground", {"dot_damage": 25.0, "poison_chance": 15.0, "area_inc": 15.0},
+             cap=("ranger_trap_cap", "Killing Ground", {"dot_damage": 25.0, "poison_chance": 15.0, "area": 15.0},
                   "Trapper capstone: the ground itself is the hunter."), cap_at=(690, 14.6)),
         dict(root="ranger_s3", notable_id="ranger_elemental", name="Elemental Hunter",
              minor=("ranger_e0", "Tempered Heads", {"damage_elemental": 8.0}), minor_at=(487, -14.5),
@@ -1266,12 +1294,12 @@ MASTERY_BRANCHES = {
              cap=("summoner_soul_cap", "Weaver of Souls", {"damage_chaos": 25.0, "soul_gain": 25.0, "life_leech": 1.0},
                   "Soulweaver capstone: every soul feeds you."), cap_at=(625, -10.1)),
         dict(root="summoner_c1", notable_id="summoner_bonecaller", name="Bonecaller",
-             minor=("summoner_b0", "Marrow", {"damage_physical": 10.0, "area_inc": 5.0}), minor_at=(299, 15.3),
+             minor=("summoner_b0", "Marrow", {"damage_physical": 10.0, "area": 5.0}), minor_at=(299, 15.3),
              notable_at=(396, 19.1),
-             stats={"bone_chain": 2.0, "damage_physical": 15.0, "area_inc": 10.0},
+             stats={"bone_chain": 2.0, "damage_physical": 15.0, "area": 10.0},
              desc="Summoner mastery (Bonecaller): a Bone Explosion on remains sets off up to 2 more remains within 5 "
                   "metres, each a full blast of its own.",
-             cap=("summoner_bone_cap", "Ossuary King", {"damage_physical": 25.0, "area_inc": 15.0, "bleed_chance": 15.0},
+             cap=("summoner_bone_cap", "Ossuary King", {"damage_physical": 25.0, "area": 15.0, "bleed_chance": 15.0},
                   "Bonecaller capstone: the dead break wider."), cap_at=(524, 12.8)),
     ],
     # FP-05: Runeknight (Master Plan §14). Mechanic stats: rune_break (rune bursts hit harder and leave Brittle),
@@ -1279,7 +1307,7 @@ MASTERY_BRANCHES = {
     # nearest enemy; Lightning Blade's arcs fork) – RuneResonance.
     "runeknight": [
         dict(root="runeknight_c1", notable_id="runeknight_mastery", name="Runebreaker",
-             cap=("runeknight_break_cap", "Shatterscript", {"damage_physical": 25.0, "area_inc": 15.0,
+             cap=("runeknight_break_cap", "Shatterscript", {"damage_physical": 25.0, "area": 15.0,
                                                            "stun_chance": 10.0},
                   "Runebreaker capstone: the script breaks louder."), cap_at=(462, 10.6),
              notable_at=(399, 5.4)),
@@ -1356,6 +1384,92 @@ MASTERY_BRANCHES = {
     ],
 }
 
+
+# FP-07: the Covenant Ring (Master Plan §25–§28). An outer ring joins each prototype class notable (r590) to its
+# neighbour's through two small nodes, a ring notable (the §26 notables) and two more small nodes, so a build can
+# travel round the tree's rim. Three sectors carry a §27 keystone on a short spur. Sector i lies between
+# build_tree's order[i] and order[i+1]. Mechanic stats: reaction_damage (ReactionManager.deliver),
+# elemental_mana_leech (DamageService.apply_hit), <status>_duration (StatusController.apply), fire_spell_area /
+# fire_spell_cost (SkillExecutor.area_mult / AbilityRunner.cost_of), life_regen_pct, healing_received (Combatant),
+# per-type more damage (more_stats damage_<type>, DamageService._scaled).
+COVENANT_RING = [
+    dict(smalls=[("Kindled Steel", {"damage_elemental": 6.0, "str": 6.0}), ("Charged Edge", {"shock_chance": 6.0}),
+                 ("Rimed Edge", {"chill_chance": 6.0}), ("Bound Elements", {"res_all": 6.0, "int": 6.0})],
+         notable=("ring0_notable", "Elemental Dominance", {"reaction_damage": 30.0, "damage_elemental": 10.0},
+                  "Elemental reactions you cause deal 30% increased damage.")),
+    dict(smalls=[("Red Draught", {"life": 10.0}), ("Bitter Root", {"damage_chaos": 8.0}),
+                 ("Leeching Cut", {"life_leech": 0.4}), ("Old Blood", {"vit": 8.0, "life": 6.0})],
+         notable=("ring1_notable", "Red Communion", {"life_leech": 0.8, "damage_chaos": 12.0, "life": 10.0},
+                  "Every wound you open feeds you."),
+         spur=("Deathless Vigil", {"life_regen": 2.0, "life": 8.0}),
+         keystone=("ks_undying_pact", "Undying Pact", {"life_regen_pct": 2.5}, {"healing_received": -50.0},
+                   "Regenerate 2.5% of maximum Life per second. 50% less healing from every other source.")),
+    dict(smalls=[("Quick Wits", {"dex": 6.0, "int": 6.0}), ("Flowing Arcana", {"mana_regen": 1.0}),
+                 ("Spark Draw", {"damage_lightning": 8.0}), ("Clear Channel", {"mana": 10.0})],
+         notable=("ring2_notable", "Arcane Circulation", {"elemental_mana_leech": 2.0, "damage_elemental": 10.0,
+                                                          "mana_regen": 1.0},
+                  "2% of the elemental damage you deal is returned as mana."),
+         spur=("Dusk Blade", {"damage_chaos": 10.0, "crit_chance": 8.0}),
+         keystone=("ks_lord_of_shadows", "Lord of Shadows", {"poison_chance": 10.0},
+                   {"damage_chaos": 35.0, "damage_fire": -40.0},
+                   "35% more chaos damage, 40% less fire damage. Shadow answers you; the flame does not.")),
+    dict(smalls=[("Ember Breath", {"damage_fire": 8.0}), ("Smoulder", {"burn_chance": 6.0}),
+                 ("Banked Coals", {"dot_damage": 8.0}), ("Hearthkeeper", {"will": 8.0, "mana": 6.0})],
+         notable=("ring3_notable", "Glowing Soul", {"burn_duration": 40.0, "burn_chance": 10.0, "damage_fire": 8.0},
+                  "Burns you inflict last 40% longer.")),
+    dict(smalls=[("Frostbite", {"damage_cold": 8.0}), ("Kindling", {"damage_fire": 8.0}),
+                 ("Scholar's Calm", {"int": 8.0}), ("Rime Ward", {"res_cold": 12.0})],
+         notable=("ring4_notable", "Flame Mastery", {"damage_fire": 18.0, "burn_chance": 5.0},
+                  "18% increased fire damage."),
+         spur=("Hoarfrost", {"damage_cold": 10.0, "chill_chance": 6.0}),
+         keystone=("ks_cold_perfection", "Cold Perfection", {"chill_chance": 15.0, "freeze_chance": 5.0},
+                   {"damage_cold": 30.0, "damage_fire": -30.0, "damage_lightning": -30.0},
+                   "30% more cold damage, 30% less fire and lightning damage. The cold is exact.")),
+    dict(smalls=[("Magma Vein", {"damage_fire": 8.0, "str": 6.0}), ("Heat Shimmer", {"area": 5.0}),
+                 ("Pyre Will", {"will": 8.0}), ("Cinder Skin", {"res_fire": 12.0, "armor_inc": 8.0})],
+         notable=("ring5_notable", "Volcanic Heart", {"fire_spell_area": 25.0, "fire_spell_cost": 20.0,
+                                                      "damage_fire": 10.0},
+                  "Fire spells have 25% increased area of effect but cost 20% more mana.")),
+]
+# FP-07: optimiser output for the ring (id: (radius, absolute angle in degrees)); others use the default layout.
+RING_MOVES = {
+    "ring0_a0": (535, 4.8),
+    "ring0_a1": (564, 18.0),
+    "ring0_notable": (557, 27.6),
+    "ring0_b0": (652, 37.1),
+    "ring0_b1": (635, 49.4),
+    "ring1_a0": (657, 70.3),
+    "ring1_a1": (688, 76.6),
+    "ring1_notable": (715, 87.4),
+    "ring1_b0": (713, 98.3),
+    "ring1_b1": (628, 107.5),
+    "ring1_k0": (774, 78.9),
+    "ks_undying_pact": (862, 77.1),
+    "ring3_a0": (673, -170.7),
+    "ring3_a1": (738, -160.8),
+    "ring3_notable": (717, -150.0),
+    "ring3_b0": (648, -141.9),
+    "ring3_b1": (617, -131.0),
+    "ring4_a0": (617, -109.4),
+    "ring4_a1": (708, -100.5),
+    "ring4_notable": (702, -90.4),
+    "ring4_b0": (663, -80.6),
+    "ring4_b1": (660, -68.6),
+    "ring4_k0": (764, -84.0),
+    "ks_cold_perfection": (840, -83.1),
+    "ring5_a0": (586, -51.7),
+    "ring5_a1": (578, -46.8),
+    "ring5_notable": (571, -35.5),
+    "ring5_b0": (625, -24.7),
+    "ring5_b1": (588, -12.2),
+    "ring2_a0": (752, 123.3),
+    "ring2_a1": (765, 133.9),
+    "ring2_notable": (700, 143.6),
+    "ring2_b0": (659, 155.0),
+    "ring2_b1": (626, 167.2),
+    "ring2_k0": (770, 141.2),
+    "ks_lord_of_shadows": (791, 151.1),
+}
 
 NODE_MOVES = {"ranger_keystone": (700, 127.0),  # Blood Pact sat on the Hawk Eye label
               "ranger_bridge": (450, 141.0),  # the bridge sat on the Venomcraft label
@@ -1465,6 +1579,34 @@ def build_tree():
             add(b["cap"][0], b["cap"][1], "notable", x, y, b["cap"][2], [prev], b["cap"][3], class_id=cid)
     # FP-04: prototype nodes moved to clear a core class' labels (radius, absolute angle in degrees)
     for nid, (r, deg) in NODE_MOVES.items():
+        by_id[nid]["pos"] = V2(*pol(r, math.radians(deg)))
+    # FP-07: the Covenant Ring (see COVENANT_RING)
+    for i, sec in enumerate(COVENANT_RING):
+        a = i * 60
+        left, right = f"{order[i]}_notable", f"{order[(i + 1) % 6]}_notable"
+        plan = [(700, 12), (770, 20)]
+        prev = left
+        for k, (nm, st) in enumerate(sec["smalls"][:2]):
+            x, y = pol(plan[k][0], math.radians(a + plan[k][1]))
+            prev = add(f"ring{i}_a{k}", nm, "small", x, y, st, [prev])
+        nid, nm, st, desc = sec["notable"]
+        x, y = pol(815, math.radians(a + 30))
+        notable = add(nid, nm, "notable", x, y, st, [prev], desc)
+        prev = notable
+        for k, (nm, st) in enumerate(sec["smalls"][2:]):
+            r, da = plan[1 - k]
+            x, y = pol(r, math.radians(a + 60 - da))
+            prev = add(f"ring{i}_b{k}", nm, "small", x, y, st, [prev])
+        by_id_r = {n["id"]: n for n in nodes}
+        by_id_r[prev]["links"].append(right)
+        if "keystone" in sec:
+            x, y = pol(890, math.radians(a + 30))
+            spur = add(f"ring{i}_k0", sec["spur"][0], "small", x, y, sec["spur"][1], [notable])
+            kid, nm, st, more, desc = sec["keystone"]
+            x, y = pol(965, math.radians(a + 30))
+            add(kid, nm, "keystone", x, y, st, [spur], desc, more_stats=more)
+    by_id = {n["id"]: n for n in nodes}
+    for nid, (r, deg) in RING_MOVES.items():
         by_id[nid]["pos"] = V2(*pol(r, math.radians(deg)))
     return nodes
 

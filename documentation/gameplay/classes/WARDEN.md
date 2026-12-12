@@ -78,7 +78,7 @@ or the shout (it skips buffs), so this is the lower bound.
 | Shield matters | block chance was a passive number only | **fixed:** blocks feed Focus and open counters; class node Shieldwall, Bastion mastery |
 | Attribute profile Str high / Dex medium / Int low | Dex 10 (= low) | **fixed:** Dex 14 |
 | Own class area + VS mastery hook | none | **fixed:** 3 class nodes, Bastion (+6 % block, +20 % armour, +4 Focus per block) |
-| Masteries Warmaster / Bastion / Earthbreaker | not present | Bastion as a VS hook; full mastery choice is post-VS (all classes) |
+| Masteries Warmaster / Bastion / Earthbreaker | not present | Bastion as a VS hook; **FP-07:** Warmaster (War Rhythm, Counter readies the shout) and Earthbreaker (aftershock + Brittle) added, all three with capstones – see [PASSIVE_TREE.md](../PASSIVE_TREE.md) |
 | "Kinetic energy": Ground Breaker leaps and lands | the slam does not move the caster | **open (big):** needs a leap motor (movement + landing i-frames) in `SkillExecutor._slam`; documented for the skill engine pass |
 | Active block / parry skill | none (block is passive) | **open (big):** a timed guard skill would make the counter window a player decision; post-VS |
 
@@ -86,3 +86,20 @@ or the shout (it skips buffs), so this is the lower bound.
 
 `test_block_opens_counter_window`: a blocked hit grants Focus and opens the window, the next melee
 skill becomes a Counter (+50 % more, +10 Focus), only once; a heavy hit grants +6.
+
+## Masteries (FP-07)
+
+The three masteries exclude each other. Each has a capstone.
+- **Bastion** (`warden_c1`): +6 % block, +20 % armour, +4 Focus per block. Capstone: Unbroken Line.
+- **Warmaster** (`warden_c1` → Drill):
+  - War Rhythm: a melee attack used with 50+ Combat Focus deals 25 % more damage. Focus is read before
+    the skill's own spend.
+  - Melee hits grant 3 more Focus.
+  - A Counter readies Challenging Shout.
+  - Capstone: Field Marshal.
+- **Earthbreaker** (`warden_c0` → Bedrock): the first hit of Ground Breaker or Shattering Blow sends an
+  aftershock 0.5 s later. It deals 50 % of that hit as physical damage within 3.5 m and leaves Brittle.
+  Capstone: Faultline.
+
+Tests: `tests/integration/test_passive_expansion.gd` (`test_warden_masteries_are_exclusive`,
+`test_warmaster_rhythm_and_counter_reset`, `test_earthbreaker_aftershock`).

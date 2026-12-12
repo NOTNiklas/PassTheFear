@@ -8,7 +8,10 @@ static func hostile_group(caster: Node) -> String:
 
 
 static func area_mult(skill: SkillDefinition, mods: Dictionary, c: Combatant) -> float:
-	return sqrt(max(0.1, 1.0 + (float(mods.get("area_inc", 0.0)) + c.stats.get_stat("area")) / 100.0))
+	var inc := float(mods.get("area_inc", 0.0)) + c.stats.get_stat("area")
+	if skill != null and skill.damage_type == "fire" and skill.has_tag("spell"):
+		inc += c.stats.get_stat("fire_spell_area")  # FP-07 Volcanic Heart
+	return sqrt(max(0.1, 1.0 + inc / 100.0))
 
 
 static func range_mult(mods: Dictionary) -> float:

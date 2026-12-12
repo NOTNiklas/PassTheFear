@@ -196,6 +196,9 @@ func deliver(r: ReactionData, source: Combatant, c: Combatant, base: float) -> v
 		return
 	var level := source.level if source != null and is_instance_valid(source) else 1
 	var dmg := r.damage_mult * base + r.flat_damage * (1.0 + LEVEL_GROWTH * (level - 1))
+	if source != null and is_instance_valid(source):
+		# FP-07 "reaction_damage" (Elemental Dominance): stronger reactions
+		dmg *= 1.0 + source.stats.get_stat("reaction_damage") / 100.0
 	if dmg > 0.0:
 		var hit := HitData.new()
 		hit.source = source if source != null and is_instance_valid(source) else null

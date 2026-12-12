@@ -88,11 +88,26 @@ func life_ratio() -> float:
 	return life / max_life()
 
 
-func heal(amount: float) -> void:
+## Direct heals (flasks, leech, skills) scale with healing_received (Undying Pact: less);
+## regeneration passes is_regen and is never reduced.
+func heal(amount: float, is_regen := false) -> void:
 	if dead or amount <= 0.0:
 		return
+	if not is_regen:
+		amount *= healing_mult()
+		if amount <= 0.0:
+			return
 	life = min(life + amount, max_life())
 	health_changed.emit(life, max_life())
+
+
+func healing_mult() -> float:
+	return maxf(0.0, (1.0 + stats.raw("healing_received") / 100.0) * stats.more("healing_received"))
+
+
+## Flat life regen plus life_regen_pct of maximum life, per second.
+func life_regen_rate() -> float:
+	return stats.get_stat("life_regen") + max_life() * stats.get_stat("life_regen_pct") / 100.0
 
 
 func restore_mana(amount: float) -> void:
@@ -234,9 +249,9 @@ func tick(dt: float) -> void:
 		if barrier_time <= 0.0:
 			barrier = 0.0
 			barrier_changed.emit(barrier)
-	var regen := stats.get_stat("life_regen")
+	var regen := life_regen_rate()
 	if regen > 0.0 and life < max_life():
-		heal(regen * dt)
+		heal(regen * dt, true)
 	var mregen := stats.get_stat("mana_regen")
 	if mregen > 0.0 and mana < max_mana():
 		restore_mana(mregen * dt)

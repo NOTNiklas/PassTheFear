@@ -2951,3 +2951,117 @@ Plague Wave, Life Theft, Sacrificial Pact, Blood Mage, Plaguelord, Pactbreaker. 
   - Total 57; balance 2040.
 - **Next day block:** FP-07 passive tree expansion (Master Plan §77 "Talentbaum erweitern").
 - **Acceptance status:** COMPLETED
+
+## FP-07 – Passive tree expansion (Full Production step 7)
+
+Master Plan §77 "Talentbaum erweitern", with §25 (node categories), §26 (example notables), §27 (keystones),
+§28 (respec, large nodes, masteries, performance) and §9 (Warden masteries). Full description:
+`documentation/gameplay/PASSIVE_TREE.md`.
+
+1. **Audit before the work:**
+   - 159 nodes: 91 small, 49 notable, 12 start, 7 keystone;
+   - the Warden had only its VS hook (Bastion);
+   - §27's Kalte Perfektion, Unsterblicher Pakt and Herr der Schatten were missing;
+   - no full respec;
+   - neighbour lookups were O(N) per call, so a passive-screen redraw cost O(N²);
+   - notable labels overlapped each other at the default zoom.
+2. **Engine support:**
+   - per-damage-type "more" (`more_stats.damage_<type>`, `DamageService._scaled`);
+   - `healing_received` on direct heals: `Combatant.heal(amount, is_regen)` and `healing_mult()`; regeneration
+     is exempt;
+   - `life_regen_pct` (`Combatant.life_regen_rate()`, shown in the character sheet);
+   - `reaction_damage` (`ReactionManager.deliver`);
+   - `<status>_duration` (`StatusController.apply`);
+   - `fire_spell_area` / `fire_spell_cost` (`SkillExecutor.area_mult`, `AbilityRunner.cost_of`);
+   - `elemental_mana_leech` (`DamageService.apply_hit`).
+3. **Warden masteries** (`CombatFocus`):
+   - Warmaster: War Rhythm, 25 % more damage on melee attacks used with 50+ Focus. Focus is read before the
+     skill's own spend, because AbilityRunner spends before `modify_activation`. Melee hits give +3 Focus,
+     and a Counter readies Challenging Shout.
+   - Earthbreaker: the first hit of Ground Breaker or Shattering Blow arms an aftershock 0.5 s later: 50 % of
+     the hit within 3.5 m, plus Brittle.
+   - Bastion gained the Unbroken Line capstone. Warmaster and Earthbreaker have Field Marshal and Faultline.
+   - Laid out with the optimiser (seed 1).
+4. **Covenant Ring:**
+   - six sectors between the prototype notables (two small, ring notable, two small), placed by the
+     optimiser per sector (`RING_MOVES`; sector 2 seed 3);
+   - ring notables: Elemental Dominance, Red Communion, Arcane Circulation, Glowing Soul, Flame Mastery,
+     Volcanic Heart;
+   - keystones on spurs: Undying Pact (sector 1), Lord of Shadows (sector 2), Cold Perfection (sector 4).
+5. **Bug found in the audit:** eight nodes granted `area_inc`, which nothing reads; area is the `area` stat
+   (`area_inc` is only an activation-mods key). The affected nodes were:
+   - Ranger: Snare Wire, Killing Ground;
+   - Summoner: Marrow, Bonecaller, Ossuary King;
+   - Runeknight: Shatterscript;
+   - the two new Warden nodes.
+   All now grant `area`. A new test audits every passive stat against reads through the Stats API, so a
+   dead stat cannot come back.
+6. **Respec:** `GameState.respec_all()` and a two-press "Refund all points" button on the passive screen
+   (gamepad cursor clicks it too).
+7. **Readability and performance:**
+   - labels are drawn last, in priority order (hover > start/allocated > keystone > mastery > notable), and a
+     colliding label is skipped;
+   - `PassiveTreeData.neighbours` uses a two-way adjacency cache built once, in the original order. A first
+     version used a different order, which changed the loop bot's passive picks: Warden seed 1 boss 146 s
+     instead of 34 s. Restoring the order gave 34.5 s again.
+   - a full redraw sweep takes 0.05 ms; reachability from all starts takes 3.3 ms.
+8. **Tests:** new `tests/integration/test_passive_expansion.gd` (9 tests).
+
+### DEVELOPMENT REPORT
+- **Implemented:** the passive tree grew from 159 to 202 nodes (120 small, 60 notable, 12 start, 10 keystone):
+  - the Warden's full mastery choice: Warmaster and Earthbreaker, plus the Bastion capstone;
+  - the Covenant Ring with the six §26-style notables;
+  - the three missing §27 keystones: Cold Perfection, Undying Pact, Lord of Shadows;
+  - the engine stats behind them;
+  - full respec, label culling, an adjacency cache and a dead-stat audit;
+  - PASSIVE_TREE.md.
+- **Changed / new files:**
+  - New:
+    - `tests/integration/test_passive_expansion.gd`;
+    - `documentation/gameplay/PASSIVE_TREE.md` and `img/passive_tree_fp07.png`.
+  - Changed:
+    - `tools/gen_data.py`, `data/passive_tree/passive_tree.tres`;
+    - `scripts/classes/combat_focus.gd`;
+    - `scripts/combat/{combatant,damage_service}.gd`;
+    - `scripts/abilities/{ability_runner,skill_executor}.gd`;
+    - `scripts/status/status_controller.gd`, `scripts/reactions/reaction_manager.gd`;
+    - `scripts/progression/passive_tree_data.gd`, `scripts/core/game_state.gd`;
+    - `scripts/ui/{passive_tree_ui,character_panel,ui_kit}.gd`;
+    - ATTRIBUTES_AND_PASSIVES.md, WARDEN.md, MASTER_TASK_LIST.md, dashboard.
+- **Successful tests:**
+  - suite 292/292 (test_passive_expansion 9/9), run twice;
+  - smoke 0 failures, input 0 failures;
+  - loops 0 failures, 0 deaths:
+    - Warden seeds 1–3: boss 34.5 / 42 / 32 s;
+    - Arcanist seed 1: boss 51 s;
+    - Ranger seed 1: boss 33 s;
+  - render: passive screen with the ring, keystones and Warden masteries, labels clear.
+- **Failed tests (fixed):**
+  - the new test file used a skill id that does not exist (`fireball`; the fire spell is `ember_lance`);
+  - a `%` in a format string was not escaped;
+  - the dead-stat audit matched any string literal at first, so it missed `area_inc`. It now requires a
+    Stats API read.
+- **Fixed bugs:**
+  - `area_inc` on eight passive nodes had no effect;
+  - notable labels overlapped;
+  - each passive-screen redraw cost O(N²) through neighbour lookups.
+- **Open problems:**
+  - respec is free; gold or Orb pricing belongs to FP-17 balancing;
+  - the ring's spur keystones and ring notables are not yet in the loop bot's passive picks (the bot takes
+    the first open neighbour).
+- **Technical risks:**
+  - `healing_received` applies to every direct heal, including future heal skills. Regeneration must keep
+    calling `heal(x, true)`.
+  - per-type "more" multiplies tooltips too, which is intended and tested.
+- **Architecture changes:**
+  - `Combatant.heal(amount, is_regen)`, `healing_mult()`, `life_regen_rate()`;
+  - `PassiveTreeData` adjacency cache;
+  - `GameState.respec_all()`;
+  - `PassiveTreeUI` label culling (`labels_drawn` / `labels_hidden`) and `press_reset()`.
+- **Performance:**
+  - can_allocate sweep over 202 nodes: 0.05 ms;
+  - reachability from all 12 starts: 3.3 ms;
+  - loops 145 fps headless.
+- **Meshy credits:** 0 (no assets needed); balance 2040.
+- **Next day block:** FP-08 all skill variants (Master Plan §77 "Alle Skillvarianten").
+- **Acceptance status:** COMPLETED

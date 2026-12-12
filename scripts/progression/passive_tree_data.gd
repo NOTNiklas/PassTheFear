@@ -7,6 +7,7 @@ extends Resource
 @export var nodes: Array = []
 
 var _index: Dictionary = {}
+var _adj: Dictionary = {}
 var _typed: Dictionary = {}
 
 
@@ -40,13 +41,20 @@ func get_node_data(id: String) -> Dictionary:
 	return _index.get(id, {})
 
 
+## FP-07: links are stored one way; the two-way adjacency is built once (the tree is static data), so
+## neighbour lookups stay O(degree) as the tree grows (§28: a large tree must stay fast).
 func neighbours(id: String) -> Array:
-	var n := get_node_data(id)
-	var out: Array = n.get("links", []).duplicate()
-	for other in nodes:
-		if other["links"].has(id) and not out.has(other["id"]):
-			out.append(other["id"])
-	return out
+	if _adj.is_empty():
+		# same order as before the cache: own links first, then the nodes linking here in tree order
+		for n in nodes:
+			_adj[n["id"]] = (n["links"] as Array).duplicate()
+		for n in nodes:
+			for l in n["links"]:
+				var b: Array = _adj.get(l, [])
+				if not b.has(n["id"]):
+					b.append(n["id"])
+				_adj[l] = b
+	return _adj.get(id, []).duplicate()
 
 
 func start_for_class(class_id: String) -> String:

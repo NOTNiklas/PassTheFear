@@ -38,6 +38,9 @@ ones), for any combatant with the stat.
 - Allocation: a node needs an allocated neighbour; refund only if everything stays connected to the class
   start (respec basis). One point per level plus quest rewards.
 - UI tooltip shows the kind, additive stats, "more/less" stats and the description.
+- FP-07: 202 nodes. The Covenant Ring, the §27 keystones (Cold Perfection, Undying Pact, Lord of
+  Shadows), the Warden's Warmaster / Earthbreaker masteries, full respec ("Refund all points"), label
+  culling and the adjacency cache are described in [PASSIVE_TREE.md](PASSIVE_TREE.md).
 
 ## Tests
 
