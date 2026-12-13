@@ -227,7 +227,15 @@ production plan.
 | FP-06 | Bloodbinder (core roster class 7, new per ADR-0002): Crimson Pact (blood exchange – missing mana paid with life, `ClassMechanic.pay_shortfall`; Vitae from spent and overflowing life; pact kills give life back), skills Life Theft (chain, heals, overflow → Vitae) / Plague Wave (poison line, Vitae spender) / Blood Rite (paid with 8 % life via new `SkillDefinition.life_cost_pct`, mana back) / Sacrificial Pact (curse `pact_bound`, new status kind `dot_taken`, Vitae spender), masteries Blood Mage / Plaguelord (contagion) / Pactbreaker (bursts, spend heals) with capstones, tree start at 96°, class screen for 12 classes, icons, HQ Meshy character, loop driver affordability, tests, BLOODBINDER.md | COMPLETED |
 | FP-07 | Passive tree expansion (Master Plan §77 "Talentbaum erweitern", §25–§28): 159 → 202 nodes. Warden masteries Warmaster (War Rhythm, Counter readies the shout) / Earthbreaker (aftershock + Brittle) and the Bastion capstone. Covenant Ring: six sectors with the §26 notables (Elemental Dominance, Red Communion, Arcane Circulation, Glowing Soul, Flame Mastery, Volcanic Heart). §27 keystones Cold Perfection / Undying Pact / Lord of Shadows. Engine: per-type more damage, healing received, % life regen, reaction damage, per-status duration, fire spell area/cost, elemental mana leech. Dead `area_inc` stat fixed on 8 nodes, dead-stat audit test, full respec, label culling, adjacency cache. Tests, PASSIVE_TREE.md | COMPLETED |
 | FP-08 | Skill variants for every class skill (Master Plan §77 "Alle Skillvarianten erweitern"): 17 → 53 modifiers. 17 new generic variants (melee/slam/close morphs, frost and umbral infusions, Riposte / Bloodlust / Last Stand / Grave Call triggers, duration, movement, minion, trap, dash-echo and life-cost variants) and 19 signature variants with `required_skills` (five for the Flame Rift, at least two per class). Engine: ground linger/travel/eruption, dash bursts, minion cap and damage, trap rings, duration scaling, defensive trigger events `hit_blocked` / `low_life`. 36 Meshy ability icons, 36 Blender rune-stone item icons, SKILL_MODIFIERS.md, tests | COMPLETED |
-| FP-09 | Region II (own production plan: assets, enemies, dungeons, quests, bosses, regional mechanic) | NOT STARTED |
+| FP-09 | Region II – The Bloodwood (production plan: gameplay/REGION_BLOODWOOD.md) | IN PROGRESS |
+| FP-09a | Region II production plan: areas, enemies, bosses, dungeon, quests, regional mechanics (Blight, Regrowth, Bloodblooms), assets and credit budget, build order | COMPLETED |
+| FP-09b | Bloodwood kit (Blender) + ground materials + light preset | NOT STARTED |
+| FP-09c | Regional systems: Blight status/hazard, cleansing lantern, heart sac, regrowth, death burst | NOT STARTED |
+| FP-09d | Enemies: Thornling, Blood Ravager, Sporebloat (Meshy) + Briar Spitter, Rootbound Druid | NOT STARTED |
+| FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | NOT STARTED |
+| FP-09f | Areas: the Rotmire, the Hollow Root + Gnarlmaw | NOT STARTED |
+| FP-09g | The Thornheart + the Mother of the Thornheart | NOT STARTED |
+| FP-09h | Quests Q5–Q9, S2, NPCs, uniques, region driver, perf, save round trip, docs | NOT STARTED |
 | FP-10 | Region III | NOT STARTED |
 | FP-11 | Region IV | NOT STARTED |
 | FP-12 | Region V | NOT STARTED |
