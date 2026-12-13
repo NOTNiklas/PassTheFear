@@ -44,12 +44,13 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 				list.pop_front()
 		"stacks":
 			if list.is_empty():
-				list.append({"mag": mag, "time": t, "stacks": 1, "source": source})
+				list.append({"mag": mag, "time": t, "stacks": 1, "source": source, "dur": t})
 			else:
 				var inst: Dictionary = list[0]
 				inst["stacks"] = mini(def.max_stacks, int(inst["stacks"]) + 1)
 				inst["time"] = maxf(float(inst["time"]), t)
 				inst["mag"] = maxf(float(inst["mag"]), mag)
+				inst["dur"] = t
 		_:
 			if list.is_empty() or mag >= float(list[0]["mag"]):
 				list = [{"mag": mag, "time": t, "stacks": 1, "source": source}]
@@ -78,7 +79,12 @@ func tick(dt: float) -> Dictionary:
 					amount *= DamageService.resist_mult(owner.stats.get_stat("res_" + def.dot_type))
 				dmg[def.dot_type] = float(dmg.get(def.dot_type, 0.0)) + amount
 			if float(inst["time"]) <= 0.0:
-				list.remove_at(i)
+				if def.decay_one_stack and int(inst["stacks"]) > 1:
+					# FP-09c Blight: shed one stack, keep the rest
+					inst["stacks"] = int(inst["stacks"]) - 1
+					inst["time"] = float(inst.get("dur", def.default_duration))
+				else:
+					list.remove_at(i)
 		if list.is_empty():
 			_active.erase(id)
 			expired.emit(id)
@@ -113,6 +119,30 @@ func magnitude(status_id: String) -> float:
 			total += float(inst["mag"])
 		return total
 	return float(list[0]["mag"]) * int(list[0]["stacks"])
+
+
+## FP-09c: removes one stack (or one instance); the status ends when none are left.
+func remove_stack(status_id: String) -> void:
+	var list: Array = _active.get(status_id, [])
+	if list.is_empty():
+		return
+	var def := DB.status(status_id)
+	if def.stack_rule == "stacks" and int(list[0]["stacks"]) > 1:
+		list[0]["stacks"] = int(list[0]["stacks"]) - 1
+		return
+	list.pop_front()
+	if list.is_empty():
+		remove(status_id)
+
+
+## FP-09c: 1 − the maximum life lost to statuses like Blight (never below 0.5).
+func max_life_mult() -> float:
+	var loss := 0.0
+	for id in _active:
+		var def := DB.status(id)
+		if def.max_life_loss_per_stack > 0.0:
+			loss += def.max_life_loss_per_stack * stacks(id)
+	return 1.0 - clampf(loss, 0.0, 0.5)
 
 
 func remaining(status_id: String) -> float:

@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-09: Region II production plan",
+  "current": "FP-09d: Bloodwood enemies",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -111,8 +111,9 @@
     },
     {
       "id": "FP-09",
-      "title": "Region II",
-      "state": "doing"
+      "title": "Region II: The Bloodwood",
+      "state": "doing",
+      "note": "FP-09a-c done (plan, kit, regional systems); next FP-09d enemies"
     }
   ],
   "next": [
@@ -231,7 +232,7 @@
   ],
   "credits": {
     "budget": 0,
-    "spent": 108
+    "spent": 6
   },
-  "updated": "2026-12-13 00:43 UTC"
+  "updated": "2026-12-13 01:15 UTC"
 }

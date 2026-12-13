@@ -32,3 +32,14 @@ extends Resource
 @export var icon_glyph: String = "?"
 ## Status icon override; empty = res://assets/ui/icons/statuses/<status_id>.png (IconLibrary).
 @export var icon: Texture2D
+
+# ------------------------------------------------------------------ FP-09c (Bloodwood: Blight)
+## `stacks` rule only: when the timer runs out, one stack falls off and the timer restarts with the
+## last application's duration, instead of the whole status ending at once.
+@export var decay_one_stack: bool = false
+## Fraction of maximum life lost per stack while the status lasts (Blight: 0.02 = 2 % per stack).
+@export var max_life_loss_per_stack: float = 0.0
+## Reaching max_stacks consumes the status and applies this one instead (Blight → Overgrown).
+@export var on_max_status: String = ""
+## Fire damage dealt by the bearer burns away one stack (at most every 0.5 s).
+@export var cleansed_by_fire: bool = false

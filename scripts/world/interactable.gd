@@ -97,7 +97,9 @@ func interact(by: Node) -> void:
 			GameState.set_flag(flag)
 			show_switched(false)
 			var line: String = use_text if use_text != "" else {"bell": "The bell tolls across the fields.",
-				"beacon": "The beacon blazes up.", "lever": "Somewhere, chains rattle."}.get(style, "Done.")
+				"beacon": "The beacon blazes up.", "lever": "Somewhere, chains rattle.",
+				"lantern": "The lantern's pale flame drives the spores back.",
+				"sac": "The heart sac bursts. Somewhere deeper, the root shudders."}.get(style, "Done.")
 			EventBus.message.emit(line, Color(1.0, 0.8, 0.45))
 			SaveManager.save_game()
 		"sign":  # a gate that explains what it needs, a lore plaque
@@ -178,6 +180,54 @@ func show_switched(instant: bool) -> void:
 				Sfx.play("bell", global_position, 2.0, 0.0)
 		"beacon":
 			_light_beacon(instant)
+		"lantern":
+			_light_lantern(instant)
+		"sac":
+			_burst_sac(instant)
+
+
+## FP-09c: a cleansing lantern – a pale, cold flame behind the glass and a steady light.
+func _light_lantern(instant: bool) -> void:
+	var l := OmniLight3D.new()
+	l.name = "LanternLight"
+	l.light_color = Color(1.0, 0.92, 0.7)
+	l.light_energy = 2.2
+	l.omni_range = 9.0
+	l.position.y = 2.6
+	add_child(l)
+	var flame := MeshInstance3D.new()
+	flame.name = "Flame"
+	var sm := SphereMesh.new()
+	sm.radius = 0.11
+	sm.height = 0.3
+	flame.mesh = sm
+	flame.material_override = Vfx.mat(Color(1.0, 0.95, 0.75))
+	flame.position.y = 2.55
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(flame)
+	var tw := l.create_tween().set_loops()
+	tw.tween_property(l, "light_energy", 1.8, 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(l, "light_energy", 2.3, 0.6).set_trans(Tween.TRANS_SINE)
+	if not instant:
+		Sfx.play("beacon", global_position, -4.0)
+		Vfx.ring(self, global_position + Vector3(0, 0.3, 0), 6.0, Color(1.0, 0.9, 0.6), 0.9)
+
+
+## FP-09c: a heart sac – bursts in a spray of sap and sags into a deflated husk.
+func _burst_sac(instant: bool) -> void:
+	var m := get_node_or_null("Model") as Node3D
+	if m != null:
+		var flat := Vector3(1.15, 0.35, 1.15)
+		if instant:
+			m.scale = flat
+		else:
+			var tw := create_tween()
+			tw.tween_property(m, "scale", Vector3(1.2, 1.2, 1.2), 0.15).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(m, "scale", flat, 0.4).set_trans(Tween.TRANS_BACK)
+	if not instant:
+		Sfx.play("death", global_position, 0.0)
+		Vfx.sparks(self, global_position + Vector3(0, 1.2, 0), Color(0.6, 0.03, 0.05), 50, 5.0, 1.0)
+		Vfx.flash(self, global_position + Vector3(0, 1.0, 0), 2.5, Color(0.8, 0.05, 0.08, 0.7), 0.35)
 
 
 func _light_beacon(instant: bool) -> void:

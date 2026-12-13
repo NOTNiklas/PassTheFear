@@ -8,9 +8,9 @@ extends LayoutNode
 ## Position and Y rotation come from the node. New kinds are appended, so saved scenes keep their values.
 
 enum Kind { SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY, WAYPOINT, SWITCH, QUEST_ITEM, SIGN }
-enum SwitchStyle { LEVER, BELL, BEACON }
+enum SwitchStyle { LEVER, BELL, BEACON, LANTERN, SAC }
 const SERVICE := {Kind.STASH: "stash", Kind.TRADER: "trader", Kind.SMITHY: "smithy"}
-const STYLES := ["lever", "bell", "beacon"]
+const STYLES := ["lever", "bell", "beacon", "lantern", "sac"]
 const COLORS := [Color(0.4, 1.0, 0.5), Color(0.5, 0.7, 1.0), Color(1.0, 0.85, 0.3), Color(0.6, 0.9, 1.0),
 	Color(0.9, 0.8, 0.6), Color(0.9, 0.8, 0.6), Color(1.0, 0.6, 0.3), Color(0.45, 0.7, 1.0),
 	Color(1.0, 0.75, 0.4), Color(1.0, 0.75, 0.3), Color(0.85, 0.8, 0.7)]
@@ -180,7 +180,7 @@ func _build_preview(root: Node3D) -> void:
 				root.add_child(w)
 			caption = "waypoint"
 		Kind.SWITCH:
-			var sm := LayoutNode.env_model(["Lever", "Bell", "Beacon"][style])
+			var sm := LayoutNode.env_model(AreaBase.SWITCH_MODELS[STYLES[style]])
 			if sm != null:
 				root.add_child(sm)
 			caption = "%s → %s" % [STYLES[style], flag]

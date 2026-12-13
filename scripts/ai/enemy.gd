@@ -44,6 +44,12 @@ var forced_modifiers: PackedStringArray = []
 var unique_name := ""
 var extra_modifiers := 0
 const ELITE_MOD_COUNT := {1: 1, 2: 2}
+## FP-09c Regrowth: the damage type of the last blow taken, whether the one regrowth is spent, the
+## sprout's countdown and its visual.
+var last_damage_type := ""
+var regrown := false
+var _sprout_t := 0.0
+var _sprout: Node3D = null
 
 
 static func create(p_def: EnemyDefinition, p_level: int, p_rarity: int = 0) -> Enemy:
@@ -207,7 +213,8 @@ func apply_knockback(origin: Vector3, dealt: float, crit: bool) -> void:
 	motor.apply_knockback(origin, dealt, crit)
 
 
-func _on_damaged(_amount: float, _type: String, _crit: bool) -> void:
+func _on_damaged(_amount: float, type: String, _crit: bool) -> void:
+	last_damage_type = type
 	visual.flash(Color(1, 1, 1), 0.55)
 
 
@@ -228,6 +235,12 @@ func _cancel_telegraph() -> void:
 
 func _on_died(_killer: Combatant) -> void:
 	_cancel_telegraph()
+	if _can_regrow():
+		_become_sprout()
+		return
+	if _sprout != null:
+		_sprout.queue_free()
+		_sprout = null
 	state = "dead"
 	collision_layer = 0
 	collision_mask = 1
@@ -241,6 +254,8 @@ func _on_died(_killer: Combatant) -> void:
 	for m in elite_mods:
 		if m.death_explosion_radius > 0.0:
 			_death_explosion(m)
+	if def.death_hazard != "":
+		_death_hazard()
 	if not is_minion:
 		var xp := def.xp * (1.0 + 0.12 * (area_level - 1))
 		if rarity == Rarity.MAGIC:
@@ -254,6 +269,77 @@ func _on_died(_killer: Combatant) -> void:
 	tw.tween_interval(4.0)
 	tw.tween_property(self, "position:y", position.y - 1.5, 1.5)
 	tw.tween_callback(queue_free)
+
+
+# ----------------------------------------------------------------- FP-09c Regrowth and death bursts
+func _can_regrow() -> bool:
+	return def.regrow and not regrown and not is_minion and not combatant.is_boss and state != "sprout" \
+		and last_damage_type != "fire"
+
+
+## The plant falls but is not dead: a 1-life sprout that rises again after regrow_time s. Any hit
+## on the sprout ends it for good (the killing blow is then a normal death).
+func _become_sprout() -> void:
+	regrown = true
+	state = "sprout"
+	_sprout_t = def.regrow_time
+	combatant.dead = false
+	combatant.life = 1.0
+	combatant.status.clear()
+	combatant.health_changed.emit(combatant.life, combatant.max_life())
+	visual.play("Death", 1.0, 0.08, true)
+	Sfx.play("death", global_position, -8.0)
+	_sprout = Node3D.new()
+	_sprout.name = "Sprout"
+	add_child(_sprout)
+	for k in 5:
+		var mi := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.0
+		cm.bottom_radius = 0.07
+		cm.height = 0.9
+		cm.radial_segments = 5
+		cm.rings = 1
+		mi.mesh = cm
+		mi.material_override = Vfx.mat(Color(0.5, 0.9, 0.3), false)
+		var a := k * TAU / 5.0
+		mi.position = Vector3(cos(a) * 0.25, 0.45, sin(a) * 0.25)
+		mi.rotation = Vector3(sin(a) * 0.35, 0, -cos(a) * 0.35)
+		_sprout.add_child(mi)
+	_sprout.scale = Vector3.ONE * 0.1
+	var tw := _sprout.create_tween()
+	tw.tween_property(_sprout, "scale", Vector3.ONE, def.regrow_time).set_trans(Tween.TRANS_SINE)
+
+
+func _sprout_step(delta: float) -> void:
+	_sprout_t -= delta
+	if _sprout_t > 0.0:
+		return
+	# rises again
+	if _sprout != null:
+		_sprout.queue_free()
+		_sprout = null
+	combatant.life = combatant.max_life() * def.regrow_life
+	combatant.health_changed.emit(combatant.life, combatant.max_life())
+	state = "idle"
+	visual.play("Idle", 1.0, 0.3, true)
+	Vfx.ring(get_tree().current_scene, global_position + Vector3(0, 0.2, 0), 2.0, Color(0.5, 0.9, 0.3), 0.5)
+	Sfx.play("chaos", global_position, -4.0)
+
+
+## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud).
+func _death_hazard() -> void:
+	var area: AreaBase = null
+	var n: Node = get_parent()
+	while n != null and area == null:
+		area = n as AreaBase
+		n = n.get_parent()
+	if area == null:
+		return
+	var h := area.hazard(area.to_local(global_position), Vector2.ONE * def.death_hazard_radius * 2.0, true, "",
+		0.0, def.death_hazard)
+	h.lifetime = def.death_hazard_time
+	Vfx.flash(area, global_position + Vector3(0, 0.8, 0), def.death_hazard_radius, Color(0.45, 0.8, 0.25, 0.6), 0.4)
 
 
 ## Volatile & co: a telegraphed circle that detonates `death_explosion_delay` s after death.
@@ -371,10 +457,12 @@ func _physics_step(delta: float) -> void:
 		velocity.y = -0.5
 	if life_bar != null:
 		life_bar.step(delta)
-	if state == "dead":
+	if state == "dead" or state == "sprout":
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
+		if state == "sprout":
+			_sprout_step(delta)
 		return
 	if is_minion:
 		lifetime -= delta

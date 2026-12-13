@@ -603,17 +603,25 @@ func waypoint(pos: Vector3, rot_y: float = 0.0) -> Interactable:
 
 ## A one-shot switch: style "lever", "bell" or "beacon". Using it sets world flag `flag`; if the flag
 ## is already set the switch is built in its used state.
+## Model per switch style. FP-09c: "lantern" (a Bloodwood cleansing lantern – lit, it withers the
+## spore ground that shares its flag) and "sac" (a heart sac in the Hollow Root – burst, it opens
+## the sphincter gate that waits on its flag).
+const SWITCH_MODELS := {"lever": "Lever", "bell": "Bell", "beacon": "Beacon", "lantern": "Blood_Lantern",
+	"sac": "Root_Heart_Sac"}
+
+
 func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label: String = "") -> Interactable:
 	var it := Interactable.new()
 	it.kind = "switch"
 	it.style = style
 	it.flag = flag
 	it.prompt_text = label if label != "" else {"lever": "Pull the lever", "bell": "Ring the bell",
-		"beacon": "Light the beacon"}.get(style, "Use")
+		"beacon": "Light the beacon", "lantern": "Light the lantern", "sac": "Burst the heart sac"}.get(style, "Use")
 	props.add_child(it)
 	it.position = pos
 	it.rotation.y = rot_y
-	var m := model({"lever": "Lever", "bell": "Bell", "beacon": "Beacon"}.get(style, "Lever"))
+	var m := model(SWITCH_MODELS.get(style, "Lever"))
+	m.name = "Model"
 	it.add_child(m)
 	match style:
 		"lever":
@@ -628,6 +636,10 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 			if f != null:
 				f.visible = false
 			_solid(it, {"r": 0.75, "h": 2.4})
+		"lantern":
+			_solid(it, {"r": 0.35, "h": 2.6})
+		"sac":
+			_solid(it, {"r": 1.1, "h": 2.0})
 	if GameState.has_flag(flag):
 		it.show_switched(true)
 	return it
@@ -746,9 +758,11 @@ func door(model_name: String, pos: Vector3, rot_y: float, flags: Array[String], 
 
 
 ## Burning ground (Hazard), round (`size.x` = diameter) or rectangular; `off_flag` puts it out.
-func hazard(pos: Vector3, size: Vector2, circle: bool = true, off_flag: String = "", rot_y: float = 0.0) -> Hazard:
+func hazard(pos: Vector3, size: Vector2, circle: bool = true, off_flag: String = "", rot_y: float = 0.0,
+		kind: String = "burn") -> Hazard:
 	var h := Hazard.new()
 	h.name = "Hazard"
+	h.kind = kind
 	h.size = size
 	h.circle = circle
 	h.off_flag = off_flag

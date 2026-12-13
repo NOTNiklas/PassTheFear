@@ -239,6 +239,8 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 		return total
 	_apply_ailments(hit, target, dealt)
 	if hit.source != null and is_instance_valid(hit.source):
+		if float(dealt.get("fire", 0.0)) > 0.0:
+			hit.source.fire_cleanse()  # FP-09c: fire burns Blight away
 		var leech := hit.source.stats.get_stat("life_leech")
 		if leech > 0.0:
 			hit.source.heal(total * leech / 100.0)

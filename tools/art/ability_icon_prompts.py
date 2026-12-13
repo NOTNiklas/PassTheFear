@@ -27,6 +27,7 @@ ACCENT = {
     "physical": "warm bone-white steel", "fire": "orange fire", "cold": "pale ice-blue", "lightning":
     "pale yellow lightning", "chaos": "sickly violet", "amplify": "amber gold", "morph": "pale teal",
     "trigger": "blood red", "echo": "pale ghostly blue", "sacrifice": "deep crimson blood", "buff": "amber gold", "soul": "pale teal soul-fire",
+    "blight": "sickly yellow-green",
 }
 
 # id: (accent key, subject)
@@ -174,6 +175,9 @@ STATUSES = {
     "warded": ("buff", "a glowing rune shield circle protecting"),
     "wet": ("cold", "large water droplets falling, dripping wet"),
     "pact_bound": ("sacrifice", "a heart bound tight in crimson chains, a blood seal on the lock"),
+    # FP-09c Bloodwood
+    "blight": ("blight", "a cluster of swollen spore pods bursting from cracked bark, drifting spores"),
+    "overgrown": ("blight", "thorny roots coiling tightly around a boot, pinning it to the ground"),
 }
 TABLES = {"skills": SKILLS, "supports": SUPPORTS, "statuses": STATUSES}
 

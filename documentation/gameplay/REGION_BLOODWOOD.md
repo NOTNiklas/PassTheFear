@@ -81,6 +81,9 @@ The Ashfall did not burn the second fragment's land. It made it grow.
   names that flag shrinks away, and the area's fog thins. The Rotmire has three; lighting all three is the
   quest step that opens the Mire Matron's island.
 - Fire skills burn Blight away: a fire hit the player deals removes one stack (at most one per 0.5 s).
+- Status icons: `blight` (spore pods bursting from bark) and `overgrown` (roots pinning a boot), Meshy
+  edits of the frost master, framed by `tools/art/frame_icons.py`.
+- The fog thinning when a lantern is lit is done by the Rotmire's area script (FP-09f), not the switch.
 
 ### 3.2 Regrowth (plant beings)
 - Plant enemies have the flag `regrow`. When one dies to anything but fire, a **sprout** stays for 4 s,
@@ -216,14 +219,15 @@ The bosses use the Day 12 boss data (phases, patterns, seal). New boss patterns:
 
 ## 7. New systems and changes
 
-| System | Purpose | Where |
-|---|---|---|
-| Blight status | stacking corruption with an Overgrown root at 10 stacks | `status_effects` data + `StatusController` |
-| Blight hazard kind | applies Blight; can be disabled by a world flag | `LayoutHazard` (`status`, `clear_flag`) |
-| Cleansing lantern | switch style that sets its flag and lights up | `LayoutPoint.SwitchStyle.LANTERN` |
-| Heart sac | switch style "burst" with a wet burst VFX | `LayoutPoint.SwitchStyle.SAC` |
-| Regrowth | plant enemies rise once from a sprout unless killed by fire | `EnemyDefinition.regrow` + `Enemy` |
-| Death burst | sporebloats leave a poison cloud on death | `EnemyDefinition.death_hazard` |
+| System | Purpose | Where | Status |
+|---|---|---|---|
+| Blight status | stacking corruption with an Overgrown root at 10 stacks | `status_effects` data (`decay_one_stack`, `max_life_loss_per_stack`, `on_max_status`, `cleansed_by_fire`) + `StatusController` | done (FP-09c) |
+| Blight hazard kind | applies Blight; can be disabled by a world flag | `LayoutHazard.kind = "blight"`, `off_flag`; `Hazard.lifetime` for temporary clouds | done (FP-09c) |
+| Cleansing lantern | switch style that sets its flag and lights up | `LayoutPoint.SwitchStyle.LANTERN` | done (FP-09c) |
+| Heart sac | switch style "burst" with a wet burst VFX | `LayoutPoint.SwitchStyle.SAC` | done (FP-09c) |
+| Sphincter gate | organic gate whose petals withdraw into the ring | `LayoutDoor.Model.SPHINCTER` | done (FP-09c) |
+| Regrowth | plant enemies rise once from a sprout unless killed by fire | `EnemyDefinition.regrow`, `regrow_time`, `regrow_life` + `Enemy` (state `sprout`) | done (FP-09c) |
+| Death burst | sporebloats leave a poison cloud on death | `EnemyDefinition.death_hazard`, `death_hazard_radius`, `death_hazard_time` | done (FP-09c) |
 | Region lighting presets | Bloodwood look (green-red canopy, dense fog) | `RegionComposition.BLOODWOOD` |
 | Ambience and music | "canopy", "bog", "root" and "heart" beds | `MusicDirector.AMBIENCE` |
 | Boss patterns | root_spikes, spit_volley, blight_pools, sap_nova | `BossBrain` |

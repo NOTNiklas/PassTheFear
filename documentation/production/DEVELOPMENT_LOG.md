@@ -3161,3 +3161,53 @@ Master Plan §77 "Alle Skillvarianten erweitern", §20 (one skill, many ways to 
 - **Next day block:** FP-09 Region II (Master Plan §77). Region production plan first: assets, enemies,
   dungeons, quests, boss, regional mechanic.
 - **Acceptance status:** COMPLETED
+
+## FP-09 — Region II: The Bloodwood (in progress)
+
+Production plan: `documentation/gameplay/REGION_BLOODWOOD.md`. The sub-blocks FP-09a–h are listed in
+MASTER_TASK_LIST.md. The DEVELOPMENT REPORT follows when FP-09h is done.
+
+### Work steps
+- **FP-09a – production plan** (commit `28e1cb6`). The plan covers:
+  - story, five areas (Thornwatch, Bleeding Glade, Rotmire, Hollow Root, Thornheart) and the east road;
+  - the Blight, Regrowth and Bloodbloom mechanics;
+  - seven enemies, two bosses with new patterns, and six quests with two uniques;
+  - the asset list and Meshy budget (about 280–300 credits);
+  - build order, performance budget and acceptance criteria.
+- **FP-09b – Bloodwood kit** (commit `5db9d16`):
+  - `blender/environment/build_bloodwood_kit.py`: 22 pieces and 14 `AM_` library materials;
+  - five ground textures plus six ground ids;
+  - the `RegionComposition.BLOODWOOD` light;
+  - catalog colliders and occluders;
+  - flat bake 99/99;
+  - gallery `LIGHT=bloodwood`;
+  - KIT_REFERENCE §2a.
+- **FP-09c – regional systems:**
+  - **Blight**:
+    - `StatusEffectData` gets `decay_one_stack`, `max_life_loss_per_stack`, `on_max_status` and
+      `cleansed_by_fire`;
+    - `StatusController` gets stack decay, `remove_stack` and `max_life_mult`;
+    - `Combatant` gets the max-life factor, the burst into `overgrown` (CombatEvent `status_burst`) and
+      `fire_cleanse` (0.5 s), called from `DamageService` when fire damage is dealt;
+    - new statuses `blight` and `overgrown`, each with a Meshy icon.
+  - **Spore ground**:
+    - `Hazard.kind = "blight"` uses its own look (`LOOKS`), deals poison at 0.6 × dps and adds a Blight
+      stack on entry and then every second;
+    - `Hazard.lifetime` makes temporary clouds;
+    - `LayoutHazard.kind` and the `AreaBase.hazard(kind)` argument.
+  - **Switches**:
+    - `SwitchStyle.LANTERN` (pale flame and light) and `SAC` (swell, burst, sag);
+    - `AreaBase.SWITCH_MODELS`;
+    - the switch model is now always named `Model`.
+  - **Sphincter gate**: `LayoutDoor.Model.SPHINCTER`. `Door` collects the petals and shrinks each one
+    toward its own rim point.
+  - **Regrowth**:
+    - `EnemyDefinition.regrow`, `regrow_time` and `regrow_life`;
+    - `Enemy` state `sprout`. A non-fire death becomes a 1-life sprout that is not a kill and gives no
+      loot; it rises at 50 % life once. A struck sprout dies for good.
+  - **Death burst**: `EnemyDefinition.death_hazard`, `death_hazard_radius` and `death_hazard_time`. The
+    enemy finds its `AreaBase` through its parents.
+  - **Tests**: `tests/integration/test_bloodwood_systems.gd` 6/6.
+  - **Checks**: suite 303/304 before the icons, then the icon test passed. Smoke: 0 failures.
+  - **Meshy**: 6 credits (2 × 3), balance about 1926.
+  - **Docs**: STATUS_EFFECTS, REGION_SYSTEMS (objects table, test list) and REGION_BLOODWOOD §3.1/§7.

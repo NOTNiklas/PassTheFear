@@ -33,6 +33,7 @@ var stun_immune: bool = false
 var immune_statuses: PackedStringArray = []
 var rng := RandomNumberGenerator.new()
 var _avoid_cooldown := 0.0
+var _fire_cleanse_cd := 0.0
 var _dot_accum := 0.0
 ## FP-05: a barrier absorbs damage (hits and damage over time) before life; it fades when its time runs out.
 ## At most BARRIER_CAP × maximum life.
@@ -66,7 +67,7 @@ func actor() -> Node3D:
 
 
 func max_life() -> float:
-	return max(1.0, stats.get_stat("life"))
+	return max(1.0, stats.get_stat("life") * status.max_life_mult())
 
 
 func max_mana() -> float:
@@ -219,11 +220,36 @@ func add_status(status_name: String, data: Dictionary = {}, source: Combatant = 
 func apply_status(status_id: String, magnitude: float = -1.0, duration: float = -1.0, source: Combatant = null) -> bool:
 	if not status.apply(status_id, magnitude, duration, source):
 		return false
-	if DB.status(status_id).disables_actions:
+	var def := DB.status(status_id)
+	if def.on_max_status != "" and status.stacks(status_id) >= def.max_stacks:
+		# FP-09c: a full Blight bursts into Overgrown and is consumed
+		status.remove(status_id)
+		status_changed.emit()
+		CombatEvents.emit_event("status_burst", {"target": self, "source": source, "status": status_id})
+		return apply_status(def.on_max_status, -1.0, -1.0, source)
+	if def.max_life_loss_per_stack > 0.0:
+		life = minf(life, max_life())
+		health_changed.emit(life, max_life())
+	if def.disables_actions:
 		stunned.emit(status.remaining(status_id))
 	status_applied.emit(status_id, source)
 	status_changed.emit()
 	return true
+
+
+## FP-09c: fire damage this combatant dealt burns away one stack of each `cleansed_by_fire` status
+## (Blight), at most every 0.5 s.
+func fire_cleanse() -> void:
+	if _fire_cleanse_cd > 0.0:
+		return
+	var done := false
+	for sid in status.ids():
+		if DB.status(sid).cleansed_by_fire:
+			status.remove_stack(sid)
+			done = true
+	if done:
+		_fire_cleanse_cd = 0.5
+		status_changed.emit()
 
 
 func has_status(status_id: String) -> bool:
@@ -250,6 +276,7 @@ func tick(dt: float) -> void:
 	if dead:
 		return
 	_avoid_cooldown = max(0.0, _avoid_cooldown - dt)
+	_fire_cleanse_cd = maxf(0.0, _fire_cleanse_cd - dt)
 	if barrier > 0.0:
 		barrier_time -= dt
 		if barrier_time <= 0.0:

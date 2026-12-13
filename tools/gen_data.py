@@ -119,6 +119,16 @@ STATUSES = [
     status("pact_bound", "Pact-Bound", "Bound by a blood pact: takes increased damage over time. When it dies, its "
            "life flows back to the one who bound it.", ["curse", "blood"], "strongest", 1, 6.0, "dot_taken", "P",
            Color(0.75, 0.05, 0.15), default_magnitude=0.2),
+    # FP-09c: the Bloodwood's corruption (spore ground, briar spit, the Mother). Magnitude = increased
+    # chaos (poison) damage taken per stack; each stack also costs 2 % maximum life. A stack falls off
+    # every 6 s; fire damage you deal burns one away; ten stacks burst into Overgrown.
+    status("blight", "Blighted", "Corrupted by the Bloodwood: takes 4% increased poison damage and loses 2% "
+           "maximum life per stack. Sheds a stack every 6 seconds; dealing fire damage burns one away. At 10 "
+           "stacks the blight bursts and roots you in place.", ["chaos", "poison", "blight"], "stacks", 10, 6.0,
+           "damage_taken", "~", Color(0.45, 0.75, 0.2), default_magnitude=0.04, damage_taken_types=["chaos"],
+           decay_one_stack=True, max_life_loss_per_stack=0.02, on_max_status="overgrown", cleansed_by_fire=True),
+    status("overgrown", "Overgrown", "Roots burst through the skin: cannot move.", ["blight", "control"],
+           "strongest", 1, 1.2, "slow", "O", Color(0.55, 0.35, 0.2), default_magnitude=0.9),
 ]
 
 
