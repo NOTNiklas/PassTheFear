@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-08: all skill variants",
+  "current": "FP-09: Region II production plan",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -102,6 +102,17 @@
       "title": "Passive tree expansion",
       "state": "done",
       "note": "202 nodes, Warden masteries, Covenant Ring, 3 keystones, respec"
+    },
+    {
+      "id": "FP-08",
+      "title": "All skill variants",
+      "state": "done",
+      "note": "53 modifiers, 19 signature variants, 72 icons"
+    },
+    {
+      "id": "FP-09",
+      "title": "Region II",
+      "state": "doing"
     }
   ],
   "next": [
@@ -212,11 +223,15 @@
     {
       "time": "2026-12-12 21:50 UTC",
       "msg": "FP-07 done: passive tree 159 -> 202 nodes; Warmaster/Earthbreaker; Covenant Ring; Cold Perfection, Undying Pact, Lord of Shadows; dead area_inc fixed; respec"
+    },
+    {
+      "time": "2026-12-13 00:43 UTC",
+      "msg": "Finished FP-08 All skill variants"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 284
+    "spent": 108
   },
-  "updated": "2026-12-12 21:50 UTC"
+  "updated": "2026-12-13 00:43 UTC"
 }

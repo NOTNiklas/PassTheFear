@@ -917,6 +917,17 @@ SUPPORT_MOTIF = {
     "nova_conversion": "nova", "opportunist": "eye", "quick_channel": "speed", "reapers_call": "skull",
     "storm_infusion": "bolt", "tidal_infusion": "drop", "twin_echo": "arcs", "volley": "volley",
     "widened_reach": "reach",
+    # FP-08 skill variants
+    "sundering_wave": "arcs", "grounded_slam": "hammer", "close_eruption": "nova", "frost_infusion": "snow",
+    "umbral_infusion": "spiral", "riposte": "blade_drop", "bloodlust": "blade_drop", "last_stand": "chevrons",
+    "lasting_resolve": "spiral", "blood_oath": "drip", "afterimage": "speed", "fleet_step": "speed",
+    "grave_swarm": "skull", "feral_bond": "chain", "grave_call": "skull", "blood_effigy": "drip",
+    "cluster_trap": "crosshair", "volcanic_rift": "flame", "black_flame": "flame", "wandering_rift": "fork",
+    "burning_ground": "flame", "sacrificial_flame": "blade_drop", "tectonic_leap": "hammer",
+    "rallying_shout": "chevrons", "glacial_tomb": "snow", "missile_storm": "volley", "viper_spread": "volley",
+    "spreading_mark": "eye", "marrow_burst": "nova", "phalanx": "chevrons", "storm_of_shafts": "volley",
+    "cluster_charge": "crosshair", "widening_circle": "reach", "runic_echo": "arcs", "lingering_miasma": "drip",
+    "crimson_tide": "drop",
 }
 
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "glacial_tomb"
+display_name = "Glacial Tomb"
+family = "amplify"
+required_skills = ["frost_prison"]
+description = "The prison stands 50% longer and freezes more surely (+30% chance)."
+modifiers = {"duration_inc": 50.0, "status_chance_add": 30.0}
+order = 41

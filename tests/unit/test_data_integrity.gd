@@ -220,7 +220,10 @@ func test_skill_modifier_definitions() -> void:
 			runner.check(b in BEHAVIORS, "modifier %s: behaviour %s" % [id, b])
 		match sp.family:
 			"morph":
-				runner.check(sp.behavior_override in BEHAVIORS, "modifier %s: morph target" % id)
+				# FP-08: a morph either changes the behaviour or reshapes the delivery (a field that walks / lingers)
+				var reshapes: bool = sp.modifiers.has("ground_travel") or sp.modifiers.has("ground_linger")
+				runner.check(sp.behavior_override in BEHAVIORS or (sp.behavior_override == "" and reshapes),
+					"modifier %s: morph target" % id)
 				runner.check(not sp.allowed_behaviors.has(sp.behavior_override), "modifier %s: morph changes behaviour" % id)
 				runner.check(sp.behavior_override != "nova" or sp.morph_radius > 0.0, "modifier %s: nova radius" % id)
 				runner.check(sp.behavior_override != "projectile" or (sp.morph_speed > 0.0 and sp.morph_range > 0.0),
@@ -239,6 +242,9 @@ func test_skill_modifier_definitions() -> void:
 			"sacrifice":
 				runner.check(sp.sacrifice_life_pct > 0.0 and sp.sacrifice_life_pct < 50.0, "modifier %s: life cost" % id)
 		runner.check(DB.items.has("support_" + id), "modifier %s: has a gem item" % id)
+		for sid in sp.required_skills:
+			runner.check(DB.skill(sid) != null, "modifier %s: signature skill %s exists" % [id, sid])
+			runner.check(sp.incompatibility(DB.skill(sid)) == "", "modifier %s fits its own skill %s" % [id, sid])
 	for f in SupportDefinition.FAMILIES:
 		runner.check(families.has(f), "family %s has at least one modifier" % f)
 

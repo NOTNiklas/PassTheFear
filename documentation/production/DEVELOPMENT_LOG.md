@@ -3065,3 +3065,99 @@ Master Plan §77 "Talentbaum erweitern", with §25 (node categories), §26 (exam
 - **Meshy credits:** 0 (no assets needed); balance 2040.
 - **Next day block:** FP-08 all skill variants (Master Plan §77 "Alle Skillvarianten").
 - **Acceptance status:** COMPLETED
+
+## FP-08 — All skill variants (2026-12-13)
+
+Master Plan §77 "Alle Skillvarianten erweitern", §20 (one skill, many ways to play it).
+
+1. **Coverage audit.** Before FP-08 most skills fitted only amplify modifiers. Melee strikes, leap slams,
+   buffs, summons, dashes and traps had no morph, trigger, echo or sacrifice option at all.
+2. **Engine keys** (`SkillExecutor`, merged by `GameState.support_mods`):
+   - `duration_inc` for buffs, ground, curses and minions;
+   - `ground_linger`, a minimum lifetime that turns a passing wave into a cloud;
+   - `ground_travel`, ground that crawls toward the aim;
+   - `ground_explode`, an eruption along the area when it ends (`_ground_burst`);
+   - `dash_burst`, a burst at the dash origin after 0.3 s;
+   - `summon_cap_add`, `minion_more` (a "support" more-source on the minion's stats) and `trap_count_add`
+     (a 1.6 m ring).
+3. **Defensive triggers.**
+   - `SupportDefinition.TRIGGER_EVENTS` gains `hit_blocked` and `low_life`.
+   - `Combatant` emits `low_life` when a hit crosses 35 % life; `CombatEvents.EVENTS` lists it.
+   - `AbilityRunner` fires these when the player is the *target* and aims at the attacker.
+4. **Signature variants.**
+   - New export `SupportDefinition.required_skills`. The incompatibility answer is "only for <names>".
+   - Flame Rift: Volcanic Rift, Black Flame, Wandering Rift, Burning Ground, Sacrificial Flame.
+   - Two per other class:
+     - Warden: Tectonic Leap, Rallying Shout;
+     - Arcanist: Glacial Tomb, Missile Storm;
+     - Shadowblade: Viper Spread, Spreading Mark;
+     - Summoner: Marrow Burst, Phalanx;
+     - Ranger: Storm of Shafts, Cluster Charge;
+     - Runeknight: Widening Circle, Runic Echo;
+     - Bloodbinder: Lingering Miasma, Crimson Tide.
+5. **Generic variants:**
+   - morphs: Sundering Wave, Grounded Slam, Close Eruption;
+   - elements: Frost Infusion, Umbral Infusion;
+   - triggers: Riposte, Bloodlust, Last Stand, Grave Call;
+   - amplify: Lasting Resolve, Fleet Step, Grave Swarm, Feral Bond, Cluster Trap;
+   - echo: Afterimage;
+   - sacrifice: Blood Oath, Blood Effigy.
+   - The hit-based supports now also fit traps (`HIT_TRAP`).
+6. **Data.** `gen_data.py` makes 53 supports and 106 item bases. `test_data_integrity` accepts a morph with
+   an empty override when it carries ground_travel or ground_linger. It also checks that every signature
+   skill exists and fits.
+7. **Art.**
+   - 36 ability icons from Meshy image-to-image, in the VS-05 style with the same reference, framed by
+     `frame_icons.py`.
+   - 36 rune-stone item icons rendered in Blender, with new `SUPPORT_MOTIF` sigils.
+8. **Docs and tests.** SKILL_MODIFIERS.md has the new keys, signature variants and the full list. New
+   `tests/integration/test_skill_variants.gd` (6 tests).
+
+### DEVELOPMENT REPORT
+- **Implemented:** every player skill now has at least three fitting modifiers:
+  - hit skills fit one of every family;
+  - buffs and summons fit a trigger and a sacrifice;
+  - traps fit an element and a sacrifice;
+  - 19 signature variants, five of them for the Flame Rift;
+  - 53 modifiers in total, up from 17.
+- **Changed / new files:**
+  - New: `tests/integration/test_skill_variants.gd`; 36 `data/supports/*.tres` and 36 `support_*` item
+    bases; 36 ability icons (+ sources) and 36 item icons.
+  - Changed:
+    - `scripts/abilities/{skill_executor,ability_runner,support_definition}.gd`;
+    - `scripts/combat/combatant.gd`, `scripts/core/combat_events.gd`;
+    - `tools/gen_data.py`, `tools/art/ability_icon_prompts.py`, `blender/icons/item_models.py`;
+    - `tests/unit/test_data_integrity.gd`;
+    - SKILL_MODIFIERS.md, MASTER_TASK_LIST.md, dashboard.
+- **Successful tests:**
+  - suite 298/298 (test_skill_variants 6/6, test_ui_art 8/8);
+  - smoke 0 failures, input 0 failures;
+  - loops seed 1, 0 failures, 0 deaths:
+    - Arcanist boss 50.5 s;
+    - Warden boss 43.9 s;
+    - Bloodbinder boss 110 s.
+- **Failed tests (fixed):**
+  - Deadly Mark had no morph, so "mark" was removed from Close Eruption's exclusions.
+  - Last Stand never fired: `CombatEvents.subscribe` refuses unknown events, so `low_life` was added to
+    `EVENTS`.
+  - `test_ui_art` found 36 support items without icons; they are now rendered in Blender.
+- **Fixed bugs:**
+  - buff, summon and ground durations ignored any duration stat;
+  - Close Eruption could not reach mark skills.
+- **Open problems:**
+  - Warden seed 1 boss time went from 34.5 s to 43.9 s. Support items now take more of the loot table, so
+    the bot's drops and gear changed. This is not a combat change.
+  - The loop bot never sockets supports, so variant balance belongs to FP-17.
+- **Technical risks:**
+  - travelling ground moves its decal every tick. With many rifts at once this needs the VFX budget from
+    FP-18.
+  - signature ids are checked by tests, so renaming a skill breaks data integrity on purpose.
+- **Architecture changes:**
+  - `SupportDefinition.required_skills` and `DEFENSIVE_EVENTS`;
+  - `SkillExecutor._ground_burst`, plus the `ground_bursts` and `dash_bursts` counters;
+  - the `low_life` combat event.
+- **Performance:** loops 144–145 fps headless; 36 Blender item icons rendered in 52 s.
+- **Meshy credits:** 108 (36 × 3, nano-banana-2-lite image-to-image); balance about 1932.
+- **Next day block:** FP-09 Region II (Master Plan §77). Region production plan first: assets, enemies,
+  dungeons, quests, boss, regional mechanic.
+- **Acceptance status:** COMPLETED

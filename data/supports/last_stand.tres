@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "last_stand"
+display_name = "Last Stand"
+family = "trigger"
+description = "Casts the buff by itself when a hit drops you below 35% life (10 s cooldown)."
+allowed_behaviors = PackedStringArray("buff")
+trigger_event = "low_life"
+trigger_cooldown = 10.0
+order = 24

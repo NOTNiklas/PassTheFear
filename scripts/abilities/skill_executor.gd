@@ -3,6 +3,10 @@ extends RefCounted
 ## Performs a skill's effect. All damage goes through DamageService; this class only
 ## decides WHO is hit and WHEN, and draws the feedback.
 
+## FP-08 variant counters (tests and diagnostics).
+static var ground_bursts := 0
+static var dash_bursts := 0
+
 static func hostile_group(caster: Node) -> String:
 	return HitQuery.hostile_group(caster)
 
@@ -104,8 +108,12 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 			var pos := origin + fwd * 1.8
 			var cap := skill.summon_cap
 			if cap > 0 and c != null:
-				cap += int(c.stats.get_stat("minion_add"))
-			if Minions.raise(caster, skill.summon_enemy_id, pos, skill.duration, cap) != null:
+				cap += int(c.stats.get_stat("minion_add")) + int(mods.get("summon_cap_add", 0))
+			var life_t := skill.duration * (1.0 + float(mods.get("duration_inc", 0.0)) / 100.0)
+			var m := Minions.raise(caster, skill.summon_enemy_id, pos, life_t, cap)
+			if m != null and float(mods.get("minion_more", 0.0)) != 0.0 and m.combatant != null:
+				m.combatant.stats.set_more("support", {"damage": float(mods.get("minion_more", 0.0))})
+			if m != null:
 				Vfx.ring(caster, pos, 1.5, col, 0.5)
 				Vfx.sparks(caster, pos + Vector3(0, 0.5, 0), col, 24, 4.0, 0.6)
 				SkillVfx.play(skill.vfx_style, caster, origin, pos, 1.5)
@@ -118,7 +126,7 @@ static func execute(skill: SkillDefinition, mods: Dictionary, caster: Node3D, po
 				var st := {}
 				for k in skill.buff_stats:
 					st[k] = float(skill.buff_stats[k]) * scale
-				caster.apply_buff(skill.skill_id, st, skill.duration)
+				caster.apply_buff(skill.skill_id, st, skill.duration * (1.0 + float(mods.get("duration_inc", 0.0)) / 100.0))
 			Vfx.ring(caster, origin, 2.5, col, 0.5)
 			Vfx.sparks(caster, origin + Vector3(0, 1.0, 0), col, 30, 3.0, 0.8)
 			Sfx.play("cast", origin)
@@ -171,9 +179,13 @@ static func _throw_trap(skill: SkillDefinition, mods: Dictionary, caster: Node3D
 	var at := origin + to
 	at.y = origin.y
 	var cap := skill.summon_cap
+	var extra := int(mods.get("trap_count_add", 0))  # FP-08 Cluster Trap: a ring of extra traps round the point
 	if cap > 0 and c != null:
-		cap += int(c.stats.get_stat("trap_add"))
+		cap += int(c.stats.get_stat("trap_add")) + extra
 	Trap.place(caster, skill, mods, at, cap)
+	for i in extra:
+		var off := Vector3(1.6, 0, 0).rotated(Vector3.UP, TAU * i / maxf(1.0, extra) + 0.6)
+		Trap.place(caster, skill, mods, at + off, cap)
 	_lob(caster, origin + Vector3(0, 1.4, 0), at, 0.3, skill.vfx_color)
 	SkillVfx.play(skill.vfx_style, caster, origin, at, 0.6)
 	Sfx.play("cast", origin)
@@ -247,8 +259,13 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 		p = mods["ground_point"]
 		p.y = origin.y
 	var r := skill.area_radius * area_mult(skill, mods, c)
-	var persistent := skill.duration >= 1.5
+	# FP-08 variants: duration_inc (% longer ground), ground_linger (s: an instant blast lingers as a field),
+	# ground_travel (m/s: the field walks toward the aim), ground_explode (× hit: a final burst at the end)
+	var dur := skill.duration * (1.0 + float(mods.get("duration_inc", 0.0)) / 100.0)
+	dur = maxf(dur, float(mods.get("ground_linger", 0.0)))
+	var persistent := dur >= 1.5
 	var delay := 0.25 if persistent else skill.duration
+	var travel := float(mods.get("ground_travel", 0.0))
 	var col := skill.vfx_color
 	var tree := caster.get_tree()
 	# line shape (rifts): a segment from just in front of the caster toward the point
@@ -261,6 +278,11 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 		la = origin + dir * 1.0
 		lb = la + dir * skill.line_length * range_mult(mods) * sqrt(area_mult(skill, mods, c))
 		p = (la + lb) * 0.5
+	var step := Vector3.ZERO
+	if travel > 0.0:
+		var tdir: Vector3 = to.normalized() if to.length() > 0.05 else (caster.call("facing") if \
+			caster.has_method("facing") else Vector3.FORWARD)
+		step = tdir * travel * 0.5
 	var decal: MeshInstance3D = null
 	if not line:
 		decal = Vfx.ground_decal(caster, p, r, Color(col, 0.25), delay + 0.2)
@@ -271,21 +293,30 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 			_lob(caster, origin + Vector3(0, 1.4, 0), p, delay, col)
 	match skill.vfx_style:
 		"flame_rift":
-			SkillVfx.play(skill.vfx_style, caster, la, lb, r, {"duration": skill.duration + delay})
+			if travel <= 0.0:
+				SkillVfx.play(skill.vfx_style, caster, la, lb, r, {"duration": dur + delay})
 		"plague_wave":
 			SkillVfx.play(skill.vfx_style, caster, la, lb, r)
 		"sacrificial_pact":
 			SkillVfx.play(skill.vfx_style, caster, origin, p, r)
 		"frost_prison", "tempest_sigil":
-			SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"delay": delay, "duration": skill.duration})
+			SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"delay": delay, "duration": dur})
 	await tree.create_timer(delay).timeout
 	if not is_instance_valid(caster):
 		return
-	var ticks := int(skill.duration / 0.5) if persistent else 1
+	var ticks := int(dur / 0.5) if persistent else 1
 	var mult := 0.35 if persistent else 1.0
-	if persistent and not line:
-		Vfx.ground_decal(caster, p, r, Color(col, 0.3), skill.duration)
+	if persistent and not line and travel <= 0.0:
+		Vfx.ground_decal(caster, p, r, Color(col, 0.3), dur)
 	for i in ticks:
+		if travel > 0.0 and i > 0:
+			p += step
+			la += step
+			lb += step
+			if line:
+				SkillVfx.play("flame_rift_tick" if skill.vfx_style == "flame_rift" else "plague_wave", caster, la, lb, r)
+			else:
+				Vfx.ground_decal(caster, p, r, Color(col, 0.3), 0.55)
 		var targets: Array = line_targets(caster, la, lb, r) if line else HitQuery.actors_in_radius(caster, p, r)
 		for t in targets:
 			hit(caster, t, skill, mods, mult)
@@ -298,7 +329,7 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 				SkillVfx.play(skill.vfx_style, caster, origin, p, r, {"remains": bool(mods.get("remains", false))})
 			Sfx.play("slam" if not persistent else Sfx.element_sound(skill.damage_type), p)
 			_shake(caster, 0.35 if not persistent else 0.1)
-		elif line and i % 2 == 0:
+		elif line and i % 2 == 0 and travel <= 0.0:
 			SkillVfx.play("flame_rift_tick", caster, la, lb, r)
 		elif skill.vfx_style == "tempest_sigil" and i % 2 == 0:
 			SkillVfx.play("tempest_sigil_tick", caster, p, p, r)
@@ -306,6 +337,9 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 			await tree.create_timer(0.5).timeout
 			if not is_instance_valid(caster):
 				return
+	var boom := float(mods.get("ground_explode", 0.0))
+	if boom > 0.0:
+		_ground_burst(caster, skill, mods, p, la, lb, line, r * 1.35, boom)
 	if bool(mods.get("lingering_ground", false)):
 		Vfx.ground_decal(caster, p, r, Color(1.0, 0.35, 0.05, 0.35), 3.0)
 		for i in 6:
@@ -317,6 +351,24 @@ static func _ground_target(skill: SkillDefinition, mods: Dictionary, caster: Nod
 				return
 	if decal != null and is_instance_valid(decal):
 		decal.queue_free()
+
+
+## FP-08 ground_explode: the field ends in one burst (a whole rift erupts along its line).
+static func _ground_burst(caster: Node3D, skill: SkillDefinition, mods: Dictionary, p: Vector3, la: Vector3,
+		lb: Vector3, line: bool, r: float, mult: float) -> void:
+	var targets: Array = line_targets(caster, la, lb, r) if line else HitQuery.actors_in_radius(caster, p, r)
+	for t in targets:
+		hit(caster, t, skill, mods, mult)
+	var pts: Array = [p]
+	if line:
+		pts = [la, (la + lb) * 0.5, lb]
+	for q in pts:
+		Vfx.ring(caster, q, r, skill.vfx_color, 0.4, 0.4)
+		Vfx.flash(caster, q + Vector3(0, 0.5, 0), r * 0.7, Color(skill.vfx_color, 0.7), 0.3)
+		Vfx.sparks(caster, q + Vector3(0, 0.3, 0), skill.vfx_color, 22, 7.0, 0.6)
+	Sfx.play("slam", p)
+	_shake(caster, 0.4)
+	ground_bursts += 1
 
 
 ## Hostile actors whose body touches the segment a→b widened by `half_width` (rifts).
@@ -436,6 +488,18 @@ static func _dash(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: C
 			if p.distance_to(seg) <= r + body_r(t):
 				hit(caster, t, skill, mods)
 		Vfx.beam(caster, origin + Vector3(0, 1, 0), dest + Vector3(0, 1, 0), skill.vfx_color, 0.5, 0.3)
+		# FP-08 Afterimage: the place you left bursts a moment later
+		var burst := float(mods.get("dash_burst", 0.0))
+		if burst > 0.0 and not mods.has("_echo"):
+			caster.get_tree().create_timer(0.3, false).timeout.connect(func():
+				if not is_instance_valid(caster) or not caster.is_inside_tree():
+					return
+				for t in HitQuery.actors_in_radius(caster, origin, 2.5):
+					hit(caster, t, skill, mods, burst)
+				Vfx.ring(caster, origin, 2.5, skill.vfx_color, 0.35, 0.35)
+				Vfx.flash(caster, origin + Vector3(0, 1, 0), 1.4, Color(skill.vfx_color, 0.6), 0.3)
+				dash_bursts += 1
+				Sfx.play("shadow", origin, -3.0))
 
 
 static func _slam(skill: SkillDefinition, mods: Dictionary, caster: Node3D, c: Combatant, fwd: Vector3) -> void:

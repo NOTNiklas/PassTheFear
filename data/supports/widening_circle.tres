@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "widening_circle"
+display_name = "Widening Circle"
+family = "amplify"
+required_skills = ["rune_circle"]
+description = "The ring of force reaches 50% further."
+modifiers = {"area_inc": 50.0}
+order = 49

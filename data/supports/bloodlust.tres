@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "bloodlust"
+display_name = "Bloodlust"
+family = "trigger"
+description = "Also uses the skill where an enemy you killed fell (1.5 s cooldown). 20% less damage."
+allowed_behaviors = PackedStringArray("melee_arc", "leap_slam")
+excluded_tags = PackedStringArray("minion")
+trigger_event = "enemy_killed"
+trigger_cooldown = 1.5
+modifiers = {"damage_more": -20.0}
+order = 23

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "blood_effigy"
+display_name = "Blood Effigy"
+family = "sacrifice"
+description = "Raising the minion costs 6% of your maximum life; it deals 50% more damage."
+allowed_behaviors = PackedStringArray("summon")
+sacrifice_life_pct = 6.0
+modifiers = {"minion_more": 50.0}
+order = 32

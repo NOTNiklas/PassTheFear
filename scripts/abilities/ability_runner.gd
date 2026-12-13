@@ -40,9 +40,13 @@ func _exit_tree() -> void:
 ## caused by this combatant. Internal cooldown per slot; the cast is deferred one physics frame
 ## so it never runs inside the damage pipeline that raised the event.
 func _on_combat_event(ctx: Dictionary) -> void:
-	if combatant == null or ctx.get("source") != combatant or combatant.dead:
+	if combatant == null or combatant.dead:
 		return
-	var tgt: Combatant = ctx.get("target")
+	var defensive: bool = ctx.get("event", "") in SupportDefinition.DEFENSIVE_EVENTS
+	# a block / low life happens TO the player: aim back at whoever caused it
+	if (ctx.get("target") if defensive else ctx.get("source")) != combatant:
+		return
+	var tgt: Combatant = ctx.get("source") if defensive else ctx.get("target")
 	var ta: Node3D = tgt.actor() if tgt != null and is_instance_valid(tgt) else null
 	var point: Vector3 = ta.global_position if ta != null and ta.is_inside_tree() else actor.global_position
 	for slot in GameState.skill_bar.size():

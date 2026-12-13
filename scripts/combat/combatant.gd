@@ -37,6 +37,8 @@ var _dot_accum := 0.0
 ## FP-05: a barrier absorbs damage (hits and damage over time) before life; it fades when its time runs out.
 ## At most BARRIER_CAP × maximum life.
 const BARRIER_CAP := 0.5
+## FP-08: life fraction under which "low_life" fires (Last Stand trigger).
+const LOW_LIFE := 0.35
 var barrier: float = 0.0
 var barrier_time: float = 0.0
 
@@ -174,8 +176,12 @@ func apply_damage(amount: float, damage_type: String, source: Combatant, is_crit
 		if amount <= 0.0:
 			notify_avoided("Absorbed")
 			return
+	var was_high := life >= max_life() * LOW_LIFE
 	life -= amount
 	damaged.emit(amount, damage_type, is_crit)
+	if was_high and life < max_life() * LOW_LIFE and life > 0.0:
+		# FP-08: Last Stand (trigger "low_life") – the player is the target; source = whoever struck
+		CombatEvents.emit_event("low_life", {"source": source, "target": self})
 	var a := actor()
 	if a != null:
 		EventBus.damage_number.emit(a.global_position + Vector3(0, 2.0, 0), amount, is_crit, damage_type,

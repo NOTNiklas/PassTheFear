@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "cluster_trap"
+display_name = "Cluster Trap"
+family = "amplify"
+description = "Throws two more traps in a ring around the point; each deals 30% less damage."
+allowed_behaviors = PackedStringArray("trap")
+modifiers = {"trap_count_add": 2, "damage_more": -30.0}
+order = 33

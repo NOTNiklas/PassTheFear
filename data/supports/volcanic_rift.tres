@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "volcanic_rift"
+display_name = "Volcanic Rift"
+family = "amplify"
+required_skills = ["flame_rift"]
+description = "When the rift closes it erupts along its whole length for 120% of its damage."
+modifiers = {"ground_explode": 1.2}
+order = 34

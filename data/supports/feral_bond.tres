@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "feral_bond"
+display_name = "Feral Bond"
+family = "amplify"
+description = "The skill's minions deal 35% more damage. 30% more mana cost."
+allowed_behaviors = PackedStringArray("summon")
+modifiers = {"minion_more": 35.0, "mana_mult": 1.3}
+order = 30

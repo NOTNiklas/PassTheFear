@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "cluster_charge"
+display_name = "Cluster Charge"
+family = "amplify"
+required_skills = ["explosive_arrow"]
+description = "The burst is 40% wider; 10% less damage."
+modifiers = {"area_inc": 40.0, "damage_more": -10.0}
+order = 48
