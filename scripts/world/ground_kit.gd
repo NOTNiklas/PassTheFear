@@ -37,6 +37,14 @@ const MATERIALS := {
 	"earth": {"texture": "dirt", "tile": 7.0, "tint": Color(0.7, 0.66, 0.68), "normal": 1.1},
 	"setts": {"texture": "cobble", "tile": 3.4, "tint": Color(0.8, 0.78, 0.78), "normal": 1.25, "roughness": 0.86},
 	"flagstone": {"texture": "cobble", "tile": 5.5, "tint": Color(0.74, 0.72, 0.74), "normal": 1.1, "roughness": 0.9},
+	# FP-09b, the Bloodwood (REGION_BLOODWOOD.md §8.1): moss and red litter, blood-soaked earth, bog, sap pools,
+	# the Hollow Root's flesh floor; Thornwatch's paths reuse "dirt"/"earth"
+	"moss": {"texture": "moss", "tile": 8.0, "tint": Color(1, 1, 1)},
+	"bloodsoil": {"texture": "bloodsoil", "tile": 8.0, "tint": Color(1, 1, 1)},
+	"bog": {"texture": "bog", "tile": 8.0, "tint": Color(1, 1, 1), "roughness": 0.35, "normal": 0.8},
+	"sap": {"texture": "sap", "tile": 6.0, "tint": Color(1, 1, 1), "roughness": 0.2, "emission": 0.3, "pulse": 0.25},
+	"flesh": {"texture": "flesh", "tile": 9.0, "tint": Color(1, 1, 1), "roughness": 0.55, "emission": 0.8, "pulse": 0.4},
+	"leaf_path": {"texture": "bloodsoil", "tile": 6.0, "tint": Color(0.95, 0.85, 0.8), "normal": 1.2},
 }
 
 static var _cache: Dictionary = {}

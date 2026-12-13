@@ -9,7 +9,8 @@ var _stubs: Array = []
 const ENV := "res://assets/environment/"
 const LIB := "res://assets/environment/materials/"
 ## Triangle budget per piece (LOD 0): props 3k, buildings and cliffs 20k (KIT_REFERENCE.md).
-const BIG := ["Village_House_Small", "Village_House_Long", "Village_House_Burned", "Village_BellTower",
+const BIG := ["Blood_Tree_A", "Blood_Tree_B", "Blood_Tree_Giant", "Blood_Tree_Hollow", "Blood_Thicket",
+	"Blood_Thorn_Wall", "Village_House_Small", "Village_House_Long", "Village_House_Burned", "Village_BellTower",
 	"Fort_Gatehouse", "Fort_Wall_Breach", "Fort_Tower", "Mine_Entrance", "Mine_Wall", "Nature_Cliff_A",
 	"Nature_Cliff_B", "Nature_Tree_Charred_A", "Nature_Tree_Charred_B", "Village_Watchtower", "Village_Well",
 	"Village_Cart", "Village_Cart_Broken", "Nature_Rock_Ash", "Village_Chapel_Ruin", "Village_Smithy",
@@ -43,7 +44,8 @@ func _kit_files() -> Array:
 	var out: Array = []
 	for f in DirAccess.get_files_at(ENV):
 		if f.ends_with(".glb") and (f.begins_with("ENV_Village_") or f.begins_with("ENV_Fort_")
-				or f.begins_with("ENV_Mine_") or f.begins_with("ENV_Nature_")):
+				or f.begins_with("ENV_Mine_") or f.begins_with("ENV_Nature_")
+				or f.begins_with("ENV_Blood_") or f.begins_with("ENV_Root_")):
 			out.append(f.trim_prefix("ENV_").trim_suffix(".glb"))
 	return out
 

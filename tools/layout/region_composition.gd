@@ -21,6 +21,21 @@ const ASHMARK := {
 	"sun_energy": 1.0,
 	"sun_rotation": Vector3(-38, -50, 0),
 }
+## FP-09b, the Bloodwood look (REGION_BLOODWOOD.md §8): light filtered through a red canopy, a cold green
+## fill from the fungi and the bog, dense low fog. The sun comes from the same side as the Ashmark's so the
+## kits read the same, but higher and dimmer.
+const BLOODWOOD := {
+	"background_color": Color(0.03, 0.025, 0.025),
+	"fog_color": Color(0.1, 0.11, 0.085),
+	"fog_density": 0.02,
+	"ambient_color": Color(0.32, 0.38, 0.33),
+	"ambient_energy": 0.55,
+	"sun_color": Color(1.0, 0.72, 0.66),
+	"sun_energy": 0.9,
+	"sun_rotation": Vector3(-46, -50, 0),
+}
+## Glowing fungus light colour.
+const FUNGUS := Color(0.35, 1.0, 0.65)
 
 var c: LayoutComposer
 

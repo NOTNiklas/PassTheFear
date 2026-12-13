@@ -6,15 +6,24 @@ extends SceneTree
 ## GALLERY: "ground" (one 16 m patch per GroundKit id, game camera) or a comma list of ENV model name
 ## prefixes, e.g. "Village_,Fort_" (one still per model, framed from the game's camera angle).
 ## OUT: output directory (default user://gallery). One PNG per shot plus a log line "SHOT <file>".
-## LIGHT: "ashmark" (default; the region's look: low warm side sun, dark ambient, ash haze) or
-## "default" (AreaBase's spike lighting).
+## LIGHT: "ashmark" (default; the region's look: low warm side sun, dark ambient, ash haze),
+## "bloodwood" (FP-09b: RegionComposition.BLOODWOOD, models on moss) or "default" (AreaBase's spike lighting).
 
 const ENV_DIR := "res://assets/environment/"
+## Copies of RegionComposition.ASHMARK / BLOODWOOD (a -s script cannot load the layout classes: they need the
+## autoloads). Keep them in step.
+const ASHMARK := {"background_color": Color(0.05, 0.04, 0.035), "fog_color": Color(0.16, 0.12, 0.1),
+	"fog_density": 0.012, "ambient_color": Color(0.36, 0.33, 0.38), "ambient_energy": 0.5,
+	"sun_color": Color(1.0, 0.8, 0.62), "sun_energy": 1.0, "sun_rotation": Vector3(-38, -50, 0)}
+const BLOODWOOD := {"background_color": Color(0.03, 0.025, 0.025), "fog_color": Color(0.1, 0.11, 0.085),
+	"fog_density": 0.02, "ambient_color": Color(0.32, 0.38, 0.33), "ambient_energy": 0.55,
+	"sun_color": Color(1.0, 0.72, 0.66), "sun_energy": 0.9, "sun_rotation": Vector3(-46, -50, 0)}
 ## Direction from the target to the game camera (IsoCameraRig: pitch -55, yaw 45).
 var GAME_VIEW := Vector3(0, 0, 1).rotated(Vector3.RIGHT, deg_to_rad(-55.0)).rotated(Vector3.UP, deg_to_rad(45.0))
 var out_dir := ""
 var root3d: Node3D
 var cam: Camera3D
+var floor_id := "ash"
 
 
 func _initialize() -> void:
@@ -40,15 +49,21 @@ func _stage() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	var ashmark := OS.get_environment("LIGHT") != "default"
-	# same values as AreaBase._setup_environment / the Ashmark AreaLayout look, so stills match the game
-	e.background_color = Color(0.05, 0.04, 0.035) if ashmark else Color(0.03, 0.035, 0.045)
+	var light := OS.get_environment("LIGHT")
+	var look: Dictionary = BLOODWOOD if light == "bloodwood" else ASHMARK
+	if light == "default":
+		look = {"background_color": Color(0.03, 0.035, 0.045), "ambient_color": Color(0.42, 0.45, 0.55),
+			"ambient_energy": 0.55, "fog_color": Color(0.12, 0.13, 0.16), "fog_density": 0.012,
+			"sun_rotation": Vector3(-52, 35, 0), "sun_color": Color(0.75, 0.78, 0.9), "sun_energy": 0.75}
+	floor_id = "moss" if light == "bloodwood" else "ash"
+	# same values as AreaBase._setup_environment / the region AreaLayout looks, so stills match the game
+	e.background_color = look["background_color"]
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.36, 0.33, 0.38) if ashmark else Color(0.42, 0.45, 0.55)
-	e.ambient_light_energy = 0.5 if ashmark else 0.55
+	e.ambient_light_color = look["ambient_color"]
+	e.ambient_light_energy = look["ambient_energy"]
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.16, 0.12, 0.1) if ashmark else Color(0.12, 0.13, 0.16)
-	e.fog_density = 0.012
+	e.fog_light_color = look["fog_color"]
+	e.fog_density = minf(look["fog_density"], 0.012)  # the gallery frames from further away than the game
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	e.glow_intensity = 0.35
@@ -57,9 +72,9 @@ func _stage() -> void:
 	env.environment = e
 	root3d.add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38, -50, 0) if ashmark else Vector3(-52, 35, 0)
-	sun.light_color = Color(1.0, 0.8, 0.62) if ashmark else Color(0.75, 0.78, 0.9)
-	sun.light_energy = 1.0 if ashmark else 0.75
+	sun.rotation_degrees = look["sun_rotation"]
+	sun.light_color = look["sun_color"]
+	sun.light_energy = look["sun_energy"]
 	sun.shadow_enabled = true
 	root3d.add_child(sun)
 	cam = Camera3D.new()
@@ -140,7 +155,7 @@ func _models(prefixes: PackedStringArray) -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(80, 80)
 	floor_mi.mesh = pm
-	floor_mi.material_override = GroundKit.material("ash")
+	floor_mi.material_override = GroundKit.material(floor_id)
 	root3d.add_child(floor_mi)
 	for n in names:
 		var model: Node3D = (load(ENV_DIR + "ENV_%s.glb" % n) as PackedScene).instantiate()

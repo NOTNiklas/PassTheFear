@@ -229,7 +229,7 @@ production plan.
 | FP-08 | Skill variants for every class skill (Master Plan §77 "Alle Skillvarianten erweitern"): 17 → 53 modifiers. 17 new generic variants (melee/slam/close morphs, frost and umbral infusions, Riposte / Bloodlust / Last Stand / Grave Call triggers, duration, movement, minion, trap, dash-echo and life-cost variants) and 19 signature variants with `required_skills` (five for the Flame Rift, at least two per class). Engine: ground linger/travel/eruption, dash bursts, minion cap and damage, trap rings, duration scaling, defensive trigger events `hit_blocked` / `low_life`. 36 Meshy ability icons, 36 Blender rune-stone item icons, SKILL_MODIFIERS.md, tests | COMPLETED |
 | FP-09 | Region II – The Bloodwood (production plan: gameplay/REGION_BLOODWOOD.md) | IN PROGRESS |
 | FP-09a | Region II production plan: areas, enemies, bosses, dungeon, quests, regional mechanics (Blight, Regrowth, Bloodblooms), assets and credit budget, build order | COMPLETED |
-| FP-09b | Bloodwood kit (Blender) + ground materials + light preset | NOT STARTED |
+| FP-09b | Bloodwood kit (Blender): 22 pieces (trees, giant and hollow tree, thorns, bloom, fungi, bog dressing, boardwalk, lantern, standing stone, Root dungeon set), 14 library materials, 6 ground ids, Bloodwood light preset, catalog colliders, bake, gallery light option | COMPLETED |
 | FP-09c | Regional systems: Blight status/hazard, cleansing lantern, heart sac, regrowth, death burst | NOT STARTED |
 | FP-09d | Enemies: Thornling, Blood Ravager, Sporebloat (Meshy) + Briar Spitter, Rootbound Druid | NOT STARTED |
 | FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | NOT STARTED |
