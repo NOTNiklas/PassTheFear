@@ -226,6 +226,14 @@ func load_game(slot: int = 0) -> bool:
 	return true
 
 
+## The class id of the character in `slot` ("" without a save). The title screen shows it.
+func saved_class(slot: int = 0) -> String:
+	var d := read_save(slot)
+	if d.is_empty():
+		return ""
+	return str((d["character"] as Dictionary).get("class_id", ""))
+
+
 func summary(slot: int = 0) -> String:
 	var d := read_save(slot)
 	if d.is_empty():

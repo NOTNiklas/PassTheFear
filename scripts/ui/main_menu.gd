@@ -3,6 +3,7 @@ extends Control
 
 var preview_vp: SubViewport
 var preview_vis: CharacterVisual
+var _sway := 0.0
 var preview_pivot: Node3D
 var class_box: VBoxContainer
 var info: RichTextLabel
@@ -54,9 +55,18 @@ func _ready() -> void:
 	settings.closed.connect(func():
 		menu.visible = true
 		GameUI._focus_first(menu))
-	preview("warrior")
+	preview(title_class())
 	UIKit.focusable(self)
 	GameUI._focus_first(menu)
+
+
+## The class on the title screen: the saved character's, else the first core class (the Warden).
+## (It used to be the legacy "warrior", whose primitive placeholder model greeted every player.)
+static func title_class() -> String:
+	var saved := SaveManager.saved_class(0) if SaveManager.has_save(0) else ""
+	if saved != "" and DB.class_def(saved) != null:
+		return saved
+	return str(DB.class_order()[0])
 
 
 func _show_settings() -> void:
@@ -64,64 +74,211 @@ func _show_settings() -> void:
 	settings.visible = true
 
 
+## The title scene (playable-build pass): a full-screen 3D dusk – the chosen class on a stone
+## platform among the ruins of Ashmark, braziers, dead trees, ember sky, fog and drifting embers. The
+## left side darkens behind the menu so the buttons stay readable. (It used to be a black screen with
+## a model on a disc.)
 func _build_preview() -> void:
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
-	UILayout.pin(svc, Vector2(820, 60), Vector2(1, 0.5))
-	svc.size = Vector2(720, 780)
+	svc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(svc)
 	preview_vp = SubViewport.new()
-	preview_vp.size = Vector2i(720, 780)
 	preview_vp.own_world_3d = true
-	preview_vp.transparent_bg = true
+	preview_vp.msaa_3d = Viewport.MSAA_2X
 	svc.add_child(preview_vp)
 	var world := Node3D.new()
+	world.name = "TitleWorld"
 	preview_vp.add_child(world)
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.025, 0.025, 0.04)
+	sm.sky_horizon_color = Color(0.42, 0.14, 0.05)
+	sm.sky_curve = 0.09
+	sm.ground_bottom_color = Color(0.02, 0.015, 0.015)
+	sm.ground_horizon_color = Color(0.3, 0.1, 0.04)
+	sm.sun_angle_max = 0.0
+	sky.sky_material = sm
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.45, 0.42, 0.45)
-	env.ambient_light_energy = 0.6
+	env.ambient_light_color = Color(0.5, 0.42, 0.42)
+	env.ambient_light_energy = 0.3
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.2, 0.09, 0.05)
+	env.fog_density = 0.035
+	env.fog_sky_affect = 0.35
+	env.glow_enabled = true
+	env.glow_intensity = 0.6
+	env.glow_bloom = 0.05
 	we.environment = env
 	world.add_child(we)
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.35, 4.2)
-	cam.fov = 35
+	cam.position = Vector3(-3.3, 1.75, 7.2)
+	cam.fov = 36
+	cam.far = 200.0
 	world.add_child(cam)
-	cam.look_at(Vector3(0, 1.0, 0))
+	cam.look_at(Vector3(-1.75, 1.3, 0))
 	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-35, 30, 0)
-	key.light_energy = 1.1
-	key.light_color = Color(1.0, 0.9, 0.8)
+	key.rotation_degrees = Vector3(-28, 40, 0)
+	key.light_energy = 0.5
+	key.light_color = Color(1.0, 0.72, 0.5)
 	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 40.0
 	world.add_child(key)
 	var rim := OmniLight3D.new()
-	rim.position = Vector3(-1.5, 2.2, -1.5)
-	rim.light_color = Color(0.5, 0.6, 1.0)
-	rim.light_energy = 2.5
+	rim.position = Vector3(-1.2, 2.6, -1.8)
+	rim.light_color = Color(0.45, 0.55, 1.0)
+	rim.light_energy = 2.2
 	rim.omni_range = 6
 	world.add_child(rim)
-	var fire := OmniLight3D.new()
-	fire.position = Vector3(1.6, 0.6, 1.2)
-	fire.light_color = Color(1.0, 0.55, 0.2)
-	fire.light_energy = 1.6
-	fire.omni_range = 5
-	world.add_child(fire)
+	# ground: ash, with the stone platform the character stands on
+	var ground := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(120, 120)
+	ground.mesh = pm
+	ground.material_override = GroundKit.material("ash")
+	world.add_child(ground)
 	var floor_mi := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
-	disc.top_radius = 1.2
-	disc.bottom_radius = 1.3
-	disc.height = 0.1
+	disc.top_radius = 1.35
+	disc.bottom_radius = 1.5
+	disc.height = 0.22
+	disc.radial_segments = 10
 	floor_mi.mesh = disc
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(0.12, 0.11, 0.1)
-	floor_mi.material_override = fm
-	floor_mi.position.y = -0.05
+	floor_mi.material_override = GroundKit.material("cobble")
+	floor_mi.position.y = 0.0
 	world.add_child(floor_mi)
+	# the ruins around it (position, yaw, scale)
+	var props := [
+		["Fort_Wall_Breach", Vector3(-6.0, 0, -12), 0.15, 1.0],
+		["Fort_Tower", Vector3(9.0, 0, -20), -0.4, 1.0],
+		["Pillar_Broken", Vector3(-4.6, 0, -5.5), 0.6, 0.8],
+		["Nature_Tree_Charred_A", Vector3(7.5, 0, -6.0), 1.2, 1.0],
+		["Tree_Dead_A", Vector3(-8.5, 0, -8.0), 0.3, 1.1],
+		["Gravestone", Vector3(-1.2, 0, -2.6), -0.3, 0.8],
+		["Bones", Vector3(1.5, 0, 1.3), 0.4, 0.6],
+		["Nature_Cliff_A", Vector3(-18, 0, -30), 0.2, 1.8],
+		["Nature_Cliff_B", Vector3(20, 0, -34), -0.5, 1.8],
+		["Village_House_Burned", Vector3(-13, 0, -18), 0.7, 1.0],
+		["Nature_Shrub_Dead", Vector3(3.6, 0, -1.6), 0.0, 0.8],
+	]
+	for pr in props:
+		var path := AreaBase.env_path(str(pr[0]))
+		if not ResourceLoader.exists(path):
+			continue
+		var m := (load(path) as PackedScene).instantiate() as Node3D
+		m.position = pr[1]
+		m.rotation.y = float(pr[2])
+		m.scale = Vector3.ONE * float(pr[3])
+		world.add_child(m)
+	for bp in [Vector3(1.55, 0, -1.1), Vector3(-1.5, 0, -1.3)]:
+		_title_brazier(world, bp)
+	# ash and embers drifting up through the scene
+	var embers := CPUParticles3D.new()
+	embers.amount = Vfx.amount(90)
+	embers.lifetime = 7.0
+	embers.preprocess = 7.0
+	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	embers.emission_box_extents = Vector3(9, 0.5, 6)
+	embers.position = Vector3(0, 0.2, -2)
+	embers.direction = Vector3(0.3, 1, 0)
+	embers.spread = 25.0
+	embers.gravity = Vector3(0.15, 0.25, 0)
+	embers.initial_velocity_min = 0.3
+	embers.initial_velocity_max = 0.9
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.07, 0.07)
+	var em := Vfx.mat(Color(1.0, 0.5, 0.15)).duplicate() as StandardMaterial3D
+	em.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	em.albedo_texture = _soft_dot()
+	qm.material = em
+	embers.mesh = qm
+	world.add_child(embers)
 	preview_pivot = Node3D.new()
+	preview_pivot.position.y = 0.11
 	world.add_child(preview_pivot)
+	# a dark veil on the left behind the menu
+	var veil := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(0.02, 0.015, 0.02, 0.92))
+	g.set_color(1, Color(0.02, 0.015, 0.02, 0.0))
+	g.add_point(0.42, Color(0.02, 0.015, 0.02, 0.7))
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0.62, 0)
+	gt.width = 256
+	gt.height = 4
+	veil.texture = gt
+	veil.stretch_mode = TextureRect.STRETCH_SCALE
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(veil)
+
+
+func _title_brazier(world: Node3D, at: Vector3) -> void:
+	var path := AreaBase.env_path("Brazier")
+	if ResourceLoader.exists(path):
+		var b := (load(path) as PackedScene).instantiate() as Node3D
+		b.position = at
+		world.add_child(b)
+	var l := OmniLight3D.new()
+	l.position = at + Vector3(0, 1.3, 0)
+	l.light_color = Color(1.0, 0.5, 0.18)
+	l.light_energy = 2.4
+	l.omni_range = 6.0
+	world.add_child(l)
+	var tw := l.create_tween().set_loops()
+	tw.tween_property(l, "light_energy", 1.9, 0.23)
+	tw.tween_property(l, "light_energy", 2.6, 0.31)
+	var fire := CPUParticles3D.new()
+	fire.amount = Vfx.amount(24)
+	fire.lifetime = 0.7
+	fire.position = at + Vector3(0, 1.05, 0)
+	fire.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	fire.emission_sphere_radius = 0.15
+	fire.direction = Vector3.UP
+	fire.spread = 12.0
+	fire.gravity = Vector3(0, 1.2, 0)
+	fire.initial_velocity_min = 0.4
+	fire.initial_velocity_max = 0.9
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.22, 0.22)
+	var fm := Vfx.mat(Color(1.0, 0.45, 0.12)).duplicate() as StandardMaterial3D
+	fm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	fm.albedo_texture = _soft_dot()
+	fm.vertex_color_use_as_albedo = true
+	qm.material = fm
+	fire.mesh = qm
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.8, 0.4, 1.0))
+	ramp.set_color(1, Color(0.8, 0.15, 0.02, 0.0))
+	fire.color_ramp = ramp
+	world.add_child(fire)
+
+
+static var _dot: GradientTexture2D
+
+
+## A round, soft sprite for fire and embers (flat quads read as squares).
+static func _soft_dot() -> GradientTexture2D:
+	if _dot == null:
+		_dot = GradientTexture2D.new()
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		_dot.gradient = g
+		_dot.fill = GradientTexture2D.FILL_RADIAL
+		_dot.fill_from = Vector2(0.5, 0.5)
+		_dot.fill_to = Vector2(0.5, 0.0)
+		_dot.width = 32
+		_dot.height = 32
+	return _dot
 
 
 func _exit_tree() -> void:
@@ -130,7 +287,9 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if preview_pivot != null:
-		preview_pivot.rotation.y += delta * 0.35
+		# a slow sway that keeps the character facing the camera (it used to spin and show its back)
+		_sway += delta
+		preview_pivot.rotation.y = -0.35 + sin(_sway * 0.45) * 0.45
 	var v := get_viewport_rect().size
 	if v != _view:
 		_view = v
@@ -222,7 +381,7 @@ func _build_select() -> void:
 func _show_select() -> void:
 	menu.visible = false
 	select_root.visible = true
-	preview(selected if selected != "" else "warrior")
+	preview(selected if selected != "" else title_class())
 	GameUI._focus_first(class_box)
 
 

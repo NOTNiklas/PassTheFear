@@ -1,0 +1,28 @@
+# Playable builds
+
+Rule (user request, 2026-12-14): after every large batch of work the game must be playable, and the
+Windows build in the repository root is refreshed.
+
+| Artefact | Preset (`export_presets.cfg`) | Notes |
+|---|---|---|
+| `AshenCovenant.exe` (repo root) | `Windows Desktop` | pck embedded, one file, tracked by Git LFS (`.gitattributes`) |
+| `build/linux/AshenCovenant.x86_64` + `.pck` | `Linux` | local verification only (`build/` is gitignored) |
+| `build/web/` | `Web` | local only |
+
+All presets exclude `tests/*, tools/*, build/*`; text resources stay text
+(`export/convert_text_resources_to_binary=false`, R-34).
+
+## Refresh procedure
+1. `tools/run_tests.sh`, smoke test and `INPUT_TEST=1` smoke test all green.
+2. `.tools/godot --headless --path . --export-release "Windows Desktop" AshenCovenant.exe`
+   (export templates for 4.7.1 in `~/.local/share/godot/export_templates/4.7.1.stable/`).
+3. pck probe on the exported file: `.tools/godot --headless --main-pack AshenCovenant.exe -s <probe>`
+   — classes, skills, tags and boss loot resolve, JSON data files present.
+4. Optional rendered check: export `Linux`, run under `xvfb-run`, drive the menu with `xdotool`
+   (title screen → New Character → Begin → move/skills/inventory/pause).
+5. Commit (LFS stores the exe) and push.
+
+## History
+| Date | Batch | Checks |
+|---|---|---|
+| 2026-12-14 | Playable build pass: live 3D title scene, menu previews the saved/core class, Windows + Linux presets, root EXE | suite 304/304, smoke 0, input 0, pck probe OK, rendered Linux run OK |

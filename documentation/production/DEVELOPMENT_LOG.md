@@ -3211,3 +3211,28 @@ MASTER_TASK_LIST.md. The DEVELOPMENT REPORT follows when FP-09h is done.
   - **Checks**: suite 303/304 before the icons, then the icon test passed. Smoke: 0 failures.
   - **Meshy**: 6 credits (2 × 3), balance about 1926.
   - **Docs**: STATUS_EFFECTS, REGION_SYSTEMS (objects table, test list) and REGION_BLOODWOOD §3.1/§7.
+
+## Playable build pass (2026-12-14, between FP-09c and FP-09d)
+
+User request: a playable build with a working main menu, refreshed on GitHub after every large batch,
+with the EXE in the repository root.
+
+### Work steps
+- **Menu preview:** the title screen previewed the legacy `warrior` (primitive placeholder model).
+  `MainMenu.title_class()` now shows the class of the newest save, else the first core class
+  (`SaveManager.saved_class(slot)` added).
+- **Title scene:** the near-black menu background is replaced by a live 3D scene (procedural ember
+  sky, fog/glow, ash ground, cobble dais, Ashmark kit props — ruined fortress wall and tower, charred
+  trees, cliffs, burned house, graves — two flickering braziers with soft particle fire, drifting
+  embers, slow camera-facing sway of the hero, left-side readability veil). Two Meshy key-art attempts
+  were discarded (text_to_image removes the background; 18 credits).
+- **Exports:** `Windows Desktop` (embedded pck → `AshenCovenant.exe` in the root) and `Linux` presets;
+  4.7.1 Windows/Linux release templates installed. Git LFS tracks the exe.
+- **Preview tool:** `tools/preview/area_shots.gd` gained `CINE="pos>target;..."` for framed renders.
+
+### DEVELOPMENT REPORT
+- Tests: suite 304/304, smoke 0 failures, input test 0 failures; pck probe on the EXE and the Linux pck OK.
+- Rendered check of the exported Linux build (xvfb + xdotool): title → New Character → Begin →
+  Ashfall Camp; movement, skills, inventory and pause menu work.
+- Docs: `README.md` (Play section, roster), new `documentation/production/BUILDS.md`.
+- Known: the Web Editor path needs a ZIP and a full first import (no `.godot` cache in the repo).
