@@ -163,6 +163,964 @@
       "rigging": "static (bone attachment on mixamorig_RightHand)",
       "animation": "none",
       "import_status": "imported, validated"
+    },
+    {
+      "id": "chr_arcanist_hq",
+      "name": "Arcanist (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Arcanist_HQ.glb",
+      "targets": [
+        "class:arcanist"
+      ],
+      "fallback": "res://assets/characters/CHR_Sorcerer.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Arcanist battle-mage: lean scholar in a layered indigo and charcoal robe with ember-orange trim, short hooded mantle, rune-etched bracers, brass vials at the belt, T-pose.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Dodge": "Stand Dodge (156)",
+        "Attack": "Mage Spell Cast (129)",
+        "Attack2": "Mage Spell Cast 2 (131)",
+        "Cast": "Charged Spell Cast (125)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a2654b-da83-731c-9a1d-af5d19d2abad",
+        "refine": "01a26555-4362-74b3-9a00-454e945ecbf4",
+        "rig_check": "01a2665d-74c1-7379-9277-e59f8d895b6f",
+        "rig": "01a2665d-ac34-76c7-9a62-8b5127f68cdf",
+        "Idle": "01a2665e-1c97-71d1-8991-d16af5c9826b",
+        "Dodge": "01a2665e-1e45-70ed-8134-091a97e1e285",
+        "Attack": "01a2665e-2094-7378-bd82-867270d7ee2f",
+        "Attack2": "01a2665e-220e-723a-b53f-4935e5664b27",
+        "Cast": "01a2665e-23d2-715f-9333-e4605d21f4ff",
+        "Hit": "01a2665e-2554-7315-a01c-c1b85bc5411b",
+        "Death": "01a2665e-271d-7712-9912-2d118dd4d60a"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15848,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "chr_shadowblade_hq",
+      "name": "Shadowblade (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Shadowblade_HQ.glb",
+      "targets": [
+        "class:shadowblade"
+      ],
+      "fallback": "res://assets/characters/CHR_Monk.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Shadowblade assassin: lithe figure in fitted black leather with dark grey wraps, hood and cloth mask, crimson sash, chest straps with throwing knives, tattered half-cape, T-pose.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Dodge": "Roll Dodge (158)",
+        "Attack": "Thrust Slash (240)",
+        "Attack2": "Double Blade Spin (91)",
+        "Cast": "Crouch Pull and Throw (239)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Knock Down (187)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a2654b-e52e-72cd-8b06-39804ee711bc",
+        "refine": "01a26555-4ebc-7089-8f6d-4c98866d26a9",
+        "rig_check": "01a2665d-7612-7244-a493-12423fc8b068",
+        "rig": "01a2665d-afa8-7009-bf6f-7c95252644b2",
+        "Idle": "01a2665e-44de-7738-ada2-f91d25ec385f",
+        "Dodge": "01a2665e-469d-7366-ae14-dd0dbac8b2c3",
+        "Attack": "01a2665e-4874-7713-a3c5-028ae2838875",
+        "Attack2": "01a2665e-4a26-771b-a0de-de84faec112e",
+        "Cast": "01a2665e-4bbe-76e2-a557-b3945fb17356",
+        "Hit": "01a2665e-4d4c-7678-9049-b5e0ef082b38",
+        "Death": "01a2665e-4ec8-77e6-b807-cc48f98a75e2"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15656,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "chr_summoner_hq",
+      "name": "Summoner (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Summoner_HQ.glb",
+      "targets": [
+        "class:summoner"
+      ],
+      "fallback": "res://assets/characters/CHR_Witch.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Summoner necromancer, a gaunt grave-speaker in long layered ash-grey and dark moss-teal robes, high collar and deep hooded cowl, bone-plate pauldrons, a belt hung with small bone charms and frayed ribbons, wrapped forearms with bone bracers, tattered hem, T-pose.",
+      "clips": {
+        "Idle": "Idle 2 (12)",
+        "Run": "rig running",
+        "Dodge": "Stand Dodge (156)",
+        "Attack": "Mage Spell Cast 3 (132)",
+        "Attack2": "Charged Spell Cast 1 (126)",
+        "Cast": "Charged Ground Slam (127)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26a6a-86fd-7707-a38e-4221129fbabb",
+        "refine": "01a26a6b-d6e4-7775-86d2-a986cfcf5e50",
+        "rig_check": "01a26a6d-e007-7567-8159-f24255864bb2",
+        "rig": "01a26a70-993c-71d0-9b2a-ef556e8ee2e6",
+        "Idle": "01a26a70-feae-73b1-96a4-90da16d027ac",
+        "Dodge": "01a26a71-0086-7008-bbe0-6cfceff680e3",
+        "Attack": "01a26a71-025a-74e0-9de7-e62fe18d417c",
+        "Attack2": "01a26a71-040e-715c-a4f5-34e6b4e0b8a3",
+        "Cast": "01a26a71-05c7-755f-bf3e-4ea06a89b478",
+        "Hit": "01a26a71-076c-7409-98fe-966effc2a378",
+        "Death": "01a26a71-091b-75e0-a6e9-e5e30e891797"
+      },
+      "credits_spent": 68,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15254,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "First rig omitted height_meters (0.95 m, failed AssetCheck); re-rigged at 1.8 m and re-animated (26 credits of the 68)."
+    },
+    {
+      "id": "chr_ranger_hq",
+      "name": "Ranger (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Ranger_HQ.glb",
+      "targets": [
+        "class:ranger"
+      ],
+      "fallback": "res://assets/characters/CHR_Ranger.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (2k texture) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Ranger hunter, a lean weathered woodland tracker in a hooded short cloak of mottled moss-green and brown, layered leather jerkin with a laced chest strap, fitted trousers, tall soft leather boots, leather bracers, a quiver of arrows on the back, a belt with pouches and a coiled snare wire, full body, T-pose, game character.",
+      "clips": {
+        "Idle": "Archery Aim with Lateral Scan (231)",
+        "Run": "rig running",
+        "Dodge": "Roll Dodge (158)",
+        "Attack": "Archery Shot (224)",
+        "Attack2": "Draw and Shoot from Back (222)",
+        "Cast": "Crouch Pull and Throw (239)",
+        "Hit": "Hit Reaction with Bow (150)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26a8e-090e-766a-83ec-f396a3a78bc2",
+        "refine": "01a26a8f-9ff5-700a-b533-dac024a4ee64",
+        "rig_check": "01a26a91-a43c-773c-bc02-30ef2c657dd6",
+        "rig": "01a26a91-a57e-774a-bc90-f53ee14f6e04",
+        "Idle": "01a26a92-0e28-7297-8a2c-305fa8cfd275",
+        "Dodge": "01a26a92-101b-775a-ab2b-df1ddcb545ff",
+        "Attack": "01a26a92-119f-71fe-a345-4a38041ec034",
+        "Attack2": "01a26a92-1336-7622-8b19-ae39f29c7fa2",
+        "Cast": "01a26a92-14af-76c7-b4f2-233fddce345b",
+        "Hit": "01a26a92-1626-7648-b077-874103790890",
+        "Death": "01a26a92-17bd-7391-9658-152ca568903a"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15566,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "Archery clips throughout (aim idle, shot, draw-from-back, crouch throw for traps). The model carries no separate bow mesh; the hands play the bow pose."
+    },
+    {
+      "id": "chr_runeknight_hq",
+      "name": "Runeknight (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Runeknight_HQ.glb",
+      "targets": [
+        "class:runeknight"
+      ],
+      "fallback": "res://assets/characters/CHR_Warrior.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (meshy-7, 2k texture, texture prompt) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Runeknight spellblade, a broad-shouldered knight in dark steel plate armour engraved with glowing pale-blue runes, a short tabard of deep indigo cloth with a gold rune emblem, rune-etched pauldrons and vambraces, a hooded half-cape, open-faced helm with a cheek guard, a one-handed longsword sheathed at the hip, full body, T-pose, game character.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Dodge": "Roll Dodge 1 (159)",
+        "Attack": "Right-hand Sword Slash (219)",
+        "Attack2": "Sword Judgment (102)",
+        "Cast": "Charged Ground Slam (127)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Knock Down (187)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26b88-a8e7-724d-b610-330878522fef",
+        "refine": "01a26b8a-0157-7313-96ca-dba2412bf3f7",
+        "rig_check": "01a26b8b-8700-77c4-8e4b-d67d3478e868",
+        "rig": "01a26b8b-b069-7022-b8bf-7074399f1259",
+        "Idle": "01a26b8c-126b-74f5-ae8d-2888fa52f9c2",
+        "Dodge": "01a26b8c-13d8-73a3-99b5-ad7b0e918164",
+        "Attack": "01a26b8c-1587-73ab-92c5-b2e025384f2b",
+        "Attack2": "01a26b8c-170e-747e-9b98-d942f20b13cb",
+        "Cast": "01a26b8c-18bc-74e8-9b94-cde2a095438f",
+        "Hit": "01a26b8c-1a63-76a5-8871-b4c9e033b81a",
+        "Death": "01a26b8c-1bf6-77c8-8492-319e2c955cc9"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 15769,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "Sword clips throughout; Charged Ground Slam is the cast for Arcane Shield and Rune Circle. The sword is part of the mesh (sheathed at the hip)."
+    },
+    {
+      "id": "chr_bloodbinder_hq",
+      "name": "Bloodbinder (HQ)",
+      "kind": "character",
+      "region": "all",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/CHR_Bloodbinder_HQ.glb",
+      "targets": [
+        "class:bloodbinder"
+      ],
+      "fallback": "res://assets/characters/CHR_Witch.glb",
+      "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 15k faces) -> text_to_3d_refine (meshy-7, 2k texture, texture prompt) -> check_rigging -> rig_model (biped, 1.75 m) -> animate_model x7 + rig running clip -> blender/meshy/merge_meshy_clips.py --texture 2048",
+      "prompt": "Full-body dark fantasy blood cultist sorceress, game character, standing in T-pose. Slender woman in layered deep crimson and black ritual robes with a high collar, a fitted dark leather corset bodice wrapped in thin chains, long split skirt over tall dark boots, bandaged forearms with blood-red wraps, a bone and silver ritual dagger sheathed at the hip, a short hooded mantle with a ragged hem, pale face, dark hair tied back. Realistic proportions, detailed, clean silhouette.",
+      "clips": {
+        "Idle": "Idle 3 (243)",
+        "Run": "rig running",
+        "Dodge": "Stand Dodge (156)",
+        "Attack": "Mage Spell Cast 2 (131)",
+        "Attack2": "Charged Spell Cast 1 (126)",
+        "Cast": "Charged Spell Cast (125)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "preview": "01a26ba6-194a-7578-8fc5-f7f361698fb8",
+        "refine": "01a26ba6-f4f8-7343-8612-f516f828943c",
+        "rig_check": "01a26bba-bbe7-75d3-927c-44874d851e3e",
+        "rig": "01a26bba-e405-7766-8d95-287b3a93263e",
+        "Idle": "01a26bbb-3a15-7377-b08f-3fc734a447db",
+        "Dodge": "01a26bbb-3b99-709c-8963-eaea3dfb6941",
+        "Attack": "01a26bbb-3d28-7123-9992-5ca381c29930",
+        "Attack2": "01a26bbb-3ecf-7425-8518-096d01b6ee25",
+        "Cast": "01a26bbb-408a-77ff-9c93-f79257ea4a43",
+        "Hit": "01a26bbb-4355-76f8-8ef3-85df8e66aa43",
+        "Death": "01a26bbb-44ed-7764-bf03-f57353bceb0e"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.75,
+        "tris": 14551,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 2048 px",
+      "poly_budget": 25000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 contract clips",
+      "import_status": "imported, validated",
+      "notes": "Caster clips (Mage Spell Cast 2 for Life Theft, Charged Spell Cast for Plague Wave, Blood Rite and Sacrificial Pact). The ritual dagger is part of the mesh (sheathed at the hip)."
+    },
+    {
+      "id": "wpn_ashbound_sword_hq",
+      "name": "Ashbound Longsword (HQ)",
+      "kind": "weapon",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/weapons/meshy/WPN_AshboundSword_HQ.glb",
+      "targets": [],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip bottom --length 1.15 --emissive 2.0",
+      "prompt": "Blackened iron knightly longsword, tarnished bronze cross-guard, leather-wrapped grip, faint ember cracks.",
+      "meshy_task_ids": {
+        "preview": "01a26550-27af-737d-9252-0a590a2efcfb",
+        "refine": "01a26554-d4c3-7540-960c-24947a4b5596"
+      },
+      "credits_spent": 15,
+      "validated": {
+        "height_m": 1.15,
+        "tris": 2662,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px (meshy-6 texture), ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "static (BoneAttachment3D via the wearer's attachments)",
+      "animation": "none",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "wpn_ashbound_shield_hq",
+      "name": "Ashbound Heater Shield (HQ)",
+      "kind": "weapon",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/weapons/meshy/WPN_AshboundShield_HQ.glb",
+      "targets": [],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip centre --flip --length 0.95 --emissive 2.0 (first draft rejected: round shield on stand legs)",
+      "prompt": "Heater shield of scorched blackened iron, bronze rim and rivets, faded crimson crown-of-embers emblem, ember cracks.",
+      "meshy_task_ids": {
+        "preview_rejected": "01a26550-3a7a-71ef-8ea3-ba596f90fca5",
+        "preview": "01a26554-c068-74d2-bfe5-dea2c86399ed",
+        "refine": "01a26659-a3af-7004-a9bf-2040773c7864"
+      },
+      "credits_spent": 20,
+      "validated": {
+        "height_m": 0.95,
+        "tris": 2086,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px (meshy-6 texture), ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "static (BoneAttachment3D via the wearer's attachments)",
+      "animation": "none",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "wpn_slag_hammer_hq",
+      "name": "Slag Overseer's Sledge (HQ)",
+      "kind": "weapon",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/weapons/meshy/WPN_SlagHammer_HQ.glb",
+      "targets": [],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip bottom --length 1.7 --emissive 2.5 (first draft rejected: two heads)",
+      "prompt": "Giant forge sledgehammer: slag-crusted iron head with molten cracks, iron-banded scorched haft, burnt leather grip.",
+      "meshy_task_ids": {
+        "preview_rejected": "01a26550-468f-7298-b196-1233530ffad1",
+        "preview": "01a26554-cb62-72f6-9c0e-2fb88d4297f8",
+        "refine": "01a26659-c7f7-7718-9285-0f8e41f28e88"
+      },
+      "credits_spent": 20,
+      "validated": {
+        "height_m": 1.7,
+        "tris": 2744,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px (meshy-6 texture), ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "static (BoneAttachment3D via the wearer's attachments)",
+      "animation": "none",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "wpn_ash_king_greatsword_hq",
+      "name": "The Ash King's Greatsword (HQ)",
+      "kind": "weapon",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/weapons/meshy/WPN_AshKingGreatsword_HQ.glb",
+      "targets": [],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip top --length 1.8 --emissive 2.0",
+      "prompt": "Royal greatsword: crown-shaped bronze guard, rune-etched blackened blade with ember-lit runes, long two-hand grip.",
+      "meshy_task_ids": {
+        "preview": "01a26550-51fb-7360-8d04-42a555e473d2",
+        "refine": "01a26554-e11b-7022-a20e-64ddbb25dae2"
+      },
+      "credits_spent": 15,
+      "validated": {
+        "height_m": 1.8,
+        "tris": 2716,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px (meshy-6 texture), ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated (import meshes/generate_lods)",
+      "rigging": "static (BoneAttachment3D via the wearer's attachments)",
+      "animation": "none",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "enm_ashbound_knight_hq",
+      "name": "Ashbound Knight (HQ)",
+      "kind": "enemy",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_AshboundKnight_HQ.glb",
+      "targets": [
+        "enemy:ashbound_knight"
+      ],
+      "fallback": "res://assets/enemies/ENM_Skeleton.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; held weapons stripped) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.1 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 2.0; sword and shield as attachments",
+      "prompt": "Ashbound Knight: towering undead heavy knight in scorched blackened plate with tarnished bronze edging and ember-orange cracks, closed great helm with a glowing visor slit, tattered crimson tabard with a faded ember-crown emblem, chainmail skirt; T-pose (sword and heater shield made separately).",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Charged Slash (242)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dying Backwards (189)",
+        "Block": "Block1 (138)",
+        "Charge": "Male Head-down Charge (512)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a26548-db88-74a3-b0a9-083772a5067e",
+        "preview": "01a26549-b49b-741a-a715-1fe4571e089d",
+        "texture": "01a2654c-17b0-7295-919f-78ad46121f85",
+        "rig_check": "01a2654d-250b-7374-a6a6-7610c3ea492f",
+        "rig": "01a2654d-cf5e-754c-b504-18a363d42c61",
+        "Idle": "01a2654f-50e2-7298-84a1-607140aef685",
+        "Attack": "01a2654f-52af-74bc-9e37-28e981d37d29",
+        "Hit": "01a2654f-546a-75c5-afdf-c43c821ea603",
+        "Death": "01a2654f-5693-7084-af05-32df6c34ccec",
+        "Block": "01a2654f-5a5d-7477-a979-ccc8602b3e3a",
+        "Charge": "01a2654f-5c0f-72ea-8dbb-7d34bb1f9138"
+      },
+      "credits_spent": 48,
+      "validated": {
+        "height_m": 2.1,
+        "tris": 10967,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "attachments": [
+        {
+          "path": "res://assets/weapons/meshy/WPN_AshboundSword_HQ.glb",
+          "bone": "mixamorig_RightHand",
+          "position": [
+            0.0,
+            0.08,
+            0.02
+          ],
+          "rotation_degrees": [
+            -90.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0
+        },
+        {
+          "path": "res://assets/weapons/meshy/WPN_AshboundShield_HQ.glb",
+          "bone": "mixamorig_LeftForeArm",
+          "position": [
+            0.0,
+            0.15,
+            -0.08
+          ],
+          "rotation_degrees": [
+            0.0,
+            -90.0,
+            0.0
+          ],
+          "scale": 1.0
+        }
+      ],
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048) + derived ember emission map",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 5/5 enemy clips + Walk, Block, Charge",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "bos_slag_overseer_hq",
+      "name": "The Slag Overseer (HQ)",
+      "kind": "boss",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/BOS_SlagOverseer_HQ.glb",
+      "targets": [
+        "boss:slag_overseer",
+        "enemy:slag_overseer"
+      ],
+      "fallback": "res://assets/enemies/BOS_HollowKing.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.6 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 2048 --keep-root Death --emissive 2.0; sledgehammer as attachment",
+      "prompt": "The Slag Overseer: hulking undead mine foreman fused with molten slag, cracked black skin with glowing seams, soot-blackened riveted forge apron, iron face mask with a glowing mouth grate, broken shackles and chains on the wrists; T-pose (sledgehammer made separately).",
+      "clips": {
+        "Idle": "Axe Breathe and Look Around (335)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Heavy Hammer Swing (128)",
+        "Attack2": "Charged Ground Slam (127)",
+        "Cast": "Chest Pound Taunt (88)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Knock Down (187)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a26548-e378-72ba-8af8-0d6aec2c7334",
+        "preview": "01a26549-bb99-76df-a589-89ed07d12b16",
+        "texture": "01a2654c-1d8a-777f-b991-0bb145867df1",
+        "rig_check": "01a2654d-b60c-74a3-818c-8132c55c46c7",
+        "rig": "01a2654e-189f-7744-be8e-ae5d81b3ff0c",
+        "Idle": "01a26550-b5ca-71c7-a3d1-878153b87597",
+        "Attack": "01a26550-b7fd-75d0-8390-4b9fc79cc36c",
+        "Attack2": "01a26550-b99c-7296-915e-eebeb262bc25",
+        "Cast": "01a26550-bb73-778c-9ce6-c0192075f67a",
+        "Hit": "01a26550-bd17-7672-a13c-c9883aa095a7",
+        "Death": "01a26550-bedf-72de-9ed2-bef703cb06a8"
+      },
+      "credits_spent": 48,
+      "validated": {
+        "height_m": 2.6,
+        "tris": 25222,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "attachments": [
+        {
+          "path": "res://assets/weapons/meshy/WPN_SlagHammer_HQ.glb",
+          "bone": "mixamorig_RightHand",
+          "position": [
+            0.0,
+            0.08,
+            0.02
+          ],
+          "rotation_degrees": [
+            -90.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0
+        }
+      ],
+      "textures": "1 base-colour 2048 px (meshy-n1) + derived ember emission map",
+      "poly_budget": 40000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 7/7 boss clips + Walk",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "bos_ash_king_hq",
+      "name": "The Ash King (HQ)",
+      "kind": "boss",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/BOS_AshKing_HQ.glb",
+      "targets": [
+        "boss:ash_king",
+        "enemy:ash_king"
+      ],
+      "fallback": "res://assets/enemies/BOS_HollowKing.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; meshy-7.1 not needed) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.8 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 2048 --keep-root Death --emissive 2.0; greatsword as attachment",
+      "prompt": "The Ash King: tall hollowed undead king burned to a husk, ribs open over an ember-lit chest, ember eyes, jagged iron crown with flames between the spikes, tattered crimson mantle with a singed fur collar, tarnished bronze plate remnants; T-pose (greatsword made separately).",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Reaping Swing (99)",
+        "Attack2": "Sword Judgment (102)",
+        "Cast": "Charged Spell Cast 1 (126)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Fall Dead from Abdominal Injury (188)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a26548-ecf9-7322-9a76-d29def4f3e61",
+        "preview": "01a26549-c4f5-71fc-915f-625802e12c01",
+        "texture": "01a2654c-270c-751c-abd1-4dd5226ec696",
+        "rig_check": "01a2654d-b76d-71ff-8996-0a09e4fc7635",
+        "rig": "01a2654e-1bb1-7346-a4e4-5cf63b1f07c8",
+        "Idle": "01a26550-c0a2-7626-93a8-0b6c4fe2ed3d",
+        "Attack": "01a26550-c304-7033-a1c1-b24b99809f1a",
+        "Attack2": "01a26550-c4d9-73e6-9f9e-b8c7d338c95d",
+        "Cast": "01a26550-c6b0-70ec-b571-66d1fb76092d",
+        "Hit": "01a26550-c8ab-7663-aeff-e010146334fc",
+        "Death": "01a26550-ca67-727c-b20a-45d006625529"
+      },
+      "credits_spent": 48,
+      "validated": {
+        "height_m": 2.8,
+        "tris": 24948,
+        "materials": 1,
+        "texture": 2048,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "attachments": [
+        {
+          "path": "res://assets/weapons/meshy/WPN_AshKingGreatsword_HQ.glb",
+          "bone": "mixamorig_RightHand",
+          "position": [
+            0.0,
+            0.08,
+            0.02
+          ],
+          "rotation_degrees": [
+            -90.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0
+        }
+      ],
+      "textures": "1 base-colour 2048 px (meshy-n1) + derived ember emission map",
+      "poly_budget": 40000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 7/7 boss clips + Walk",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_captain_marr_hq",
+      "name": "Captain Ysolde Marr (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_CaptainMarr_HQ.glb",
+      "targets": [
+        "npc:captain_marr"
+      ],
+      "fallback": "res://assets/characters/CHR_Warrior.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024",
+      "prompt": "Captain Ysolde Marr: weathered camp commander in her forties, cropped ash-blond hair with a grey streak, scarred cheek, battered dark-steel breastplate with bronze trim over a crimson gambeson, ash-grey half cloak with an ember-crown clasp, sheathed longsword; T-pose.",
+      "clips": {
+        "Idle": "Idle 3 (243)",
+        "Talk": "Talk with Right Hand Open (314)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-2602-70e1-a599-9e175e7fca7d",
+        "preview": "01a2654c-8d25-7758-9d72-695c37a0042c",
+        "texture": "01a2654f-0712-7554-bf82-51663638ce8c",
+        "rig_check": "01a26658-fa46-7276-aa8b-713b435da513",
+        "rig": "01a26659-48e3-7483-9c3c-e24ebacded99",
+        "Idle": "01a26665-9c60-7284-88ef-2d86093d89ea",
+        "Talk": "01a26665-9e2e-7536-b7e6-de56b5bb38f9"
+      },
+      "credits_spent": 36,
+      "validated": {
+        "height_m": 1.76,
+        "tris": 12174,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_hesk_hq",
+      "name": "Hesk the Smith (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_Hesk_HQ.glb",
+      "targets": [
+        "npc:hesk"
+      ],
+      "fallback": "res://assets/characters/CHR_Warrior.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024 (first Idle 2 (12) rejected: a big stretch reads badly as a loop)",
+      "prompt": "Hesk the Smith: burly bald blacksmith with a singed braided dark beard, soot-smeared scarred forearms, rolled linen shirt, scorched riveted leather apron, hammer and tongs at the belt, hobnailed boots; T-pose.",
+      "clips": {
+        "Idle": "Idle 3 (243)",
+        "Talk": "Stand Talking Angry (311)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-303c-725c-b1a2-35c8e7678712",
+        "preview": "01a2654c-9574-7113-b679-8e36de9da08f",
+        "texture": "01a2654f-0cba-72bd-bf17-dab818448cbd",
+        "rig_check": "01a26658-fbc3-762b-a9d9-25039c90c228",
+        "rig": "01a26659-4d1a-70f5-bf2d-c12cc82189a2",
+        "Idle": "01a26669-a284-73e3-a87e-e7df060c2128",
+        "Talk": "01a26665-a202-75df-882a-6f6092a95117",
+        "Idle_rejected": "01a26665-9fcb-7296-9183-24ad87db822e"
+      },
+      "credits_spent": 39,
+      "validated": {
+        "height_m": 1.84,
+        "tris": 12623,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_tamsin_hq",
+      "name": "Old Tamsin (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_Tamsin_HQ.glb",
+      "targets": [
+        "npc:tamsin"
+      ],
+      "fallback": "res://assets/characters/CHR_Witch.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024",
+      "prompt": "Old Tamsin: wiry elderly travelling trader with a sly half smile, grey braid under a patched brown hood, layered ochre and ash-grey shawls, belt of pouches, keys and trinkets, small brass scale, long dark skirt; T-pose.",
+      "clips": {
+        "Idle": "Idle (0)",
+        "Talk": "Scheming Hand Rub (318)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-3624-737e-8709-b6d58addda09",
+        "preview": "01a2654c-9c4d-73a9-b819-70628eefbfcd",
+        "texture": "01a2654f-109c-772b-b0ab-1edd60e18743",
+        "rig_check": "01a26658-fd1c-7026-8f3e-46ceaf445e61",
+        "rig": "01a26659-4ff0-75d8-be32-5f14f1be8c8f",
+        "Idle": "01a26665-a3d6-75dc-9c23-69e20b00ef9e",
+        "Talk": "01a26665-a5e9-7370-bcf0-3a670a1bda18"
+      },
+      "credits_spent": 36,
+      "validated": {
+        "height_m": 1.62,
+        "tris": 12681,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "npc_caddoc_hq",
+      "name": "Brother Caddoc (HQ)",
+      "kind": "npc",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/characters/meshy/NPC_Caddoc_HQ.glb",
+      "targets": [
+        "npc:caddoc"
+      ],
+      "fallback": "res://assets/characters/CHR_Monk.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model x2 -> blender/meshy/merge_meshy_clips.py --texture 1024",
+      "prompt": "Brother Caddoc: gentle middle-aged chapel monk and healer, shaved head, short grey beard, ash-grey wool robe with rope belt, crimson stole with a bronze ember-crown sign, wooden prayer beads, satchel of bandages and herbs, sandals; T-pose.",
+      "clips": {
+        "Idle": "Idle 1 (11)",
+        "Talk": "Talk with Hands Open (313)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a2654a-3c97-70b4-9ce0-91d46b1c6a49",
+        "preview": "01a2654c-a3be-72d9-bde0-4aea5c3a9ce3",
+        "texture": "01a2654f-145f-721e-b197-b5e270b57da4",
+        "rig_check": "01a26658-fe56-77c2-86d0-c2b982c27aa9",
+        "rig": "01a26659-53f4-75f9-9cbc-2856ebee9586",
+        "Idle": "01a26665-a78b-75a7-bcf9-7f6f6015c1d6",
+        "Talk": "01a26665-a983-713a-afd3-6d09ffa02964"
+      },
+      "credits_spent": 36,
+      "validated": {
+        "height_m": 1.76,
+        "tris": 12221,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 2,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1, downsized from 2048)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 2/2 npc clips (Idle, Talk)",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "env_ash_king_statue_hq",
+      "name": "Statue of the Ash King (HQ)",
+      "kind": "environment",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/environment/meshy/PROP_AshKingStatue_HQ.glb",
+      "targets": [
+        "prop:ash_king_statue"
+      ],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology, 4.5k faces) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip bottom --offset 0 --length 3.2 --emissive 2.0 (origin at the base centre, +Y up)",
+      "prompt": "Weathered soot-blackened stone statue of the crowned undead king on a stepped plinth, hands on a greatsword planted point-down, bronze crown and hilt, faint ember glow in cracks.",
+      "meshy_task_ids": {
+        "preview": "01a2676c-9f2c-752b-acaf-d698ba6f95ff",
+        "refine": "01a2676d-196b-77c8-bc1d-5b1af8bfc9b6"
+      },
+      "credits_spent": 15,
+      "validated": {
+        "height_m": 3.2,
+        "tris": 4625,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px, ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated",
+      "rigging": "static",
+      "animation": "none",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "env_funeral_pyre_hq",
+      "name": "Funeral Pyre (HQ)",
+      "kind": "environment",
+      "region": "region_1_ashmark",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/environment/meshy/PROP_FuneralPyre_HQ.glb",
+      "targets": [
+        "prop:funeral_pyre"
+      ],
+      "fallback": "",
+      "pipeline": "text_to_3d_preview (meshy-t2 smart topology, 4.5k faces) -> text_to_3d_refine (PBR texture) -> blender/meshy/prepare_meshy_weapon.py --grip bottom --offset 0 --length 1.3 --emissive 2.5 (origin at the base centre, +Y up)",
+      "prompt": "Funeral pyre: timber bier on crossed legs over smouldering split logs on a fieldstone base, a linen-shrouded body bound with rope on top.",
+      "meshy_task_ids": {
+        "preview": "01a2676c-a9fc-706e-b877-5801ba2c3e31",
+        "refine": "01a2676d-2515-724d-8202-7d681fd65d87"
+      },
+      "credits_spent": 15,
+      "validated": {
+        "height_m": 1.3,
+        "tris": 4663,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "PBR base colour + metal/rough + normal 1024 px, ember emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated",
+      "rigging": "static",
+      "animation": "none",
+      "import_status": "imported, validated"
     }
   ]
 }

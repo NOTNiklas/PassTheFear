@@ -26,8 +26,12 @@ extends Node3D
 ## Walkable ground box (x, z) and its centre.
 @export var ground_size := Vector2(60, 60)
 @export var ground_center := Vector3.ZERO
+## VS-01d: turns the ground box about its centre (degrees).
+@export var ground_yaw := 0.0
 ## Invisible walls around this rectangle (x, z); zero size = none.
 @export var bounds := Rect2()
+## VS-01d: turns the bounds rectangle about its centre (degrees), for areas laid out in screen directions.
+@export var bounds_yaw := 0.0
 
 
 func markers() -> Array:
@@ -60,9 +64,9 @@ func apply_build(area: AreaBase) -> void:
 	area.sun.light_color = sun_color
 	area.sun.light_energy = sun_energy
 	area.sun.rotation_degrees = sun_rotation
-	area.ground(ground_size, ground_center)
+	area.ground(ground_size, ground_center, deg_to_rad(ground_yaw))
 	if bounds.has_area():
-		area.bounds(bounds)
+		area.bounds(bounds, deg_to_rad(bounds_yaw))
 	for m in markers():
 		if m is LayoutFloor or m is LayoutWall or m is LayoutProp or m is LayoutLight or m is LayoutGround \
 				or m is LayoutDoor:
@@ -91,7 +95,9 @@ func apply_populate(area: AreaBase) -> Dictionary:
 			if b != null:
 				res["bosses"].append(b)
 		elif m is LayoutNPC:
-			res["npcs"].append(m.apply(area))
+			var who = m.apply(area)
+			if who != null:  # VS-03: an absent NPC (its fate) is not built
+				res["npcs"].append(who)
 		elif m is LayoutEvent:
 			res["events"][m.event_id] = m.apply(area)
 		elif m is LayoutHazard:

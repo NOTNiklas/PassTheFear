@@ -113,3 +113,69 @@ func test_mixed_pack_fight() -> void:
 	runner.check(float(states["skeleton"]) < 3.5 and float(states["ghoul"]) < 3.5, "melee in reach")
 	runner.check(float(states["ashen_chanter"]) > 4.0, "support keeps its distance (%.1f m)" % float(states["ashen_chanter"]))
 	await _cleanup()
+
+
+## VS-01f: the Ashbound Knight raises its shield near the target (block source, removed afterwards).
+func test_knight_guard_raises_block_then_lowers_it() -> void:
+	var p := _arena()
+	var k := _enemy("ashbound_knight", Vector3(0, 0, 4.5))
+	await _frames(1)
+	runner.check(k.brain is KnightBrain, "knight → KnightBrain")
+	var kb := k.brain as KnightBrain
+	kb._charge_cd = 99.0
+	kb._guard_cd = 0.0
+	k._cooldown = 99.0
+	k._aggro(p)
+	await _frames(3)
+	runner.check(kb.mode == "guard" and kb.guards_done == 1, "guard raised (mode %s)" % kb.mode)
+	runner.check(is_equal_approx(k.combatant.stats.get_stat("block"), KnightBrain.GUARD_BLOCK), "guard adds block")
+	kb._mode_t = 0.0
+	await _frames(2)
+	runner.check(kb.mode != "guard" and k.combatant.stats.get_stat("block") < 1.0, "guard lowered, block removed")
+	await _cleanup()
+
+
+## VS-01f: the knight charges a target at mid range along a telegraphed line and hits on contact.
+func test_knight_charge_closes_distance_and_hits() -> void:
+	var p := _arena()
+	var k := _enemy("ashbound_knight", Vector3(0, 0, 8.0))
+	await _frames(1)
+	var kb := k.brain as KnightBrain
+	kb._guard_cd = 99.0
+	kb._charge_cd = 0.0
+	k._cooldown = 99.0
+	k._aggro(p)
+	var life0 := p.combatant.life
+	await _frames(2)
+	runner.check(kb.mode == "charge_windup" and kb.charges_done == 1, "charge wound up (mode %s)" % kb.mode)
+	var t := 0
+	while kb.charge_hits == 0 and t < 120:
+		await _frames(1)
+		t += 1
+	runner.check(kb.charge_hits == 1, "charge hit the target (after %d frames)" % t)
+	runner.check(_flat(k.global_position, p.global_position) < 2.5, "knight closed the distance")
+	runner.check(p.combatant.life < life0, "charge dealt damage")
+	runner.check(kb.mode == "", "charge ended on contact")
+	await _cleanup()
+
+
+## VS-01f: no charge through a wall.
+func test_knight_does_not_charge_through_walls() -> void:
+	var p := _arena()
+	var wall := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6, 3, 0.5)
+	cs.shape = box
+	wall.add_child(cs)
+	_root.add_child(wall)
+	wall.global_position = Vector3(0, 1.5, 4.0)
+	var k := _enemy("ashbound_knight", Vector3(0, 0, 8.0))
+	await _frames(1)
+	var kb := k.brain as KnightBrain
+	kb._guard_cd = 99.0
+	kb._charge_cd = 0.0
+	k._aggro(p)
+	await _frames(3)
+	runner.check(kb.charges_done == 0, "no charge with a wall in the line")
+	await _cleanup()

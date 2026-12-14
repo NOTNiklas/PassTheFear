@@ -4,6 +4,9 @@ extends Node3D
 ## rectangle; the player standing in it burns (status "burn", refreshed every tick while inside).
 ## Damage per second grows with the area level. `off_flag` puts it out for good (a lever that floods
 ## the pit). Only the player is hurt: enemies are made for the place.
+## FP-09c: `kind` "blight" is the Bloodwood's spore ground – a green-black stain with drifting spores
+## that poisons (chaos damage over time) and adds a Blight stack every second; a cleansing lantern
+## (`off_flag`) withers it.
 
 const TICK := 0.5
 
@@ -11,9 +14,20 @@ var size := Vector2(4, 4)  # x/z extent; a circle when `circle` is set (size.x =
 var circle := true
 var dps := 6.0
 var off_flag := ""
+var kind := "burn"  # burn | blight
 var active := true
+## FP-09c: > 0 = a temporary hazard (a sporebloat's death cloud) that withers after this many seconds.
+var lifetime := -1.0
 var area: AreaBase
 var _t := 0.0
+var _blight_t := 0.0
+const BLIGHT_EVERY := 1.0
+const LOOKS := {
+	"burn": {"glow": Color(1.0, 0.35, 0.08, 0.32), "light": Color(1.0, 0.45, 0.15), "energy": 1.2,
+		"mote": Color(1.0, 0.55, 0.15), "rise": 0.6, "blend_add": true},
+	"blight": {"glow": Color(0.16, 0.3, 0.05, 0.55), "light": Color(0.45, 0.85, 0.3), "energy": 0.7,
+		"mote": Color(0.55, 0.85, 0.3), "rise": 0.25, "blend_add": false},
+}
 var _glow: MeshInstance3D
 var _light: OmniLight3D
 var _embers: CPUParticles3D
@@ -39,21 +53,24 @@ func build() -> void:
 		var pm := PlaneMesh.new()
 		pm.size = size
 		_glow.mesh = pm
+	var look: Dictionary = LOOKS.get(kind, LOOKS["burn"])
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.albedo_color = Color(1.0, 0.35, 0.08, 0.55)
+	if look["blend_add"]:
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = look["glow"]
 	_glow.material_override = m
 	_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_glow.position.y = 0.03
 	add_child(_glow)
 	var tw := _glow.create_tween().set_loops()
-	tw.tween_property(m, "albedo_color:a", 0.35, 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(m, "albedo_color:a", 0.6, 1.1).set_trans(Tween.TRANS_SINE)
+	var a: float = look["glow"].a
+	tw.tween_property(m, "albedo_color:a", a * 0.62, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(m, "albedo_color:a", a * 1.12, 1.1).set_trans(Tween.TRANS_SINE)
 	_light = OmniLight3D.new()
-	_light.light_color = Color(1.0, 0.45, 0.15)
-	_light.light_energy = 1.2
+	_light.light_color = look["light"]
+	_light.light_energy = look["energy"]
 	_light.omni_range = maxf(size.x, size.y) * 0.8 + 2.0
 	_light.position.y = 1.0
 	add_child(_light)
@@ -64,15 +81,18 @@ func build() -> void:
 	_embers.emission_box_extents = Vector3(size.x * 0.45, 0.05, (size.x if circle else size.y) * 0.45)
 	_embers.direction = Vector3.UP
 	_embers.spread = 15.0
-	_embers.gravity = Vector3(0, 0.6, 0)
+	_embers.gravity = Vector3(0, look["rise"], 0)
 	_embers.initial_velocity_min = 0.4
 	_embers.initial_velocity_max = 1.2
-	_embers.scale_amount_min = 0.03
-	_embers.scale_amount_max = 0.07
+	# Small quads and a scale near 1: the Compatibility renderer does not apply the particle scale to
+	# billboards reliably, so the size lives in the mesh (VS-01d fix: embers drew as 1 m squares).
+	_embers.scale_amount_min = 0.5
+	_embers.scale_amount_max = 1.0
 	var qm := QuadMesh.new()
-	qm.size = Vector2(1, 1)
-	qm.material = Vfx.mat(Color(1.0, 0.55, 0.15))
-	(qm.material as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	qm.size = Vector2(0.09, 0.09)
+	var em := Vfx.mat(look["mote"]).duplicate() as StandardMaterial3D
+	em.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.material = em
 	_embers.mesh = qm
 	add_child(_embers)
 	if off_flag != "" and GameState.has_flag(off_flag):
@@ -89,6 +109,12 @@ func covers(pos: Vector3) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if lifetime > 0.0 and active:
+		lifetime -= delta
+		if lifetime <= 0.0:
+			extinguish()
+			get_tree().create_timer(1.5).timeout.connect(queue_free)
+			return
 	if not active or area == null or area.player == null:
 		return
 	_t -= delta
@@ -97,7 +123,16 @@ func _physics_process(delta: float) -> void:
 	_t = TICK
 	var p := area.player
 	if p.combatant != null and not p.combatant.dead and covers(p.global_position):
-		p.combatant.add_status("burn", {"dps": dps, "time": TICK * 2.0})
+		if kind == "blight":
+			p.combatant.add_status("poison", {"dps": dps * 0.6, "time": TICK * 2.0})
+			_blight_t -= TICK
+			if _blight_t <= 0.0:
+				_blight_t = BLIGHT_EVERY
+				p.combatant.apply_status("blight")
+		else:
+			p.combatant.add_status("burn", {"dps": dps, "time": TICK * 2.0})
+	else:
+		_blight_t = 0.0  # stepping in applies a stack at once
 
 
 func extinguish(instant: bool = false) -> void:
@@ -112,6 +147,9 @@ func extinguish(instant: bool = false) -> void:
 	tw.tween_property(_light, "light_energy", 0.0, 1.2)
 	_embers.emitting = false
 	Sfx.play("cold", global_position, -6.0)
+	if kind == "blight":
+		Vfx.flash(get_parent(), global_position + Vector3(0, 0.4, 0), maxf(size.x, size.y) * 0.5,
+			Color(1.0, 0.85, 0.5, 0.6), 0.5)
 
 
 func _on_world_changed(f: String, on: bool) -> void:

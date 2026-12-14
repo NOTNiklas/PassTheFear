@@ -5,41 +5,88 @@
   "role": "Gives the whole UI its own look: style guide, rendered item icons, generated skill and status icons, UI frames, theme and font.",
   "branch": "",
   "order": 10,
-  "status": "running",
-  "current": "VS-05a style guide: reading docs, setting up worktree",
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "VS-05a",
       "title": "Style guide (palette, materials, frames, icon rules, OFL font)",
-      "state": "doing"
+      "state": "done",
+      "note": "STYLE_GUIDE.md, palette.py/json, Grenze + Alegreya Sans + Noto fallbacks (OFL), sheets"
     },
     {
       "id": "VS-05b",
       "title": "Item icons rendered in Blender for every item base, currency and flask",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-05e",
       "title": "Integration: icon fields, letter fallback, tests (every entry has an icon)",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-05d",
       "title": "UI chrome: 9-slice panel, slot, button, bar and tooltip frames; theme resource",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-05c",
       "title": "Skill, support and status icons generated (Meshy text-to-image, one style)",
-      "state": "todo"
+      "state": "done"
     }
   ],
-  "next": [],
-  "log": [],
+  "next": [
+    "VS-05b item icons (Blender)",
+    "VS-05e icon integration",
+    "VS-05d chrome + theme",
+    "VS-05c ability icons (Meshy)"
+  ],
+  "log": [
+    {
+      "time": "2026-12-11 13:34 UTC",
+      "msg": "Finished VS-05a Style guide (palette, materials, frames, icon rules, OFL font)"
+    },
+    {
+      "time": "2026-12-11 13:34 UTC",
+      "msg": "VS-05a done: style guide, OFL font stack (fixes B-08 once wired), palette single source, UI gallery tool (before shots taken)"
+    },
+    {
+      "time": "2026-12-11 18:36 UTC",
+      "msg": "Finished VS-05b Item icons rendered in Blender for every item base, currency and flask"
+    },
+    {
+      "time": "2026-12-11 18:36 UTC",
+      "msg": "VS-05b committed: 67 Blender-rendered item icons + contact sheet; starting VS-05e icon integration"
+    },
+    {
+      "time": "2026-12-11 18:41 UTC",
+      "msg": "Finished VS-05e Integration: icon fields, letter fallback, tests (every entry has an icon)"
+    },
+    {
+      "time": "2026-12-11 18:41 UTC",
+      "msg": "VS-05e committed: icons in inventory/stash/tooltips/HUD/loot labels, test_ui_art (193 tests green); starting VS-05d UI chrome"
+    },
+    {
+      "time": "2026-12-11 23:34 UTC",
+      "msg": "Finished VS-05d UI chrome: 9-slice panel, slot, button, bar and tooltip frames; theme resource"
+    },
+    {
+      "time": "2026-12-11 23:34 UTC",
+      "msg": "VS-05d committed: chrome + theme + fonts (B-08), 195 tests green; starting VS-05c ability icons"
+    },
+    {
+      "time": "2026-12-11 23:49 UTC",
+      "msg": "Finished VS-05c Skill, support and status icons generated (Meshy text-to-image, one style)"
+    },
+    {
+      "time": "2026-12-11 23:49 UTC",
+      "msg": "VS-05c committed: 64 ability icons (Meshy 198 credits), 196 tests green"
+    }
+  ],
   "credits": {
     "budget": 350,
-    "spent": 0
+    "spent": 198
   },
-  "updated": "2026-12-11 13:23 UTC"
+  "updated": "2026-12-11 23:51 UTC"
 }

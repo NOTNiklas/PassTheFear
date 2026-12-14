@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "lightning_blade"
+display_name = "Lightning Blade"
+description = "A crackling sweep that etches a Storm Rune. Lightning leaps from each of your runes within 8 m to the nearest enemy beside it. Chance to shock."
+tags = PackedStringArray("attack", "melee", "area", "lightning", "rune")
+behavior = "melee_arc"
+damage_type = "lightning"
+base_damage_min = 6.0
+base_damage_max = 11.0
+weapon_damage_mult = 0.7
+mana_cost = 8.0
+cooldown = 1.5
+cast_time = 0.55
+skill_range = 3.2
+arc_degrees = 150.0
+status_effect = "shock"
+status_chance = 20.0
+animation = "Attack2"
+vfx_color = Color(0.6, 0.75, 1.0, 1.0)
+icon_glyph = "L"
+vfx_style = "lightning_blade"

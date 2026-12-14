@@ -35,6 +35,13 @@ enum Mode { FIXED, PACK }
 	set(v):
 		spread = v
 		refresh_preview()
+@export_group("Named (VS-01f)")
+## Shown instead of the generated elite name (e.g. a Knight-Captain); "" = none.
+@export var unique_name := ""
+## Elite modifiers on top of the rarity's count.
+@export_range(0, 3) var extra_modifiers := 0
+## World flag set when every monster of this group has died ("" = none).
+@export var defeat_flag := ""
 @export_group("Pack")
 @export_range(0.0, 1.0) var rare_chance := 0.08
 @export_range(0.0, 1.0) var magic_chance := 0.35
@@ -48,20 +55,39 @@ func apply(area: AreaBase) -> Array:
 		return out
 	var at := area.to_local(global_position)
 	if mode == Mode.PACK:
-		return area.pack(at, enemies, count, maxf(spread.x, spread.y), rare_chance, magic_chance, min_magic)
-	for i in count:
-		var off := Vector3.ZERO if count == 1 else Vector3(area.rng.randf_range(-spread.x, spread.x), 0,
-			area.rng.randf_range(-spread.y, spread.y))
-		var e := area.spawn_enemy(enemies[i % enemies.size()], at + off, area.area_level, rarity)
-		if e != null:
-			out.append(e)
+		out = area.pack(at, enemies, count, maxf(spread.x, spread.y), rare_chance, magic_chance, min_magic)
+	else:
+		for i in count:
+			var off := Vector3.ZERO if count == 1 else Vector3(area.rng.randf_range(-spread.x, spread.x), 0,
+				area.rng.randf_range(-spread.y, spread.y))
+			var e := area.spawn_enemy(enemies[i % enemies.size()], at + off, area.area_level, rarity,
+				{"unique_name": unique_name, "extra_modifiers": extra_modifiers})
+			if e != null:
+				out.append(e)
+	if defeat_flag != "":
+		_watch_defeat(out)
 	return out
+
+
+## Sets defeat_flag once every enemy of the group has died.
+func _watch_defeat(group: Array) -> void:
+	if group.is_empty():
+		return
+	var left := {"n": group.size()}
+	var flag := defeat_flag
+	for e: Enemy in group:
+		e.defeated.connect(func(_e: Enemy):
+			left.n -= 1
+			if left.n == 0:
+				GameState.set_flag(flag))
 
 
 func _build_preview(root: Node3D) -> void:
 	var col: Color = [Color(1, 0.3, 0.3, 0.35), Color(0.4, 0.5, 1, 0.35), Color(1, 0.85, 0.2, 0.4)][rarity]
 	LayoutNode.preview_disc(root, maxf(0.8, maxf(spread.x, spread.y)), col)
 	var text := "%s: %d× %s" % [encounter_id, count, ", ".join(enemies)]
+	if unique_name != "":
+		text = unique_name + " – " + text
 	if mode == Mode.PACK:
 		text = "pack " + text + (" (>=%d magic)" % min_magic if min_magic > 0 else "")
 	LayoutNode.preview_label(root, text, Color(col, 1.0), 2.0)

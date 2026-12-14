@@ -1,13 +1,16 @@
 [gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_n"]
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
 
 [resource]
-script = ExtResource("1_n")
+script = ExtResource("1_s")
 npc_id = "hesk"
 display_name = "Hesk the Smith"
 title = "Smith of Ashfall Camp"
 greeting = "Mind the sparks. If it is steel you need mended or awakened, my forge still burns. Coal is short, so is my patience."
 look_class = "warrior"
 plate_color = Color(1, 0.65, 0.35, 1)
-quest_lines = {}
+greetings = [{"flag": "slag_overseer_defeated", "text": "The forge hums again. Do not laugh – it does. The Overseer had the mine's heart-fire in his chest. With him gone, the coal burns cleaner."}]
+quest_lines = {"q2_deep": {"offer": "The ramparts' inner gate takes a key the old garrison called the Keep Sigil. The last overseer of the Smoldering Mines wore it on a chain – the king's own seal on the ore. He went down when the fire came up, and something still works the shafts down there. Two chain locks hold the flooded gate. Pull both levers, find the overseer, bring me that sigil.", "accepted": "The mine entrance is in the north-west of the Cinder Fields, past the old ore carts. Watch the ember pits. And the overseer – if he is what I think, do not stand in front of him when he lifts that hammer.", "active": "Two levers, one gate, one overseer. The Sigil, smith's honour, is worth all three.", "turn_in": "Let me see it. Hm. Brass core, steel face, the king's mark cut deep. Still warm. Keep it – it opens the inner gate, not my door. Take these shards for your trouble. I owe you more, but coal is short.", "done": "That sigil will open the ramparts' inner gate. Do not lose it. I am not going back down there for another."}}
+topics = [{"text": "The forge", "node": "forge"}, {"text": "The Smoldering Mines", "node": "mines", "hide_flag": "slag_overseer_defeated"}]
+dialogue = {"forge": {"text": "Bring me ash shards and I will wake the power sleeping in your steel. Temper what is already awake. Rune dust if you want it reforged. It is not magic. Well. It is mostly hammering.", "options": [{"text": "Back", "next": ""}]}, "mines": {"text": "Copper and ember-iron, before. The king worked the mines hard for his armies. When the keep burned, the fire ran down the ore veins like water. Whoever was below is still below. Working, I hear. Always working.", "options": [{"text": "Back", "next": ""}]}}

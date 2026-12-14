@@ -41,6 +41,7 @@ Script `scripts/abilities/skill_definition.gd` · data `data/skills/` (29 files)
 | `vfx_color` | Color | `Color(1, 1, 1)` |
 | `unlock_level` | int | `1` |
 | `icon_glyph` | String | `"?"` |
+| `icon` (VS-05) | Texture2D, optional override; empty = `res://assets/ui/icons/skills/<id>.png` via `IconLibrary`, glyph if neither exists | `null` |
 | `summon_enemy_id` | String | `""` |
 | `buff_stats` | Dictionary | `{}` |
 | `class_resource_spend` | float | `0.0` |
@@ -61,6 +62,7 @@ Script `scripts/abilities/support_definition.gd` · data `data/supports/` (17 fi
 | `allowed_behaviors` | PackedStringArray | `[]` |
 | `modifiers` | Dictionary | `{}` |
 | `order` | int | `0` |
+| `icon` (VS-05) | Texture2D, optional override; empty = `res://assets/ui/icons/supports/<id>.png` via `IconLibrary`, glyph if neither exists | `null` |
 | `behavior_override` | String (morph) | `""` |
 | `morph_radius` | float (morph → nova) | `0.0` |
 | `morph_speed` | float (morph → projectile) | `0.0` |
@@ -161,6 +163,7 @@ Script `scripts/items/item_base.gd` · data `data/items/` (47 files)
 | `stack_size` | int | `1` |
 | `icon_color` | Color | `Color(0.7, 0.7, 0.7)` |
 | `icon_glyph` | String | `"?"` |
+| `icon` (VS-05) | Texture2D, optional override; empty = `res://assets/ui/icons/items/<id>.png` via `IconLibrary`, glyph if neither exists | `null` |
 | `flavor` | String | `""` |
 | `legendary_effects` (Day 13) | PackedStringArray (ids in `LegendaryEffects.EFFECTS`) | `[]` |
 
@@ -258,6 +261,7 @@ Script `scripts/status/status_effect_data.gd` · data `data/status_effects/` (12
 | `is_debuff` | bool | `true` |
 | `color` | Color | `Color(1, 1, 1)` |
 | `icon_glyph` | String | `"?"` |
+| `icon` (VS-05) | Texture2D, optional override; empty = `res://assets/ui/icons/statuses/<id>.png` via `IconLibrary`, glyph if neither exists | `null` |
 
 ### ReactionData (new, Day 7)
 Script `scripts/reactions/reaction_data.gd` · data `data/reactions/` (5 files, generated) · rules in

@@ -26,7 +26,8 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 	var t := duration if duration >= 0.0 else def.default_duration
 	if def.is_debuff and source != null and is_instance_valid(source) and source != owner:
 		# Day 13 affix "status_duration": longer statuses inflicted by the source
-		t *= 1.0 + maxf(-90.0, source.stats.get_stat("status_duration")) / 100.0
+		t *= 1.0 + maxf(-90.0, source.stats.get_stat("status_duration")
+				+ source.stats.get_stat(status_id + "_duration")) / 100.0
 	if def.is_debuff:
 		# Willpower (AttributeRules): shorter harmful statuses
 		t *= 1.0 - clampf(owner.stats.get_stat("status_duration_reduction"), 0.0, AttributeRules.MAX_STATUS_REDUCTION) / 100.0
@@ -43,12 +44,13 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 				list.pop_front()
 		"stacks":
 			if list.is_empty():
-				list.append({"mag": mag, "time": t, "stacks": 1, "source": source})
+				list.append({"mag": mag, "time": t, "stacks": 1, "source": source, "dur": t})
 			else:
 				var inst: Dictionary = list[0]
 				inst["stacks"] = mini(def.max_stacks, int(inst["stacks"]) + 1)
 				inst["time"] = maxf(float(inst["time"]), t)
 				inst["mag"] = maxf(float(inst["mag"]), mag)
+				inst["dur"] = t
 		_:
 			if list.is_empty() or mag >= float(list[0]["mag"]):
 				list = [{"mag": mag, "time": t, "stacks": 1, "source": source}]
@@ -64,6 +66,7 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 ## Advances timers; returns DoT damage dealt this tick by damage type (after resistances).
 func tick(dt: float) -> Dictionary:
 	var dmg := {}
+	var dot_mult := dot_taken_mult()
 	for id in _active.keys():
 		var def := DB.status(id)
 		var list: Array = _active[id]
@@ -71,12 +74,17 @@ func tick(dt: float) -> Dictionary:
 			var inst: Dictionary = list[i]
 			inst["time"] = float(inst["time"]) - dt
 			if def.dot_type != "" and def.magnitude_kind == "dps":
-				var amount := float(inst["mag"]) * int(inst["stacks"]) * dt
+				var amount := float(inst["mag"]) * int(inst["stacks"]) * dt * dot_mult
 				if def.dot_type != "physical":
 					amount *= DamageService.resist_mult(owner.stats.get_stat("res_" + def.dot_type))
 				dmg[def.dot_type] = float(dmg.get(def.dot_type, 0.0)) + amount
 			if float(inst["time"]) <= 0.0:
-				list.remove_at(i)
+				if def.decay_one_stack and int(inst["stacks"]) > 1:
+					# FP-09c Blight: shed one stack, keep the rest
+					inst["stacks"] = int(inst["stacks"]) - 1
+					inst["time"] = float(inst.get("dur", def.default_duration))
+				else:
+					list.remove_at(i)
 		if list.is_empty():
 			_active.erase(id)
 			expired.emit(id)
@@ -111,6 +119,30 @@ func magnitude(status_id: String) -> float:
 			total += float(inst["mag"])
 		return total
 	return float(list[0]["mag"]) * int(list[0]["stacks"])
+
+
+## FP-09c: removes one stack (or one instance); the status ends when none are left.
+func remove_stack(status_id: String) -> void:
+	var list: Array = _active.get(status_id, [])
+	if list.is_empty():
+		return
+	var def := DB.status(status_id)
+	if def.stack_rule == "stacks" and int(list[0]["stacks"]) > 1:
+		list[0]["stacks"] = int(list[0]["stacks"]) - 1
+		return
+	list.pop_front()
+	if list.is_empty():
+		remove(status_id)
+
+
+## FP-09c: 1 − the maximum life lost to statuses like Blight (never below 0.5).
+func max_life_mult() -> float:
+	var loss := 0.0
+	for id in _active:
+		var def := DB.status(id)
+		if def.max_life_loss_per_stack > 0.0:
+			loss += def.max_life_loss_per_stack * stacks(id)
+	return 1.0 - clampf(loss, 0.0, 0.5)
 
 
 func remaining(status_id: String) -> float:
@@ -161,6 +193,15 @@ func damage_taken_mult(damage_type: String = "") -> float:
 		if not def.damage_taken_types.is_empty() and not def.damage_taken_types.has(damage_type):
 			continue
 		m += magnitude(id)
+	return m
+
+
+## FP-06: 1 + the summed magnitudes of "dot_taken" statuses (Pact-Bound): scales damage over time taken.
+func dot_taken_mult() -> float:
+	var m := 1.0
+	for id in _active:
+		if DB.status(id).magnitude_kind == "dot_taken":
+			m += magnitude(id)
 	return m
 
 

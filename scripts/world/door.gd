@@ -21,6 +21,9 @@ var block: StaticBody3D
 var link: NavigationLink3D
 var notice: Interactable
 var _leaves: Array[Node3D] = []
+## FP-09c: an organic gate (ENV_Root_Sphincter) has no leaves; its flesh petals shrink back into the
+## root ring instead, each towards its own point on the rim. {"node", "pivot"}
+var _petals: Array[Dictionary] = []
 
 
 ## Builds the gate from `model_name` (an ENV model with DoorL/DoorR). Call while the area is built
@@ -32,6 +35,8 @@ func setup(area: AreaBase, model_name: String) -> void:
 		var leaf := m.find_child(n, true, false) as Node3D
 		if leaf != null:
 			_leaves.append(leaf)
+	if _leaves.is_empty():
+		_collect_petals(m)
 	# the stone frame always blocks (two jambs)
 	var frame := StaticBody3D.new()
 	frame.name = "Frame"
@@ -100,10 +105,16 @@ func open(instant: bool = false) -> void:
 	if instant:
 		_set_leaves(1.0)
 		return
-	Sfx.play("gate", global_position)
+	if not _petals.is_empty():
+		Sfx.play("death", global_position, 2.0, 0.0)
+		Vfx.sparks(self, global_position + Vector3(0, 2.4, 0), Color(0.55, 0.03, 0.05), 40, 4.0, 1.0)
+	else:
+		Sfx.play("gate", global_position)
 	if open_text != "":
 		EventBus.message.emit(open_text, Color(1.0, 0.8, 0.45))
 	var tw := create_tween().set_parallel(true)
+	if not _petals.is_empty():
+		tw.tween_method(_set_leaves, 0.0, 1.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for leaf in _leaves:
 		var target := OPEN_ANGLE * (1.0 if leaf.name == "DoorL" else -1.0)
 		tw.tween_property(leaf, "rotation:y", target, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -112,6 +123,28 @@ func open(instant: bool = false) -> void:
 func _set_leaves(t: float) -> void:
 	for leaf in _leaves:
 		leaf.rotation.y = OPEN_ANGLE * t * (1.0 if leaf.name == "DoorL" else -1.0)
+	for p in _petals:
+		var n: Node3D = p["node"]
+		var s := maxf(0.04, 1.0 - t)
+		n.scale = Vector3.ONE * s
+		n.position = (p["pivot"] as Vector3) * (1.0 - s)
+		n.visible = t < 0.98
+
+
+## The sphincter's flesh: every mesh but the root ring. Pivot = a point beyond the petal's centre,
+## out towards the ring (the opening is centred 2.4 m up).
+func _collect_petals(m: Node3D) -> void:
+	var centre := Vector3(0, 2.4, 0)
+	for n in m.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.name.contains("Ring") or mi.mesh == null:
+			continue
+		var c := mi.get_aabb().get_center()
+		var out := Vector3(c.x, c.y, 0) - centre
+		out.z = 0.0
+		var pivot := centre + (out.normalized() * 2.7 if out.length() > 0.05 else Vector3.ZERO)
+		pivot.z = c.z
+		_petals.append({"node": mi, "pivot": pivot})
 
 
 func _on_world_changed(_flag: String, _on: bool) -> void:

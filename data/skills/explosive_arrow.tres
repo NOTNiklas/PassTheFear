@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "explosive_arrow"
+display_name = "Explosive Arrow"
+description = "An arrow packed with ember-powder that bursts where it strikes, hitting everything within 2.5 metres. Chance to burn."
+tags = PackedStringArray("attack", "projectile", "area", "fire")
+behavior = "projectile"
+damage_type = "fire"
+base_damage_min = 5.0
+base_damage_max = 8.0
+weapon_damage_mult = 0.9
+mana_cost = 9.0
+cooldown = 1.0
+cast_time = 0.55
+skill_range = 22.0
+projectile_speed = 26.0
+impact_radius = 2.5
+status_effect = "burn"
+status_chance = 30.0
+animation = "Attack2"
+vfx_color = Color(1.0, 0.55, 0.2, 1.0)
+icon_glyph = "X"
+vfx_style = "explosive_arrow"

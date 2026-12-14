@@ -13,6 +13,10 @@ var waypoints: WaypointPanel
 var dialogue: DialoguePanel
 var pause_menu: Control
 var pause_box: Control
+## B-05: shown instead of leaving when "Save & quit" / "Save & exit" could not save.
+var quit_confirm: PanelContainer
+var quit_error: Label
+var _quit_action := Callable()
 var settings: SettingsPanel
 var death: Control
 var cursor: GamepadCursor
@@ -49,7 +53,8 @@ func _ready() -> void:
 	UIKit.focusable(pause_menu)
 	UIKit.focusable(death)
 	cursor = GamepadCursor.new()
-	cursor.panels = [inventory, character, passives, skills, quests, service, waypoints, dialogue]
+	# VS-04: dialogue and waypoint travel are button lists – focus navigation on the pad, not the cursor
+	cursor.panels = [inventory, character, passives, skills, quests, service]
 	cursor.close_requested.connect(func():
 		_close_all()
 		Sfx.play("ui", null, -10.0))
@@ -75,6 +80,36 @@ func _process(_d: float) -> void:
 	if v != _view:
 		_view = v
 		relayout()
+	_update_menu_focus()
+	inventory.marked = service.selected if service.visible else null
+
+
+## The open button-list panel (dialogue or waypoint travel), or null.
+func focus_menu() -> Control:
+	if dialogue.visible:
+		return dialogue
+	if waypoints.visible:
+		return waypoints
+	return null
+
+
+## VS-04: on the gamepad a dialogue or waypoint menu works by focus: its buttons become focusable and
+## the first one takes focus whenever none has it (a dialogue page rebuilds its buttons). With mouse
+## and keyboard nothing changes (in-game buttons stay unfocusable so Space never presses one).
+func _update_menu_focus() -> void:
+	var fm := focus_menu()
+	var on := fm != null and InputDevice.pad and not pause_menu.visible and not death.visible
+	GamepadCursor.menu_focus = on
+	if not on:
+		return
+	var owner_focus := get_viewport().gui_get_focus_owner()
+	if owner_focus != null and fm.is_ancestor_of(owner_focus) and owner_focus.is_visible_in_tree():
+		return
+	UIKit.focusable(fm)
+	for b in fm.find_children("*", "BaseButton", true, false):
+		if (b as Control).is_visible_in_tree() and not (b as Control).is_queued_for_deletion():
+			(b as Control).grab_focus()
+			return
 
 
 ## Re-places HUD elements and panels for the current visible canvas.
@@ -83,6 +118,12 @@ func relayout() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if GamepadCursor.menu_focus and event is InputEventJoypadButton and event.pressed \
+			and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B:
+		_close_all()  # VS-04: B leaves a dialogue / waypoint menu (it is also "interact")
+		Sfx.play("ui", null, -10.0)
+		get_viewport().set_input_as_handled()
+		return
 	if cursor != null and not pause_menu.visible and not death.visible and cursor.handle(event):
 		get_viewport().set_input_as_handled()
 
@@ -101,6 +142,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if pause_menu.visible:
 		return
+	if GamepadCursor.menu_focus and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return  # VS-04: D-pad at the end of a focus menu must not open the character sheet / skills
 	var map := {"inventory": inventory, "character": character, "passives": passives, "skills_menu": skills,
 		"quest_log": quests}
 	for a in map:
@@ -115,6 +158,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				character.visible = false
 			if a == "character" and c.visible:
 				quests.visible = false
+			# B-04: the skills panel (720 px) is too wide to share the screen with another panel
+			if a == "skills_menu" and c.visible:
+				for o in [inventory, character, quests]:
+					o.visible = false
+			if a in ["inventory", "character", "quest_log"] and c.visible:
+				skills.visible = false
 			Sfx.play("ui", null, -10.0)
 			EventBus.ui_panel_toggled.emit(a, c.visible)
 			_view = Vector2.ZERO  # re-place on the next frame (panel sizes are known now)
@@ -168,6 +217,8 @@ func _toggle_pause(on: bool) -> void:
 	get_tree().paused = on
 	settings.visible = false
 	pause_box.visible = true
+	if quit_confirm != null:
+		quit_confirm.visible = false
 	Tooltips.hide_tip()
 	if on:
 		_focus_first(pause_box)
@@ -212,14 +263,51 @@ func _build_pause() -> Control:
 	b.add_child(UIKit.button("Save game", func():
 		if not SaveManager.save_game():
 			hud.show_message("Saving failed: " + SaveManager.last_error, Color(1, 0.4, 0.3))))
-	b.add_child(UIKit.button("Save & quit to menu", func():
-		SaveManager.save_game()
-		_toggle_pause(false)
-		SceneRouter.go_to(SceneRouter.MAIN_MENU)))
-	b.add_child(UIKit.button("Save & exit game", func():
-		SaveManager.save_game()
-		get_tree().quit()))
+	b.add_child(UIKit.button("Save & quit to menu", func(): save_then(_quit_to_menu)))
+	b.add_child(UIKit.button("Save & exit game", func(): save_then(func(): get_tree().quit())))
+	_build_quit_confirm(dim)
 	return dim
+
+
+func _quit_to_menu() -> void:
+	_toggle_pause(false)
+	SceneRouter.go_to(SceneRouter.MAIN_MENU)
+
+
+## Saves, then runs `action` (leave to the menu, exit the game). If the save fails the player stays and
+## is asked: the progress since the last save would be lost (B-05: it used to leave anyway).
+func save_then(action: Callable) -> bool:
+	if SaveManager.save_game():
+		action.call()
+		return true
+	_quit_action = action
+	quit_error.text = "Saving failed: %s\nProgress since the last save will be lost if you leave now." % SaveManager.last_error
+	pause_box.visible = false
+	quit_confirm.visible = true
+	_focus_first(quit_confirm)
+	return false
+
+
+func _build_quit_confirm(dim: Control) -> void:
+	var p := UIKit.panel("Could not save", Vector2(440, 0))
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.position = Vector2(-220, -110)
+	p.visible = false
+	dim.add_child(p)
+	quit_confirm = p
+	var b := UIKit.body(p)
+	b.add_theme_constant_override("separation", 8)
+	quit_error = UIKit.label("", 16, Color(1, 0.55, 0.45))
+	quit_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quit_error.custom_minimum_size = Vector2(400, 0)
+	b.add_child(quit_error)
+	b.add_child(UIKit.button("Stay and try again later", func():
+		quit_confirm.visible = false
+		pause_box.visible = true
+		_focus_first(pause_box)))
+	b.add_child(UIKit.button("Leave without saving", func():
+		quit_confirm.visible = false
+		_quit_action.call()))
 
 
 func _build_death() -> Control:
@@ -259,31 +347,74 @@ func _respawn() -> void:
 
 func _build_quests() -> PanelContainer:
 	var p := UIKit.panel("Quest Log", Vector2(380, 400))
+	# VS-03: the log scrolls (a full region's chain no longer fits one screen)
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.custom_minimum_size = Vector2(370, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	UIKit.body(p).add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "List"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
 	return p
 
 
+## The quest log's scrolling list (VS-03).
+func quest_list() -> VBoxContainer:
+	return UIKit.body(quests).get_node("Scroll/List") as VBoxContainer
+
+
 func _refresh_quests() -> void:
-	var b := UIKit.body(quests)
-	for i in range(b.get_child_count() - 1, 1, -1):
-		b.get_child(i).queue_free()
+	var b := quest_list()
+	for c in b.get_children():
+		b.remove_child(c)
+		c.queue_free()
+	# VS-03: the running main story first, then side quests, offers, and a compact list of finished ones
+	var groups := {"main": [], "side": [], "offered": [], "done": []}
 	for qid in DB.quests:
 		var q: QuestDefinition = DB.quests[qid]
-		var st := QuestManager.status(qid)
-		if st == "locked":
+		match QuestManager.status(qid):
+			"active", "ready":
+				groups["main" if q.kind == "main" else "side"].append(qid)
+			"available":
+				groups["offered"].append(qid)
+			"done":
+				groups["done"].append(qid)
+	for g in [["main", "Main story"], ["side", "Side quests"]]:
+		if groups[g[0]].is_empty():
 			continue
-		if st == "available":  # offered by an NPC, not taken yet
+		b.add_child(UIKit.label(g[1], 15, UIKit.DIM))
+		for qid in groups[g[0]]:
+			var q: QuestDefinition = DB.quests[qid]
+			b.add_child(UIKit.label(q.display_name, 18, UIKit.GOLD))
+			var d := UIKit.label(q.description, 14, UIKit.TEXT)
+			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			d.custom_minimum_size = Vector2(340, 0)
+			b.add_child(d)
+			for line in QuestManager.objective_text(qid):
+				b.add_child(UIKit.label("  " + str(line), 14, UIKit.DIM))
+	if not groups["offered"].is_empty():
+		b.add_child(UIKit.label("Offered", 15, UIKit.DIM))
+		for qid in groups["offered"]:
+			var q: QuestDefinition = DB.quests[qid]
 			var giver := DB.npc(q.giver)
 			b.add_child(UIKit.label("%s  (speak to %s)" % [q.display_name, giver.display_name if giver != null else q.giver],
-				16, UIKit.DIM))
-			continue
-		b.add_child(UIKit.label(q.display_name + ("  (complete)" if st == "done" else ""), 18,
-			UIKit.DIM if st == "done" else UIKit.GOLD))
-		var d := UIKit.label(q.description, 14, UIKit.TEXT)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(340, 0)
-		b.add_child(d)
-		for line in QuestManager.objective_text(qid):
-			b.add_child(UIKit.label("  " + str(line), 14, UIKit.DIM))
+				15, UIKit.TEXT))
+	if not groups["done"].is_empty():
+		b.add_child(UIKit.label("Completed", 15, UIKit.DIM))
+		for qid in groups["done"]:
+			var q: QuestDefinition = DB.quests[qid]
+			var line := "  " + q.display_name
+			var choice := QuestManager.choice_made(qid)
+			for c in q.choices:
+				if str(c.get("id", "")) == choice:
+					line += "  – " + str(c.get("text", ""))
+			var l := UIKit.label(line, 14, UIKit.DIM)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(340, 0)
+			b.add_child(l)
 	# VS-01s: the quest bag
 	var bag: Array = GameState.world.get("quest_items", [])
 	if not bag.is_empty():

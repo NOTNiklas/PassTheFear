@@ -95,25 +95,31 @@ func mouse_ground_point(height: float = 0.0) -> Vector3:
 	return hit if hit != null else global_position
 
 
+const OCCLUSION_HEIGHTS := [0.15, 1.2, 2.1]
+
+
 func _update_occlusion() -> void:
 	var space := get_world_3d().direct_space_state
 	var from := camera.global_position
-	var to := target.global_position + Vector3(0, 1.2, 0)
 	var now := {}
-	var exclude: Array[RID] = []
-	for i in 4:
-		var q := PhysicsRayQueryParameters3D.create(from, to, 1)
-		q.exclude = exclude
-		var hit := space.intersect_ray(q)
-		if hit.is_empty():
-			break
-		var col: Object = hit["collider"]
-		exclude.append(hit["rid"])
-		var holder: Node = col
-		while holder != null and not holder.is_in_group("occluder"):
-			holder = holder.get_parent()
-		if holder != null:
-			now[holder] = true
+	# VS-01f: rays to the feet, the chest and the head – a tall wall right in front of the player hides
+	# the body while a single chest-high ray already clears its top.
+	for h in OCCLUSION_HEIGHTS:
+		var to := target.global_position + Vector3(0, h, 0)
+		var exclude: Array[RID] = []
+		for i in 4:
+			var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+			q.exclude = exclude
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				break
+			var col: Object = hit["collider"]
+			exclude.append(hit["rid"])
+			var holder: Node = col
+			while holder != null and not holder.is_in_group("occluder"):
+				holder = holder.get_parent()
+			if holder != null:
+				now[holder] = true
 	for n in now:
 		if not _faded.has(n):
 			_set_alpha(n, 0.25)
@@ -123,6 +129,32 @@ func _update_occlusion() -> void:
 	_faded = now
 
 
-func _set_alpha(n: Node, transparency: float) -> void:
-	for m in n.find_children("*", "GeometryInstance3D", true, false):
-		(m as GeometryInstance3D).transparency = 1.0 - transparency if transparency > 0.0 else 0.0
+## Fades an occluder to `opacity` (0 = back to normal). The Compatibility renderer ignores
+## GeometryInstance3D.transparency, so (VS-01f) each surface gets a cached alpha-blended copy of its
+## material instead; restoring clears the surface overrides again.
+func _set_alpha(n: Node, opacity: float) -> void:
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(i, faded_material(mi.mesh.surface_get_material(i), opacity)
+				if opacity > 0.0 else null)
+
+
+static var _fade_cache := {}
+
+
+## An alpha-blended copy of `m` at `opacity` (cached per material and opacity; null for non-standard materials).
+static func faded_material(m: Material, opacity: float) -> Material:
+	var base := m as BaseMaterial3D
+	if base == null:
+		return null
+	var key := [base.get_instance_id(), snappedf(opacity, 0.01)]
+	if not _fade_cache.has(key):
+		var f := base.duplicate() as BaseMaterial3D
+		f.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		f.albedo_color.a = opacity
+		f.shadow_to_opacity = false
+		_fade_cache[key] = f
+	return _fade_cache[key]

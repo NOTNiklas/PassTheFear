@@ -3,48 +3,91 @@
   "name": "Class Designer (VS-02)",
   "work": "VS-02 classes Warden, Arcanist, Shadowblade",
   "role": "Turns the master plan's Arcanist and Shadowblade into playable vertical-slice classes and checks the Warden against the plan.",
-  "branch": "",
+  "branch": "worktree-agent-classes",
   "order": 30,
-  "status": "planned",
-  "current": "",
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
       "id": "VS-02a",
       "title": "Design docs ARCANIST.md and SHADOWBLADE.md (skills, mechanic, passives, gear)",
-      "state": "todo"
+      "state": "done",
+      "note": "ARCANIST.md, SHADOWBLADE.md"
     },
     {
       "id": "VS-02b",
       "title": "Arcanist: Arcane Missiles, Flame Rift, Frost Prison, Arcane Overload; Arcane Energy resonance",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-02c",
       "title": "Shadowblade: Shadow Strike, Blood Blade, Phantom Step, Deadly Mark; Shadow Resonance",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-02d",
       "title": "Class models (Meshy HQ or procedural) and skill VFX/SFX",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "VS-02e",
       "title": "Tests, loop and balance driver coverage for the new classes",
-      "state": "todo"
+      "state": "done",
+      "note": "19 class tests + Warden counter test"
     },
     {
       "id": "VS-02f",
       "title": "Warden review against master plan §9",
-      "state": "todo"
+      "state": "done"
     }
   ],
   "next": [],
-  "log": [],
+  "log": [
+    {
+      "time": "2026-12-11 13:30 UTC",
+      "msg": "Meshy drafts started: Arcanist + Shadowblade (meshy-t2.5 t-pose, 10 credits)"
+    },
+    {
+      "time": "2026-12-11 18:22 UTC",
+      "msg": "Meshy drafts approved; texturing both (20 credits)"
+    },
+    {
+      "time": "2026-12-11 18:31 UTC",
+      "msg": "Finished VS-02a Design docs ARCANIST.md and SHADOWBLADE.md (skills, mechanic, passives, gear)"
+    },
+    {
+      "time": "2026-12-11 18:31 UTC",
+      "msg": "Tests + docs committed (7c1eb5a-amend); Meshy rigged both characters, 14 clips running (84 credits total)"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02b Arcanist: Arcane Missiles, Flame Rift, Frost Prison, Arcane Overload; Arcane Energy resonance"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02c Shadowblade: Shadow Strike, Blood Blade, Phantom Step, Deadly Mark; Shadow Resonance"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02d Class models (Meshy HQ or procedural) and skill VFX/SFX"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02e Tests, loop and balance driver coverage for the new classes"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Finished VS-02f Warden review against master plan §9"
+    },
+    {
+      "time": "2026-12-11 23:31 UTC",
+      "msg": "Suite 208/0; loop arcanist+shadowblade 0 failures; HQ characters registered; 84 credits"
+    }
+  ],
   "credits": {
     "budget": 160,
-    "spent": 0
+    "spent": 84
   },
-  "updated": "2026-12-11 09:44 UTC"
+  "updated": "2026-12-11 23:35 UTC"
 }

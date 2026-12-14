@@ -15,6 +15,9 @@ const STANDARDS := {
 		"clips": ["Idle", "Run", "Attack", "Attack2", "Cast", "Hit", "Death"], "skeleton": true},
 	"weapon": {"max_tris": 5000, "max_materials": 3, "max_texture": 1024, "height": [0.3, 2.5],
 		"clips": [], "skeleton": false},
+	## A-10: town NPCs stand still and talk; small cast, close camera, so enemy-level budget.
+	"npc": {"max_tris": 15000, "max_materials": 8, "max_texture": 2048, "height": [1.4, 2.2],
+		"clips": ["Idle", "Talk"], "skeleton": true},
 	"environment": {"max_tris": 5000, "max_materials": 6, "max_texture": 2048, "height": [0.05, 12.0],
 		"clips": [], "skeleton": false},
 }

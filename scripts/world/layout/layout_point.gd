@@ -8,9 +8,9 @@ extends LayoutNode
 ## Position and Y rotation come from the node. New kinds are appended, so saved scenes keep their values.
 
 enum Kind { SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY, WAYPOINT, SWITCH, QUEST_ITEM, SIGN }
-enum SwitchStyle { LEVER, BELL, BEACON }
+enum SwitchStyle { LEVER, BELL, BEACON, LANTERN, SAC }
 const SERVICE := {Kind.STASH: "stash", Kind.TRADER: "trader", Kind.SMITHY: "smithy"}
-const STYLES := ["lever", "bell", "beacon"]
+const STYLES := ["lever", "bell", "beacon", "lantern", "sac"]
 const COLORS := [Color(0.4, 1.0, 0.5), Color(0.5, 0.7, 1.0), Color(1.0, 0.85, 0.3), Color(0.6, 0.9, 1.0),
 	Color(0.9, 0.8, 0.6), Color(0.9, 0.8, 0.6), Color(1.0, 0.6, 0.3), Color(0.45, 0.7, 1.0),
 	Color(1.0, 0.75, 0.4), Color(1.0, 0.75, 0.3), Color(0.85, 0.8, 0.7)]
@@ -59,6 +59,14 @@ const WAYPOINT_SPAWN := 3.0
 @export var requires_flag := ""
 @export var requires_item := ""
 @export var locked_text := ""
+@export_group("Look (VS-01c)")
+## PORTAL (VS-01d): "none" = a road exit without the arch. CHEST, SHRINE, STASH, TRADER, SMITHY: "" = the default look, "none" = no model (a kit piece placed
+## in the layout is the look, e.g. the smithy building around the anvil), or an ENV model name such as
+## "Village_Shrine_Altar" (a kit piece brings its KitCatalog collider).
+@export var model := "":
+	set(v):
+		model = v
+		refresh_preview()
 
 
 func spawn_position(area: AreaBase) -> Vector3:
@@ -83,7 +91,8 @@ func apply(area: AreaBase) -> Node3D:
 		Kind.PORTAL:
 			if requires_unlock != "" and not GameState.unlocked_areas.has(requires_unlock):
 				return null
-			var p := area.portal(pos, target_area, label if label != "" else SceneRouter.area_name(target_area), target_spawn)
+			var p := area.portal(pos, target_area, label if label != "" else SceneRouter.area_name(target_area), target_spawn,
+				model)
 			p.rotation.y = rotation.y
 			if requires_flag != "" or requires_item != "":
 				p.required_flag = requires_flag
@@ -94,18 +103,22 @@ func apply(area: AreaBase) -> Node3D:
 				EventBus.quest_item_changed.connect(p.refresh_lock_look)
 			return p
 		Kind.CHEST:
-			return area.chest(pos, rotation.y)
+			return area.chest(pos, rotation.y, model)
 		Kind.SHRINE:
-			var s := area.shrine(pos)
+			var s := area.shrine(pos, model)
 			s.rotation.y = rotation.y
 			return s
 		Kind.STASH, Kind.TRADER, Kind.SMITHY:
-			return area.service_point(SERVICE[kind], pos, rotation.y)
+			return area.service_point(SERVICE[kind], pos, rotation.y, model)
 		Kind.WAYPOINT:
 			return area.waypoint(pos, rotation.y)
 		Kind.SWITCH:
 			var sw := area.switch(STYLES[style], flag, pos, rotation.y, label)
 			sw.use_text = text
+			if requires_flag != "" or requires_item != "":
+				sw.required_flag = requires_flag
+				sw.required_item = requires_item
+				sw.locked_text = locked_text
 			return sw
 		Kind.QUEST_ITEM:
 			return area.quest_item_drop(item_id, pos)
@@ -125,6 +138,15 @@ func apply(area: AreaBase) -> Node3D:
 
 func _build_preview(root: Node3D) -> void:
 	var caption: String = Kind.keys()[kind].to_lower()
+	if model != "" and kind in [Kind.CHEST, Kind.SHRINE, Kind.STASH, Kind.TRADER, Kind.SMITHY]:
+		if model != "none":
+			var mm := LayoutNode.env_model(model)
+			if mm != null:
+				root.add_child(mm)
+		else:
+			LayoutNode.preview_disc(root, 0.5, Color(COLORS[kind], 0.5))
+		LayoutNode.preview_label(root, caption, COLORS[kind], 3.2)
+		return
 	match kind:
 		Kind.SPAWN:
 			caption = "spawn: " + spawn_name
@@ -158,7 +180,7 @@ func _build_preview(root: Node3D) -> void:
 				root.add_child(w)
 			caption = "waypoint"
 		Kind.SWITCH:
-			var sm := LayoutNode.env_model(["Lever", "Bell", "Beacon"][style])
+			var sm := LayoutNode.env_model(AreaBase.SWITCH_MODELS[STYLES[style]])
 			if sm != null:
 				root.add_child(sm)
 			caption = "%s → %s" % [STYLES[style], flag]

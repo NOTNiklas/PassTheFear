@@ -12,8 +12,9 @@ const LOOP_SECONDS := 8.0
 const COMBAT_HOLD := 6.0
 const FADE := 1.5
 const STATES := ["explore", "combat", "boss"]
-## Ambience per area id (unknown areas use "wind").
-const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt"}
+## Ambience per area id (unknown areas use "wind"). VS acceptance: every Ashmark area has its own bed.
+const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucible": "embers",
+	"fields": "ashwind", "mines": "mine", "ramparts": "heights", "keep": "keep"}
 
 var state := "explore"
 var area := ""
@@ -157,6 +158,40 @@ func _make(id: String) -> AudioStreamWAV:
 				lp2 += 0.005 * (noise - lp2)
 				var drip := sin(TAU * 1400.0 * t) * pow(1.0 - fmod(t * 0.75, 1.0), 40.0) * 0.3
 				v = (sin(TAU * 41.0 * t) + sin(TAU * 41.625 * t)) * 0.18 + lp2 * 3.0 + drip
+			"amb_ashwind":  # the Cinder Fields: low wind over burnt ground, ash hiss, a far crow twice a loop
+				var gust2 := 0.5 - 0.5 * cos(TAU * 2.0 * k)
+				lp += lerpf(0.008, 0.03, gust2) * (noise - lp)
+				lp2 += 0.25 * (noise - lp2)
+				var cw := fmod(k * 2.0 + 0.3, 1.0) * LOOP_SECONDS * 0.5  # seconds since this half's crow
+				var crow := 0.0
+				for n in 2:  # two hoarse caws, 0.35 s apart
+					var ct := cw - 0.35 * n
+					if ct > 0.0 and ct < 0.22:
+						crow += sin(TAU * (620.0 - 500.0 * ct) * ct) * sin(PI * ct / 0.22) * (0.5 + 0.5 * noise) * 0.12
+				v = lp * (1.0 + 1.6 * gust2) + lp2 * 0.05 * gust2 + crow
+			"amb_mine":  # the Smoldering Mines: deep rock rumble, magma bubbles, drips, a far pick strike
+				lp += 0.003 * (noise - lp)
+				var rumble := (sin(TAU * 33.0 * t) * 0.6 + sin(TAU * 49.5 * t) * 0.3) * (0.7 + 0.3 * sin(TAU * k))
+				var bub := fmod(t * 1.25, 1.0)
+				var bubble := sin(TAU * lerpf(90.0, 180.0, bub) * bub) * pow(1.0 - bub, 8.0) * (0.15 if int(t * 1.25) % 3 != 1 else 0.0)
+				var drip2 := sin(TAU * 1800.0 * t) * pow(1.0 - fmod(t * 0.5 + 0.2, 1.0), 60.0) * 0.22
+				var pk := fmod(t / 4.0 + 0.6, 1.0) * 4.0  # one pick strike every 4 s
+				var pick := (sin(TAU * 2300.0 * t) + sin(TAU * 3170.0 * t) * 0.6) * exp(-pk * 40.0) * 0.08
+				v = rumble * 0.2 + lp * 3.5 + bubble + drip2 + pick
+			"amb_heights":  # the Broken Ramparts: strong high gusts, whistle through the crenels, banner flap
+				var gust3 := pow(0.5 - 0.5 * cos(TAU * 4.0 * k), 1.5)
+				lp += lerpf(0.02, 0.09, gust3) * (noise - lp)
+				lp2 += 0.004 * (noise - lp2)
+				var whistle := sin(TAU * 880.0 * t + sin(TAU * 0.5 * t) * 3.0) * gust3 * 0.025
+				var flap := lp * 1.4 * (0.5 + 0.5 * signf(sin(TAU * 7.0 * t))) * gust3
+				v = lp * (0.6 + 1.1 * gust3) + lp2 * 1.5 + whistle + flap * 0.25
+			"amb_keep":  # the Ashen Keep: a slow beating drone under the vaults, brazier crackle, a far toll
+				lp2 += 0.004 * (noise - lp2)
+				lp += 0.06 * (noise - lp)
+				var crackle2 := noise * 0.5 if _rng.randf() < 0.003 else 0.0
+				var tl := fmod(k * 2.0, 1.0) * LOOP_SECONDS * 0.5  # a bell toll every 4 s
+				var toll := (sin(TAU * 98.0 * t) + sin(TAU * 196.0 * t) * 0.5 + sin(TAU * 293.7 * t) * 0.25) * exp(-tl * 1.1) * 0.12
+				v = (sin(TAU * 36.75 * t) + sin(TAU * 37.25 * t)) * 0.16 + lp2 * 2.5 + lp * 0.15 + crackle2 + toll
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS

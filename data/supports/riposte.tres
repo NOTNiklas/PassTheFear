@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "riposte"
+display_name = "Riposte"
+family = "trigger"
+description = "When you block a hit, also uses the skill against the attacker (1 s cooldown)."
+allowed_behaviors = PackedStringArray("melee_arc", "nova", "leap_slam")
+excluded_tags = PackedStringArray("minion")
+trigger_event = "hit_blocked"
+trigger_cooldown = 1.0
+order = 22

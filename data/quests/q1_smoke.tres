@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q1_smoke"
+kind = "main"
+display_name = "Smoke over Hollowbrook"
+description = "Smoke rises from Hollowbrook, the last farming village in the Cinder Fields. Captain Marr wants the old warning bell rung, so whoever still lives there knows the camp is coming, and wants the dead it wakes put down."
+giver = "captain_marr"
+turn_in = "captain_marr"
+objectives = [{"id": "enter", "text": "Travel to the Cinder Fields", "type": "enter", "target": "fields", "count": 1}, {"id": "bell", "text": "Ring the warning bell in Hollowbrook", "type": "interact", "target": "fields_bell_rung", "count": 1}, {"id": "waves", "text": "Hold the village square against the dead", "type": "event", "target": "warning_bell", "count": 1}]
+reward_xp = 350.0
+reward_items = PackedStringArray("life_flask", "ash_shard")
+prerequisites = PackedStringArray()

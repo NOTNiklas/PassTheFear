@@ -13,6 +13,13 @@ Grounds (ids used by GroundKit and LayoutGround):
     embers   cracked ash with glowing seams (ember pit; has an emission map)
     gravel   dark mine floor: rock chips and grit
     macro    (not a ground) the shader's 64 m anti-tiling map: brightness, blend weight, detail
+Bloodwood (FP-09b, REGION_BLOODWOOD.md §8.1):
+    moss       dark forest-floor moss with blood-red leaf litter and twigs
+    bloodsoil  dark red-brown earth with root threads
+    bog        black wet mud with standing water and reed litter (low roughness in GroundKit)
+    sap        clotted red sap pools (has a faint emission map)
+    flesh      the Hollow Root floor: wood turned to flesh, ridged with veins (emission map)
+With arguments, only the named grounds are written:  build_ground.py moss bog
 """
 import math
 import os
@@ -237,11 +244,96 @@ def macro():
     save("T_Ground_macro", np.stack([r, g, b], -1), srgb=False)
 
 
-def build():
+# ----------------------------------------------------------------------------- Bloodwood (FP-09b)
+def moss():
+    low = fbm(71, 1.9, lo=2)
+    mid = fbm(72, 1.4)
+    fine = fbm(73, 0.7)
+    clump = np.clip((fbm(74, 0.9, lo=20) - 0.45) * 3.0, 0, 1)  # cushion moss
+    leaves = speckle(75, 520, 3.0)
+    twigs = np.clip(1.0 - np.abs(fbm(76, 1.1, (6.0, 1.0)) - 0.5) / 0.02, 0, 1) * np.clip((fbm(77, 1.6) - 0.55) * 4, 0, 1)
+    h = 0.3 * low + 0.35 * clump + 0.15 * fine + 0.2 * leaves + 0.25 * twigs
+    c = lerp(col((0.035, 0.05, 0.025)), col((0.075, 0.1, 0.04)), clump)
+    c = lerp(c, col((0.06, 0.045, 0.03)), np.clip((0.5 - low) * 2.0, 0, 1) * 0.6)  # bare earth between
+    c = lerp(c, col((0.2, 0.03, 0.03)), np.clip(leaves * 1.3, 0, 1) * np.clip((mid - 0.35) * 2, 0, 1))  # red litter
+    c = lerp(c, col((0.09, 0.05, 0.035)), twigs)
+    c *= (0.82 + 0.3 * fine)[..., None]
+    write("moss", c, h, 9.0)
+
+
+def bloodsoil():
+    low = fbm(81, 2.0, lo=2)
+    mid = fbm(82, 1.4)
+    fine = fbm(83, 0.75)
+    roots = np.clip(1.0 - np.abs(fbm(84, 1.3) - 0.5) / 0.012, 0, 1)
+    roots2 = np.clip(1.0 - np.abs(fbm(85, 1.5) - 0.5) / 0.008, 0, 1)
+    clods = speckle(86, 200, 3.5)
+    wet = np.clip((fbm(87, 1.8, lo=3) - 0.6) * 2.5, 0, 1)
+    h = 0.3 * low + 0.2 * mid + 0.1 * fine + 0.35 * np.maximum(roots, roots2 * 0.7) + 0.2 * clods
+    c = lerp(col((0.04, 0.022, 0.018)), col((0.075, 0.042, 0.032)), mid)
+    c = lerp(c, col((0.025, 0.012, 0.011)), wet * 0.7)
+    c = lerp(c, col((0.09, 0.055, 0.04)), np.clip(clods * 1.2, 0, 1))
+    c = lerp(c, col((0.07, 0.025, 0.022)), np.maximum(roots, roots2 * 0.7))
+    c *= (0.82 + 0.3 * fine)[..., None]
+    write("bloodsoil", c, h, 8.0)
+
+
+def bog():
+    low = fbm(91, 2.1, lo=1)
+    mid = fbm(92, 1.5)
+    fine = fbm(93, 0.7)
+    water = np.clip((low - 0.52) * 6.0, 0, 1)  # standing water in the low spots
+    reeds = np.clip(1.0 - np.abs(fbm(94, 1.0, (1.0, 7.0)) - 0.5) / 0.015, 0, 1) * np.clip((mid - 0.5) * 3, 0, 1)
+    scum = np.clip((fbm(95, 1.1, lo=12) - 0.55) * 3.0, 0, 1) * water
+    h = 0.45 * (1 - low) + 0.15 * fine + 0.25 * reeds - 0.3 * water
+    c = lerp(col((0.028, 0.026, 0.02)), col((0.05, 0.046, 0.032)), mid)
+    c = lerp(c, col((0.015, 0.018, 0.014)), water)
+    c = lerp(c, col((0.07, 0.1, 0.035)), scum * 0.8)
+    c = lerp(c, col((0.09, 0.08, 0.04)), reeds * (1 - water))
+    c *= (0.85 + 0.25 * fine)[..., None]
+    write("bog", c, h, 7.0)
+
+
+def sap():
+    low = fbm(101, 1.9, lo=2)
+    fine = fbm(102, 0.7)
+    pool = np.clip((low - 0.42) * 4.0, 0, 1)
+    skin = np.clip((fbm(103, 1.0, lo=10) - 0.5) * 3.0, 0, 1)  # clotted skin on the surface
+    bubbles = speckle(104, 90, 2.0)
+    h = 0.4 * low + 0.2 * skin + 0.2 * bubbles * pool + 0.1 * fine
+    c = lerp(col((0.035, 0.014, 0.012)), col((0.13, 0.01, 0.014)), pool)
+    c = lerp(c, col((0.12, 0.02, 0.02)), skin * pool * 0.7)
+    c = lerp(c, col((0.2, 0.03, 0.03)), bubbles * pool)
+    c *= (0.85 + 0.25 * fine)[..., None]
+    e = col((0.5, 0.02, 0.03)) * (np.clip((low - 0.6) * 3, 0, 1) * (1 - skin) * 0.25)[..., None]
+    write("sap", c, h, 6.0, e)
+
+
+def flesh():
+    f1, f2, cid = voronoi(111, 5, 0.95)
+    warp = fbm(116, 1.6)
+    ridge = np.clip((f2 - f1) * 1.6 + (warp - 0.5) * 0.6, 0, 1) ** 0.7  # soft, uneven lobes
+    low = fbm(112, 1.8, lo=2)
+    fine = fbm(113, 0.7)
+    folds = np.clip(1.0 - np.abs(fbm(117, 1.5, (3.0, 1.0)) - 0.5) / 0.03, 0, 1) * 0.6  # wrinkles
+    vein = np.clip(1.0 - np.abs(fbm(114, 1.3) - 0.5) / 0.01, 0, 1)
+    vein2 = np.clip(1.0 - np.abs(fbm(115, 1.2) - 0.5) / 0.006, 0, 1)
+    h = 0.35 * ridge + 0.25 * low + 0.1 * fine + 0.2 * np.maximum(vein, vein2) - 0.15 * folds
+    c = lerp(col((0.045, 0.016, 0.015)), col((0.11, 0.042, 0.036)), ridge * 0.6 + low * 0.4)
+    c = lerp(c, col((0.03, 0.01, 0.01)), folds)
+    c = lerp(c, col((0.22, 0.03, 0.045)), np.maximum(vein, vein2 * 0.8))
+    c *= (0.85 + 0.25 * fine)[..., None]
+    e = col((0.9, 0.06, 0.1)) * (np.maximum(vein, vein2 * 0.6) * np.clip((low - 0.4) * 2, 0, 1) * 0.35)[..., None]
+    write("flesh", c, h, 9.0, e)
+
+
+
+def build(names=()):
     os.makedirs(OUT, exist_ok=True)
-    for g in (ash, scorch, dirt, cobble, embers, gravel, macro):
-        g()
+    for g in (ash, scorch, dirt, cobble, embers, gravel, macro, moss, bloodsoil, bog, sap, flesh):
+        if not names or g.__name__ in names:
+            g()
 
 
 if __name__ == "__main__":
-    build()
+    build([a for a in sys.argv[1:] if not a.startswith("-")])

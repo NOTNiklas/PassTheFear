@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "slag_overseer"
+display_name = "The Slag Overseer"
+model_path = "res://assets/enemies/BOS_HollowKing.glb"
+model_scale = 1.0
+archetype = "boss"
+base_life = 520.0
+life_per_level = 80.0
+base_damage = 10.0
+damage_per_level = 2.0
+damage_type = "fire"
+move_speed = 3.0
+attack_range = 3.8
+attack_windup = 1.0
+attack_recover = 0.9
+attack_cooldown = 1.5
+attack_shape = "cone"
+attack_radius = 4.4
+xp = 300.0
+armor = 80.0
+resistances = {"fire": 60.0, "cold": 0.0, "lightning": 15.0, "chaos": 20.0}
+body_radius = 1.0
+stagger_threshold = 0.5
+loot_chance = 1.0

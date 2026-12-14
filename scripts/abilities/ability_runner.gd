@@ -40,9 +40,13 @@ func _exit_tree() -> void:
 ## caused by this combatant. Internal cooldown per slot; the cast is deferred one physics frame
 ## so it never runs inside the damage pipeline that raised the event.
 func _on_combat_event(ctx: Dictionary) -> void:
-	if combatant == null or ctx.get("source") != combatant or combatant.dead:
+	if combatant == null or combatant.dead:
 		return
-	var tgt: Combatant = ctx.get("target")
+	var defensive: bool = ctx.get("event", "") in SupportDefinition.DEFENSIVE_EVENTS
+	# a block / low life happens TO the player: aim back at whoever caused it
+	if (ctx.get("target") if defensive else ctx.get("source")) != combatant:
+		return
+	var tgt: Combatant = ctx.get("source") if defensive else ctx.get("target")
 	var ta: Node3D = tgt.actor() if tgt != null and is_instance_valid(tgt) else null
 	var point: Vector3 = ta.global_position if ta != null and ta.is_inside_tree() else actor.global_position
 	for slot in GameState.skill_bar.size():
@@ -111,12 +115,22 @@ func cooldown_left(skill_id: String) -> float:
 	return float(cooldowns.get(skill_id, 0.0))
 
 
+## Makes a skill ready at once (FP-01 Nightstalker: a marked kill readies Phantom Step).
+func reset_cooldown(skill_id: String) -> void:
+	cooldowns.erase(skill_id)
+
+
+## The player's class mechanic node (ClassMechanic) or null.
+func class_mechanic() -> ClassMechanic:
+	return actor.get("class_resource") as ClassMechanic if actor != null else null
+
+
 ## Class resource spenders: pays up to `class_resource_spend` and adds `spend_bonus` × paid fraction
 ## to the activation mods (mods["resource_ratio"] = fraction).
 func _spend_class_resource(skill: SkillDefinition, mods: Dictionary) -> void:
 	if skill.class_resource_spend <= 0.0:
 		return
-	var res = actor.get("class_resource") if actor != null else null
+	var res := class_mechanic()
 	if res == null:
 		return
 	var r: float = res.spend(skill.class_resource_spend) / skill.class_resource_spend
@@ -125,13 +139,30 @@ func _spend_class_resource(skill: SkillDefinition, mods: Dictionary) -> void:
 		mods[k] = float(mods.get(k, 0.0)) + float(skill.spend_bonus[k]) * r
 
 
-## Life paid by a sacrifice modifier (percent of maximum life).
-func sacrifice_cost(mods: Dictionary) -> float:
-	return combatant.max_life() * float(mods.get("sacrifice_life_pct", 0.0)) / 100.0
+## Life paid on use: a sacrifice modifier plus the skill's own life cost (percent of maximum life).
+func sacrifice_cost(mods: Dictionary, skill: SkillDefinition = null) -> float:
+	var pct := float(mods.get("sacrifice_life_pct", 0.0)) + (skill.life_cost_pct if skill != null else 0.0)
+	return combatant.max_life() * pct / 100.0
+
+
+## Whether the activation can be paid now: mana (or life under Blood Magic), a class mechanic's exchange
+## (Crimson Pact pays missing mana with life), and the life cost.
+func can_afford(skill: SkillDefinition, mods: Dictionary) -> bool:
+	var life_cost := sacrifice_cost(mods, skill)
+	if life_cost > 0.0 and combatant.life - life_cost < 1.0:
+		return false
+	var cost := cost_of(skill, mods)
+	if combatant.can_pay(cost):
+		return true
+	var mech := class_mechanic()
+	return mech != null and mech.can_cover(cost, life_cost)
 
 
 func cost_of(skill: SkillDefinition, mods: Dictionary) -> float:
-	return skill.mana_cost_at(int(mods.get("skill_level", 1))) * float(mods.get("mana_mult", 1.0))
+	var cost := skill.mana_cost_at(int(mods.get("skill_level", 1))) * float(mods.get("mana_mult", 1.0))
+	if combatant != null and skill.damage_type == "fire" and skill.has_tag("spell"):
+		cost *= 1.0 + combatant.stats.get_stat("fire_spell_cost") / 100.0  # FP-07 Volcanic Heart
+	return maxf(0.0, cost)
 
 
 func use_time(skill: SkillDefinition, mods: Dictionary) -> float:
@@ -154,16 +185,20 @@ func activate(slot: int, point: Vector3) -> float:
 		activation_failed.emit("cooldown")
 		return -1.0
 	var cost := cost_of(skill, mods)
-	var life_cost := sacrifice_cost(mods)
+	var life_cost := sacrifice_cost(mods, skill)
 	if life_cost > 0.0 and combatant.life - life_cost < 1.0:
 		activation_failed.emit("life")
 		EventBus.message.emit("Not enough life to sacrifice", Color(0.9, 0.2, 0.2))
 		return -1.0
-	if not combatant.pay(cost):
+	if not combatant.pay(cost) and (class_mechanic() == null or not class_mechanic().pay_shortfall(cost, life_cost)):
 		activation_failed.emit("mana")
 		EventBus.message.emit("Not enough mana", Color(0.4, 0.6, 1.0))
 		return -1.0
 	_spend_class_resource(skill, mods)
+	mods["target_point"] = point  # FP-03: mechanics that look at the aim (Bone Explosion's remains)
+	var mech := class_mechanic()
+	if mech != null:
+		mech.modify_activation(skill, mods)  # resonance bonuses, discharges, counters, shadow copies
 	if life_cost > 0.0:
 		combatant.life -= life_cost
 		combatant.health_changed.emit(combatant.life, combatant.max_life())

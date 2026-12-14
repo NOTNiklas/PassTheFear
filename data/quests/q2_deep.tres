@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q2_deep"
+kind = "main"
+display_name = "The Smoldering Deep"
+description = "Hesk believes the old garrison's Keep Sigil went down into the Smoldering Mines with the last overseer. Without it, the inner gate of the ramparts will never open."
+prerequisites = PackedStringArray("q1_smoke")
+giver = "hesk"
+turn_in = "hesk"
+objectives = [{"id": "enter", "text": "Enter the Smoldering Mines", "type": "enter", "target": "mines", "count": 1}, {"id": "lever_a", "text": "Pull the chain lever in the lower gallery", "type": "interact", "target": "mines_lever_a", "count": 1}, {"id": "lever_b", "text": "Pull the chain lever in the ember pit", "type": "interact", "target": "mines_lever_b", "count": 1}, {"id": "boss", "text": "Defeat the Slag Overseer", "type": "kill_boss", "target": "slag_overseer", "count": 1}, {"id": "sigil", "text": "Recover the Keep Sigil", "type": "item", "target": "keep_sigil", "count": 1}]
+reward_xp = 700.0
+reward_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard", "rune_dust")

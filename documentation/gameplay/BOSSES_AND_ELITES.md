@@ -47,8 +47,8 @@ How the effects apply (`scripts/ai/enemy.gd`):
 
 | Data | Folder | Content |
 |---|---|---|
-| `BossData` | `data/bosses/` | `engage_range`, `immune_statuses`, `loot_rolls`, `loot_rarity_bonus`, `guaranteed_items`, `defeat_message` |
-| `BossPhaseData` | `data/boss_phases/` | `phase_index`, `life_threshold`, `patterns`, `ranged_pattern`, `speed_mult`, `gap_close_chance/range`, `rift_count`, `cracks_on_slam`, `followup_slam`, `summon_*`, `message` |
+| `BossData` | `data/bosses/` | `engage_range`, `immune_statuses`, `loot_rolls`, `loot_rarity_bonus`, `guaranteed_items`, `guaranteed_rare` (VS-01g), `accent_color` (VS-01g), `defeat_message` |
+| `BossPhaseData` | `data/boss_phases/` | `phase_index`, `life_threshold`, `patterns`, `ranged_pattern`, `speed_mult`, `gap_close_chance/range`, `rift_count`, `cracks_on_slam`, `followup_slam`, `summon_*`, `message`; group Arena (VS-01g): `nova_interval`, `nova_radius`, `edge_radius`, `edge_damage` |
 
 ### Phase rules
 - Phase 1 always applies at the start. Phase *n > 1* starts when life drops below its `life_threshold`.
@@ -66,7 +66,18 @@ How the effects apply (`scripts/ai/enemy.gd`):
 | `slam` | 10 × 2.4 m line, windup ×1.25 | ×1.5 | `cracks_on_slam`: burning crack, 12 ticks × 0.5 s, ×0.12 |
 | `rifts` | `rift_count` circles (r 2) around the target | ×0.9 | used as `ranged_pattern` when the target is beyond reach +1.5 m |
 
+| `leap` (VS-01g) | circle r 3 where the target stands, windup ×1.0 | ×1.4 | the boss jumps (position tween, visual arc) and lands on the circle; a ranged pattern that closes distance |
+
 Melee patterns rotate through `patterns`. Attack windup and cooldown scale with `speed_mult`.
+
+**Arena mechanics (VS-01g, per phase):**
+- **Nova** (`nova_interval` > 0): every interval the boss casts a ring telegraph of `nova_radius`
+  around itself (windup 1.1 s, ×1.3 damage). Counter: step out of the ring.
+- **Burning edge** (`edge_radius` > 0): on phase entry 18 ember decals mark a circle of `edge_radius`
+  around `arena_center` (the boss position on engage). Every 0.5 s a player outside the ring takes
+  `edge_damage` × the boss's hit as fire. The arena shrinks; the edge clears on death.
+- **Accent colour**: every telegraph, ring, roar flash and phase VFX uses `BossData.accent_color`
+  (purple by default; the Ash King burns orange).
 
 ### Hollow King data (identical numbers to the pre-Day-12 code)
 | Phase | Threshold | Patterns | Speed | Extras |
@@ -77,6 +88,21 @@ Melee patterns rotate through `patterns`. Attack windup and cooldown scale with 
 
 `tests/regression/test_boss_regression.gd` was written against the old hard-coded code before the
 port and still passes unchanged.
+
+### Ash King data (VS-01g – the region boss of Ashmark)
+Throne hall of the Ashen Keep (REGION_ASHMARK.md §3.5). Model: the knight body at boss scale with the
+orange accent; the throne hall is flanked by two `prop:ash_king_statue` hero props.
+
+| Phase | Threshold | Patterns | Speed | Extras |
+|---|---|---|---|---|
+| 1 | 100 % | cleave, cleave, slam (3 rifts at range) | 1.0 | follow-up slam |
+| 2 | 66 % | cleave, slam, rifts (4 rifts; leap at range) | 0.9 | 2 Ashbound Knights at r 5, slam cracks, follow-up slam, 1.2 % gap-close chance < 14 m |
+| 3 | 33 % | cleave, slam, cleave, rifts (5 rifts; leap at range) | 0.72 | nova every 12 s (r 6.5), burning edge r 11 (×0.15), 2 % gap-close chance |
+
+Base: 980 life + 130/level, 15 damage + 3/level as fire, armour 140; resistances fire 50 %, cold 20 %,
+lightning 20 %, chaos 30 %; 600 XP. Rewards: 5 rolls at +320 % rarity, 3 Ash Shards and Rune Dust, and
+`guaranteed_rare` 1: `LootGenerator.roll_rare_or_better` (equipment only, up to 30 tries, may roll
+the legendary path). Defeat sets `ash_king_defeated` and opens a portal home.
 
 ### Cinder Abbot data (Day 19, data only – no new code)
 The second boss proves the controller is data-driven: an `EnemyDefinition`, a `BossData` and two
@@ -117,7 +143,8 @@ CombatEvents gained `boss_engaged`, `boss_phase_changed` and `boss_defeated` (co
 
 ## 6. Tests
 - `tests/regression/test_boss_regression.gd` (3): engage, phases, defeat, pattern choice, engage range.
-- `tests/integration/test_bosses_elites.gd` (7), covering:
+- `tests/integration/test_bosses_elites.gd` (10), covering:
+  - Ash King phases, nova and burning edge; the leap closing distance; the rare-or-better guarantee (VS-01g);
   - roll counts and name label;
   - stats and windup;
   - frostbound and vampiric;

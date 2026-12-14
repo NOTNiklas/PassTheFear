@@ -17,6 +17,8 @@ var more_stats: Dictionary = {}
 var links: Array = []
 var class_id: String = ""
 var description: String = ""
+## FP-01: class id of a mastery notable ("" otherwise). A character holds at most one mastery per class.
+var mastery: String = ""
 
 
 static func from_dict(n: Dictionary) -> PassiveNodeData:
@@ -29,6 +31,7 @@ static func from_dict(n: Dictionary) -> PassiveNodeData:
 	p.links = n.get("links", [])
 	p.class_id = str(n.get("class_id", ""))
 	p.description = str(n.get("desc", ""))
+	p.mastery = str(n.get("mastery", ""))
 	var t := str(n.get("type", "small"))
 	if t == "small":
 		var only_attr := not p.stats.is_empty()

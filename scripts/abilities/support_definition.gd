@@ -11,7 +11,9 @@ extends Resource
 ## A skill can hold at most one modifier of each family except amplify.
 
 const FAMILIES := ["amplify", "morph", "element", "trigger", "echo", "sacrifice"]
-const TRIGGER_EVENTS := ["critical_hit", "enemy_killed", "elemental_reaction"]
+const TRIGGER_EVENTS := ["critical_hit", "enemy_killed", "elemental_reaction", "hit_blocked", "low_life"]
+## FP-08: events whose ctx "target" is the player (a block, falling to low life); the trigger aims at the source.
+const DEFENSIVE_EVENTS := ["hit_blocked", "low_life"]
 
 @export var support_id: String = ""
 @export var display_name: String = ""
@@ -23,11 +25,17 @@ const TRIGGER_EVENTS := ["critical_hit", "enemy_killed", "elemental_reaction"]
 @export var excluded_tags: PackedStringArray = []
 ## The skill's behaviour must be one of these (empty = any).
 @export var allowed_behaviors: PackedStringArray = []
+## FP-08 signature variant: only these skills may hold it (empty = any skill that fits the other rules).
+@export var required_skills: PackedStringArray = []
 ## Known keys: damage_more, area_inc, projectile_add, pierce_add, chain_add, fork,
-## lingering_ground, cast_speed_inc, mana_mult, cooldown_mult, status_chance_add, range_inc, hit_mult
+## lingering_ground, cast_speed_inc, mana_mult, cooldown_mult, status_chance_add, range_inc, hit_mult;
+## FP-08: duration_inc, ground_linger, ground_travel, ground_explode, dash_burst, summon_cap_add,
+## minion_more, trap_count_add, buff_scale
 @export var modifiers: Dictionary = {}
 ## Lower order applies first (documented ordering for stacking).
 @export var order: int = 0
+## Support icon override; empty = res://assets/ui/icons/supports/<support_id>.png (IconLibrary).
+@export var icon: Texture2D
 
 @export_group("Morph")
 @export var behavior_override: String = ""
@@ -62,6 +70,12 @@ func is_compatible(skill: SkillDefinition) -> bool:
 func incompatibility(skill: SkillDefinition) -> String:
 	if skill == null:
 		return "no skill"
+	if not required_skills.is_empty() and not required_skills.has(skill.skill_id):
+		var names: Array = []
+		for sid in required_skills:
+			var sd := DB.skill(sid)
+			names.append(sd.display_name if sd != null else sid)
+		return "only for %s" % ", ".join(names)
 	for t in excluded_tags:
 		if skill.tags.has(t):
 			return "not for %s skills" % t

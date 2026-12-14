@@ -185,36 +185,66 @@ Last update: 2026-12-10 (Day 5)
 ## Vertical Slice (after Day 20)
 | ID | Task | Status |
 |---|---|---|
-| VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | IN_PROGRESS |
+| VS-01 | Region Ashmark (hub, outdoor area, dungeon, elite area, main boss) | COMPLETED |
 | VS-01a | Authored area layouts: layout markers with editor preview, porter, hub + crucible ported, tests (AREA_LAYOUT.md) | COMPLETED |
 | VS-01b | Static batching (MultiMesh) for repeated props, rendered draw-call measurement (A-06) | COMPLETED |
 | VS-01s | Region systems: ground tiles, random packs, waypoints, levers/interact objects, doors with requirements, events (waves), hazards, NPC markers, quest objective types and quest items (REGION_ASHMARK.md §5, REGION_SYSTEMS.md) | COMPLETED |
 | VS-01k | Region asset kits (Blender): ground tiles, village, fortress, mine, nature/cliffs; baked flat meshes (REGION_ASHMARK.md §6.1); ground textures + anti-tiling ground shader done in VS-01s; 55 pieces, shared material library, KitCatalog (asset_pipeline/KIT_REFERENCE.md) | COMPLETED |
-| VS-01c | Ashmark hub Ashfall Camp rebuilt (vendor, smithy, shrine, quest givers, stash, waypoint, gate); hub kit pieces done in VS-01k | IN_PROGRESS |
-| VS-01d | The Cinder Fields: outdoor area with Hollowbrook, bell event, waypoint, exits | NOT_STARTED |
-| VS-01e | The Smoldering Mines: dungeon with levers, gate, hazards, Slag Overseer, Keep Sigil | NOT_STARTED |
-| VS-01f | The Broken Ramparts: elite area, Ashbound Knights, 3 Knight-Captains, beacon | NOT_STARTED |
-| VS-01g | The Ashen Keep: the Ash King (own model, 3 phases); region loop driver Q1–Q4 | NOT_STARTED |
-| VS-02 | Classes Warden, Arcanist, Shadowblade | NOT_STARTED |
-| VS-03 | Quests, NPCs, dialogues | NOT_STARTED |
-| VS-04 | Controller support complete | NOT_STARTED |
-| VS-05 | Own art direction for the whole UI: style guide, item, skill, support, status and currency icons, UI frames and panels, own font (owner request, 2026-12-11) | NOT_STARTED |
+| VS-01c | Ashmark hub Ashfall Camp rebuilt (vendor, smithy, shrine, quest givers, stash, waypoint, gate); layout composer, soft-edged ground (AREA_LAYOUT §3b) | COMPLETED |
+| VS-01d | The Cinder Fields: outdoor area with Hollowbrook, bell event, waypoint, exits | COMPLETED |
+| VS-01e | The Smoldering Mines: dungeon with levers, gate, hazards, Slag Overseer, Keep Sigil | COMPLETED |
+| VS-01f | The Broken Ramparts: elite area, Ashbound Knights, 3 Knight-Captains, beacon | COMPLETED |
+| VS-01g | The Ashen Keep: the Ash King (own model, 3 phases); region loop driver Q1–Q4 | COMPLETED |
+| VS-02 | Classes Warden, Arcanist, Shadowblade | COMPLETED (classes agent, merged; Shadowblade tuning and full masteries post-VS) |
+| VS-03 | Quests, NPCs, dialogues: Ashmark chain Q1–Q4 and S1 with a decision (NPC fate), dialogue trees, flag greetings, quest log groups (QUESTS_AND_DIALOGUE.md) | COMPLETED |
+| VS-04 | Controller support complete: device-aware prompts, focus menus, A presses, rumble and vibration setting, random name (UI_AND_MENUS §6) | COMPLETED |
+| VS-05 | Own art direction for the whole UI: style guide, item, skill, support, status and currency icons, UI frames and panels, own font (owner request, 2026-12-11) | COMPLETED (art agent, merged) |
+| VS-ACC | Vertical Slice acceptance: dev portals and the Hollow King quest removed, B-04/B-05/B-06 fixed, area ambience, full region run for 3 classes, perf (VS_ACCEPTANCE.md) | COMPLETED (conditions V-1/V-2 for the owner: play-test, GPU) |
 
 #### VS-05 – UI and icon art direction (added on the owner's request)
 The master plan only names an `Icon` data field; the owner asked that UI, icons, items – everything –
 get its own icons and its own style. Approach (recommendation, see DEVELOPMENT_LOG "VS-05 proposal"):
 | ID | Task | Status |
 |---|---|---|
-| VS-05a | Style guide: palette, materials (ash, ember, tarnished bronze), frame shapes, icon rules (silhouette, 3/4 view, light from top left, one accent colour per damage type), font choice (OFL licence, wide glyph coverage – also fixes B-08) | NOT_STARTED |
-| VS-05b | Item icons rendered from the item 3D models (Blender bpy: fixed camera, light rig, rim light, transparent background, 256 px); items without a model get a model or a generated icon | NOT_STARTED |
-| VS-05c | Skill, support, status and currency icons generated as 2D images (Meshy text-to-image, one fixed style prompt, a master style image, then image-to-image for the rest), graded to the palette and framed by script | NOT_STARTED |
-| VS-05d | UI chrome: panel, slot, button, bar and tooltip frames as 9-slice textures (generated base + scripted clean-up), theme resource replacing the flat UIKit colours | NOT_STARTED |
-| VS-05e | Integration: `icon` texture fields on item/skill/support data with letter-glyph fallback, icon atlas, tests (every data entry has an icon, texture size budget), web check | NOT_STARTED |
+| VS-05a | Style guide: palette, materials (ash, ember, tarnished bronze), frame shapes, icon rules (silhouette, 3/4 view, light from top left, one accent colour per damage type), font choice (OFL licence, wide glyph coverage – also fixes B-08) | COMPLETED |
+| VS-05b | Item icons rendered from the item 3D models (Blender bpy: fixed camera, light rig, rim light, transparent background, 256 px); items without a model get a model or a generated icon | COMPLETED |
+| VS-05c | Skill, support, status and currency icons generated as 2D images (Meshy text-to-image, one fixed style prompt, a master style image, then image-to-image for the rest), graded to the palette and framed by script | COMPLETED |
+| VS-05d | UI chrome: panel, slot, button, bar and tooltip frames as 9-slice textures (generated base + scripted clean-up), theme resource replacing the flat UIKit colours | COMPLETED |
+| VS-05e | Integration: `icon` texture fields on item/skill/support data with letter-glyph fallback, icon atlas, tests (every data entry has an icon, texture size budget), web check | COMPLETED |
 
 ## Full production (after Vertical Slice)
 Shadowblade → Arcanist → Summoner → Ranger → Runeknight → Bloodbinder full builds; tree expansion;
 regions II–VII; campaign; endgame (Fragment Web); balancing; optimisation. Each region gets its own
 production plan.
+
+| ID | Task | Status |
+|---|---|---|
+| FP-01 | Shadowblade full build: learnable skills (Venom Fan L4, Umbral Cascade L8, `ClassDefinition.learnable_skills`), three exclusive masteries with capstones (Nightstalker: step marks + step reset; Venom Master: venom burst; Phantom + Legion of Shade), mastery exclusivity in tree/UI/tooltip, icons, tests, SHADOWBLADE.md | COMPLETED |
+| FP-02 | Arcanist full build: learnable skills (Rime Shards L4, Tempest Sigil L8), Cryomancer (shatter) and Stormcaller (storm bolt) masteries beside Pyromancer, three capstones, mechanic switches hidden from stat lines, icons, tests, ARCANIST.md | COMPLETED |
+| FP-03 | Summoner (core roster class 4): Soul Energy mechanic (kills, minion kills, Soul Marks, drain hits; remains of the dead), skills Skeleton Warden / Soul Drain / Bone Explosion / Army of the Dead, `Minions` service (caps, lasting and temporary minions), masteries Necromancer / Soulweaver / Bonecaller with capstones, risen soldier and skeleton warden enemies-as-minions, icons, HQ Meshy character (8 clips), tests, SUMMONER.md | COMPLETED |
+| FP-04 | Ranger (core roster class 5, promoted in place per ADR-0002): Hunter's Instinct (hits, long shots ≥ 9 m, crits, Hunter's Marks, quarry kills, sprung traps), skills Piercing Shot / Explosive Arrow (`impact_radius`) / Poison Trap (new `trap` behaviour, `Trap` node, `trap_triggered` event) / Volley (spender), prototype bow skills learnable, masteries Sharpshooter / Trapper / Elemental Hunter with capstones, tree label fixes, icons, HQ Meshy character, tests, RANGER.md | COMPLETED |
+| FP-05 | Runeknight (core roster class 6, new per ADR-0002): runes (`Rune` node: Force / Storm / Ward, 2.2 m, 10 s, cap 5), Rune Resonance (etching, links ≤ 6 m, hits in runes, conducted bolts), skills Rune Strike (empowered by runes underfoot) / Lightning Blade (conducts through runes) / Arcane Shield (new Combatant barrier + Ward rune) / Rune Circle (spender, detonates runes, bursts scale with rune count), masteries Runebreaker / Aegis / Stormblade with capstones, tree start at 36°, class screen for 11 classes, icons, HQ Meshy character, rune gallery shot, tests, RUNEKNIGHT.md | COMPLETED |
+| FP-06 | Bloodbinder (core roster class 7, new per ADR-0002): Crimson Pact (blood exchange – missing mana paid with life, `ClassMechanic.pay_shortfall`; Vitae from spent and overflowing life; pact kills give life back), skills Life Theft (chain, heals, overflow → Vitae) / Plague Wave (poison line, Vitae spender) / Blood Rite (paid with 8 % life via new `SkillDefinition.life_cost_pct`, mana back) / Sacrificial Pact (curse `pact_bound`, new status kind `dot_taken`, Vitae spender), masteries Blood Mage / Plaguelord (contagion) / Pactbreaker (bursts, spend heals) with capstones, tree start at 96°, class screen for 12 classes, icons, HQ Meshy character, loop driver affordability, tests, BLOODBINDER.md | COMPLETED |
+| FP-07 | Passive tree expansion (Master Plan §77 "Talentbaum erweitern", §25–§28): 159 → 202 nodes. Warden masteries Warmaster (War Rhythm, Counter readies the shout) / Earthbreaker (aftershock + Brittle) and the Bastion capstone. Covenant Ring: six sectors with the §26 notables (Elemental Dominance, Red Communion, Arcane Circulation, Glowing Soul, Flame Mastery, Volcanic Heart). §27 keystones Cold Perfection / Undying Pact / Lord of Shadows. Engine: per-type more damage, healing received, % life regen, reaction damage, per-status duration, fire spell area/cost, elemental mana leech. Dead `area_inc` stat fixed on 8 nodes, dead-stat audit test, full respec, label culling, adjacency cache. Tests, PASSIVE_TREE.md | COMPLETED |
+| FP-08 | Skill variants for every class skill (Master Plan §77 "Alle Skillvarianten erweitern"): 17 → 53 modifiers. 17 new generic variants (melee/slam/close morphs, frost and umbral infusions, Riposte / Bloodlust / Last Stand / Grave Call triggers, duration, movement, minion, trap, dash-echo and life-cost variants) and 19 signature variants with `required_skills` (five for the Flame Rift, at least two per class). Engine: ground linger/travel/eruption, dash bursts, minion cap and damage, trap rings, duration scaling, defensive trigger events `hit_blocked` / `low_life`. 36 Meshy ability icons, 36 Blender rune-stone item icons, SKILL_MODIFIERS.md, tests | COMPLETED |
+| FP-09 | Region II – The Bloodwood (production plan: gameplay/REGION_BLOODWOOD.md) | IN PROGRESS |
+| FP-09a | Region II production plan: areas, enemies, bosses, dungeon, quests, regional mechanics (Blight, Regrowth, Bloodblooms), assets and credit budget, build order | COMPLETED |
+| FP-09b | Bloodwood kit (Blender): 22 pieces (trees, giant and hollow tree, thorns, bloom, fungi, bog dressing, boardwalk, lantern, standing stone, Root dungeon set), 14 library materials, 6 ground ids, Bloodwood light preset, catalog colliders, bake, gallery light option | COMPLETED |
+| FP-09c | Regional systems: Blight status/hazard, cleansing lantern, heart sac, regrowth, death burst | COMPLETED |
+| FP-09d | Enemies: Thornling, Blood Ravager, Sporebloat (Meshy) + Briar Spitter, Rootbound Druid | NOT STARTED |
+| FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | NOT STARTED |
+| FP-09f | Areas: the Rotmire, the Hollow Root + Gnarlmaw | NOT STARTED |
+| FP-09g | The Thornheart + the Mother of the Thornheart | NOT STARTED |
+| FP-09h | Quests Q5–Q9, S2, NPCs, uniques, region driver, perf, save round trip, docs | NOT STARTED |
+| FP-10 | Region III | NOT STARTED |
+| FP-11 | Region IV | NOT STARTED |
+| FP-12 | Region V | NOT STARTED |
+| FP-13 | Region VI | NOT STARTED |
+| FP-14 | Region VII | NOT STARTED |
+| FP-15 | Story campaign integration | NOT STARTED |
+| FP-16 | Endgame | NOT STARTED |
+| FP-17 | Balancing (open: R-33, R-36) | NOT STARTED |
+| FP-18 | Optimisation | NOT STARTED |
 
 ## Carried over from the prototype plan (`docs/PLAN.md`)
 | ID | Task | Mapped to |

@@ -13,8 +13,8 @@ const ACTION_TAIL := 0.08
 var combatant: Combatant
 var visual: CharacterVisual
 var runner: AbilityRunner
-## Class mechanic resource node (CombatFocus for the Warden) or null.
-var class_resource: Node = null
+## Class mechanic node (ClassMechanic: Combat Focus, Arcane Energy, Shadow Resonance) or null.
+var class_resource: ClassMechanic = null
 var rig: IsoCameraRig
 var hurtbox: Hurtbox
 var input := PlayerInput.new()
@@ -73,12 +73,10 @@ func _ready() -> void:
 	runner.combatant = combatant
 	add_child(runner)
 	runner.skill_used.connect(_on_skill_used)
-	if cdef != null and cdef.class_mechanic == "combat_focus":
-		var focus := CombatFocus.new()
-		focus.name = "CombatFocus"
-		focus.setup(combatant)
-		add_child(focus)
-		class_resource = focus
+	if cdef != null:
+		class_resource = ClassMechanic.create(cdef.class_mechanic, combatant)
+		if class_resource != null:
+			add_child(class_resource)
 
 	EventBus.player_stats_changed.connect(_on_stats_changed)
 	EventBus.level_up.connect(_on_level_up)
@@ -163,6 +161,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _dead or get_tree().paused:
 		return
+	if GamepadCursor.menu_focus and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return  # VS-04: the pad is choosing a dialogue/waypoint option, not fighting
 	if event.is_action_pressed("dodge"):
 		_try_dodge()
 	elif event.is_action_pressed("potion_life"):
@@ -321,7 +321,7 @@ func _update_interact() -> void:
 
 # ----------------------------------------------------------------- motion
 func _move_input() -> Vector3:
-	if GamepadCursor.captured:  # left stick drives the UI cursor while a panel is open
+	if GamepadCursor.captured or GamepadCursor.menu_focus:  # the stick drives the UI while a panel is open
 		return Vector3.ZERO
 	return PlayerInput.to_world(input.move_vector(), _ground_basis())
 

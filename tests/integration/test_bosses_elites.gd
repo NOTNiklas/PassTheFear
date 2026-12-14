@@ -209,3 +209,75 @@ func test_cinder_abbot_and_crucible_data() -> void:
 	scene.free()
 	runner.check(rares == 1, "exactly one guaranteed elite (%d)" % rares)
 	await _cleanup()
+
+
+func _ash_king(at: Vector3) -> Boss:
+	var b := Boss.new()
+	b.def = DB.enemy("ash_king")
+	b.area_level = 6
+	_root.add_child(b)
+	b.global_position = at
+	return b
+
+
+## VS-01g: the Ash King – three data phases, ember accent, knights in phase 2, nova and burning edge in 3.
+func test_ash_king_phases_nova_and_burning_edge() -> void:
+	var p := _arena()
+	runner.check(DB.phases_of("ash_king").size() == 3, "three Ash King phases in data")
+	var b := _ash_king(p.global_position + Vector3(0, 0, 6))
+	await _frames(3)
+	runner.check(b.engaged and b.arena_center != Vector3.INF, "engaged; the arena centre is set")
+	runner.check(b.accent().r > 0.9 and b.accent().b < 0.3, "ember accent colour")
+	b.combatant.apply_damage(b.combatant.max_life() * 0.4, "physical", null)
+	runner.check(b.phase == 2 and b.current_phase().summon_enemy_id == "ashbound_knight"
+		and b.current_phase().summon_count == 2, "phase 2 calls two Ashbound Knights")
+	runner.check(b.current_phase().ranged_pattern == "leap", "phase 2 closes gaps with a leap")
+	b.combatant.apply_damage(b.combatant.max_life() * 0.3, "physical", null)
+	runner.check(b.phase == 3, "phase 3 below 33 %")
+	var ph := b.current_phase()
+	runner.check(ph.nova_interval > 0.0 and ph.edge_radius > 0.0, "phase 3 has a nova and a burning edge")
+	runner.check(not b.in_burning_edge(b.arena_center + Vector3(3, 0, 0)), "the middle is safe")
+	runner.check(b.in_burning_edge(b.arena_center + Vector3(ph.edge_radius + 1.0, 0, 0)), "the edge burns")
+	b.set_physics_process(true)
+	b.state = "chase"
+	b._nova_t = 0.0
+	b._cooldown = 99.0
+	await _frames(3)
+	runner.check(b.novas_cast == 1, "a nova is cast when its timer runs out (%d)" % b.novas_cast)
+	p.global_position = b.arena_center + Vector3(0, 0, ph.edge_radius + 2.0)
+	var life0 := p.combatant.life
+	await runner.get_tree().create_timer(1.2).timeout
+	runner.check(p.combatant.life < life0, "standing in the burning edge hurts")
+	b.combatant.apply_damage(b.combatant.max_life() * 2.0, "physical", null)
+	await _frames(2)
+	runner.check(b._edge_decals.is_empty(), "the fire dies with the King")
+	await _cleanup()
+
+
+## VS-01g: the leap closes the distance onto the telegraphed spot.
+func test_ash_king_leap_closes_distance() -> void:
+	var p := _arena()
+	var b := _ash_king(p.global_position + Vector3(0, 0, 10))
+	await _frames(3)
+	b.combatant.apply_damage(b.combatant.max_life() * 0.4, "physical", null)
+	p.global_position = b.global_position + Vector3(0, 0, -10)
+	b.target = p
+	b.state = "chase"
+	b._begin_attack()
+	await runner.get_tree().create_timer(1.4).timeout
+	var d := Vector2(b.global_position.x - p.global_position.x, b.global_position.z - p.global_position.z).length()
+	runner.check(d < 3.0, "the King landed next to the target (%.1f m)" % d)
+	await _cleanup()
+
+
+## VS-01g: boss guarantee – an equipment drop of rare rarity or better.
+func test_rare_or_better_guarantee() -> void:
+	GameState.new_character("warden", "Loot")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var ok := true
+	for i in 30:
+		var it := LootGenerator.roll_rare_or_better(6, rng, 0.0)
+		ok = ok and it != null and it.rarity >= ItemInstance.Rarity.RARE and DB.item(it.base_id).slot != ""
+	runner.check(ok, "30 rolls: all equipment, all rare or better")
+	runner.check(DB.boss("ash_king").guaranteed_rare >= 1, "the Ash King guarantees one")

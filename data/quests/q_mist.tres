@@ -5,8 +5,13 @@
 [resource]
 script = ExtResource("1_s")
 quest_id = "q_mist"
-display_name = "Into the Mist"
-description = "Scouts vanished in the Cursed Forest. Find out what stirs among the dead trees."
-objectives = [{"id": "kill", "text": "Slay the risen dead", "type": "kill", "target": "any", "count": 20}, {"id": "shrine", "text": "Reach the old shrine", "type": "reach", "target": "forest_shrine", "count": 1}]
-reward_xp = 200.0
-reward_items = PackedStringArray("shard_ascension")
+kind = "side"
+display_name = "Echoes in the Pines"
+description = "Pilgrims who sought the old shrine in the Cursed Forest never came back. Brother Caddoc hears their prayers at night, still being spoken somewhere among the dead pines."
+giver = "caddoc"
+turn_in = "caddoc"
+objectives = [{"id": "kill", "text": "Lay the risen pilgrims to rest", "type": "kill", "target": "any", "count": 20}, {"id": "shrine", "text": "Reach the old shrine", "type": "reach", "target": "forest_shrine", "count": 1}]
+reward_xp = 250.0
+reward_items = PackedStringArray()
+choices = [{"id": "return_relic", "text": "Give the pilgrims' relic to Caddoc for the shrine", "flag": "s1_relic_returned", "line": "He closes his hands around it and, for the first time, smiles. \"Then they can stop praying. I will take it to the shrine at first light. The chapel's blessing is yours, Ash-born, for as long as it stands.\"", "reward_xp": 150.0, "reward_items": ["shard_ascension"]}, {"id": "keep_relic", "text": "Keep the relic: its power is worth more to the living", "flag": "s1_relic_kept", "line": "Caddoc looks at you for a long time. \"Then someone must carry their prayers by hand.\" By nightfall the chapel is empty, and his lantern moves away toward the pines.", "reward_items": ["unique_mistwalker"]}]
+prerequisites = PackedStringArray()

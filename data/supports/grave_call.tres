@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "grave_call"
+display_name = "Grave Call"
+family = "trigger"
+description = "Also raises the minion when you kill an enemy (3 s cooldown)."
+allowed_behaviors = PackedStringArray("summon")
+trigger_event = "enemy_killed"
+trigger_cooldown = 3.0
+order = 31

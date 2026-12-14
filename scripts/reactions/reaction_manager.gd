@@ -23,6 +23,7 @@ var last_zone: ReactionZone
 func _ready() -> void:
 	CombatEvents.subscribe("hit", _on_hit, -10)
 	CombatEvents.subscribe("status_applied", _on_status_applied, -10)
+	CombatEvents.subscribe("critical_hit", _on_crit, -10)
 
 
 func _ensure_loaded() -> void:
@@ -71,13 +72,24 @@ func _on_hit(ctx: Dictionary) -> void:
 	_evaluate("hit", ctx, total)
 
 
+## VS-02 (Phantom Burst): reactions can trigger on a critical hit (base = the crit's dealt damage).
+func _on_crit(ctx: Dictionary) -> void:
+	var dealt: Dictionary = ctx.get("dealt", {})
+	var total := 0.0
+	for v in dealt.values():
+		total += float(v)
+	_evaluate("critical_hit", ctx, total)
+
+
 func _on_status_applied(ctx: Dictionary) -> void:
 	_evaluate("status_applied", ctx, -1.0)
 
 
 func _matches_trigger(r: ReactionData, ctx: Dictionary) -> bool:
-	if r.trigger == "hit":
+	if r.trigger == "hit" or r.trigger == "critical_hit":
 		var dealt: Dictionary = ctx.get("dealt", {})
+		if r.trigger == "critical_hit" and r.trigger_damage_types.is_empty():
+			return true
 		for t in r.trigger_damage_types:
 			if float(dealt.get(t, 0.0)) > 0.0:
 				return true
@@ -184,6 +196,9 @@ func deliver(r: ReactionData, source: Combatant, c: Combatant, base: float) -> v
 		return
 	var level := source.level if source != null and is_instance_valid(source) else 1
 	var dmg := r.damage_mult * base + r.flat_damage * (1.0 + LEVEL_GROWTH * (level - 1))
+	if source != null and is_instance_valid(source):
+		# FP-07 "reaction_damage" (Elemental Dominance): stronger reactions
+		dmg *= 1.0 + source.stats.get_stat("reaction_damage") / 100.0
 	if dmg > 0.0:
 		var hit := HitData.new()
 		hit.source = source if source != null and is_instance_valid(source) else null

@@ -26,6 +26,10 @@ func _ready() -> void:
 	CombatEvents.subscribe("enemy_killed", _on_killed, -10)
 	CombatEvents.subscribe("elemental_reaction", _on_reaction, -10)
 	CombatEvents.subscribe("boss_defeated", _on_boss_defeated, -10)
+	# VS-04: controller rumble for what the player feels (InputDevice.rumble does nothing without a pad)
+	EventBus.boss_phase_changed.connect(func(_p: int): InputDevice.rumble(0.4, 0.7, 0.45))
+	EventBus.player_died.connect(func(): InputDevice.rumble(0.6, 1.0, 0.7))
+	EventBus.level_up.connect(func(_l: int): InputDevice.rumble(0.35, 0.0, 0.25))
 
 
 func _exit_tree() -> void:
@@ -138,10 +142,27 @@ func _on_hit(ctx: Dictionary) -> void:
 	var hit := ctx.get("hit") as HitData
 	if (target as Combatant).team == "player":
 		play("hit_taken", pos)
+		_rumble_hit(target as Combatant, hit)
 		return
 	var dtype := hit.dominant_type() if hit != null else "physical"
 	if not play("impact_" + dtype, pos):
 		play("impact_physical", pos)
+
+
+## VS-04: a hit on the player rumbles by its share of max life: a scratch barely, a quarter of the
+## life bar hard. At most one rumble per RUMBLE_GAP so a swarm does not buzz constantly.
+const RUMBLE_GAP := 0.12
+var _rumble_at := -1.0
+
+
+func _rumble_hit(c: Combatant, hit: HitData) -> void:
+	if hit == null or _clock - _rumble_at < RUMBLE_GAP:
+		return
+	var share := clampf(hit.total() / maxf(c.max_life(), 1.0), 0.0, 0.5)
+	if share < 0.01:
+		return
+	_rumble_at = _clock
+	InputDevice.rumble(clampf(0.2 + share * 2.0, 0.0, 1.0), clampf(share * 3.0, 0.0, 1.0), 0.12 + share * 0.5)
 
 
 func _on_crit(ctx: Dictionary) -> void:
@@ -188,3 +209,4 @@ func _on_boss_defeated(ctx: Dictionary) -> void:
 		pos = (b as Node3D).global_position if b is Node3D else null
 	if pos != null:
 		play("boss_defeated", pos)
+	InputDevice.rumble(0.5, 0.9, 0.9)

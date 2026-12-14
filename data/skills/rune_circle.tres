@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "rune_circle"
+display_name = "Rune Circle"
+description = "A ring of force bursts around you and every rune of yours within 12 m detonates; each rune bursts 15% harder for every other rune that goes with it. Spends up to 100 Rune Resonance: up to 60% more damage."
+tags = PackedStringArray("spell", "area", "physical", "rune")
+behavior = "nova"
+damage_type = "physical"
+base_damage_min = 7.0
+base_damage_max = 12.0
+mana_cost = 14.0
+cooldown = 3.0
+cast_time = 0.6
+area_radius = 4.0
+status_effect = "stun"
+status_chance = 15.0
+animation = "Cast"
+vfx_color = Color(0.75, 0.7, 1.0, 1.0)
+icon_glyph = "O"
+vfx_style = "rune_circle"
+class_resource_spend = 100.0
+spend_bonus = {"damage_more": 60.0, "area_inc": 30.0}

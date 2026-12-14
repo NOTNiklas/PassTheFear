@@ -88,12 +88,14 @@ func move(desired: Vector3, speed: float, delta: float) -> void:
 		e.velocity.x = desired.x * speed
 		e.velocity.z = desired.z * speed
 		e.visual.face(desired)
-		e.visual.play("Run", speed / 4.0)
+		var hold := e.brain.hold_anim() if e.brain != null else ""
+		e.visual.play(hold if hold != "" else "Run", 1.0 if hold != "" else speed / 4.0)
 	else:
 		e.velocity.x = move_toward(e.velocity.x, 0.0, 30.0 * delta)
 		e.velocity.z = move_toward(e.velocity.z, 0.0, 30.0 * delta)
 		if e.state in ["chase", "idle"]:
-			e.visual.play("Idle")
+			var hold_idle := e.brain.hold_anim() if e.brain != null else ""
+			e.visual.play(hold_idle if hold_idle != "" else "Idle")
 	e.velocity.x += knock.x
 	e.velocity.z += knock.z
 	e.move_and_slide()

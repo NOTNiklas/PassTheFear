@@ -24,6 +24,8 @@ extends Resource
 @export var stack_size: int = 1
 @export var icon_color: Color = Color(0.7, 0.7, 0.7)
 @export var icon_glyph: String = "?"
+## Inventory icon override; empty = res://assets/ui/icons/items/<base_id>.png (IconLibrary).
+@export var icon: Texture2D
 @export_multiline var flavor: String = ""
 ## Legendary effect ids (Day 13, LegendaryEffects): behaviour hooks of Legendary/Mythic bases.
 @export var legendary_effects: PackedStringArray = []

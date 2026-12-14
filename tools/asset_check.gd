@@ -8,7 +8,7 @@ const AC := preload("res://scripts/assets/asset_check.gd")
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 2:
-		print("usage: -- <character|enemy|boss|weapon|environment> <res://…glb> …")
+		print("usage: -- <character|enemy|boss|npc|weapon|environment> <res://…glb> …")
 		quit(2)
 		return
 	var kind := args[0]

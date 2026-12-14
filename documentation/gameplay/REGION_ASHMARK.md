@@ -69,8 +69,23 @@ The square of a ruined chapel village, ringed by a palisade, about 50 × 50 m.
 | Waypoint stone (centre) | travel between discovered waypoints |
 | Gate (north-east) | exit to the Cinder Fields |
 
-Dev portals (crucible, old forest and throne portals) are removed. The forest and the keep are
-reached through the fields, as the flow above shows.
+Dev portals (crucible, old forest and throne portals) are removed at VS acceptance. The forest and the
+keep are then reached through the fields, as the flow above shows.
+
+**Built in VS-01c** (`tools/layout/areas/hub.gd`, composed into `scenes/world/hub.tscn`): a palisade ring of
+radius 26 m (37 modules) with the timber gate towers and a barred wooden gate (flag `camp_gate_open`,
+VS-01d opens the road); the chapel ruin with its door to the east and the low broken wall towards the camera,
+the altar as the save shrine and Brother Caddoc beside it; Hesk's smithy open towards the camera (the
+anvil is the smithy service); Tamsin's wagon with its counter to the square and a stall; Captain Marr and the
+stash at the command tent; the waypoint on a cobbled square; two watchtowers; a soldiers' fire (SE), a
+refugees' fire (SW) and five graves with an open sixth (NW); lantern posts along the gate road; the spike's
+three dev portals were removed at VS acceptance (the gate is the camp's only exit). Outside: six burned houses, burned walls and chimneys,
+charred woods, rocks, cliffs on the far side, the road on to the fields. Ground: trodden earth fraying into
+the ash at the palisade, soft-edged roads, setts, chapel flagstones, scorch and ember patches.
+Spawn points: `default`, `from_forest`, `from_crucible`, `from_throne`, `from_fields`, `waypoint`.
+
+![Ashfall Camp from above (screen-up = north)](img/ashfall_camp_top.jpg)
+![The waypoint square](img/ashfall_camp_square.jpg)
 
 ### 3.2 The Cinder Fields (outdoor, VS-01d)
 About 110 × 150 m, the biggest area. Levels 2–3, about 45–55 enemies plus event waves.
@@ -82,6 +97,46 @@ About 110 × 150 m, the biggest area. Levels 2–3, about 45–55 enemies plus e
   - north-west to the mine entrance (cart track, waypoint);
   - north-east to the ramparts (old road with a ruined gatehouse, waypoint).
 - **Look:** ash-grey ground with burned grass patches, a dirt road, charred trees, smouldering embers, low fog. Cliffs and dense dead woods mark the borders instead of invisible walls.
+
+#### Built in VS-01d
+Composed by `tools/layout/areas/fields.gd` (extends `RegionComposition`, seed 5309; about 570 markers).
+The playable rectangle is 110 × 150 screen metres, turned 45° so that north is up the screen
+(`AreaLayout.bounds_yaw` / `ground_yaw`).
+- **South:** spawn `from_camp`, exit to Ashfall Camp (the camp gate is open now and leads here; the hub
+  gets spawn `from_fields`).
+- **Road:** two farmsteads.
+  - West: long house, haystacks, fences, a cart, a pack, a chest.
+  - East: two burned houses, a stall, a pack, a chest, and the smouldering barn, which is a hazard with
+    fallen beams.
+- **Hollowbrook** (centre):
+  - eight burned houses round a sett-paved square, walls and a chimney between them, the well;
+  - the bell tower with the **warning bell** (switch, flag `fields_bell_rung`);
+  - the waypoint;
+  - four pyres.
+- **Event `warning_bell`** (radius 16 m): three waves rise from two pyres each.
+  - Wave 1: skeleton / ghoul, 6.
+  - Wave 2: skeleton / archer / ghoul, 7.
+  - Wave 3: cultist / skeleton / chanter, 7, led by a magic monster.
+  - Clearing them opens the reward chest.
+- **Ten packs, 48 monsters:** road, the two farms, both sides of the village, the forest road, the north
+  road (cultists and a chanter), the mine road and the rampart road (6, with a higher rare chance).
+- **Exits:**
+  - West: the Cursed Forest (portal).
+  - North-west: the mine entrance with the cart and rails, sealed by a rockfall (sign; VS-01e opens it;
+    spawn `from_mines`).
+  - North-east: the ruined outer gatehouse with a breached wall, choked with rubble (sign; VS-01f;
+    spawn `from_ramparts`).
+- **Borders and dressing:**
+  - cliffs to the west and north, charred woods to the east and south, all set with sideways jitter
+    (`RegionComposition.border(depth)`);
+  - outside the borders, more woods and rocks;
+  - in the fields, charred trees, rocks, stumps, logs, dead shrubs, bones, broken fences, carts, sacks and
+    barrels, and a small grave field.
+- **Ground:** ash base, scorch and earth patches, ember patches, earth under the village and farms, setts
+  on the square, dirt roads (soft edges).
+
+![Cinder Fields from above](img/cinder_fields_top.jpg)
+![The warning bell in Hollowbrook](img/cinder_fields_bell.jpg)
 
 ### 3.3 The Smoldering Mines (dungeon, VS-01e)
 Narrow rock tunnels and timbered chambers, about 6 rooms connected by corridors. Level 4.
@@ -95,12 +150,82 @@ Narrow rock tunnels and timbered chambers, about 6 rooms connected by corridors.
 | Flooded gate | iron gate: opens when levers A and B are pulled |
 | Overseer's forge | mini-boss **Slag Overseer** (2 phases, summons slag ghouls), drops the **Keep Sigil** (quest item) |
 
+#### Built in VS-01e
+Composed by `tools/layout/areas/mines.gd` (seed 6217, about 290 markers). Level 4.
+- **Construction:**
+  - The six chambers and the corridors are screen rectangles walled with `Mine_Wall` pieces (rock face
+    inward, colliders, fade when they hide the player).
+  - The corridors are 7 m wide with timber supports.
+  - The way in is the `Mine_Entrance` in the north-west of the Cinder Fields (portal `mines`, spawn
+    `from_fields`; back to the fields at spawn `from_mines`).
+- **Entrance hall:** the waypoint, rails with carts, ore, lanterns, a pack of skeletons and ghouls.
+- **Lower gallery:** timber frames, rails, two packs, and lever A (`mines_lever_a`) on the ledge in the
+  north-west corner.
+- **Collapsed shaft** (west): fallen rock and bones; the event `shaft_ambush` starts when the player steps
+  in. It has two waves (ghouls, then skeletons with a magic leader) and ends with the reward chest.
+- **Ember pit** (east): three patches of burning ground; lever B (`mines_lever_b`) behind them; a pack of
+  slag ghouls and cultists.
+- **Flooded gate:** an iron gate in the north corridor that opens only when both levers are pulled. The
+  locked notice says where the levers are. Behind it is a guard pack (skeletons, a bone sentinel, at least
+  one magic).
+- **The Overseer's forge:**
+  - the forge building at the back wall, braziers, slag, ember crystals.
+  - **The Slag Overseer** (`slag_overseer`, boss data and two phases): phase 2 at 50 % life adds
+    cracking slams and summons three **slag ghouls** (new enemy, fire, burns).
+  - The arena seals behind the player (`LayoutBoss.seal_yaw`).
+  - Defeat sets `slag_overseer_defeated`, drops the **Keep Sigil** and opens a portal back to the camp.
+- **Look:** near-black background, dark fog, low ambient light, warm lantern and ember lights.
+- **Fixed with it:** the kit's emissive materials (ember veins, crystals, lantern glass) clipped to white in
+  the Compatibility renderer. Their emission now uses the linear ember colour at a fifth of the Cycles strength (at most 1.4), with a darker base
+  colour, in the generator and the library. The hazard glow is softer.
+
+![Ember pit](img/mines_ember_pit.jpg)
+![The flooded gate](img/mines_gate.jpg)
+
 ### 3.4 The Broken Ramparts (elite area, VS-01f)
 The outer wall ring of the old fortress, about 60 × 120 m. Courtyards linked by gate passages. Level 5.
 - **Undead knights:** the new enemy *Ashbound Knight*, a heavy melee knight with shield block and a charge.
 - **Elite rules:** every pack has at least one magic monster. Three named **Knight-Captains** (rare, extra modifier) guard the courtyards.
 - **Beacon:** lighting it after the captains fall opens the inner gate to the keep, but only with the Keep Sigil.
 - **Waypoint** at the outer gatehouse.
+
+#### Built in VS-01f
+Composed by `tools/layout/areas/ramparts.gd` (seed 7411, about 170 markers). Level 5.
+- **Construction:**
+  - Three courts, 64 m wide, stacked north.
+  - Fortress walls (`Fort_Wall`) with corner towers, and a gatehouse in every cross wall.
+  - The second cross wall is breached in places.
+  - Road and cobbles; ash rocks and charred trees outside the walls.
+  - The way in is the outer gatehouse in the north-east of the Cinder Fields (portal `ramparts`, spawn
+    `from_fields`; back at spawn `from_ramparts`).
+- **Outer gatehouse:** the waypoint.
+- **Outer bailey:** barracks tents, a campfire, a chest, a training yard with broken pillars, two packs;
+  **Ser Varrick the Unburned**.
+- **Siege yard:** burning siege wreckage (hazard), a shrine, the event **siege_muster** (2 waves, starts on
+  entry), a pack of archers and cultists; **Dame Halsa of the Cinder Oath**.
+- **Beacon terrace:** a pack, a chest, **Ser Odric Ashveil**, and the **beacon** (`ramparts_beacon_lit`).
+  The beacon stays sealed until all three captains have fallen (`ramparts_captain_1..3`).
+- **Inner gate:** an iron gate under the north gatehouse. It needs the beacon's fire *and* the Keep Sigil
+  from the mines. Behind it is the road to the keep (a marker until VS-01g; spawn `from_keep`).
+- **Ashbound Knight** (`ashbound_knight`, archetype `knight`, `KnightBrain`):
+  - a heavy melee knight (armour 120);
+  - it raises its shield near the player: +60 % block for 1.8 s, slow advance;
+  - it charges along a telegraphed line from 5–11 m: 1.5× damage and a 0.3 s stun on contact;
+  - it never charges through walls.
+- **Elite rules:**
+  - Every pack rolls at least one magic monster.
+  - A Knight-Captain is a named rare knight with a third elite modifier and its own guard pack.
+  - The markers behind this: `LayoutEncounter.unique_name`, `extra_modifiers` and `defeat_flag`.
+- **Fixed with it:** the camera fade.
+  - It cast one chest-high ray, so tall walls hid the player's body without fading. It now casts three
+    rays (feet, chest, head).
+  - Gatehouse and tower colliders now reach the roof (the arch over the passage too).
+  - Fading uses cached alpha-blended material copies, because the Compatibility renderer ignores
+    `GeometryInstance3D.transparency`. Faded walls were drawn opaque in every area until now.
+
+![Siege yard: a knight's charge telegraph](img/ramparts_siege_yard.jpg)
+![Beacon terrace and the inner gate](img/ramparts_beacon.jpg)
+![The gatehouse fades over the player](img/ramparts_gate_fade.jpg)
 
 ### 3.5 The Ashen Keep (main boss, VS-01g)
 The existing throne room (area id `throne`), rebuilt in the region kit. A short approach hall with 2
@@ -115,6 +240,38 @@ packs leads to the sealed throne arena.
 | 3 | < 33 % | crown flares: faster attacks, an ember nova every 12 s, burning arena edge |
 
 Reward: guaranteed rare-or-better item, ash shards, a passive point via the quest. The return portal leads to the camp.
+
+#### Built in VS-01g
+A new area `keep` (level 6) replaces the plan's rebuilt `throne`: the legacy Hollow King throne is a
+test-only area since VS acceptance (no portal leads there; its quest `q_hollow_king` is retired). Composed by `tools/layout/areas/keep.gd` (seed 8803,
+119 markers).
+- **Way in:** the inner gate of the Broken Ramparts (beacon + Keep Sigil) leads to a portal `keep`
+  (spawn `from_ramparts`); the gate court has the portal back (spawn `from_keep`).
+- **Gate court** (22 × 16 m): the keep's south gatehouse, the waypoint, a chest, braziers, a cart.
+- **Approach hall** (16 × 32 m): two pillar rows, braziers and banners of the King, two guard packs
+  (`hall_guard_1/2`: Ashbound Knights with skeletons, archers, a cultist and a bone sentinel; at least
+  one magic monster each).
+- **Throne hall** (36 × 32 m): the throne on a dais, flanked by two **Ash King statues** (registry hero
+  prop `prop:ash_king_statue`, Meshy model), braziers along the walls.
+  - The **Ash King** waits before the throne. It uses its own model through the registry
+    (`BOS_AshKing_HQ`, fallback: the Hollow King body) with the orange boss accent.
+  - Engaging seals the hall's south gate (6 m seal, `seal_yaw` 45).
+  - Defeat sets `ash_king_defeated` and opens a portal home to Ashfall Camp.
+- **Boss mechanics:** see BOSSES_AND_ELITES.md, "Ash King data": the new `leap` ranged pattern, the
+  phase-3 nova and burning edge, and the `guaranteed_rare` reward.
+- **Code that came with it:**
+  - Hero props: `AreaBase.env_path(name)` resolves `prop:<id>` through the asset registry, else the
+    kit piece `ENV_<name>.glb`. The composer, `LayoutNode` and `model()` use it.
+  - `RegionComposition.fort_wall(a, b, yaw, breach, step)`: a run of `Fort_Wall` pieces, shared by the
+    ramparts and the keep.
+- **Region loop driver** (`tests/integration/region_driver.gd`, `REGION=1`): the bot plays the whole
+  region per class, from the camp through the bell event, the mine levers and the Slag Overseer, the
+  Keep Sigil, the three Knight-Captains, the beacon and the inner gate, to the Ash King. It finishes
+  with the portal home and a save/load round trip of all world flags. It fights its way along every
+  walk, as a player clears the path.
+
+![The Ash King's throne hall with his statues](img/keep_throne_hall.jpg)
+![The approach hall: the King's guard](img/keep_guard_hall.jpg)
 
 ## 4. Quests (VS-03 builds the dialogue; the region provides the objectives)
 
@@ -133,6 +290,11 @@ New objective types:
 - `item` (holding a quest item).
 
 `kill`, `kill_boss`, `reach` and `collect` stay. Quest items live in a quest bag: they cannot be dropped or sold.
+
+**Built in VS-03:** the chain, the dialogue and the S1 decision are in QUESTS_AND_DIALOGUE.md. Changes to
+the plan above: the objective type `enter` (area) replaces "reach Hollowbrook" and "enter the keep";
+Q4's unique is Emberheart; S1 ends in a decision (return the relic or keep it), and keeping it sends
+Brother Caddoc away from the camp.
 
 ## 5. New systems the region needs
 

@@ -27,6 +27,9 @@ var _slot := 0
 var _strafe := 1.0
 ## LOOP_UNASSISTED=1: no refills, deaths count (balance run). Default: assisted (systems run).
 var unassisted := false
+## Where a death in _clear re-enters (the region driver changes it per area).
+var death_area := "crucible"
+var death_spawn := "default"
 
 
 func _ready() -> void:
@@ -229,7 +232,8 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 			await _wait(2.0)
 			area.respawn_player()
 			await EventBus.area_entered
-			await _enter("crucible")
+			await _enter(death_area, death_spawn)
+			await _after_respawn()
 			continue  # the area reset: clear from the start again (nearest enemy first)
 		var target: Enemy = null
 		for n in get_tree().get_nodes_in_group("enemy"):
@@ -253,7 +257,9 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 		var s := _next_slot(p)
 		var reach := 2.0
 		if s >= 0:
-			reach = clampf(GameState.skill_in_slot(s).skill_range * 0.8, 1.5, STANDOFF_MAX)
+			var sk_range := GameState.skill_in_slot(s).skill_range
+			# a negative range is a backward escape (Smoke Dash): usable at any distance, never approach for it
+			reach = STANDOFF_MAX if sk_range < 0.0 else clampf(sk_range * 0.8, 1.5, STANDOFF_MAX)
 		if target.state == "windup" and target.combatant.is_boss and to.length() < target.def.attack_radius + 0.8 \
 				and p.motor.can_dodge() and p.combatant.life < p.combatant.max_life() * 0.6:
 			# roll out of the telegraph (i-frames), then keep moving, as a player would
@@ -267,8 +273,9 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 			_strafe = -_strafe if randf() < 0.3 else _strafe
 			var side := Vector3(to.z, 0, -to.x).normalized() * _strafe
 			await _step_towards(p, p.global_position + side * 3.5, 0.2, 0.7)
-		elif reach >= 4.0 and to.length() < 2.5:
-			# ranged kit: back off before casting, as a player kites
+		elif reach >= 4.0 and to.length() < 2.5 and _ranged_kit():
+			# ranged kit: back off before casting, as a player kites (a melee kit casts its ranged
+			# skills point-blank instead: the Shadowblade's mark and step backed off for minutes)
 			await _step_towards(p, p.global_position - to.normalized() * 3.0, 0.2, 0.35)
 		elif to.length() > reach + 0.3:
 			await _step_towards(p, target.global_position, reach, 0.3)
@@ -281,6 +288,11 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 	return false
 
 
+## Hook for drivers whose areas need a route back to the fight after a respawn (region driver).
+func _after_respawn() -> void:
+	pass
+
+
 ## Waits (up to 25 game seconds) until life is back to 80 %, as a player would before a hard fight.
 func _rest() -> void:
 	var t := 0.0
@@ -291,13 +303,25 @@ func _rest() -> void:
 
 
 ## Next bar slot (round robin) whose skill is off cooldown and affordable; -1 when none is.
+## A kit kites when its main skill (slot 0) is ranged (Arcanist); melee kits stand and fight.
+func _ranged_kit() -> bool:
+	var main := GameState.skill_in_slot(0)
+	return main != null and main.skill_range >= 4.0
+
+
 func _next_slot(p: Player) -> int:
 	for i in 5:
 		var s := (_slot + i) % 5
 		var sk := GameState.skill_in_slot(s)
 		if sk == null or p.runner.cooldown_left(sk.skill_id) > 0.0:
 			continue
-		if p.runner.cost_of(sk, GameState.activation_mods(s)) > p.combatant.mana:
+		var mods := GameState.activation_mods(s)
+		if not p.runner.can_afford(sk, mods):
+			continue
+		# FP-06: life-paid skills (Blood Rite, the Bloodbinder's blood exchange) only while life is high, as a
+		# player would not bleed themselves to death
+		var low := p.combatant.life < p.combatant.max_life() * 0.55
+		if low and (sk.life_cost_pct > 0.0 or p.runner.cost_of(sk, mods) > p.combatant.mana):
 			continue
 		return s
 	return -1

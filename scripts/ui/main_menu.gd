@@ -39,10 +39,12 @@ func _ready() -> void:
 	menu.add_child(UIKit.button("New Character", _show_select, 20))
 	menu.add_child(UIKit.button("Settings", _show_settings, 20))
 	menu.add_child(UIKit.button("Quit", func(): get_tree().quit(), 20))
-	var foot := UIKit.label("WASD move · Mouse aim · LMB/RMB/Q/E/R skills · Space dodge · 1/2 flasks · F interact",
-		14, UIKit.DIM)
+	var foot := UIKit.label(controls_line(InputDevice.pad), 14, UIKit.DIM)
 	UILayout.pin(foot, Vector2(86, 850), Vector2(0, 1))
 	add_child(foot)
+	InputDevice.changed.connect(func(pad: bool):
+		if is_instance_valid(foot):
+			foot.text = controls_line(pad))
 	_build_select()
 	settings = SettingsPanel.new()
 	settings.visible = false
@@ -156,8 +158,8 @@ func preview(cid: String) -> void:
 				s += "• %s — [color=#a09a90]%s[/color]\n" % [sk.display_name, sk.description]
 		s += "\nStr %d · Dex %d · Int %d · Vit %d · Will %d" % [cdef.base_strength, cdef.base_dexterity,
 			cdef.base_intelligence, cdef.base_vitality, cdef.base_willpower]
-		if cdef.class_mechanic == "combat_focus":
-			s += "\n[color=#dcb36b]Class mechanic:[/color] Combat Focus – built by melee hits, hits taken and taunts; spent by Shattering Blow, Ironskin and Ground Breaker."
+		if cdef.mechanic_description != "":
+			s += "\n[color=#dcb36b]Class mechanic:[/color] " + cdef.mechanic_description
 		if cdef.roster == "legacy":
 			s += "\n[color=#7a746c](legacy class)[/color]"
 		info.text = s
@@ -170,17 +172,24 @@ func _build_select() -> void:
 	select_root.visible = false
 	add_child(select_root)
 	class_box = VBoxContainer.new()
-	UILayout.pin(class_box, Vector2(86, 230), Vector2(0, 0))
-	class_box.add_theme_constant_override("separation", 8)
+	UILayout.pin(class_box, Vector2(86, 205), Vector2(0, 0))
+	class_box.add_theme_constant_override("separation", 2)
 	select_root.add_child(class_box)
+	# FP-03/FP-05/FP-06: twelve classes – compact buttons from just under the subtitle, a small gap between the core roster and the legacy classes
+	var last_roster := ""
 	for cid in DB.class_order():
 		var cdef := DB.class_def(cid)
-		var b := UIKit.button(cdef.display_name, func(): preview(cid), 20)
-		b.custom_minimum_size = Vector2(220, 44)
+		if last_roster == "core" and cdef.roster != "core":
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(0, 8)
+			class_box.add_child(gap)
+		last_roster = cdef.roster
+		var b := UIKit.button(cdef.display_name, func(): preview(cid), 17)
+		b.custom_minimum_size = Vector2(220, 34)
 		b.focus_entered.connect(func(): preview(cid))  # gamepad browsing shows each class
 		class_box.add_child(b)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.05, 0.9)))
+	panel.add_theme_stylebox_override("panel", UIKit.panel_style())
 	UILayout.pin(panel, Vector2(330, 230), Vector2(0, 0))
 	panel.custom_minimum_size = Vector2(470, 470)
 	select_root.add_child(panel)
@@ -190,7 +199,7 @@ func _build_select() -> void:
 	info.add_theme_font_size_override("normal_font_size", 15)
 	panel.add_child(info)
 	var row := HBoxContainer.new()
-	UILayout.pin(row, Vector2(86, 720), Vector2(0, 1))
+	UILayout.pin(row, Vector2(86, 782), Vector2(0, 1))  # FP-03: below the class buttons
 	row.add_theme_constant_override("separation", 10)
 	select_root.add_child(row)
 	name_edit = LineEdit.new()
@@ -199,6 +208,10 @@ func _build_select() -> void:
 	name_edit.custom_minimum_size = Vector2(240, 44)
 	name_edit.max_length = 20
 	row.add_child(name_edit)
+	# VS-04: a name without a keyboard – rolls one from Ashmark's naming (the field still edits by keys)
+	var roll := UIKit.button("Random name", func(): name_edit.text = random_name(), 20)
+	UIKit.tip(roll, "Roll a name from Ashmark's old families (no keyboard needed).")
+	row.add_child(roll)
 	row.add_child(UIKit.button("Begin", _start_new, 20))
 	row.add_child(UIKit.button("Back", func():
 		select_root.visible = false
@@ -231,3 +244,32 @@ func _continue() -> void:
 		SceneRouter.go_to_area(GameState.current_area, GameState.spawn_point)
 	else:
 		menu.add_child(UIKit.label("Could not load save: " + SaveManager.last_error, 14, Color(1, 0.4, 0.3)))
+
+
+## VS-04: the controls line for keyboard/mouse or gamepad, read from the input map.
+static func controls_line(pad: bool) -> String:
+	var skills: Array = []
+	for a in HUD.SLOT_ACTIONS:
+		skills.append(InputDevice.label(a, pad))
+	var fl := InputDevice.label("potion_life", pad)
+	var fm := InputDevice.label("potion_mana", pad)
+	var flasks := "%s/%s" % [fl, fm.trim_prefix("D-pad ") if fl.begins_with("D-pad") else fm]
+	return "%s move · %s aim · %s skills · %s dodge · %s flasks · %s interact" % [
+		"Left stick" if pad else "WASD", "Right stick" if pad else "Mouse", "/".join(skills),
+		InputDevice.label("dodge", pad), flasks, InputDevice.label("interact", pad)]
+
+
+const NAME_FIRST := ["Aldis", "Bren", "Cael", "Dara", "Edrin", "Fen", "Garrow", "Hale", "Isolde", "Jory",
+	"Kestrel", "Lira", "Maren", "Nyle", "Orla", "Perrin", "Quill", "Rhosyn", "Soren", "Tamsa", "Ulric",
+	"Vesna", "Wren", "Yara"]
+const NAME_LAST := ["Ashborn", "Cinderfell", "Greywater", "Hollowmere", "Emberly", "Thornwick", "Coldmarch",
+	"Ravenscar", "Duskvale", "Marrow", "Stonehelm", "Blackbriar"]
+
+
+## VS-04: "First Last" from Ashmark's naming lists, at most 20 characters (the name field's limit).
+static func random_name(rng: RandomNumberGenerator = null) -> String:
+	var r := rng if rng != null else RandomNumberGenerator.new()
+	if rng == null:
+		r.randomize()
+	var n := "%s %s" % [NAME_FIRST[r.randi() % NAME_FIRST.size()], NAME_LAST[r.randi() % NAME_LAST.size()]]
+	return n.substr(0, 20)

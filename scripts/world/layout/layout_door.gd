@@ -5,8 +5,9 @@ extends LayoutNode
 ## `required_item` is held, swinging away from its front (+Z). Built before the navigation bake, so a
 ## shut gate blocks paths until it opens (a navigation link opens with it).
 
-enum Model { WOOD, IRON }
-const MODELS := ["Gate", "Gate_Iron"]
+enum Model { WOOD, IRON, SPHINCTER }
+## FP-09c SPHINCTER: the Hollow Root's organic gate – its flesh petals shrink back into the root ring.
+const MODELS := ["Gate", "Gate_Iron", "Root_Sphincter"]
 
 @export var model: Model = Model.WOOD:
 	set(v):

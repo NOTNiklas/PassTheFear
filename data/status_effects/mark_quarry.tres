@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "mark_quarry"
+display_name = "Hunter's Mark"
+description = "Marked as the Ranger's quarry: takes 8% increased damage."
+tags = PackedStringArray("mark")
+stack_rule = "strongest"
+max_stacks = 1
+default_duration = 8.0
+magnitude_kind = "damage_taken"
+icon_glyph = "H"
+color = Color(0.95, 0.8, 0.35, 1.0)
+default_magnitude = 0.08

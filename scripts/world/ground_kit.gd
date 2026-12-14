@@ -13,6 +13,8 @@ extends RefCounted
 
 const DIR := "res://assets/environment/ground/"
 const SHADER := preload("res://shaders/ground.gdshader")
+## VS-01c: the same look with a soft, noisy border (alpha scissor), for patches laid over other ground.
+const EDGE_SHADER := preload("res://shaders/ground_edge.gdshader")
 const MACRO := "res://assets/environment/ground/T_Ground_macro.png"
 
 ## id -> texture (T_Ground_<texture>), tile size in metres, tint, optional normal strength,
@@ -31,9 +33,22 @@ const MATERIALS := {
 	"gravel": {"texture": "gravel", "tile": 6.0, "tint": Color(1, 1, 1), "normal": 1.1},
 	# outskirts: grass that survived the burning (the spike's forest floor id)
 	"forest": {"texture": "scorch", "tile": 7.0, "tint": Color(0.95, 1.08, 0.9)},
+	# VS-01c, Ashfall Camp: trodden, ash-dulled earth; small setts for a square; chapel flagstones
+	"earth": {"texture": "dirt", "tile": 7.0, "tint": Color(0.7, 0.66, 0.68), "normal": 1.1},
+	"setts": {"texture": "cobble", "tile": 3.4, "tint": Color(0.8, 0.78, 0.78), "normal": 1.25, "roughness": 0.86},
+	"flagstone": {"texture": "cobble", "tile": 5.5, "tint": Color(0.74, 0.72, 0.74), "normal": 1.1, "roughness": 0.9},
+	# FP-09b, the Bloodwood (REGION_BLOODWOOD.md §8.1): moss and red litter, blood-soaked earth, bog, sap pools,
+	# the Hollow Root's flesh floor; Thornwatch's paths reuse "dirt"/"earth"
+	"moss": {"texture": "moss", "tile": 8.0, "tint": Color(1, 1, 1)},
+	"bloodsoil": {"texture": "bloodsoil", "tile": 8.0, "tint": Color(1, 1, 1)},
+	"bog": {"texture": "bog", "tile": 8.0, "tint": Color(1, 1, 1), "roughness": 0.35, "normal": 0.8},
+	"sap": {"texture": "sap", "tile": 6.0, "tint": Color(1, 1, 1), "roughness": 0.2, "emission": 0.3, "pulse": 0.25},
+	"flesh": {"texture": "flesh", "tile": 9.0, "tint": Color(1, 1, 1), "roughness": 0.55, "emission": 0.8, "pulse": 0.4},
+	"leaf_path": {"texture": "bloodsoil", "tile": 6.0, "tint": Color(0.95, 0.85, 0.8), "normal": 1.2},
 }
 
 static var _cache: Dictionary = {}
+static var _edge_cache: Dictionary = {}
 
 
 static func has(id: String) -> bool:
@@ -68,4 +83,21 @@ static func material(id: String) -> ShaderMaterial:
 		m.set_shader_parameter("emission_energy", float(d["emission"]))
 		m.set_shader_parameter("emission_pulse", float(d.get("pulse", 0.0)))
 	_cache[id] = m
+	return m
+
+
+## VS-01c: material for one patch of `size` metres whose border fades out over `edge` metres along a
+## noisy line (ground_edge.gdshader). Patches of the same id, size and edge share one material.
+## `edge` <= 0 returns the plain shared material.
+static func patch_material(id: String, size: Vector2, edge: float) -> ShaderMaterial:
+	if edge <= 0.0:
+		return material(id)
+	var key := "%s|%.2f|%.2f|%.2f" % [id, size.x, size.y, edge]
+	if _edge_cache.has(key):
+		return _edge_cache[key]
+	var m := material(id).duplicate() as ShaderMaterial
+	m.shader = EDGE_SHADER
+	m.set_shader_parameter("patch_size", size)
+	m.set_shader_parameter("edge_width", minf(edge, minf(size.x, size.y) * 0.5))
+	_edge_cache[key] = m
 	return m

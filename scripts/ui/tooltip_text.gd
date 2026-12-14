@@ -45,7 +45,8 @@ static func skill(slot: int) -> String:
 		return "[color=#8a857c]Empty skill slot[/color]"
 	var mods := GameState.activation_mods(slot)
 	var lv := int(mods["skill_level"])
-	var s := "[color=#%s][font_size=19]%s[/font_size][/color]   Level %d" % [
+	var s := IconLibrary.bbcode(IconLibrary.skill(sk), 44)
+	s += (" " if s != "" else "") + "[color=#%s][font_size=21][b]%s[/b][/font_size][/color]   Level %d" % [
 		sk.vfx_color.lightened(0.3).to_html(false), sk.display_name, lv]
 	s += "\n[color=#8a857c]%s[/color]" % ", ".join(Array(sk.tags)).capitalize()
 	s += "\n" + sk.description
@@ -83,7 +84,8 @@ static func support(sid: String) -> String:
 	var sp: SupportDefinition = DB.supports.get(sid)
 	if sp == null:
 		return sid
-	var s := "[color=#8fb0ff][font_size=18]%s[/font_size][/color]" % sp.display_name
+	var s := IconLibrary.bbcode(IconLibrary.support(sp), 40)
+	s += (" " if s != "" else "") + "[color=#8fb0ff][font_size=20][b]%s[/b][/font_size][/color]" % sp.display_name
 	if sp.family != "amplify":
 		s += "   [color=#8a857c]%s modifier[/color]" % sp.family.capitalize()
 	s += "\n" + sp.description
@@ -100,6 +102,8 @@ static func passive(id: String) -> String:
 	var s := "[color=#%s][font_size=18]%s[/font_size][/color]   [color=#8a857c]%s[/color]" % [head_col,
 		pn.display_name, pn.kind.capitalize()]
 	for k in pn.stats:
+		if k in UIKit.FLAG_STATS:
+			continue
 		var v := float(pn.stats[k])
 		s += "\n[color=#8fb0ff]%s%s %s[/color]" % ["+" if v > 0 else "", _num(v), UIKit.stat_name(k)]
 	for k in pn.more_stats:
@@ -108,10 +112,16 @@ static func passive(id: String) -> String:
 			UIKit.stat_name(k).trim_prefix("Maximum ").trim_prefix("% increased ")]
 	if pn.description != "":
 		s += "\n[i]%s[/i]" % pn.description
+	var rival := DB.passive_tree.mastery_conflict(id, GameState.allocated)
+	if pn.mastery != "":
+		s += "\n[color=#c98fe8]Mastery – a %s follows only one.[/color]" % (DB.class_def(pn.mastery).display_name
+			if DB.class_def(pn.mastery) != null else pn.mastery)
 	if GameState.allocated.has(id):
 		s += "\n[color=#66dd66]Allocated[/color] [color=#8a857c](right click / X to refund)[/color]"
 	elif GameState.can_allocate(id):
 		s += "\n[color=#8a857c]Left click / A to allocate[/color]"
+	elif rival != "":
+		s += "\n[color=#e07a5f]You follow %s. Refund it to choose this mastery.[/color]" % DB.passive_tree.node(rival).display_name
 	elif GameState.passive_points <= 0:
 		s += "\n[color=#8a857c]No passive points left[/color]"
 	else:

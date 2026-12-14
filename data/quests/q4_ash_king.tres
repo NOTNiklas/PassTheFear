@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q4_ash_king"
+kind = "main"
+display_name = "The Ash King"
+description = "With the beacon lit and the Sigil in hand, the inner gate will open. Beyond it sits the one who turned Ashmark to cinders: the Ash King on his burning throne."
+prerequisites = PackedStringArray("q2_deep", "q3_ramparts")
+giver = "captain_marr"
+turn_in = "captain_marr"
+objectives = [{"id": "enter", "text": "Enter the Ashen Keep", "type": "enter", "target": "keep", "count": 1}, {"id": "boss", "text": "Defeat the Ash King", "type": "kill_boss", "target": "ash_king", "count": 1}]
+reward_xp = 1800.0
+reward_items = PackedStringArray("unique_ember_heart")
+reward_passive_points = 1

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "overgrown"
+display_name = "Overgrown"
+description = "Roots burst through the skin: cannot move."
+tags = PackedStringArray("blight", "control")
+stack_rule = "strongest"
+max_stacks = 1
+default_duration = 1.2
+magnitude_kind = "slow"
+icon_glyph = "O"
+color = Color(0.55, 0.35, 0.2, 1.0)
+default_magnitude = 0.9

@@ -20,7 +20,17 @@ Status: Day 6 (2026-12-10). Data-driven; behaviour of the pre-existing ailments 
 |---|---|---|
 | `strongest` | one instance; a stronger magnitude replaces it, a weaker one only extends the remaining time | burn, bleed, chill, shock, brittle, freeze, stun, wet, marks |
 | `independent` | each application is its own instance with its own timer, up to `max_stacks`; the oldest is dropped | poison (20) |
-| `stacks` | one instance whose stack count grows to `max_stacks`; time and magnitude keep the maximum; effect = magnitude × stacks | reserved for Day 7–10 content (tested) |
+| `stacks` | one instance whose stack count grows to `max_stacks`; time and magnitude keep the maximum; effect = magnitude × stacks | blight (10) |
+
+FP-09c options (`StatusEffectData`):
+- `decay_one_stack`: when the timer runs out, one stack falls off and the timer restarts with the last
+  application's duration.
+- `max_life_loss_per_stack`: maximum life × (1 − Σ loss × stacks), never below 50 %. Life is clamped
+  when it is applied.
+- `on_max_status`: reaching `max_stacks` consumes the status, emits the CombatEvent `status_burst` and
+  applies this status instead.
+- `cleansed_by_fire`: fire damage the bearer deals (`DamageService.apply_hit` → `Combatant.fire_cleanse`)
+  removes one stack, at most every 0.5 s.
 
 ## Magnitude kinds
 
@@ -50,6 +60,8 @@ bosses (`boss_duration_mult` 0.3) and emit `Combatant.stunned(duration)`.
 | mark_shadow | strongest | 8 s | state (Shadowblade) | mark, shadow |
 | mark_blood | strongest | 8 s | state (Bloodbinder) | mark, blood |
 | mark_soul | strongest | 8 s | state (Summoner) | mark, soul |
+| blight | stacks ×10 | 6 s per stack, +4 % | chaos damage taken, −2 % max life per stack; sheds a stack per 6 s; fire dealt cleanses; 10 → overgrown | chaos, poison, blight |
+| overgrown | strongest | 1.2 s, 90 % | slow (rooted) | blight, control |
 
 ## Applying statuses
 

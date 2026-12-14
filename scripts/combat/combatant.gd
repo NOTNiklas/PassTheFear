@@ -10,6 +10,8 @@ signal stunned(duration: float)
 signal status_changed
 ## A status was applied (after rules/immunity). Source may be null.
 signal status_applied(status_id: String, source: Combatant)
+## FP-05: the absorbing barrier changed (Arcane Shield, Aegis).
+signal barrier_changed(current: float)
 
 @export var team: String = "enemy"
 
@@ -31,7 +33,15 @@ var stun_immune: bool = false
 var immune_statuses: PackedStringArray = []
 var rng := RandomNumberGenerator.new()
 var _avoid_cooldown := 0.0
+var _fire_cleanse_cd := 0.0
 var _dot_accum := 0.0
+## FP-05: a barrier absorbs damage (hits and damage over time) before life; it fades when its time runs out.
+## At most BARRIER_CAP × maximum life.
+const BARRIER_CAP := 0.5
+## FP-08: life fraction under which "low_life" fires (Last Stand trigger).
+const LOW_LIFE := 0.35
+var barrier: float = 0.0
+var barrier_time: float = 0.0
 
 
 ## Balance/regression runs set a seed base; every combatant then gets base + creation index.
@@ -57,7 +67,7 @@ func actor() -> Node3D:
 
 
 func max_life() -> float:
-	return max(1.0, stats.get_stat("life"))
+	return max(1.0, stats.get_stat("life") * status.max_life_mult())
 
 
 func max_mana() -> float:
@@ -66,6 +76,8 @@ func max_mana() -> float:
 
 func reset_full() -> void:
 	dead = false
+	barrier = 0.0
+	barrier_time = 0.0
 	status.clear()
 	_dot_accum = 0.0
 	stagger = 0.0
@@ -79,11 +91,26 @@ func life_ratio() -> float:
 	return life / max_life()
 
 
-func heal(amount: float) -> void:
+## Direct heals (flasks, leech, skills) scale with healing_received (Undying Pact: less);
+## regeneration passes is_regen and is never reduced.
+func heal(amount: float, is_regen := false) -> void:
 	if dead or amount <= 0.0:
 		return
+	if not is_regen:
+		amount *= healing_mult()
+		if amount <= 0.0:
+			return
 	life = min(life + amount, max_life())
 	health_changed.emit(life, max_life())
+
+
+func healing_mult() -> float:
+	return maxf(0.0, (1.0 + stats.raw("healing_received") / 100.0) * stats.more("healing_received"))
+
+
+## Flat life regen plus life_regen_pct of maximum life, per second.
+func life_regen_rate() -> float:
+	return stats.get_stat("life_regen") + max_life() * stats.get_stat("life_regen_pct") / 100.0
 
 
 func restore_mana(amount: float) -> void:
@@ -127,11 +154,35 @@ func take_hit(hit: HitData) -> float:
 	return DamageService.apply_hit(hit, self)
 
 
+## FP-05: adds `amount` to the barrier (capped) and holds the whole barrier for at least `duration` s.
+func add_barrier(amount: float, duration: float) -> void:
+	if dead or amount <= 0.0:
+		return
+	barrier = minf(barrier + amount, max_life() * BARRIER_CAP)
+	barrier_time = maxf(barrier_time, duration)
+	barrier_changed.emit(barrier)
+
+
 func apply_damage(amount: float, damage_type: String, source: Combatant, is_crit := false) -> void:
 	if dead or amount <= 0.0:
 		return
+	if barrier > 0.0:
+		var absorbed := minf(barrier, amount)
+		barrier -= absorbed
+		amount -= absorbed
+		if barrier <= 0.0:
+			barrier = 0.0
+			barrier_time = 0.0
+		barrier_changed.emit(barrier)
+		if amount <= 0.0:
+			notify_avoided("Absorbed")
+			return
+	var was_high := life >= max_life() * LOW_LIFE
 	life -= amount
 	damaged.emit(amount, damage_type, is_crit)
+	if was_high and life < max_life() * LOW_LIFE and life > 0.0:
+		# FP-08: Last Stand (trigger "low_life") – the player is the target; source = whoever struck
+		CombatEvents.emit_event("low_life", {"source": source, "target": self})
 	var a := actor()
 	if a != null:
 		EventBus.damage_number.emit(a.global_position + Vector3(0, 2.0, 0), amount, is_crit, damage_type,
@@ -169,11 +220,36 @@ func add_status(status_name: String, data: Dictionary = {}, source: Combatant = 
 func apply_status(status_id: String, magnitude: float = -1.0, duration: float = -1.0, source: Combatant = null) -> bool:
 	if not status.apply(status_id, magnitude, duration, source):
 		return false
-	if DB.status(status_id).disables_actions:
+	var def := DB.status(status_id)
+	if def.on_max_status != "" and status.stacks(status_id) >= def.max_stacks:
+		# FP-09c: a full Blight bursts into Overgrown and is consumed
+		status.remove(status_id)
+		status_changed.emit()
+		CombatEvents.emit_event("status_burst", {"target": self, "source": source, "status": status_id})
+		return apply_status(def.on_max_status, -1.0, -1.0, source)
+	if def.max_life_loss_per_stack > 0.0:
+		life = minf(life, max_life())
+		health_changed.emit(life, max_life())
+	if def.disables_actions:
 		stunned.emit(status.remaining(status_id))
 	status_applied.emit(status_id, source)
 	status_changed.emit()
 	return true
+
+
+## FP-09c: fire damage this combatant dealt burns away one stack of each `cleansed_by_fire` status
+## (Blight), at most every 0.5 s.
+func fire_cleanse() -> void:
+	if _fire_cleanse_cd > 0.0:
+		return
+	var done := false
+	for sid in status.ids():
+		if DB.status(sid).cleansed_by_fire:
+			status.remove_stack(sid)
+			done = true
+	if done:
+		_fire_cleanse_cd = 0.5
+		status_changed.emit()
 
 
 func has_status(status_id: String) -> bool:
@@ -200,9 +276,15 @@ func tick(dt: float) -> void:
 	if dead:
 		return
 	_avoid_cooldown = max(0.0, _avoid_cooldown - dt)
-	var regen := stats.get_stat("life_regen")
+	_fire_cleanse_cd = maxf(0.0, _fire_cleanse_cd - dt)
+	if barrier > 0.0:
+		barrier_time -= dt
+		if barrier_time <= 0.0:
+			barrier = 0.0
+			barrier_changed.emit(barrier)
+	var regen := life_regen_rate()
 	if regen > 0.0 and life < max_life():
-		heal(regen * dt)
+		heal(regen * dt, true)
 	var mregen := stats.get_stat("mana_regen")
 	if mregen > 0.0 and mana < max_mana():
 		restore_mana(mregen * dt)

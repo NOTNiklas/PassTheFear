@@ -16,6 +16,7 @@ var _status: Label
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 128–512 px icons drawn at 34–42 px cells
 	custom_minimum_size = Vector2(GRID_POS.x * 2 + CELL * Inventory.WIDTH, 320)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -64,7 +65,12 @@ func _refresh() -> void:
 			var price: Array = Trade.PRICES[bid]
 			var cost := DB.item(price[0])
 			var txt := "Buy %s  –  %d × %s" % [b.display_name, int(price[1]), cost.display_name]
-			_buy_box.add_child(UIKit.button(txt, func(): buy(bid), 15))
+			var btn := UIKit.button(txt, func(): buy(bid), 15)
+			btn.icon = IconLibrary.item(b)
+			btn.add_theme_constant_override("icon_max_width", 26)
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			_buy_box.add_child(btn)
 		_status.text = "Right click items in your inventory to sell them.   Shards: %s" % _shard_text()
 	else:
 		_status.text = "Right click a stashed item to take it. Right click an inventory item to store it."
@@ -140,8 +146,8 @@ func salvage_selected() -> bool:
 func _shard_text() -> String:
 	var parts: PackedStringArray = []
 	for sid in ["shard_ascension", "shard_renewal", "shard_fortune"]:
-		parts.append("%s %d" % [DB.item(sid).icon_glyph, GameState.inventory.count_of(sid)])
-	return "  ".join(parts)
+		parts.append("%s %d" % [DB.item(sid).display_name.trim_prefix("Shard of "), GameState.inventory.count_of(sid)])
+	return ", ".join(parts)
 
 
 func buy(base_id: String) -> bool:
@@ -200,21 +206,13 @@ func _draw() -> void:
 	draw_style_box(UIKit.panel_style(), Rect2(Vector2.ZERO, size))
 	var f := get_theme_default_font()
 	var title: String = {"stash": "Stash", "trader": "Trader", "smithy": "Smithy"}.get(mode, "")
-	draw_string(f, Vector2(20, 32), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIKit.GOLD)
+	UIKit.draw_title(self, title, Vector2(40, 36))
 	if mode != "stash":
 		return
 	for x in Inventory.WIDTH:
 		for y in Inventory.HEIGHT:
 			var r := Rect2(GRID_POS + Vector2(x, y) * CELL, Vector2(CELL, CELL))
-			draw_rect(r.grow(-1), Color(0.07, 0.065, 0.06))
-			draw_rect(r.grow(-1), Color(0.22, 0.18, 0.13), false, 1.0)
+			draw_style_box(UITheme.box("slot"), r.grow(-1))
 	for e in _stash().entries:
 		var it: ItemInstance = e["item"]
-		var r2 := Rect2(GRID_POS + Vector2(e["pos"]) * CELL, Vector2(it.footprint()) * CELL).grow(-2)
-		draw_rect(r2, Color(0.1, 0.09, 0.08))
-		draw_rect(r2, Color(it.color(), 0.85), false, 1.5)
-		var b := it.base()
-		var g := b.icon_glyph if b != null else "?"
-		draw_string(f, r2.get_center() + Vector2(-6, 6), g, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, b.icon_color.lightened(0.4))
-		if it.quantity > 1:
-			draw_string(f, r2.position + Vector2(3, 12), str(it.quantity), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+		IconLibrary.draw_item_tile(self, it, Rect2(GRID_POS + Vector2(e["pos"]) * CELL, Vector2(it.footprint()) * CELL))

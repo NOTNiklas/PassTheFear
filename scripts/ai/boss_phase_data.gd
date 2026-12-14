@@ -25,3 +25,11 @@ extends Resource
 @export var summon_count: int = 0
 @export var summon_radius: float = 4.0
 @export var message: String = ""
+@export_group("Arena (VS-01g)")
+## Every `nova_interval` seconds (0 = never) a telegraphed nova of `nova_radius` round the boss.
+@export var nova_interval: float = 0.0
+@export var nova_radius: float = 6.0
+## From the start of the phase the arena burns beyond `edge_radius` metres from where the fight began
+## (0 = off): the player team takes `edge_damage` × a hit every half second out there.
+@export var edge_radius: float = 0.0
+@export var edge_damage: float = 0.15

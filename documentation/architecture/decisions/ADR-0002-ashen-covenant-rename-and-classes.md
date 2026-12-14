@@ -41,3 +41,32 @@ instead of renaming `warrior`: old saves keep loading unchanged and the legacy c
 reference. The id alias table is introduced only when a legacy class is removed (Vertical Slice gate).
 `ClassDefinition.roster` (`core` / `legacy`) drives the class-select labels; `DB.class_order()` lists the
 core roster first.
+
+## Amendment – FP-04 (2026-12-12)
+- The Ranger is the one class whose Master Plan name maps onto a prototype class of the same English name.
+  It was **promoted in place**: `ranger` gets `roster = core`, the Hunter's Instinct mechanic, the four plan
+  skills and three masteries.
+- Its prototype bow skills (Quick Shot, Split Arrow, Venom Arrow, Arrow Rain) became learnable skills.
+- The passive start, spine and node ids stay, so old Ranger saves load unchanged.
+- An old skill bar keeps its skills, because they remain in the database.
+- No id alias was needed. This is unlike the Warden, Arcanist, Shadowblade and Summoner, which stand next
+  to their legacy counterparts.
+
+## Amendment – FP-05 (2026-12-12)
+- The Runeknight (`runeknight`) is added as planned: a **new** core class with no prototype counterpart.
+  - Its passive start sits at 36°, between the Warrior and the Mercenary, and links into both.
+  - Until its HQ character loads, it falls back to the Warrior model.
+- The class screen now lists eleven classes, with compact buttons that start under the subtitle.
+- The twelfth class, the Bloodbinder (FP-06), will need the layout revisited: either two columns or the legacy
+  classes folded away.
+
+## Amendment – FP-06 (2026-12-12)
+- The Bloodbinder (`bloodbinder`, design name *Blutpaktist*) is added as planned: a **new** core class with no
+  prototype counterpart. The Witch stays a legacy class.
+  - Its passive start sits at 96°, between the Mercenary and the Ranger, and links into both.
+  - Until its HQ character loads, it falls back to the Witch model.
+- The mechanic is named **Crimson Pact**, not "Blood Pact", because the `ks_blood_magic` keystone already
+  carries that name.
+- The class screen lists twelve classes in one column: the buttons shrink to 34 px and the gaps to 2 px, which
+  keeps the name row clear at the default UI scale. A thirteenth class needs two columns or a folded legacy
+  group.

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "runeknight"
+display_name = "Runeknight"
+role = "Rune-bound spellblade"
+roster = "core"
+description = "A knight of the sunken scriptoria who fights with sword and script alike. Every blow and every ward leaves a rune burning in the ground; runes set close together resonate, and the Runeknight breaks them all at once in a ring of force."
+model_path = "res://assets/characters/CHR_Warrior.glb"
+color = Color(0.45, 0.65, 1.0, 1.0)
+base_strength = 18
+base_dexterity = 10
+base_intelligence = 18
+base_vitality = 14
+base_willpower = 14
+base_life = 66.0
+base_mana = 58.0
+life_per_level = 11.0
+mana_per_level = 5.0
+base_armor = 45.0
+base_evasion = 10.0
+class_mechanic = "rune_resonance"
+masteries = PackedStringArray("Runebreaker", "Aegis", "Stormblade")
+mechanic_description = "Rune Resonance – Rune Strike, Lightning Blade and Arcane Shield etch runes into the ground (at most 5). Each new rune resonates with your runes within 6 m and builds Rune Resonance; hits on enemies standing in your runes build more. Rune Circle spends it and detonates every rune at once, each burst stronger for every rune beside it."
+starting_skills = PackedStringArray("rune_strike", "lightning_blade", "arcane_shield", "rune_circle", "rift_step")
+learnable_skills = ["cleave", "tempest_flurry"]
+starting_items = PackedStringArray("knight_sword", "life_flask", "mana_flask")
+move_speed = 4.9
+passive_start = "start_runeknight"

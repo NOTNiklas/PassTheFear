@@ -184,6 +184,10 @@ func add_xp(amount: float) -> void:
 		inventory.character_level = level
 		rebuild_stats()
 		EventBus.level_up.emit(level)
+		for sid in skills_learned_at(level):
+			var sk := DB.skill(sid)
+			EventBus.message.emit("New skill: %s. Put it on a key in the skills panel." % sk.display_name,
+				Color(0.85, 0.7, 1.0))
 	EventBus.xp_changed.emit(xp, xp_needed(), level)
 
 
@@ -278,6 +282,21 @@ func refund_passive(id: String) -> bool:
 	passive_points += 1
 	rebuild_stats()
 	return true
+
+
+## FP-07 (§28 respec): refunds every allocated node at once. Returns the points given back.
+func respec_all() -> int:
+	var start := class_def().passive_start
+	var n := 0
+	for id in allocated:
+		if id != start:
+			n += 1
+	if n == 0:
+		return 0
+	allocated = [start]
+	passive_points += n
+	rebuild_stats()
+	return n
 
 
 # ------------------------------------------------------------------ skills & supports
@@ -384,7 +403,25 @@ func unsocket_support(slot: int, sid: String) -> bool:
 
 
 func class_skills() -> Array:
-	return Array(class_def().starting_skills)
+	var out := Array(class_def().starting_skills)
+	for sid in class_def().learnable_skills:
+		var sk := DB.skill(sid)
+		if sk != null and sk.unlock_level <= level:
+			out.append(sid)
+	return out
+
+
+## FP-01: the class' learnable skills that become available at exactly `lv`.
+func skills_learned_at(lv: int) -> Array:
+	var out: Array = []
+	var cdef := class_def()
+	if cdef == null:
+		return out
+	for sid in cdef.learnable_skills:
+		var sk := DB.skill(sid)
+		if sk != null and sk.unlock_level == lv:
+			out.append(sid)
+	return out
 
 
 func swap_bar(slot: int, skill_id: String) -> void:

@@ -6,6 +6,7 @@ extends RefCounted
 ##   melee  – close in, strafe at reach (default)
 ##   ranged – shoot from range, back away when the target is closer than KITE_FRACTION × range
 ##   support – keep to the back line, heal/ward allies, flee when threatened
+##   knight  – melee plus a raised shield (block) and a telegraphed charge (KnightBrain, VS-01f)
 
 var enemy: Enemy
 
@@ -16,6 +17,8 @@ static func for_archetype(archetype: String) -> EnemyBrain:
 			return RangedBrain.new()
 		"support":
 			return SupportBrain.new()
+		"knight":
+			return KnightBrain.new()
 	return EnemyBrain.new()
 
 
@@ -40,3 +43,13 @@ func chase(to: Vector3, dist: float, reach: float) -> Vector3:
 ## Extra per-frame logic for any living state except dead/stagger (default: none).
 func think(_delta: float) -> void:
 	pass
+
+
+## Multiplier on the move speed this frame (KnightBrain: slow guard, fast charge).
+func speed_mult() -> float:
+	return 1.0
+
+
+## Clip to hold instead of Run/Idle while moving or standing ("" = default).
+func hold_anim() -> String:
+	return ""

@@ -41,11 +41,11 @@ func test_supports() -> void:
 	GameState.new_character("ranger", "T")
 	var it := ItemInstance.create("support_volley")
 	GameState.inventory.add(it)
-	runner.check(GameState.socket_support(1, it), "volley on split arrow")
+	runner.check(GameState.socket_support(1, it), "volley on explosive arrow")
 	runner.check(int(GameState.support_mods(1).get("projectile_add", 0)) == 2, "+2 projectiles")
 	var bad := ItemInstance.create("support_volley")
 	GameState.inventory.add(bad)
-	runner.check(not GameState.socket_support(3, bad), "volley not on arrow rain (no projectile tag)")
+	runner.check(not GameState.socket_support(2, bad), "volley not on poison trap (no projectile tag)")
 	runner.check(GameState.unsocket_support(1, "volley"), "unsocket returns item")
 
 
@@ -54,6 +54,8 @@ func test_save_roundtrip() -> void:
 	GameState.save_slot = 9
 	GameState.add_xp(500.0)
 	GameState.inventory.add(ItemInstance.create("gold_ring", 5))
+	QuestManager.reset()
+	QuestManager.accept("q_mist")  # VS-03: S1 is given by Brother Caddoc
 	QuestManager.notify_reach("forest_shrine")
 	runner.check(SaveManager.save_game(9), "save ok")
 	var lvl := GameState.level

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "close_eruption"
+display_name = "Close Eruption"
+family = "morph"
+description = "The effect erupts around you instead of at range: one 3.5 m burst, 20% more damage, no lasting ground."
+allowed_behaviors = PackedStringArray("ground_target")
+excluded_tags = PackedStringArray("minion")
+behavior_override = "nova"
+morph_radius = 3.5
+modifiers = {"damage_more": 20.0}
+order = 19

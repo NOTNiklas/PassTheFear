@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "blight"
+display_name = "Blighted"
+description = "Corrupted by the Bloodwood: takes 4% increased poison damage and loses 2% maximum life per stack. Sheds a stack every 6 seconds; dealing fire damage burns one away. At 10 stacks the blight bursts and roots you in place."
+tags = PackedStringArray("chaos", "poison", "blight")
+stack_rule = "stacks"
+max_stacks = 10
+default_duration = 6.0
+magnitude_kind = "damage_taken"
+icon_glyph = "~"
+color = Color(0.45, 0.75, 0.2, 1.0)
+default_magnitude = 0.04
+damage_taken_types = PackedStringArray("chaos")
+decay_one_stack = true
+max_life_loss_per_stack = 0.02
+on_max_status = "overgrown"
+cleansed_by_fire = true

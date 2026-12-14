@@ -153,10 +153,21 @@ func test_batched_occluder_still_fades() -> void:
 	StaticBatcher.batch(a)
 	var rig := IsoCameraRig.new()
 	rig._set_alpha(holder, 0.25)
-	var geos := holder.find_children("*", "GeometryInstance3D", true, false)
-	runner.check(geos.size() == 1 and is_equal_approx((geos[0] as GeometryInstance3D).transparency, 0.75), "faded to 25 % opacity")
+	var geos := holder.find_children("*", "MeshInstance3D", true, false)
+	var mi := geos[0] as MeshInstance3D if geos.size() == 1 else null
+	var faded := mi != null and mi.mesh.get_surface_count() > 0
+	if faded:
+		for i in mi.mesh.get_surface_count():
+			var o := mi.get_surface_override_material(i) as BaseMaterial3D
+			faded = faded and o != null and o.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA \
+				and is_equal_approx(o.albedo_color.a, 0.25)
+	runner.check(faded, "faded to 25 % opacity (alpha material copies)")
 	rig._set_alpha(holder, 0.0)
-	runner.check(is_equal_approx((geos[0] as GeometryInstance3D).transparency, 0.0), "restored")
+	var restored := mi != null
+	if restored:
+		for i in mi.mesh.get_surface_count():
+			restored = restored and mi.get_surface_override_material(i) == null
+	runner.check(restored, "restored")
 	rig.free()
 	StaticBatcher.enabled = was
 	await _cleanup()

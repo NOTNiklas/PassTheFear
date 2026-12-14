@@ -18,6 +18,13 @@ const RARITY_BG := [Color(0.09, 0.08, 0.07), Color(0.1, 0.1, 0.14), Color(0.14, 
 
 ## Smithy mode: right click picks the item to craft on (GameUI → ServicePanel.select).
 signal item_selected(it: ItemInstance)
+## B-06: the item chosen for the smithy, outlined in the grid or its equipment slot (GameUI keeps it in
+## step with the service panel's selection).
+var marked: ItemInstance = null:
+	set(v):
+		if v != marked:
+			marked = v
+			queue_redraw()
 
 ## "" | "stash" | "trader" | "smithy" (set by GameUI.open_service): right click in the grid stores / sells / selects.
 var service_mode := ""
@@ -28,6 +35,7 @@ var inv: Inventory
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 128–512 px icons drawn at 34–42 px cells
 	inv = GameState.inventory
 	custom_minimum_size = Vector2(860, 450)
 	size = custom_minimum_size
@@ -218,52 +226,53 @@ func _update_tooltip(p: Vector2) -> void:
 
 
 func _draw_item(it: ItemInstance, r: Rect2, alpha: float = 1.0) -> void:
-	var b := it.base()
-	var bg: Color = RARITY_BG[clampi(it.rarity, 0, RARITY_BG.size() - 1)]
-	draw_rect(r.grow(-2), Color(bg, 0.95 * alpha))
-	var ic := b.icon_color if b != null else Color.GRAY
-	draw_rect(Rect2(r.position + r.size * 0.2, r.size * 0.6), Color(ic.darkened(0.3), 0.8 * alpha))
-	var f := get_theme_default_font()
-	var g := b.icon_glyph if b != null else "?"
-	var fs := int(min(r.size.x, r.size.y) * 0.5)
-	var w := f.get_string_size(g, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string_outline(f, r.get_center() + Vector2(-w * 0.5, fs * 0.35), g, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4,
-		Color(0, 0, 0, alpha))
-	draw_string(f, r.get_center() + Vector2(-w * 0.5, fs * 0.35), g, HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
-		Color(ic.lightened(0.4), alpha))
-	draw_rect(r.grow(-2), Color(it.color(), 0.8 * alpha), false, 1.5)
-	if it.quantity > 1:
-		draw_string(f, r.position + Vector2(4, 14), str(it.quantity), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, alpha))
+	IconLibrary.draw_item_tile(self, it, r, alpha)
 	if it.is_equippable() and not inv.meets_requirements(it):
 		draw_rect(r.grow(-2), Color(0.8, 0.1, 0.1, 0.25 * alpha))
+
+
+func _draw_mark(r: Rect2) -> void:
+	var ember := Color(1.0, 0.55, 0.15)
+	draw_rect(r.grow(-2), Color(ember, 0.14))
+	draw_rect(r.grow(1), ember, false, 3.0)
+	# corner brackets so the mark reads apart from the rarity frame
+	var k := minf(12.0, r.size.x * 0.3)
+	for c in [r.position + Vector2(-3, -3), Vector2(r.end.x + 3, r.position.y - 3), r.end + Vector2(3, 3),
+			Vector2(r.position.x - 3, r.end.y + 3)]:
+		var sx := 1.0 if c.x < r.get_center().x else -1.0
+		var sy := 1.0 if c.y < r.get_center().y else -1.0
+		draw_line(c, c + Vector2(k * sx, 0), Color(1, 0.85, 0.5), 3.0)
+		draw_line(c, c + Vector2(0, k * sy), Color(1, 0.85, 0.5), 3.0)
 
 
 func _draw() -> void:
 	draw_style_box(UIKit.panel_style(), Rect2(Vector2.ZERO, size))
 	var f := get_theme_default_font()
-	draw_string(f, Vector2(20, 32), "Equipment", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIKit.GOLD)
-	draw_string(f, Vector2(GRID_POS.x, 32), "Inventory", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIKit.GOLD)
+	UIKit.draw_title(self, "Equipment", Vector2(40, 36))
+	UIKit.draw_title(self, "Inventory", Vector2(GRID_POS.x + 16, 36))
 	var mp := get_local_mouse_position()
 	for s in SLOT_RECTS:
 		var r: Rect2 = SLOT_RECTS[s]
 		var hl := held != null and inv.slot_accepts(s, held)
-		draw_rect(r, Color(0.12, 0.1, 0.08) if hl else Color(0.07, 0.065, 0.06))
-		draw_rect(r, UIKit.GOLD if hl else UIKit.EDGE, false, 1.5)
+		draw_style_box(UITheme.box("slot_accept" if hl else ("slot_hover" if r.has_point(mp) else "slot")), r)
 		var it: ItemInstance = inv.equipment.get(s)
 		if it != null:
 			_draw_item(it, r, 0.4 if it == held else 1.0)
+			if it == marked:
+				_draw_mark(r)
 		else:
 			draw_string(f, r.position + Vector2(4, 14), s.replace("_", " "), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UIKit.DIM)
 	for x in Inventory.WIDTH:
 		for y in Inventory.HEIGHT:
 			var r := Rect2(GRID_POS + Vector2(x, y) * CELL, Vector2(CELL, CELL))
-			draw_rect(r.grow(-1), Color(0.07, 0.065, 0.06))
-			draw_rect(r.grow(-1), Color(0.22, 0.18, 0.13), false, 1.0)
+			draw_style_box(UITheme.box("slot_hover" if r.has_point(mp) else "slot"), r.grow(-1))
 	for e in inv.entries:
 		var it: ItemInstance = e["item"]
 		var pos: Vector2i = e["pos"]
 		var fp := it.footprint()
 		_draw_item(it, Rect2(GRID_POS + Vector2(pos) * CELL, Vector2(fp) * CELL), 0.4 if it == held else 1.0)
+		if it == marked:
+			_draw_mark(Rect2(GRID_POS + Vector2(pos) * CELL, Vector2(fp) * CELL))
 	if held != null:
 		var fp2 := held.footprint()
 		var r2 := Rect2(mp - Vector2(fp2) * CELL * 0.5, Vector2(fp2) * CELL)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "nightglass_dirk"
+display_name = "Nightglass Dirk"
+item_class = "dagger"
+slot = "weapon"
+footprint = Vector2i(1, 2)
+required_level = 10
+drop_level = 10
+tags = PackedStringArray("weapon", "attack_weapon", "melee", "dagger")
+icon_glyph = "/"
+icon_color = Color(0.3, 0.25, 0.45, 1.0)
+phys_min = 9.0
+phys_max = 17.0
+attack_speed = 1.5
+crit_chance = 8.5
+weapon_range = 2.2

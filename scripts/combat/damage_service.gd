@@ -78,6 +78,7 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 				if hi > 0.0:
 					base[e] = base.get(e, 0.0) + rng.randf_range(lo, hi) * share
 	_convert(base, str(mods.get("convert_to", "")), float(mods.get("convert_fraction", 0.0)))
+	_split(base, mods.get("split_types", []))
 	var more := _more_mult(stats, mods)
 	for dtype in base:
 		hit.damage[dtype] = _scaled(base[dtype], dtype, stats, skill, mods, hit.is_attack, src.is_minion, more)
@@ -88,12 +89,16 @@ static func roll_skill_hit(src: Combatant, skill: SkillDefinition, mods: Diction
 		var multi := 1.5 + stats.get_stat("crit_multi") / 100.0
 		for dtype in hit.damage:
 			hit.damage[dtype] *= multi
-	hit.status_effect = skill.status_effect
+	hit.status_effect = str(mods.get("status_override", skill.status_effect))
 	hit.status_chance = skill.status_chance + float(mods.get("status_chance_add", 0.0))
-	if skill.status_effect != "":
-		hit.status_chance += stats.get_stat(skill.status_effect + "_chance")
-	hit.extra_status = str(mods.get("extra_status", ""))
-	hit.extra_status_chance = float(mods.get("extra_status_chance", 0.0))
+	if hit.status_effect != "":
+		hit.status_chance += stats.get_stat(hit.status_effect + "_chance")
+	hit.status_duration = skill.status_duration
+	# an Element modifier's extra status wins over the skill's own second status
+	hit.extra_status = str(mods.get("extra_status", skill.extra_status))
+	hit.extra_status_chance = float(mods.get("extra_status_chance", skill.extra_status_chance))
+	if hit.extra_status != "" and not mods.has("extra_status"):
+		hit.extra_status_chance += stats.get_stat(hit.extra_status + "_chance")
 	hit.dot_more = (1.0 + float(mods.get("dot_more", 0.0)) / 100.0) * (1.0 + stats.get_stat("dot_damage") / 100.0)
 	hit.can_be_evaded = hit.is_attack
 	debug_last = {"skill": skill.skill_id, "base": base, "more": more, "crit": hit.is_crit,
@@ -110,7 +115,8 @@ static func _more_mult(stats: Stats, mods: Dictionary) -> float:
 static func _scaled(amount: float, dtype: String, stats: Stats, skill: SkillDefinition, _mods: Dictionary,
 		is_attack: bool, is_minion: bool, more: float) -> float:
 	var inc := increased_pct(stats, dtype, skill.tags, is_attack, is_minion) + skill.attribute_bonus(stats)
-	return max(amount * (1.0 + inc / 100.0) * more, 0.0)
+	# per-type "more" (keystones such as Cold Perfection: more cold, less fire)
+	return max(amount * (1.0 + inc / 100.0) * more * stats.more("damage_" + dtype), 0.0)
 
 
 ## Non-crit damage range per type for a skill hit (tooltips): the same steps as roll_skill_hit
@@ -133,6 +139,7 @@ static func skill_damage_range(src: Combatant, skill: SkillDefinition, mods: Dic
 				if stats.get_stat("added_%s_max" % e) > 0.0:
 					base[e] = base.get(e, 0.0) + stats.get_stat("added_%s_%s" % [e, "min" if end == 0 else "max"]) * share
 		_convert(base, str(mods.get("convert_to", "")), float(mods.get("convert_fraction", 0.0)))
+		_split(base, mods.get("split_types", []))
 		var more := _more_mult(stats, mods)
 		for dtype in base:
 			var v := _scaled(base[dtype], dtype, stats, skill, mods, skill.is_attack(), src.is_minion, more)
@@ -165,6 +172,19 @@ static func _convert(base: Dictionary, to_type: String, fraction: float) -> void
 	base[to_type] = float(base.get(to_type, 0.0)) + moved
 
 
+## Arcane resonance (ArcaneEnergy discharge): moves ALL damage into `types`, split evenly (in place).
+static func _split(base: Dictionary, types: Variant) -> void:
+	if not types is Array or (types as Array).is_empty():
+		return
+	var total := 0.0
+	for dtype in base:
+		total += float(base[dtype])
+	base.clear()
+	var share := total / float((types as Array).size())
+	for t in types:
+		base[str(t)] = float(base.get(str(t), 0.0)) + share
+
+
 ## Hit from a monster definition (no skill resource): base * level growth * multiplier.
 static func roll_enemy_hit(src: Combatant, def: EnemyDefinition, mult: float,
 		rng: RandomNumberGenerator) -> HitData:
@@ -195,6 +215,7 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 	var block: float = min(ts.get_stat("block"), 60.0)
 	if block > 0.0 and (hit.is_attack or hit.tags.has("projectile")) and rng.randf() * 100.0 < block:
 		target.notify_avoided("Blocked")
+		CombatEvents.emit_event("hit_blocked", {"source": hit.source, "target": target, "hit": hit})
 		return 0.0
 	var dealt := {}
 	var total := 0.0
@@ -218,9 +239,19 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 		return total
 	_apply_ailments(hit, target, dealt)
 	if hit.source != null and is_instance_valid(hit.source):
+		if float(dealt.get("fire", 0.0)) > 0.0:
+			hit.source.fire_cleanse()  # FP-09c: fire burns Blight away
 		var leech := hit.source.stats.get_stat("life_leech")
 		if leech > 0.0:
 			hit.source.heal(total * leech / 100.0)
+		# FP-07 "elemental_mana_leech" (Arcane Circulation): elemental damage dealt restores mana
+		var mleech := hit.source.stats.get_stat("elemental_mana_leech")
+		if mleech > 0.0:
+			var elem := 0.0
+			for e in ELEMENTS:
+				elem += float(dealt.get(e, 0.0))
+			if elem > 0.0:
+				hit.source.restore_mana(elem * mleech / 100.0)
 	return total
 
 
@@ -254,10 +285,12 @@ static func _apply_one(hit: HitData, target: Combatant, dealt: Dictionary, statu
 		"shock":
 			target.add_status("shock", {"inc": 0.2, "time": 4.0}, hit.source)
 		"freeze":
-			target.add_status("freeze", {"time": 1.0}, hit.source)
+			target.add_status("freeze", {"time": hit.status_duration if hit.status_duration > 0.0 and \
+				status_id == hit.status_effect else 1.0}, hit.source)
 		"chill":
 			target.add_status("chill", {"slow": 0.4, "time": 3.0}, hit.source)
 		"stun":
 			target.add_stagger(target.max_life() * 0.5)
 		_:
-			target.apply_status(status_id, -1.0, -1.0, hit.source)
+			var dur := hit.status_duration if hit.status_duration > 0.0 and status_id == hit.status_effect else -1.0
+			target.apply_status(status_id, -1.0, dur, hit.source)

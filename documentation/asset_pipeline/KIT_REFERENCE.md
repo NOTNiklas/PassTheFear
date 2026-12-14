@@ -204,6 +204,56 @@ The bake generates 2–4 LODs per piece.
 
 `test_ashmark_kit` enforces the budgets.
 
+## 2a. The Bloodwood kit (FP-09b)
+
+`blender/environment/build_bloodwood_kit.py` builds Region II's pieces (REGION_BLOODWOOD.md §8.1). It reuses
+this kit's helpers, conventions and material library. Its new materials are `AM_*` library materials too, so
+the post-import swap, the bake and `test_ashmark_kit` treat them like the Ashmark pieces. The test lists the
+`ENV_Blood_*` and `ENV_Root_*` files with the others.
+
+```bash
+.tools/bvenv/bin/python blender/environment/build_bloodwood_kit.py [prefix ...]   # 22 pieces, about 7 s
+.tools/bvenv/bin/python blender/environment/build_ground.py moss bloodsoil bog sap flesh
+```
+
+| Piece | Tris | Collider | Use |
+|---|---|---|---|
+| Blood_Tree_A / _B | 6.1k / 9.4k | cylinder r 0.45 / 0.55 | bloodwood trees: skin-modifier trunk, tufted weeping crown, thorns, sap streaks |
+| Blood_Tree_Giant | 7.5k | cylinder r 2.6, fades | border tree, 24 m |
+| Blood_Tree_Hollow | 5.8k | three boxes, front open | the Hollow Root's entrance (opening to +Z, 5 m) |
+| Blood_Thicket | 3.5k | box 4.6 × 2.4 × 2.2 | thorn border |
+| Blood_Thorn_Wall | 3.3k | box 6.2 × 4 × 1.2, fades | thorn gate (doors) |
+| Blood_Roots | 0.4k | none | surface roots |
+| Blood_Bloom | 2.5k | cylinder r 1.6 | the Bloodbloom pod (event) |
+| Blood_Fungus_A / _B | 1.1k / 0.7k | none / cylinder | glowing fungi (put a FUNGUS light near some) |
+| Blood_Reeds, Blood_Log, Blood_Stump, Blood_Rock_Moss | 0.3–2.2k | none / box / cylinder | bog and forest dressing |
+| Blood_Boardwalk | 0.8k | none (walkable) | 4 m bog crossing, deck at 0.35 m |
+| Blood_Lantern | 0.5k | cylinder r 0.35 | cleansing lantern (unlit; the switch adds flame and light) |
+| Blood_Standing_Stone | 1.0k | box | the rooted wardens' stones |
+| Root_Wall | 1.8k | box 4.4 × 5 × 1.6, fades | dungeon wall (like Mine_Wall) |
+| Root_Pillar, Root_Arch | 0.7k / 0.6k | cylinder / two boxes | chamber columns, corridor arches (7 m span) |
+| Root_Heart_Sac | 0.9k | cylinder r 0.85 | switch model "Burst the heart sac" |
+| Root_Sphincter | 1.4k | two side boxes | the organic gate (door model) |
+
+**New library materials (14):**
+- BloodBark, BloodBarkPale, BloodLeaf;
+- Moss, MossRock;
+- Thorn, RootFlesh, FungusCap, BloomPetal, Reed;
+- emissive: Sap, Vein, FungusGlow;
+- LanternGlassCold.
+
+**New ground ids (GroundKit):** `moss`, `bloodsoil`, `bog` (wet, roughness 0.35), `sap` (faint pulse), `flesh`
+(Hollow Root floor, glowing veins) and `leaf_path`.
+
+**The Bloodwood light** (`RegionComposition.BLOODWOOD`):
+- a dimmer, higher red-tinted sun from the Ashmark side;
+- green ambient light;
+- denser green-grey fog.
+
+`kit_gallery.gd` renders with it under `LIGHT=bloodwood`, on moss.
+
+![Bloodwood kit under the Bloodwood light](img/bloodwood_kit.jpg)
+
 ## 3. Lighting: the Ashmark look
 
 The default AreaBase sun (rotation −52°, 35°, 0) shines from almost the camera direction (camera pitch −55°,

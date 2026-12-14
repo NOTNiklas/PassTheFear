@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "ash_king"
+engage_range = 15.0
+immune_statuses = PackedStringArray("taunted")
+loot_rolls = 5
+loot_rarity_bonus = 320.0
+guaranteed_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard", "rune_dust")
+guaranteed_rare = 1
+defeat_message = "The Ash King's crown cracks. The embers of Ashmark gutter out."
+accent_color = Color(1, 0.45, 0.12, 1)

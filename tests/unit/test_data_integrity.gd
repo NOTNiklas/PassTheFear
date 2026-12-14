@@ -6,9 +6,9 @@ var runner
 
 const ID_PATTERN := "^[a-z][a-z0-9_]*$"
 const BEHAVIORS := ["melee_arc", "projectile", "nova", "ground_target", "chain", "dash",
-	"leap_slam", "summon", "buff"]
+	"leap_slam", "summon", "buff", "trap"]
 const STACK_RULES := ["strongest", "independent", "stacks"]
-const MAGNITUDE_KINDS := ["none", "dps", "slow", "damage_taken"]
+const MAGNITUDE_KINDS := ["none", "dps", "slow", "damage_taken", "dot_taken"]
 const DAMAGE_TYPES := ["physical", "fire", "cold", "lightning", "chaos"]
 const KINDS := {
 	"classes": "class_id", "skills": "skill_id", "supports": "support_id", "items": "base_id",
@@ -57,6 +57,11 @@ func test_class_references() -> void:
 		runner.check(not DB.passive_tree.get_node_data(c.passive_start).is_empty(),
 			"class %s: passive start %s exists" % [cid, c.passive_start])
 		runner.check(ResourceLoader.exists(c.model_path), "class %s: model exists" % cid)
+		runner.check(c.class_mechanic == "" or c.class_mechanic in ClassMechanic.IDS,
+			"class %s: mechanic '%s' known" % [cid, c.class_mechanic])
+		if c.roster == "core":
+			runner.check(c.class_mechanic != "", "core class %s has a class mechanic" % cid)
+			runner.check(c.mechanic_description != "", "core class %s describes its mechanic" % cid)
 	for cid in DB.class_order():
 		runner.check(DB.classes.has(cid), "class order entry %s exists" % cid)
 
@@ -66,6 +71,10 @@ func test_skill_references() -> void:
 		var s: SkillDefinition = DB.skills[sid]
 		runner.check(s.behavior in BEHAVIORS, "skill %s: behaviour %s known" % [sid, s.behavior])
 		runner.check(_status_ok(s.status_effect), "skill %s: status %s known" % [sid, s.status_effect])
+		runner.check(_status_ok(s.extra_status), "skill %s: extra status %s known" % [sid, s.extra_status])
+		runner.check(s.vfx_style in SkillVfx.STYLES, "skill %s: vfx style %s known" % [sid, s.vfx_style])
+		runner.check(s.ground_shape in ["circle", "line"], "skill %s: ground shape" % sid)
+		runner.check(s.ground_shape != "line" or s.line_length > 0.0, "skill %s: line length" % sid)
 		runner.check(s.damage_type in DAMAGE_TYPES, "skill %s: damage type %s known" % [sid, s.damage_type])
 		for t in s.tags:
 			runner.check(t in SkillDefinition.KNOWN_TAGS, "skill %s: tag %s known" % [sid, t])
@@ -103,7 +112,7 @@ func test_enemy_and_quest_references() -> void:
 		var e: EnemyDefinition = DB.enemies[eid]
 		runner.check(ResourceLoader.exists(e.model_path), "enemy %s: model exists" % eid)
 		runner.check(_status_ok(e.status_effect), "enemy %s: status known" % eid)
-		runner.check(e.archetype in ["melee", "ranged", "caster", "support", "boss"], "enemy %s: archetype" % eid)
+		runner.check(e.archetype in ["melee", "ranged", "caster", "support", "knight", "boss"], "enemy %s: archetype" % eid)
 		runner.check(_status_ok(e.support_status), "enemy %s: support status known" % eid)
 		runner.check(e.archetype != "support" or e.support_heal_pct > 0.0, "enemy %s: support heals" % eid)
 		runner.check(e.damage_type in DAMAGE_TYPES, "enemy %s: damage type known" % eid)
@@ -117,6 +126,38 @@ func test_enemy_and_quest_references() -> void:
 			var t := str(o.get("target", ""))
 			if str(o.get("type")) in ["kill", "kill_boss"] and t != "any":
 				runner.check(DB.enemies.has(t), "quest %s: target %s exists" % [qid, t])
+			runner.check(str(o.get("type")) in OBJECTIVE_TYPES, "quest %s: objective type %s known" % [qid, o.get("type")])
+			if str(o.get("type")) == "enter":
+				runner.check(SceneRouter.AREAS.has(t), "quest %s: area %s exists" % [qid, t])
+			if str(o.get("type")) == "item":
+				runner.check(DB.quest_item(t) != null, "quest %s: quest item %s exists" % [qid, t])
+		runner.check(q.kind in ["main", "side"], "quest %s: kind" % qid)
+		runner.check(q.giver == "" or DB.npc(q.giver) != null, "quest %s: giver %s exists" % [qid, q.giver])
+		runner.check(q.turn_in == "" or DB.npc(q.turn_in) != null, "quest %s: turn-in %s exists" % [qid, q.turn_in])
+		var choice_ids := {}
+		for c in q.choices:
+			runner.check(str(c.get("id", "")) != "" and not choice_ids.has(c["id"]), "quest %s: choice id unique" % qid)
+			choice_ids[str(c.get("id", ""))] = true
+			runner.check(str(c.get("flag", "")) != "" and str(c.get("text", "")) != "", "quest %s: choice %s has flag and text" % [qid, c.get("id")])
+			for iid in c.get("reward_items", []):
+				runner.check(DB.items.has(iid), "quest %s: choice reward %s exists" % [qid, iid])
+	# VS-03: NPC dialogue trees resolve (topics → nodes, options → nodes)
+	for nid in ["captain_marr", "hesk", "caddoc", "tamsin"]:
+		var d := DB.npc(nid)
+		runner.check(d != null, "npc %s defined" % nid)
+		if d == null:
+			continue
+		for t in d.topics:
+			runner.check(d.dialogue.has(str(t.get("node", ""))), "npc %s: topic node %s exists" % [nid, t.get("node")])
+		for node_id in d.dialogue:
+			for o in d.dialogue[node_id].get("options", []):
+				var nx := str(o.get("next", ""))
+				runner.check(nx == "" or d.dialogue.has(nx), "npc %s: option %s → %s exists" % [nid, node_id, nx])
+		for qid in d.quest_lines:
+			runner.check(DB.quests.has(qid), "npc %s: quest line for %s exists" % [nid, qid])
+
+
+const OBJECTIVE_TYPES := ["kill", "kill_boss", "reach", "collect", "talk", "interact", "event", "item", "enter"]
 
 
 func test_passive_tree_links() -> void:
@@ -151,7 +192,7 @@ func test_reaction_definitions() -> void:
 	runner.check(DB.reactions.size() >= 3, "at least three reactions (acceptance)")
 	for id in DB.reactions:
 		var r: ReactionData = DB.reactions[id]
-		runner.check(r.trigger in ["hit", "status_applied"], "reaction %s: trigger %s" % [id, r.trigger])
+		runner.check(r.trigger in ["hit", "status_applied", "critical_hit"], "reaction %s: trigger %s" % [id, r.trigger])
 		runner.check(r.effect in ["burst", "zone"], "reaction %s: effect" % id)
 		runner.check(r.damage_type in DAMAGE_TYPES, "reaction %s: damage type" % id)
 		runner.check(not r.required_statuses.is_empty(), "reaction %s: needs required statuses" % id)
@@ -159,7 +200,7 @@ func test_reaction_definitions() -> void:
 			runner.check(not r.trigger_damage_types.is_empty(), "reaction %s: hit trigger types" % id)
 			for t in r.trigger_damage_types:
 				runner.check(t in DAMAGE_TYPES, "reaction %s: trigger type %s" % [id, t])
-		else:
+		elif r.trigger == "status_applied":
 			runner.check(not r.trigger_statuses.is_empty(), "reaction %s: trigger statuses" % id)
 		for sid in r.required_statuses + r.trigger_statuses + r.consumes:
 			runner.check(DB.status_effects.has(sid), "reaction %s: status %s exists" % [id, sid])
@@ -179,7 +220,10 @@ func test_skill_modifier_definitions() -> void:
 			runner.check(b in BEHAVIORS, "modifier %s: behaviour %s" % [id, b])
 		match sp.family:
 			"morph":
-				runner.check(sp.behavior_override in BEHAVIORS, "modifier %s: morph target" % id)
+				# FP-08: a morph either changes the behaviour or reshapes the delivery (a field that walks / lingers)
+				var reshapes: bool = sp.modifiers.has("ground_travel") or sp.modifiers.has("ground_linger")
+				runner.check(sp.behavior_override in BEHAVIORS or (sp.behavior_override == "" and reshapes),
+					"modifier %s: morph target" % id)
 				runner.check(not sp.allowed_behaviors.has(sp.behavior_override), "modifier %s: morph changes behaviour" % id)
 				runner.check(sp.behavior_override != "nova" or sp.morph_radius > 0.0, "modifier %s: nova radius" % id)
 				runner.check(sp.behavior_override != "projectile" or (sp.morph_speed > 0.0 and sp.morph_range > 0.0),
@@ -198,11 +242,14 @@ func test_skill_modifier_definitions() -> void:
 			"sacrifice":
 				runner.check(sp.sacrifice_life_pct > 0.0 and sp.sacrifice_life_pct < 50.0, "modifier %s: life cost" % id)
 		runner.check(DB.items.has("support_" + id), "modifier %s: has a gem item" % id)
+		for sid in sp.required_skills:
+			runner.check(DB.skill(sid) != null, "modifier %s: signature skill %s exists" % [id, sid])
+			runner.check(sp.incompatibility(DB.skill(sid)) == "", "modifier %s fits its own skill %s" % [id, sid])
 	for f in SupportDefinition.FAMILIES:
 		runner.check(families.has(f), "family %s has at least one modifier" % f)
 
 
-const BOSS_PATTERNS := ["cleave", "slam", "rifts"]
+const BOSS_PATTERNS := ["cleave", "slam", "rifts", "leap"]
 
 
 func test_boss_and_elite_definitions() -> void:

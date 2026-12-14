@@ -94,10 +94,12 @@ const PIECES := {
 	"Fort_Wall_Breach": {"col": {"shapes": [
 		{"box": Vector3(2.8, 6.1, 3.6), "at": Vector3(-2.6, 3.05, 0.3)},
 		{"box": Vector3(2.8, 6.1, 3.6), "at": Vector3(2.6, 3.05, 0.3)}]}, "occluder": true},
-	"Fort_Tower": {"col": {"r": 3.4, "h": 11.0}, "occluder": true},
+	"Fort_Tower": {"col": {"r": 3.4, "h": 14.0}, "occluder": true},
 	"Fort_Gatehouse": {"col": {"shapes": [
-		{"box": Vector3(4.6, 11.0, 5.2), "at": Vector3(-4.9, 5.5, -0.5)},
-		{"box": Vector3(4.6, 11.0, 5.2), "at": Vector3(4.9, 5.5, -0.5)}]}, "occluder": true},
+		{"box": Vector3(4.6, 12.0, 5.2), "at": Vector3(-4.9, 6.0, -0.5)},
+		{"box": Vector3(4.6, 12.0, 5.2), "at": Vector3(4.9, 6.0, -0.5)},
+		# VS-01f: the arch over the passage – walkable below, but the camera's fade rays find it
+		{"box": Vector3(5.2, 7.0, 5.2), "at": Vector3(0.0, 8.5, -0.5)}]}, "occluder": true},
 	"Fort_Stairs": {"col": {"box": Vector3(3.4, 3.3, 3.4)}, "occluder": false},
 	"Fort_Banner": {"col": {}, "occluder": false},
 	# ---------------------------------------------------------------- mine
@@ -123,6 +125,36 @@ const PIECES := {
 	"Nature_Shrub_Dead": {"col": {}, "occluder": false},
 	"Nature_Log": {"col": {"box": Vector3(3.2, 0.6, 0.6)}, "occluder": false},
 	"Nature_Rock_Ash": {"col": {"r": 1.2, "h": 1.5}, "occluder": false},
+	# ---------------------------------------------------------------- Bloodwood (FP-09b, build_bloodwood_kit.py)
+	"Blood_Tree_A": {"col": {"r": 0.45, "h": 4.0}, "occluder": false},
+	"Blood_Tree_B": {"col": {"r": 0.55, "h": 4.0}, "occluder": false},
+	"Blood_Tree_Giant": {"col": {"r": 2.6, "h": 8.0}, "occluder": true},
+	"Blood_Tree_Hollow": {"col": {"shapes": [
+		{"box": Vector3(12.0, 9.0, 4.0), "at": Vector3(0, 4.5, -4.6)},
+		{"box": Vector3(3.2, 9.0, 9.0), "at": Vector3(-5.2, 4.5, 0.6)},
+		{"box": Vector3(3.2, 9.0, 9.0), "at": Vector3(5.2, 4.5, 0.6)}]}, "occluder": true},
+	"Blood_Thicket": {"col": {"box": Vector3(4.6, 2.4, 2.2)}, "occluder": false},
+	"Blood_Thorn_Wall": {"col": {"box": Vector3(6.2, 4.0, 1.2)}, "occluder": true},
+	"Blood_Roots": {"col": {}, "occluder": false},
+	"Blood_Bloom": {"col": {"r": 1.6, "h": 4.5}, "occluder": false},
+	"Blood_Fungus_A": {"col": {}, "occluder": false},
+	"Blood_Fungus_B": {"col": {"r": 0.5, "h": 1.0}, "occluder": false},
+	"Blood_Reeds": {"col": {}, "occluder": false},
+	"Blood_Log": {"col": {"box": Vector3(3.6, 0.7, 0.7)}, "occluder": false},
+	"Blood_Stump": {"col": {"r": 0.55, "h": 0.9}, "occluder": false},
+	"Blood_Rock_Moss": {"col": {"r": 1.2, "h": 1.6}, "occluder": false},
+	"Blood_Boardwalk": {"col": {}, "occluder": false},
+	"Blood_Lantern": {"col": {"r": 0.35, "h": 2.6}, "occluder": false},
+	"Blood_Standing_Stone": {"col": {"box": Vector3(1.4, 3.2, 1.0)}, "occluder": false},
+	"Root_Wall": {"col": {"box": Vector3(4.4, 5.0, 1.6)}, "occluder": true},
+	"Root_Pillar": {"col": {"r": 0.9, "h": 5.5}, "occluder": true},
+	"Root_Arch": {"col": {"shapes": [
+		{"box": Vector3(1.4, 5.0, 1.2), "at": Vector3(-3.6, 2.5, 0)},
+		{"box": Vector3(1.4, 5.0, 1.2), "at": Vector3(3.6, 2.5, 0)}]}, "occluder": false},
+	"Root_Heart_Sac": {"col": {"r": 0.85, "h": 2.0}, "occluder": false},
+	"Root_Sphincter": {"col": {"shapes": [
+		{"box": Vector3(1.6, 5.5, 1.2), "at": Vector3(-3.3, 2.75, 0)},
+		{"box": Vector3(1.6, 5.5, 1.2), "at": Vector3(3.3, 2.75, 0)}]}, "occluder": true},
 }
 
 

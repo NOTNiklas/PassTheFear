@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "phalanx"
+display_name = "Phalanx"
+family = "amplify"
+required_skills = ["skeleton_warden"]
+description = "One more warden may stand; wardens last 30% longer."
+modifiers = {"summon_cap_add": 1, "duration_inc": 30.0}
+order = 46

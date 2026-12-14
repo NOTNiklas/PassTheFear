@@ -1,13 +1,16 @@
 [gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_n"]
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
 
 [resource]
-script = ExtResource("1_n")
+script = ExtResource("1_s")
 npc_id = "tamsin"
 display_name = "Old Tamsin"
 title = "Trader"
 greeting = "Shards for steel, steel for shards. Do not ask where my wares come from, and I will not ask where your scars came from."
 look_class = "witch"
 plate_color = Color(0.8, 0.85, 0.6, 1)
+greetings = [{"flag": "s1_relic_kept", "text": "So the monk walked off into the forest, and you are wearing pilgrim's treads. Good for business. Bad for sleep, I imagine."}, {"flag": "ash_king_defeated", "text": "The king is dead and my prices are going up. Everyone wants to go north now that it is safe. Safer."}]
 quest_lines = {}
+topics = [{"text": "Your wares", "node": "wares"}, {"text": "Rumours", "node": "rumours"}]
+dialogue = {"wares": {"text": "Weapons that belonged to people who no longer need them. Flasks. Shards, when the wind is kind. I sell, I buy, I forget faces. Open your pack and let us talk.", "options": [{"text": "Back", "next": ""}]}, "rumours": {"text": "Rumours cost extra. This one is free: the knights on the ramparts are not mindless like the rest. They remember their oaths. That makes them worse, not better.", "options": [{"text": "Anything else?", "next": "rumours2"}, {"text": "Back", "next": ""}]}, "rumours2": {"text": "The smith pretends he was never down in the mines. He was. Ask him about the overseer and watch his hands.", "options": [{"text": "Back", "next": ""}]}}

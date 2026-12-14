@@ -27,7 +27,7 @@ func _ready() -> void:
 	for n in ["swing", "hit", "cast", "fire", "cold", "lightning", "chaos", "death", "pickup", "levelup", "ui",
 			"dodge", "slam", "arrow", "telegraph", "potion", "boss_roar",
 			"crit", "kill", "status", "impact", "loot_rare", "loot_unique", "boss_down",
-			"bell", "lever", "gate", "waypoint", "beacon"]:
+			"bell", "lever", "gate", "waypoint", "beacon", "arcane", "shadow"]:
 		_streams[n] = _make(n)
 	for i in 16:
 		var p := AudioStreamPlayer3D.new()
@@ -102,7 +102,8 @@ func _make(n: String) -> AudioStreamWAV:
 		"chaos": 0.45, "death": 0.7, "pickup": 0.25, "levelup": 0.9, "ui": 0.05, "dodge": 0.28, "slam": 0.8,
 		"arrow": 0.14, "telegraph": 0.5, "potion": 0.4, "boss_roar": 1.4,
 		"crit": 0.32, "kill": 0.45, "status": 0.3, "impact": 0.16, "loot_rare": 0.6, "loot_unique": 1.1,
-		"boss_down": 2.2, "bell": 2.6, "lever": 0.45, "gate": 1.6, "waypoint": 1.2, "beacon": 1.3}
+		"boss_down": 2.2, "bell": 2.6, "lever": 0.45, "gate": 1.6, "waypoint": 1.2, "beacon": 1.3,
+		"arcane": 0.55, "shadow": 0.4}
 	var dur: float = durations[n]
 	var count := int(RATE * dur)
 	var data := PackedByteArray()
@@ -206,6 +207,14 @@ func _make(n: String) -> AudioStreamWAV:
 			"beacon":  # VS-01s: whoosh of catching fire
 				lp += lerpf(0.05, 0.25, minf(k * 3.0, 1.0)) * (noise - lp)
 				v = lp * 1.8 * sin(PI * minf(k * 2.5, 1.0)) * pow(1.0 - k, 0.8)
+			"arcane":  # VS-02: resonant shimmer, two detuned bells over a rising sweep
+				phase += TAU * lerpf(520.0, 1040.0, k) / RATE
+				v = (sin(phase) * 0.35 + sin(TAU * 1567.0 * t) * 0.18 + sin(TAU * 1583.0 * t) * 0.18) \
+					* sin(PI * minf(k * 4.0, 1.0)) * pow(1.0 - k, 1.4)
+			"shadow":  # VS-02: breathy whisper-whoosh with a low hollow tone
+				lp += lerpf(0.25, 0.04, k) * (noise - lp)
+				phase += TAU * lerpf(160.0, 90.0, k) / RATE
+				v = (lp * 1.4 + sin(phase) * 0.25) * sin(PI * k)
 			"boss_roar":
 				phase += TAU * lerpf(110.0, 55.0, k) / RATE
 				lp += 0.05 * (noise - lp)

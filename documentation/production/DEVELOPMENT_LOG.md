@@ -1748,3 +1748,1466 @@ REGION_ASHMARK.md §6.1. The ground is already done (step 8 above). Next, `blend
   - The ground textures and the library now have mipmaps (less shimmer and bandwidth at distance).
 - **Next day block:** VS-01c – Ashfall Camp rebuilt with the kit (in parallel: agents for VS-05 art direction, VS-02 classes and the region's generated characters, DASHBOARD.md).
 - **Acceptance status:** ACCEPTED
+
+## VS-01c – Ashfall Camp (region hub) with the layout composer
+Parallel work started this block: agents for VS-05 (UI/icon art), VS-02 (classes) and the region's
+generated characters work in their own worktrees (PARALLEL_WORK.md, DASHBOARD.md). Two API usage limits
+interrupted them; they were resumed each time.
+
+### Work steps
+1. **Layout composer** (`tools/layout/layout_composer.gd`, runner `tools/layout/compose.tscn`): composition
+   scripts per area (`tools/layout/areas/<id>.gd`) write markers under `Layout/Composed`; hand-placed markers
+   elsewhere survive a re-run. Helpers: prop (kit colliders AUTO), line, ring, chain_ring (wall modules as
+   chords of a circle), scatter (keeps out of claimed footprints), point/spawn/npc/light/door/marker,
+   ground/path, at() (offset in a building's frame), face(). One seeded RNG: reproducible.
+2. **Soft ground edges:** `shaders/ground.gdshaderinc` (shared), `ground_edge.gdshader` (`SOFT_EDGE`): the patch
+   border is cut by alpha scissor along macro noise and the texture's own detail, with a darker rim; stays in
+   the opaque pipeline. `GroundKit.patch_material(id, size, edge)` (cached per id/size/edge),
+   `AreaBase.ground_patch(..., edge)`, `LayoutGround.edge`. New ground ids `earth`, `setts`, `flagstone`.
+3. **Look override for services:** `LayoutPoint.model` ("" default, "none" = the kit building is the look,
+   or an ENV model with its KitCatalog collider) for chest, shrine, stash, trader, smithy
+   (`AreaBase._custom_look`, `_prop_body`). The altar shrine glows warm.
+4. **Coloured lights:** `LayoutLight.color` / `flicker`, `AreaBase.fire_light(..., color, flicker)`.
+5. **Ashfall Camp** (`tools/layout/areas/hub.gd`, 242 composed markers): palisade ring r 26 m with the gate
+   towers and the barred gate (`camp_gate_open`), chapel ruin with the altar shrine and Caddoc, smithy (Hesk),
+   trader wagon and stall (Tamsin), command tent (Marr, stash), waypoint square, two watchtowers, two camp
+   fires with tents, graves, lantern posts, the dev portals; the burned village, woods and cliffs outside;
+   Ashmark light. Directions are screen directions (`S(right, up)`).
+6. **Review stills** (`tools/preview/area_shots.tscn`): top view and a game-camera still at every NPC,
+   service, portal, door and spawn. Iterations: dirt too orange → `earth`; cobbles too large → `setts`;
+   smithy and wagon turned so the forge and the counter face the player.
+   `documentation/gameplay/img/ashfall_camp_top.jpg`, `ashfall_camp_square.jpg`.
+7. **Tests:** `test_layout_composer.gd` (3 tests: determinism, chords, keep-out, markers, re-compose keeps
+   manual markers, soft-edge materials); `test_area_layout` hub test checks the four NPCs, the altar shrine,
+   the gate door, the kit buildings and the new spawn points. The input driver finds the shrine by kind.
+
+### DEVELOPMENT REPORT
+- **Implemented:** layout composer and runner; soft-edged ground patches; service look override; coloured
+  lights; the Ashfall Camp layout; area review stills tool; tests.
+- **Changed / new files:** `tools/layout/{layout_composer.gd, compose.gd, compose.tscn, areas/hub.gd}` (new),
+  `tools/preview/area_shots.{gd,tscn}` (new), `shaders/ground.gdshaderinc`, `shaders/ground_edge.gdshader` (new),
+  `shaders/ground.gdshader`, `scripts/world/{area_base.gd, ground_kit.gd}`,
+  `scripts/world/layout/{layout_ground.gd, layout_light.gd, layout_point.gd}`, `scenes/world/hub.tscn`
+  (recomposed), `tests/integration/{test_layout_composer.gd (new), test_area_layout.gd, input_driver.gd}`,
+  docs AREA_LAYOUT §3b, REGION_ASHMARK §3.1, this log, MASTER_TASK_LIST.
+- **Successful tests:** suite 191/191; loop 0 failures (warden 444674, sorcerer 504324); smoke 0 failures, input 0 failures; perf hub 0 budget
+  warnings (1 229 nodes, process 2.25 ms, physics 6.06 ms, static batch 195 models / 102 multimeshes).
+- **Failed tests:** none.
+- **Fixed bugs:** none outside the new work.
+- **Open problems:** the gate stays shut until VS-01d gives it a target; NPCs still use class models until
+  the character agent's NPC hook (A-10) lands; the dev portals stay until VS acceptance.
+- **Technical risks:** the ground edge shader uses discard (alpha scissor) on overlapping patches: overdraw
+  on the web build to be measured with VS-01d's larger area.
+- **Architecture changes:** region areas are written by composition scripts; the scene is generated output
+  plus optional manual markers.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01d – The Cinder Fields (composed), the camp gate opens onto it.
+- **Acceptance status:** ACCEPTED
+
+## VS-01d – The Cinder Fields (outdoor area)
+Merged this block: VS-02 (Arcanist, Shadowblade, Warden review; classes agent) and the region characters
+(Ashbound Knight, Slag Overseer, Ash King, the four camp NPCs, weapons, two hero props; characters agent).
+The asset registry conflict (both sides appended entries) was resolved as the union by id.
+
+### Work steps
+1. **Region helpers** (`tools/layout/region_composition.gd`, `RegionComposition`): screen-space `S()` / `P()`,
+   screen yaws, the Ashmark look, `screen_bounds()`, `campfire()`, `border(points, step, names, fade, depth)`.
+2. **Turned bounds and ground:** `AreaLayout.bounds_yaw` / `ground_yaw`, `AreaBase.bounds(rect, yaw)` /
+   `ground(size, centre, yaw)`, so a large area's walkable rectangle lines up with the screen.
+3. **Composer:** `pack()` and `wave()` (event waves under a LayoutEvent); PORTAL with `model = "none"`
+   (a labelled road exit, `AreaBase.portal(..., look)`).
+4. **The Cinder Fields** (`tools/layout/areas/fields.gd`, about 570 markers, level 2, `scripts/world/fields.gd`,
+   registered in SceneRouter):
+   - Hollowbrook: eight burned houses, the bell tower, the warning bell, the well, the waypoint, four pyres.
+   - Event `warning_bell`: 3 waves, 20 monsters.
+   - Two farmsteads with chests; the burning barn hazard.
+   - Ten packs, 48 monsters.
+   - Exits to the camp and the forest; signed, sealed mine and rampart exits with their spawns.
+   - Cliff and wood borders with jitter.
+   - Ground patches and roads.
+5. **Camp gate:** the hub gate is now open and leads to the fields (portal `fields`, spawn `from_fields`);
+   the hub was recomposed.
+6. **Review stills:** iterations
+   - ruled border lines → sideways jitter and a second, sparser tree row;
+   - the green `forest` patches → `earth` / `scorch`;
+   - the mine rails lie along the track;
+   - more mid-size dressing (bones, sacks, barrels, crates, graves).
+   - Images: `documentation/gameplay/img/cinder_fields_top.jpg`, `cinder_fields_bell.jpg`.
+7. **Bug fix (particles):**
+   - The cause: hazard embers and combat hit sparks used `BILLBOARD_ENABLED` 1 m quads scaled by the
+     particle scale. The Compatibility renderer ignores that scale, so they drew as 1 m squares.
+   - Now: `BILLBOARD_PARTICLES`, the size lives in the quad mesh, and the hazard duplicates the cached Vfx
+     material instead of changing it.
+8. **Test:** `test_fields_layout_builds_road_village_and_bell_event`:
+   - spawns, exits, waypoint, chests, signs;
+   - the bell switch and its flag, the event with 6 waves;
+   - the pack count 45–55, the hazard.
+   - `test_markers_reference_existing_content` now covers the fields.
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Cinder Fields; region composition helpers; turned bounds/ground; composer packs and
+  waves; open camp gate; the particle size fix; merges of VS-02 and the region characters.
+- **Changed / new files:**
+  - new: `tools/layout/{region_composition.gd, areas/fields.gd}`, `scripts/world/fields.gd`,
+    `scenes/world/fields.tscn`;
+  - changed: `tools/layout/{layout_composer.gd, areas/hub.gd}`, `scenes/world/hub.tscn`,
+    `scripts/core/scene_router.gd`, `scripts/world/{area_base.gd, hazard.gd}`,
+    `scripts/world/layout/{area_layout.gd, layout_point.gd}`, `scripts/combat/vfx.gd`,
+    `tests/integration/test_area_layout.gd`;
+  - docs: REGION_ASHMARK §3.2, AREA_LAYOUT §3b, this log.
+- **Successful tests:**
+  - suite 192/192 before the merges, 212/212 after the VS-02 merge, 215/215 after the characters merge;
+  - smoke 0 failures, input 0 failures;
+  - loop warden 700873 / sorcerer 186439: 0 failures;
+  - perf fields: 0 budget warnings (3 420 nodes, 48 enemies, enemy AI 0.54 ms, process 4.61 ms,
+    physics 5.35 ms, static batch 502 models / 182 multimeshes);
+  - perf hub: unchanged.
+- **Failed tests:** none.
+- **Fixed bugs:** particles drawn as 1 m squares (hazard embers, hit sparks).
+- **Open problems:**
+  - The mine and rampart exits are signs until VS-01e/f.
+  - The new boss and knight models need enemy definitions (VS-01e–g).
+  - Shadowblade is the weakest class in the balance probe (classes report).
+  - Three older tests leave a "test" stat source on the shared player (classes report; to be fixed).
+- **Technical risks:** the fields hold about 3 400 nodes; the Ramparts and the Keep must stay under the
+  5 000 budget.
+- **Architecture changes:** region compositions share `RegionComposition`.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01e – The Smoldering Mines (dungeon, Slag Overseer).
+- **Acceptance status:** ACCEPTED
+
+### Merge note – VS-05 UI and icon art (art agent)
+The art branch was merged after VS-01d without conflicts.
+- **Look:** style guide, OFL fonts (fixes B-08), 67 rendered item icons, 64 Meshy skill/support/status
+  icons, generated frames and the game theme.
+- **Icons in the game:** inventory, equipment, stash, trader, tooltips, skill and flask slots, and loot
+  labels.
+- **Meshy:** 198 credits.
+- **Follow-ups (art_REPORT.md):**
+  - the smallest hint text sizes;
+  - about 5 weak ability icons;
+  - icons for the enemy status markers;
+  - an occasional `projectile.gd:86` error log in test runs.
+
+## VS-01e – The Smoldering Mines (dungeon, Slag Overseer)
+
+### Work steps
+1. **Boss content:**
+   - `data/enemies/slag_overseer.tres` (boss archetype; fire; 520 + 80/level life; fire resistance 60 %);
+   - `data/bosses/slag_overseer.tres` (engage range 13, 4 loot rolls, 2 ash shards + rune dust guaranteed);
+   - two phases:
+     - phase 1: cleave, slam, 3 rifts;
+     - phase 2 at 50 %: faster, cracking slams, summons 3 slag ghouls.
+   - The model comes from the registry (`enemy:slag_overseer`, characters agent).
+2. **New enemy** `slag_ghoul` (melee, fire hits with a 25 % burn chance, fire resistance 40 %).
+3. **Turned arena seal:**
+   - `AreaBase.seal_boss_arena(boss, at, width, yaw)` and `LayoutBoss.seal_yaw`;
+   - the seal wall lines up with a corridor that runs along a screen axis.
+4. **The Smoldering Mines** (`tools/layout/areas/mines.gd`, seed 6217, about 290 markers, level 4,
+   `scripts/world/mines.gd`, SceneRouter `mines`):
+   - Six chambers walled with `Mine_Wall` (`room()` / `corridor()` helpers), with supports along the
+     corridors: entrance hall, lower gallery, collapsed shaft, ember pit, flooded gate, the Overseer's forge.
+   - Lever A in the gallery and lever B in the ember pit open the iron gate (`mines_lever_a` + `mines_lever_b`).
+   - Ambush event `shaft_ambush` (proximity start, 2 waves of 5).
+   - Three ember hazards.
+   - Five packs: 24 monsters in total.
+   - The boss marker with a seal, a return portal and the **Keep Sigil** drop (`slag_overseer_defeated`).
+5. **Fields link:** the north-west mine entrance in the Cinder Fields is now a portal to the mines; the
+   rockfall sign and the blocking rocks were removed.
+6. **Emissive materials:**
+   - The problem: the Compatibility renderer has no tonemapping, so ember veins, crystals and lantern glass
+     clipped to white or yellow.
+   - The kit generator now writes the linear emission colour at a fifth of the Cycles strength (0.8–1.4),
+     with a 0.55× base colour.
+   - The three library materials were updated to match.
+   - The hazard ground glow is softer.
+7. **Test** `test_mines_layout_builds_dungeon_levers_gate_and_boss`:
+   - spawns, the waypoint, the fields portal;
+   - at least 80 wall pieces (counted by model path);
+   - the gate shut, still shut with one lever, open with both;
+   - the ambush with 2 waves, the hazards;
+   - the boss with 2 phases and level +1;
+   - an enemy count of 18–30.
+   - The fields test now expects the mines portal; the content-reference test covers the mines.
+8. **Review stills:** `documentation/gameplay/img/mines_ember_pit.jpg`, `mines_gate.jpg`.
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Smoldering Mines; the Slag Overseer (data + 2 phases); the slag ghoul; turned arena
+  seals; the fields → mines link; emission levels for the Compatibility renderer.
+- **Changed / new files:**
+  - new:
+    - `tools/layout/areas/mines.gd`, `scripts/world/mines.gd`, `scenes/world/mines.tscn`;
+    - `data/enemies/{slag_overseer, slag_ghoul}.tres`, `data/bosses/slag_overseer.tres`,
+      `data/boss_phases/slag_overseer_p{1,2}.tres`;
+  - changed:
+    - `tools/layout/areas/fields.gd`, `scenes/world/fields.tscn`, `scripts/core/scene_router.gd`;
+    - `scripts/world/{area_base.gd, hazard.gd}`, `scripts/world/layout/layout_boss.gd`;
+    - `blender/environment/build_ashmark_kit.py`, `assets/environment/materials/AM_{Ember, EmberCrystal, LanternGlass}.tres`;
+    - `tests/integration/test_area_layout.gd`;
+  - docs: REGION_ASHMARK §3.3, this log.
+- **Successful tests:**
+  - suite 224/224;
+  - smoke 0 failures;
+  - perf mines: 0 budget warnings (2 010 nodes, 24 enemies, enemy AI 0.45 ms, process 2.63 ms, physics 6.19 ms,
+    static batch 227 models / 38 multimeshes);
+  - perf fields after the change: 0 warnings (3 415 nodes, 48 enemies).
+- **Failed tests:** none. During development the wall count failed because duplicate holder names are
+  renamed; walls are now counted by model path.
+- **Fixed bugs:** emissive kit materials clipping to white.
+- **Open problems:**
+  - The Ramparts sign in the fields still has to become a portal (VS-01f).
+  - Physics time in the mines (6.2 ms) is the highest of all areas because of the wall colliders, but it is
+    within budget.
+  - The mines are not yet in a loop driver route (region loop driver in VS-01g).
+- **Technical risks:** dark areas rely on lantern lights; the Compatibility renderer allows a limited number
+  of lights per object, so the Keep must keep its light count moderate.
+- **Architecture changes:** `LayoutBoss.seal_yaw`.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01f – The Broken Ramparts (Ashbound Knights, 3 Knight-Captains, beacon).
+- **Acceptance status:** ACCEPTED
+
+## VS-01f – The Broken Ramparts (elite area, Ashbound Knights, Knight-Captains, beacon)
+
+### Work steps
+1. **Ashbound Knight:**
+   - Data: `data/enemies/ashbound_knight.tres` (archetype `knight`; the HQ model comes from the registry
+     `enemy:ashbound_knight`).
+   - New brain `scripts/ai/brains/knight_brain.gd`:
+     - guard: +60 block (stat source `guard`), slow advance, `Block` clip;
+     - charge: telegraphed line, 0.75 s windup, a 15 m/s dash, 1.5× damage and a 0.3 s stun on contact;
+       it stops against walls and never starts through a wall.
+   - Brain hooks `speed_mult()` / `hold_anim()` (Enemy speed, EnemyMotor clip).
+2. **Named monsters:**
+   - `Enemy.unique_name` / `extra_modifiers`; `AreaBase.spawn_enemy(..., named)`.
+   - `LayoutEncounter.unique_name` / `extra_modifiers` / `defeat_flag`: the flag is set when the whole group
+     is dead.
+3. **Requirements:** `Interactable.required_flag` takes several comma-separated flags; switches read
+   `requires_flag` / `requires_item` / `locked_text` from their LayoutPoint.
+4. **The Broken Ramparts** (`tools/layout/areas/ramparts.gd`, about 170 markers, level 5,
+   `scripts/world/ramparts.gd`, SceneRouter `ramparts`):
+   - three walled courts with gatehouses, towers and a breached middle wall;
+   - three Knight-Captains with guard packs;
+   - every pack has at least one magic monster;
+   - the siege muster event (2 waves), the siege fire hazard, a shrine, two chests, the waypoint;
+   - the beacon, locked by the three captain flags;
+   - the iron inner gate (beacon flag + Keep Sigil); `from_keep` spawn and the keep road marker.
+5. **Fields link:** the outer gatehouse in the Cinder Fields is now the portal to the ramparts; the rubble
+   and the sign were removed.
+6. **Camera fade (bug fix, all areas):**
+   - The cause:
+     - occluders were faded with `GeometryInstance3D.transparency`, which the Compatibility renderer
+       ignores, so faded walls stayed opaque;
+     - a single chest-high ray missed tall walls right in front of the player.
+   - Now:
+     - cached alpha-blended material copies (`IsoCameraRig.faded_material`);
+     - three rays (feet, chest, head);
+     - full-height gatehouse and tower colliders, with an arch box over the passage.
+7. **Tests:**
+   - `test_knight_guard_raises_block_then_lowers_it`, `test_knight_charge_closes_distance_and_hits`,
+     `test_knight_does_not_charge_through_walls`;
+   - `test_ramparts_layout_builds_courts_captains_beacon_and_inner_gate` (spawns, walls, magic per pack,
+     captains rare + 3 mods + named, beacon locked until all three captains die, gate needs beacon + sigil);
+   - `test_occluder_fade_material_is_cached_alpha_copy`;
+   - updated: fields exits, the batched occluder fade, the archetype list, content references.
+8. **Review stills:** `documentation/gameplay/img/ramparts_{siege_yard, beacon, gate_fade}.jpg`.
+
+### DEVELOPMENT REPORT
+- **Implemented:**
+  - the Broken Ramparts; the Ashbound Knight with guard and charge;
+  - named Knight-Captains; multi-flag requirements; the beacon and the inner gate;
+  - the fields → ramparts link;
+  - a working camera fade in the Compatibility renderer (all areas).
+- **Changed / new files:**
+  - new:
+    - `tools/layout/areas/ramparts.gd`, `scripts/world/ramparts.gd`, `scenes/world/ramparts.tscn`;
+    - `scripts/ai/brains/knight_brain.gd`, `data/enemies/ashbound_knight.tres`;
+  - changed:
+    - `scripts/ai/{enemy.gd, enemy_motor.gd, brains/enemy_brain.gd}`;
+    - `scripts/world/{area_base.gd, interactable.gd, kit_catalog.gd}`;
+    - `scripts/world/layout/{layout_encounter.gd, layout_point.gd}`;
+    - `scripts/player/iso_camera_rig.gd`, `scripts/core/scene_router.gd`;
+    - `tools/layout/areas/fields.gd`, `scenes/world/fields.tscn`;
+    - tests: `test_enemy_archetypes`, `test_area_layout`, `test_static_batcher`, `test_data_integrity`;
+  - docs: REGION_ASHMARK §3.4, this log.
+- **Successful tests:**
+  - suite 229/229;
+  - smoke 0 failures, input 0 failures;
+  - perf: 0 budget warnings:
+    - ramparts: 1 694 nodes, 31 enemies, AI 0.68 ms, physics 3.18 ms;
+    - fields: 3 410 nodes;
+    - hub: 1 227 nodes.
+- **Failed tests:** `test_batched_occluder_still_fades` checked the old transparency property. It was
+  rewritten for the material fade and passes.
+- **Fixed bugs:** occluder fading never showed in the Compatibility renderer; tall walls next to the player
+  were not detected.
+- **Open problems:**
+  - The keep road is a marker until VS-01g.
+  - Knight-Captains have no unique loot yet (VS-03 quest rewards).
+  - Knights play the HQ model's Block and Charge clips during guard and charge (Idle/Run where a model
+    lacks them); the charge windup has no own clip yet.
+- **Technical risks:** alpha-blended faded walls can sort wrongly against other transparent effects. This
+  is acceptable for a 0.12 s camera feature.
+- **Architecture changes:**
+  - brain hooks `speed_mult` / `hold_anim`;
+  - LayoutEncounter named fields;
+  - multi-flag `required_flag`.
+- **Performance:** within budget (above).
+- **Next day block:** VS-01g – The Ashen Keep: the Ash King (3 phases) and the region loop driver.
+- **Acceptance status:** ACCEPTED
+
+## VS-01g – The Ashen Keep (the Ash King) and the region loop driver
+
+### Work steps
+1. **Boss system extensions (data-driven, used by the Ash King):**
+   - `BossData.accent_color`: every telegraph, ring, roar flash and phase VFX of a boss uses it (purple
+     by default, orange for the Ash King).
+   - `BossData.guaranteed_rare`: that many extra drops from `LootGenerator.roll_rare_or_better`
+     (equipment only, up to 30 tries, may take the legendary path).
+   - Pattern `leap`: a circle telegraph (r 3) where the target stands; the boss jumps there (position
+     tween with a visual arc) and hits for ×1.4. Used as a ranged pattern that closes distance.
+   - `BossPhaseData` group Arena: `nova_interval` / `nova_radius` (ring telegraph around the boss,
+     windup 1.1 s, ×1.3) and `edge_radius` / `edge_damage` (18 ember decals around the arena centre;
+     outside the ring the player burns every 0.5 s). The edge clears on death.
+2. **The Ash King:** `data/enemies/ash_king.tres`, `data/bosses/ash_king.tres`, three phases
+   (`data/boss_phases/ash_king_p1..p3.tres`): combos and rifts; Ashbound Knight summons, cracks and the
+   leap; at 33 % faster attacks, the nova every 12 s and the burning edge. It uses its own Meshy model
+   through the registry (`BOS_AshKing_HQ`).
+3. **The Ashen Keep** (`tools/layout/areas/keep.gd`, seed 8803, 119 markers, level 6): a gate court
+   (portal back to the ramparts, waypoint, chest), a pillared approach hall with two guard packs, and the
+   throne hall with the throne and two Ash King statues (registry hero prop). The hall seals behind the
+   player; the defeat sets `ash_king_defeated` and opens a portal home. The ramparts' inner gate now
+   leads to a portal into the keep.
+4. **Code that came with it:**
+   - `AreaBase.env_path(name)`: `prop:<id>` resolves through the asset registry, else the kit piece.
+     The composer, `LayoutNode` and `model()` use it, so hero props sit in layouts like kit pieces.
+   - `RegionComposition.fort_wall(...)`: shared wall runs for the ramparts and the keep (the ramparts
+     scene was recomposed with it; identical layout).
+5. **Region loop driver** (`tests/integration/region_driver.gd`, `REGION=1` in the smoke scene): the
+   loop bot plays the whole region per class through the real portals, switches, doors and events:
+   camp → Cinder Fields (bell event) → Mines (both levers, the gate, the Slag Overseer, the Keep Sigil)
+   → fields → Ramparts (three Knight-Captains, the beacon, the inner gate) → Keep (the guard, the Ash
+   King) → portal home → save/load with all world flags.
+   - Starting level 8 (the bot skips the side areas a player would level in; `REGION_LEVEL`).
+   - It fights its way along every walk (a player clears the path) and follows corridor routes where
+     rooms are joined by passages: the mine gallery and gate, the rampart gatehouses.
+   - After a death `LoopDriver._after_respawn()` (new hook) replays the route back to the fight.
+   - Assisted like the arena loop: refills below 30 % and after a rest that did not reach 80 % (the
+     `assists` count is the balance signal); `LOOP_UNASSISTED=1` turns this off.
+6. **Tests:**
+   - `test_bosses_elites`: `test_ash_king_phases_nova_and_burning_edge`,
+     `test_ash_king_leap_closes_distance`, `test_rare_or_better_guarantee`;
+   - `test_area_layout`: `test_keep_layout_builds_halls_statues_and_ash_king`,
+     `test_ramparts_inner_gate_leads_to_keep`; the content-reference check resolves hero props;
+   - `test_data_integrity`: `leap` is a known pattern.
+7. **Docs:** REGION_ASHMARK §3.5 "Built in VS-01g" with `img/keep_throne_hall.jpg` and
+   `img/keep_guard_hall.jpg`; BOSSES_AND_ELITES (leap, nova, burning edge, accent, guaranteed rare, Ash
+   King data). The VS-01f report's wording about the knight clips was corrected.
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Ashen Keep and the Ash King (3 phases, own model, statues); boss leap, nova,
+  burning edge, accent colour and guaranteed rare drop; hero props in layouts; the region loop driver,
+  which plays Region Ashmark end to end.
+- **Changed / new files:**
+  - new: `tools/layout/areas/keep.gd`, `scripts/world/keep.gd`, `scenes/world/keep.tscn`,
+    `data/enemies/ash_king.tres`, `data/bosses/ash_king.tres`, `data/boss_phases/ash_king_p{1,2,3}.tres`,
+    `tests/integration/region_driver.gd`, `documentation/gameplay/img/keep_*.jpg`;
+  - changed: `scripts/ai/{boss.gd, boss_data.gd, boss_phase_data.gd, enemy.gd}`,
+    `scripts/items/loot_generator.gd`, `scripts/world/{area_base.gd, layout/layout_node.gd}`,
+    `scripts/core/scene_router.gd`, `tools/layout/{layout_composer.gd, region_composition.gd,
+    areas/ramparts.gd}`, `scenes/world/ramparts.tscn`, `tests/integration/loop_driver.gd`,
+    `tests/smoke_boot.gd`, tests listed above.
+- **Successful tests:**
+  - suite 234/234;
+  - smoke 0 failures, input 0 failures, arena loop (warden, emberwitch) 0 failures;
+  - region loop (`REGION=1`, seed 11, full Q1–Q4 chain through the NPCs, after the VS-03 and acceptance
+    driver fixes), all **0 failures**:
+
+    | Class | Kills | Deaths | Level | Route | Ash King |
+    |---|---|---|---|---|---|
+    | Warden | 169 | 0 | 11 | 1362 s | 127 s |
+    | Arcanist | 177 | 1 | 10 | 951 s | 130 s |
+    | Shadowblade | 176 | 0 | 11 | 1123 s | 169 s |
+
+  - perf: 0 budget warnings — keep 942 nodes, 11 enemies, physics 0.88 ms; ramparts 1 687 nodes,
+    31 enemies, physics 2.04 ms.
+- **Failed tests (fixed):**
+  - The content-reference test flagged `prop:ash_king_statue` → it resolves through `env_path`.
+  - data_integrity rejected `leap` → added to the pattern list.
+  - The region driver's first runs: the bot died dragging whole packs behind it, timed out resting
+    before the boss, missed a chanter outside the bell radius, lost a charging captain and walked into
+    the mine rock. Each was a driver problem (fight-along walks, assisted rest, event members as
+    targets, named-captain hunt, corridor routes); no game bug.
+- **Fixed bugs:** none in the game this block (the driver problems above were test-side).
+- **Open problems:**
+  - The legacy Hollow King throne and the dev portals stay until the VS acceptance pass.
+  - Quest texts, NPC dialogue and the Q1–Q4 chain are VS-03 (the region already sets all flags).
+  - The Ash King has no unique drop yet (Q4 reward, VS-03).
+- **Technical risks:** the region driver takes about 12 real minutes per class at speed 3; run it per
+  block, not in the suite.
+- **Architecture changes:** boss arena mechanics as phase data; `env_path` hero props; the
+  `_after_respawn` driver hook.
+- **Performance:** within budget (above).
+- **Next day block:** VS-03 – quests Q1–Q4 and S1, NPC dialogue, objective types in the quest log.
+- **Acceptance status:** ACCEPTED
+
+## VS-03 – Quests, NPCs and dialogue (Ashmark chain Q1–Q4, side quest S1 with an NPC fate)
+
+### Work steps
+1. **Quest data:** `QuestDefinition` gets `kind` (main/side), `choices` (id, text, answer line, flag,
+   reward XP, reward items) and the `enter` objective type. The Ashmark chain is in `data/quests/`:
+   - Q1 "Smoke over Hollowbrook" (Captain Marr): ring the bell in the Cinder Fields;
+   - Q2 "The Deep Seam" (Hesk): the Slag Overseer and the Keep Sigil in the Smoldering Mines;
+   - Q3 "The Broken Ramparts" (Marr): three Knight-Captains and the beacon;
+   - Q4 "The Ash King" (Marr): enter the Ashen Keep and kill the Ash King;
+   - S1 "Echoes in the Pines" (Caddoc), reframed from the old mist quest, ends in a decision: return the relic
+     (XP + Shard of Ascension, Caddoc stays) or keep it (the Mistwalker unique, Caddoc leaves the camp).
+2. **QuestManager:** `enter` progress on `area_entered`; `_sync_world` also covers visited areas and
+   boss kills, so a quest taken late counts what is already done; `turn_in(qid, choice_id)` requires a
+   valid choice; the choice sets its flag and pays its rewards; `choice_made(qid)`.
+3. **NPCs:** `NpcDefinition` gets flag-gated greetings, topics ("Ask: …"), dialogue trees
+   (nodes with options: next, set_flag, close, home) and `absent_flag` (an NPC whose fate removed them is
+   not spawned). Four NPCs are written out in full: Captain Marr, Hesk, Caddoc and Tamsin.
+4. **Dialogue panel:** greeting by world state, offer pages, conversation topics, the decision page
+   on turn-in, and the chosen answer line.
+5. **Quest log and tracker:** groups (Main story, Side quests, Offered, Completed with the choice taken)
+   in a scroll box; the HUD tracker shows the main quest first and open objectives only (at most 3).
+6. **Region driver:** now plays the whole chain through the NPCs: accept, travel, turn in, waypoint,
+   the keep, the home portal, the final turn-in, the Emberheart check, and a save/load round trip of flags
+   and quest states.
+7. **Tests:** new `test_quests_dialogue.gd` (5 tests); data_integrity checks objective types, choices
+   and dialogue trees; test_save_load and test_progression follow the renamed side quest.
+8. **Docs:** new `documentation/gameplay/QUESTS_AND_DIALOGUE.md` with images; REGION_ASHMARK §4.
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Ashmark story chain Q1–Q4, the side quest S1 with a decision that changes an
+  NPC's fate, dialogue trees, flag-dependent greetings, quest choices, grouped quest log, tracker.
+- **Changed / new files:**
+  - new: `data/quests/q1_smoke.tres`, `q2_deep.tres`, `q3_ramparts.tres`, `q4_ash_king.tres`;
+    `data/npcs/{captain_marr,hesk,caddoc,tamsin}.tres` (rewritten);
+    `tests/integration/test_quests_dialogue.gd`; `documentation/gameplay/QUESTS_AND_DIALOGUE.md`;
+  - changed: `scripts/quests/{quest_definition,quest_manager,npc_definition}.gd`,
+    `scripts/ui/{dialogue_panel,game_ui,hud}.gd`, `scripts/world/{area_base,area_layout}.gd`,
+    `data/quests/q_mist.tres`, `tests/integration/region_driver.gd`, `tools/preview/ui_gallery.gd`.
+- **Successful tests:**
+  - suite 239/239;
+  - smoke 0 failures;
+  - region loop with the full quest chain (warden, seed 11): **0 failures**, 175 kills, 0 deaths,
+    level 11, route 2150 s, Ash King 172 s, all quests done after save/load.
+- **Failed tests (fixed):**
+  - The driver called a non-existent `add_quest_item` → `give_quest_item`.
+  - The passive point check failed because level-ups also give points → compare
+    `passive_points − level`.
+- **Fixed bugs:**
+  - The quest log ran off screen with many quests → scroll box.
+  - The HUD tracker overlapped the minimap for one frame (freed labels still counted) → remove first.
+- **Open problems:** the legacy Hollow King quest (`q_hollow_king`) stays until the VS acceptance pass;
+  voice-over is not planned for the VS.
+- **Technical risks:** dialogue text lives in .tres resources; a localisation pass needs a key export.
+- **Architecture changes:** quest choices with flags; NPC fates through `absent_flag`.
+- **Performance:** unchanged.
+- **Next day block:** VS-04 – controller support complete.
+- **Acceptance status:** ACCEPTED
+
+## VS-04 – Controller support complete
+
+### Work steps
+1. **`InputDevice` autoload:** tracks the active device (pad or keyboard/mouse, mouse jitter ignored)
+   and emits `changed(pad)`. `label(action)` reads the key or pad button from the input map, `prompt()`
+   formats it, and `rumble()` drives the motors, scaled by the new "Controller vibration" setting.
+2. **Device-aware prompts:** interaction prompt, skill bar, flask slots, help line, passive reminder,
+   skills panel keys and the title-screen controls line all switch with the device.
+3. **Focus menus on the pad:** the dialogue and the waypoint menu use focus navigation like the pause
+   menu. The player ignores the pad while one is open (`GamepadCursor.menu_focus`), B closes it, and
+   the virtual cursor stays for the grid and tree panels.
+4. **A presses buttons:** joypad A is added to `ui_accept` at start-up. Godot's default binding has
+   only keys, so A could never press a focused button in any menu.
+5. **Rumble:** hits (by share of life, throttled), boss slam, leap or nova landings, phase changes,
+   boss death, player death, level-up.
+6. **Name without a keyboard:** "Random name" on the class screen.
+7. **Tests:** new `test_controller.gd` (6 tests); the input driver gets a pad playthrough (stick, RT,
+   B talk, A accept Q1, B leave, Start pause and resume).
+
+### DEVELOPMENT REPORT
+- **Implemented:** full play with a controller: prompts, focus menus, dialogue, waypoints, rumble,
+  vibration setting, character creation without a keyboard.
+- **Changed / new files:**
+  - new: `scripts/core/input_device.gd`, `tests/integration/test_controller.gd`;
+  - changed: `project.godot` (autoload), `scripts/core/settings.gd`,
+    `scripts/ui/{hud,skills_panel,main_menu,feedback,gamepad_cursor,game_ui,settings_panel}.gd`,
+    `scripts/player/player.gd`, `scripts/ai/boss.gd`, `tests/integration/input_driver.gd`,
+    `documentation/gameplay/UI_AND_MENUS.md`.
+- **Successful tests:**
+  - suite 245/245;
+  - input driver with the pad section: 0 failures;
+  - test_controller, test_ui_menus and test_quests_dialogue: 16/16.
+- **Failed tests (fixed):**
+  - The pad playthrough failed at "the offer page focuses Accept" and "Q1 accepted with the
+    controller": `ui_accept` had no gamepad button → `InputDevice.ensure_pad_accept()`.
+  - test_controller did not parse ("Cannot infer type") → typed variable.
+- **Fixed bugs:** A did not press focused buttons in any menu (title, pause, death, dialogue).
+- **Open problems:** key and button rebinding is backlog; on-screen keyboard for custom names is not
+  planned (random names cover it).
+- **Technical risks:** pad glyph labels are text (A/B/X/Y); other pad layouts read them by position.
+- **Architecture changes:** one input-device source for all prompts.
+- **Performance:** unchanged.
+- **Next day block:** VS acceptance – remove dev portals and the legacy Hollow King quest, audio and VFX
+  polish, full region run for all three classes.
+- **Acceptance status:** ACCEPTED
+
+## VS-ACC – Vertical Slice acceptance (Region Ashmark)
+
+### Work steps
+1. **Dev content removed:** the spike's portals to the forest, crucible and throne are gone from Ashfall
+   Camp (hub recomposed); the areas stay as test areas. The Hollow King side quest is retired
+   (`QuestManager.RETIRED`, old saves drop it without a note).
+2. **Open bugs from TECH_DEBT fixed:**
+   - B-05 (P1): a failed save no longer quits; the player gets a "Could not save" dialog;
+   - B-04: the skills panel and the other panels close each other;
+   - B-06: the item chosen at the smithy is marked in the inventory.
+3. **Audio:** own ambience beds for the Cinder Fields, Smoldering Mines, Broken Ramparts and Ashen
+   Keep.
+4. **Drivers:**
+   - the loop bot kites only with a ranged main skill (the Shadowblade backed off for minutes);
+   - the region bot steps around obstacles, follows the field roads to Hollowbrook and walks into the
+     bell square;
+   - the keep check reads the live area after a death.
+5. **Acceptance run:** suite, smoke, input (keyboard and pad), arena loop for 3 classes, region loop
+   with the full quest chain for 3 classes, perf (headless and rendered), review shots.
+6. **Docs:** new `documentation/production/VS_ACCEPTANCE.md`; TECH_DEBT B-04/B-05/B-06/C-03/C-05;
+   REGION_ASHMARK; TECHNICAL_ARCHITECTURE (audio).
+
+### DEVELOPMENT REPORT
+- **Implemented:** VS acceptance pass; dev content removed; three UI bugs fixed; area ambience; driver
+  robustness.
+- **Changed / new files:**
+  - new: `documentation/production/VS_ACCEPTANCE.md`;
+  - changed: `tools/layout/areas/hub.gd`, `scenes/world/hub.tscn`, `scripts/quests/quest_manager.gd`,
+    `scripts/world/throne.gd`, `scripts/ui/{game_ui,inventory_panel}.gd`,
+    `scripts/fx/music_director.gd`, `tests/integration/{loop_driver,region_driver,smoke_driver,
+    test_area_layout,test_save_load,test_ui_menus}.gd`, `tests/unit/test_feedback.gd`;
+  - removed: `data/quests/q_hollow_king.tres`.
+- **Successful tests:**
+  - suite 248/248;
+  - smoke 0 failures, input 0 failures, arena loop 3 classes 0 failures;
+  - region loop with Q1–Q4: warden, arcanist, shadowblade, 0 failures each (VS_ACCEPTANCE.md §2);
+  - perf 0 headless budget warnings; rendered draw calls 382–737.
+- **Failed tests (fixed):**
+  - the hub layout test still expected the dev portals → now checks that the gate is the only exit;
+  - two new ambience beds clipped → gains lowered;
+  - shadowblade region runs: the bell rung from afar and the event not started (bot stuck at a rock);
+    the bell waves timed out (bot kiting with a melee kit) → driver fixes;
+  - a script error in the driver after a death in the keep (stale area reference) → fixed.
+- **Fixed bugs:** B-05, B-04, B-06 (game); the rest were test-side.
+- **Open problems:** conditions V-1 to V-5 in VS_ACCEPTANCE.md §4 (human play-test, GPU frame times,
+  recorded audio, Shadowblade tuning, key rebinding).
+- **Technical risks:** frame times on real GPUs are unmeasured (T-01).
+- **Architecture changes:** `QuestManager.RETIRED`; `GameUI.save_then()`.
+- **Performance:** within budget (VS_ACCEPTANCE.md §2).
+- **Next day block:** Full Production step 1: build the Shadowblade out fully (masteries, tuning), then
+  the Arcanist (Master Plan §77).
+- **Acceptance status:** ACCEPTED (with conditions V-1 and V-2 for the owner)
+
+## FP-01 – Shadowblade full build (Full Production step 1)
+
+Date: 2026-12-12. Master Plan §10 (Shadowblade: crit, poison, mobility; Shadow Resonance; masteries
+Nightstalker / Venom Master / Phantom) and §77 (build order).
+
+### Work steps
+1. **Learnable skills.**
+   - `ClassDefinition.learnable_skills`; `GameState.class_skills()` adds learnable skills at or below
+     the level (`SkillData.unlock_level`); `skills_learned_at()`.
+   - A level-up that teaches a skill posts "New skill: X. Put it on a key in the skills panel."
+   - New skills (generated by `tools/gen_data.py`):
+     - **Venom Fan** (L4): 5 poison knives in a 40° fan, range 11.
+     - **Umbral Cascade** (L8): nova r 3 m, bleed; spends up to 100 Shadow Energy for +50 % more and one
+       copy per 20 Energy. A nova's copies search 8 m around her (`ShadowCopy.CASCADE_RADIUS`).
+   - New VFX style `umbral_cascade`.
+2. **Mastery branches.**
+   - `MASTERY_BRANCHES` in the generator: minor → mastery notable → capstone per branch, all leaving
+     Toxin Edge.
+   - The VS hook "Phantom" keeps its id (old saves stay valid), gains the capstone Legion of Shade and
+     moves out to make room.
+   - New nodes: Silent Step → **Nightstalker** → Unseen; Black Vial → **Venom Master** → Plaguebearer.
+3. **Exclusivity.**
+   - `PassiveNodeData.mastery`; `PassiveTreeData.mastery_conflict()`; `can_allocate` refuses a second
+     mastery.
+   - The tooltip names the mastery already chosen.
+   - The tree draws masteries with a violet ring, dimmed while a rival is held.
+4. **Mechanics** (`ShadowResonance`).
+   - Nightstalker:
+     - `step_marks`: Phantom Step brands what it cuts.
+     - `marked_kill_resets_step`: a marked kill resets the step cooldown (`AbilityRunner.reset_cooldown`).
+   - Venom Master, `venom_burst`: a poisoned corpse bursts.
+     - Chaos 6 (+10 %/level) + 12 % of its max life to enemies within 3 m.
+     - It poisons them, and the burst chains at most 3 deep.
+5. **Icons.** Two Meshy image-to-image jobs from the Shadow Thrust master (nano-banana-2-lite, about
+   6 credits), framed by `frame_icons.py`.
+6. **Tree layout.**
+   - The first placement crowded the Ranger and Monk spines.
+   - A small layout search (node spacing, link clearance, label overlap at zoom 1) produced the final
+     positions.
+   - Checked in rendered gallery shots. The gallery gained `GALLERY_CLASS` and `GALLERY_ZOOM`.
+7. **Tests.** New `tests/integration/test_shadowblade_masteries.gd` (5 tests): learnable skills,
+   exclusivity, Nightstalker, Venom Master, the new skills in combat.
+8. **Region run.**
+   - Shadowblade through all of Ashmark with the new code: 0 failures, 183 kills, 1 death, level 11.
+   - The run showed the bot taking the Keep Sigil from 54 m: it was stuck in the gallery after the
+     Overseer fight. The driver now walks back into the forge first.
+9. **Cleanup.** The generator no longer writes quests (they are authored since VS-03), so a data run
+   cannot bring back `q_hollow_king` or the old `q_mist`.
+
+### DEVELOPMENT REPORT
+- **Implemented:**
+  - Shadowblade full build: 6 skills (4 starting + 2 learnable) and 3 exclusive masteries, each with a
+    capstone.
+  - Mastery exclusivity in data, tree, UI and tooltip.
+  - A level-up skill-unlock path for all classes.
+- **Changed / new files:**
+  - new: `data/skills/{venom_fan,umbral_cascade}.tres`, `tests/integration/test_shadowblade_masteries.gd`,
+    `assets/ui/icons/{_source/skills,skills}/{venom_fan,umbral_cascade}.png`;
+  - changed: `tools/gen_data.py`, `data/classes/shadowblade.tres`, `data/passive_tree/passive_tree.tres`,
+    `scripts/progression/{class_definition,passive_node_data,passive_tree_data}.gd`,
+    `scripts/core/game_state.gd`, `scripts/abilities/{ability_runner,skill_executor,skill_vfx}.gd`,
+    `scripts/classes/{shadow_resonance,shadow_copy}.gd`, `scripts/ui/{passive_tree_ui,tooltip_text}.gd`,
+    `tools/art/ability_icon_prompts.py`, `tools/preview/ui_gallery.gd`,
+    `tests/integration/region_driver.gd`, `documentation/gameplay/classes/SHADOWBLADE.md`.
+- **Successful tests:**
+  - suite 253/253;
+  - smoke 0 failures;
+  - test_shadowblade_masteries 5 runs in a row green;
+  - Shadowblade region run 0 failures.
+- **Failed tests (fixed):**
+  - Umbral Cascade spend check: crit gains refill Energy at once, and decay also reports consumption →
+    the test now checks the largest single `resource_consumed` (100);
+  - Nightstalker reset check was flaky (the second step fired before the first ended) → it waits 0.4 s
+    and checks the activation result.
+- **Fixed bugs:**
+  - region driver: Keep Sigil taken from afar;
+  - generator: it would have rewritten retired quests.
+- **Open problems:**
+  - Tuning of the masteries needs the human play-test (V-1, V-4).
+  - At the default zoom (0.55), labels in the crowded west of the tree still overlap, for every class;
+    they are clean at zoom 1. A tree-wide label pass belongs to the tree expansion.
+- **Technical risks:** none new.
+- **Architecture changes:**
+  - `ClassDefinition.learnable_skills`;
+  - mastery flag on passive nodes;
+  - `PassiveTreeData.mastery_conflict()`;
+  - `AbilityRunner.reset_cooldown()`.
+- **Performance:** no change (the burst queries hurtboxes once per qualifying kill).
+- **Meshy credits:** about 6 (2 image-to-image jobs).
+- **Next day block:** FP-02 Arcanist full build (Cryomancer and Stormcaller masteries, learnable skills).
+- **Acceptance status:** COMPLETED
+
+## FP-02 – Arcanist full build (Full Production step 2)
+
+Date: 2026-12-12. Master Plan §11 (Arcanist: Arcane Energy, resonance of alternating elements; masteries
+Pyromancer / Cryomancer / Stormcaller) and §77.
+
+### Work steps
+1. **Learnable skills** (`tools/gen_data.py`):
+   - **Rime Shards** (L4): 4 cold shards in a 24° fan, chill.
+   - **Tempest Sigil** (L8): a lightning ground circle, 4 s, shock. VFX style `tempest_sigil` with a
+     per-second lightning lash (`tempest_sigil_tick`, played by `SkillExecutor`'s ground ticks).
+2. **Masteries** (`MASTERY_BRANCHES["arcanist"]`):
+   - Pyromancer (VS hook, same id, moved) + capstone Ashen Crown;
+   - Rime → **Cryomancer** → Winter's Heart;
+   - Static → **Stormcaller** → Eye of the Storm.
+   - Positions come from the same layout search as FP-01, checked in a rendered shot
+     (`GALLERY_CLASS=arcanist GALLERY_ZOOM=1.0`).
+3. **Mechanics** (`ArcaneEnergy`):
+   - `shatter`: a frozen or chilled kill shatters (cold 8 +10 %/level + 15 % of max life in 3 m, chills,
+     chains 3 deep).
+   - `storm_bolt`: every resonant cast strikes the nearest enemy within 12 m (lightning 5 +12 %/level ×
+     resonance, 50 % shock).
+   - Both reuse the `resonance_<element>_energy` stat pattern for the cold and lightning bonuses.
+4. **Stats and tooltips:**
+   - Labels for the new stats (`damage_cold`, `damage_lightning`, `dot_damage`, `chill_chance`,
+     `freeze_chance`, `shock_chance`, `resonance_cold_energy`, `resonance_lightning_energy`).
+   - `UIKit.FLAG_STATS`: mechanic switches (`step_marks`, `marked_kill_resets_step`, `venom_burst`,
+     `shatter`, `storm_bolt`) are no longer printed as "+1 Venom Burst" lines.
+   - Eye of the Storm uses the real `cast_speed` stat (`cast_speed_inc` is a support mod only).
+5. **Icons:** 2 Meshy image-to-image jobs (nano-banana-2-lite, about 6 credits) from the Shadow Thrust
+   icon, framed.
+6. **Tests:** new `tests/integration/test_arcanist_masteries.gd` (5 tests).
+7. **Region driver:** the Shadowblade re-run still took the Keep Sigil from 47 m. The bot stood in the
+   ember pit, and the straight line to the gallery hits the wall. The route back to the forge now leaves
+   the pit or the shaft through its corridor mouth first.
+
+### DEVELOPMENT REPORT
+- **Implemented:** Arcanist full build: 7 skills (5 starting + 2 learnable) and 3 exclusive masteries
+  with capstones (Cryomancer shatter, Stormcaller storm bolt).
+- **Changed / new files:**
+  - new: `data/skills/{rime_shards,tempest_sigil}.tres`, `tests/integration/test_arcanist_masteries.gd`,
+    `assets/ui/icons/{_source/skills,skills}/{rime_shards,tempest_sigil}.png`;
+  - changed: `tools/gen_data.py`, `data/classes/arcanist.tres`, `data/passive_tree/passive_tree.tres`,
+    `scripts/classes/arcane_energy.gd`, `scripts/abilities/{skill_executor,skill_vfx}.gd`,
+    `scripts/ui/{ui_kit,tooltip_text}.gd`, `tools/art/ability_icon_prompts.py`,
+    `tests/integration/region_driver.gd`, `documentation/gameplay/classes/ARCANIST.md`.
+- **Successful tests:**
+  - suite 258/258;
+  - smoke 0 failures;
+  - test_arcanist_masteries green on its first run;
+  - Shadowblade region re-run 0 failures (185 kills, 0 deaths);
+  - Arcanist region run with the FP-02 code: 0 failures, 174 kills, 1 death, level 11, 1175 s, Ash King 126 s.
+- **Failed tests (fixed):** none in the new code. The region driver's far pickup is fixed (above).
+- **Fixed bugs:** a passive stat that does nothing (`cast_speed_inc` on a node) was avoided; mechanic
+  switches showed as stat lines.
+- **Open problems:** tuning of shatter and storm-bolt numbers needs the play-test (V-1).
+- **Technical risks:** none new; each burst or bolt is one radius query.
+- **Architecture changes:** `ArcaneEnergy` subscribes to `enemy_killed`; `UIKit.FLAG_STATS`.
+- **Performance:** no change.
+- **Meshy credits:** about 6.
+- **Next day block:** FP-03 Summoner (core roster class 4: minions, necromancy, soul magic –
+  Master Plan §12).
+- **Acceptance status:** COMPLETED
+
+## FP-03 – Summoner (Full Production step 3)
+
+Date: 2026-12-12.
+- Master Plan §12: the Summoner raises minions and uses necromancy and soul magic.
+  - Skills: Skeleton Warden, Soul Drain, Bone Explosion, Army of the Dead.
+  - Mechanic: Soul Energy.
+  - Masteries: Necromancer, Soulweaver, Bonecaller.
+- Master Plan §77: fourth core class.
+
+### Work steps
+1. **Data** (`tools/gen_data.py`):
+   - Class `summoner`:
+     - attributes 8/8/22/12/20; life 52 / mana 76;
+     - mechanic `soul_energy`; colour teal;
+     - start between the Monk and Sorcerer entries at 216°;
+     - start items: bone wand and skull focus.
+   - Skills:
+     - `skeleton_warden`: lasting summon, cap 3;
+     - `soul_drain`: chaos projectile that applies a Soul Mark;
+     - `bone_explosion`: ground-target physical, bleed;
+     - `army_of_the_dead`: chaos nova and Soul Energy spender.
+   - `SkillDefinition.summon_cap`; tags `soul` and `bone`.
+   - Minion-only enemies `skeleton_warden` and `risen_soldier`.
+2. **Mechanic** (`scripts/classes/soul_energy.gd`):
+   - Soul Energy comes from:
+     - own kills: 10;
+     - minion kills: 6;
+     - Soul-Marked kills: +10;
+     - drain hits: 3;
+     - remains used: 4.
+   - Decay: 6/s after 5 s idle.
+   - Every kill leaves *remains* (10 s, at most 16).
+     - Bone Explosion on remains detonates them: +80 % more damage, +50 % area.
+   - Army of the Dead:
+     - spends up to 100 Soul Energy;
+     - raises one temporary risen soldier per 20 spent, for 10 s;
+     - the spend bonus also adds up to 60 % more nova damage.
+3. **Minions** (`scripts/ai/minions.gd`, `AreaBase.spawn_minion`):
+   - One service for lasting and temporary minions.
+   - Caps per summoner and minion id; the oldest minion dies first.
+   - `minion_add` raises the cap.
+   - The executor's summon branch and the mechanic both use it.
+4. **Masteries:**
+   - Necromancer: +1 minion, minion damage and life. Capstone *Lord of the Grave*: army duration +50 %.
+   - Soulweaver, after *Pale Thread*:
+     - `soul_siphon`: a Soul Drain hit heals 2 % of max life and gives 2 more Soul Energy;
+     - `soul_ward`: spending Soul Energy grants 6 s of ward;
+     - chaos damage.
+     - Capstone: *Weaver of Souls*.
+   - Bonecaller, after *Marrow*:
+     - `bone_chain`: a detonation chains to up to 2 more remains within 5 m;
+     - bleed.
+     - Capstone: *Ossuary King*.
+   - Positions come from the same layout search as FP-01 and FP-02. The rendered tree at zoom 1 is
+     readable.
+5. **Visuals:** four skill VFX styles (grave-ring, soul wisps, bone blast, soul wave) and four
+   Meshy image-to-image icons.
+6. **HQ character** `CHR_Summoner_HQ.glb` (`chr_summoner_hq`), built the same way as the Arcanist:
+   - meshy-t2.5 T-pose preview, 2k refine, rig check, biped rig;
+   - seven animations plus the rig's running clip, merged with `merge_meshy_clips.py --texture 2048`.
+   - The first rig omitted `height_meters`. The model came out 0.95 m tall and failed AssetCheck, so it was
+     re-rigged at 1.8 m and re-animated.
+   - Final: 1.80 m, 15,254 tris, 28 bones, 8 clips, LOD on.
+7. **UI:** the class screen now holds ten classes. The buttons are 38 px and the name/Begin row moved
+   down.
+8. **Tests:**
+   - New `tests/integration/test_summoner.gd` (6 tests): Soul Energy gains, remains, empowered
+     detonation, army spend and lifetime, minion caps, mastery flags.
+   - The Nightstalker test was flaky because a critical hit's Phantom Burst consumed the mark. Crits are
+     now disabled in that test.
+
+### DEVELOPMENT REPORT
+- **Implemented:** Summoner as the fourth core class:
+  - Soul Energy mechanic with remains;
+  - four skills;
+  - minion service;
+  - three exclusive masteries with capstones;
+  - icons;
+  - HQ animated character;
+  - SUMMONER.md.
+- **Changed / new files:**
+  - New:
+    - `scripts/classes/soul_energy.gd`, `scripts/ai/minions.gd`;
+    - `data/skills/{skeleton_warden,soul_drain,bone_explosion,army_of_the_dead}.tres`;
+    - `data/classes/summoner.tres`, `data/enemies/{skeleton_warden,risen_soldier}.tres`;
+    - `assets/characters/meshy/CHR_Summoner_HQ.glb` and its icons;
+    - `tests/integration/test_summoner.gd`;
+    - `documentation/gameplay/classes/SUMMONER.md`.
+  - Changed:
+    - `tools/gen_data.py`, `scripts/abilities/{skill_definition,ability_runner,skill_executor,skill_vfx}.gd`;
+    - `scripts/classes/class_mechanic.gd`, `scripts/world/area_base.gd`, `scripts/core/db.gd`;
+    - `scripts/ui/{ui_kit,main_menu}.gd`, `assets/asset_registry.json`.
+- **Successful tests:**
+  - suite 264/264;
+  - smoke 0 failures, input 0 failures;
+  - Summoner loop 0 failures (14 kills, 0 deaths, boss 33 s);
+  - AssetCheck 0 failing.
+  - Summoner region run: 0 failures, 169 kills, 0 deaths, level 11, 1033 s, Ash King 55 s.
+- **Failed tests (fixed):**
+  - data integrity: the new mechanic and tags were not registered yet;
+  - UI art: icons were missing;
+  - Summoner tests: `class_order` lacked the class.
+- **Fixed bugs:**
+  - flaky Nightstalker test;
+  - the tenth class button was hidden under the name field.
+- **Open problems:**
+  - minion AI still uses the generic enemy brain (follow + attack nearest), so there are no commands;
+  - balance needs the play-test (V-1).
+- **Technical risks:** many temporary minions in big packs. The army is capped at 5 soldiers per cast,
+  and the cap applies per id.
+- **Architecture changes:**
+  - `Minions` service;
+  - `mods["target_point"]` and `mods["ground_point"]` so a mechanic can redirect ground skills.
+- **Performance:** each minion is an `Enemy` node. No frame-time change in the loop (145 fps headless).
+- **Meshy credits:**
+  - icons about 12;
+  - character 68: preview 5, refine 10, rig check 1, 2 rigs 10, 14 animations 42.
+  - Balance: 2208.
+- **Next day block:** FP-04 Ranger (Master Plan §13): ranged combat, traps, elemental projectiles, Hunter's
+  Instinct.
+- **Acceptance status:** COMPLETED
+
+## FP-04 – Ranger (Full Production step 4)
+
+Date: 2026-12-12.
+- Master Plan §13: the Ranger fights at range with traps and elemental projectiles.
+  - Skills: Piercing Shot, Explosive Arrow, Poison Trap, Volley.
+  - Mechanic: Hunter's Instinct, earned through precise hits, marks and positioning.
+  - Masteries: Sharpshooter, Trapper, Elemental Hunter.
+- Master Plan §77: fifth core class. The Ranger was promoted in place under ADR-0002 (amendment added).
+
+### Work steps
+1. **Data** (`tools/gen_data.py`):
+   - Class `ranger`:
+     - roster core; role "Hunter of the mist"; mechanic `hunters_instinct`;
+     - start bar Piercing Shot, Explosive Arrow, Poison Trap, Volley, Rift Step;
+     - learnables Quick Shot, Split Arrow, Venom Arrow (level 4), Arrow Rain (level 8).
+   - Skills:
+     - `piercing_shot`: pierces 3 and marks with Hunter's Mark;
+     - `explosive_arrow`: bursts in a 2.5 m radius on impact, burn;
+     - `poison_trap`: a new behaviour `trap`, up to 3 traps, poison;
+     - `arrow_volley`: 5 arrows in a 50° fan, the Instinct spender (+5 arrows, +40 % more damage).
+     - The skill id is `arrow_volley` because the support `volley` already exists.
+   - Status `mark_quarry` "Hunter's Mark": +8 % damage taken for 8 s.
+   - The notable formerly called Ranger is now "Hawk Eye". `NODE_MOVES` relocates the Blood Pact keystone and
+     the bridge so the labels stay clear.
+2. **Mechanic** (`scripts/classes/hunters_instinct.gd`):
+   - Gains:
+     - every hit: 1;
+     - far hit, 9 m or more from the shot's origin: 3;
+     - critical hit: 4;
+     - hit on a marked enemy: 2;
+     - marked quarry killed: 10;
+     - trap sprung: 6;
+     - snare: 6.
+   - Decay: 8/s after 4 s idle.
+   - `instinct_gain` scales every gain.
+3. **Traps** (`scripts/abilities/trap.gd`, executor branch `trap`):
+   - Thrown to the ground point (clamped to range) and armed after 0.5 s.
+   - Springs on prey within 1.8 m, lasts 12 s, and the oldest trap crumbles at the cap.
+   - New combat event `trap_triggered`.
+   - `SkillDefinition.impact_radius` adds an area hit on projectile impact (Explosive Arrow).
+4. **Masteries:**
+   - Sharpshooter (*Steady Aim* → *Deadeye* → *Eagle Eye*): at 40+ Instinct, Piercing Shot spends 30 for
+     +80 % more damage and +2 pierce.
+   - Trapper (*Snare Wire* → *Trapper* → *Killing Ground*): +1 trap; a sprung trap snares for 2.5 s; damage
+     over time.
+   - Elemental Hunter (*Tempered Heads* → *Elemental Hunter* → *Storm of Arrows*): Volley and Explosive
+     Arrow split into fire, cold and lightning; the status cycles burn → chill → shock, with +20 % chance.
+   - The rendered tree at zoom 1 is readable.
+5. **Visuals:**
+   - VFX styles for the four skills plus the explosive impact and the trap burst;
+   - a trap mesh (iron plate, teeth, glow ring);
+   - five Meshy image-to-image icons (four skills, Hunter's Mark).
+6. **HQ character** `CHR_Ranger_HQ.glb` (`chr_ranger_hq`), built with the same pipeline:
+   - archery clips throughout: aim idle, shot, draw-from-back, a crouch throw for traps, hit with bow;
+   - rigged at 1.8 m on the first attempt;
+   - final: 1.80 m, 15,566 tris, 28 bones, 8 clips, LOD on.
+7. **Tests:**
+   - New `tests/integration/test_ranger.gd` (6 tests): data, Instinct gains, pierce and mark plus deadeye,
+     explosive burst plus elemental split, trap cap/arming/spring, Volley spend.
+   - Save/load and progression tests now expect the new start bar.
+
+### DEVELOPMENT REPORT
+- **Implemented:** Ranger as the fifth core class:
+  - Hunter's Instinct mechanic;
+  - four skills, including the new trap behaviour and impact bursts;
+  - three exclusive masteries with capstones;
+  - icons;
+  - HQ animated character;
+  - RANGER.md.
+- **Changed / new files:**
+  - New:
+    - `scripts/classes/hunters_instinct.gd`, `scripts/abilities/trap.gd`;
+    - `data/skills/{piercing_shot,explosive_arrow,poison_trap,arrow_volley}.tres`;
+    - `data/status_effects/mark_quarry.tres`;
+    - `assets/characters/meshy/CHR_Ranger_HQ.glb` and the icons;
+    - `tests/integration/test_ranger.gd`;
+    - `documentation/gameplay/classes/RANGER.md`.
+  - Changed:
+    - `tools/gen_data.py`, `scripts/abilities/{skill_definition,skill_executor,skill_vfx}.gd`;
+    - `scripts/classes/class_mechanic.gd`, `scripts/core/{combat_events,db}.gd`, `scripts/ui/ui_kit.gd`;
+    - `assets/asset_registry.json`, ADR-0002, the risk register.
+- **Successful tests:**
+  - suite 270/270 after the fixes;
+  - smoke 0 failures, input 0 failures;
+  - Ranger loop 0 failures (14 kills, 0 deaths, boss 29 s);
+  - Ranger region run: 0 failures, 179 kills, 1 death, level 11, 1264 s, Ash King 170 s;
+  - AssetCheck 0 failing.
+- **Failed tests (fixed):**
+  - save/load and progression expected the old Ranger bar;
+  - data integrity did not know the `trap` behaviour.
+- **Fixed bugs:**
+  - `trap_triggered` was never delivered because the event was not registered in `CombatEvents.EVENTS`;
+  - the skill id clashed with the `volley` support;
+  - overlapping tree labels;
+  - a non-existent `Vfx.trail` call.
+- **Open problems:**
+  - The Ash King fight takes 170 s, against 55 s for the Summoner and 126 s for the Arcanist. Single-target
+    damage needs a look in the balancing pass (V-1).
+  - The region-run death came from a fire field at level 10 with 151 life.
+- **Technical risks:** traps are nodes with their own area checks. They are capped per caster (3, or 4 with
+  Trapper) and crumble after 12 s.
+- **Architecture changes:**
+  - `trap` behaviour;
+  - `impact_radius` on skills;
+  - `trap_triggered` event;
+  - `NODE_MOVES` in the tree generator.
+- **Performance:** the region run averaged 72 fps headless, with traps and volleys active.
+- **Meshy credits:**
+  - icons 15;
+  - character 42: preview 5, refine 10, rig check 1, rig 5, 7 animations 21.
+  - Total 57; balance 2151.
+- **Next day block:** FP-05 Runeknight (Master Plan §14): magical melee, runes, Arcane Shield.
+- **Acceptance status:** COMPLETED
+
+## FP-05 – Runeknight (Full Production step 5)
+
+Date: 2026-12-12.
+- Master Plan §14: the Runeknight is a magical melee and hybrid class.
+  - Skills: Rune Strike, Arcane Shield, Lightning Blade, Rune Circle.
+  - Mechanic: Rune Resonance. Skills leave runes that can strengthen each other.
+  - Masteries: Runebreaker, Aegis, Stormblade.
+- §77 / the quality rule: "a Runeknight must be able to combine his runes with other abilities."
+- New class under ADR-0002 (amendment added).
+
+### Work steps
+1. **Data** (`tools/gen_data.py`):
+   - Class `runeknight`:
+     - attributes 18/10/18/14/14; life 66 / mana 58; armour 45;
+     - mechanic `rune_resonance`;
+     - bar Rune Strike, Lightning Blade, Arcane Shield, Rune Circle, Rift Step;
+     - learnables Cleave and Tempest Flurry;
+     - Knight Sword.
+   - Skills:
+     - `rune_strike`: melee, phys + 125 % weapon;
+     - `lightning_blade`: melee 150°, lightning + 70 % weapon, shock;
+     - `arcane_shield`: buff, +30 % armour, +8 % resistances;
+     - `rune_circle`: nova r 4, spends up to 100 for +60 % more damage and +30 % area.
+   - New tag `rune`.
+   - Tree:
+     - start at 36° (Warrior/Mercenary);
+     - spine *Etched Steel* → *Rune Lore* → Runebreaker (VS hook);
+     - Aegis and Stormblade branches with capstones;
+     - positions from the layout search; `NODE_MOVES` moves `runeknight_c0` off the start label.
+2. **Runes** (`scripts/abilities/rune.gd`):
+   - kinds Force, Storm and Ward; 2.2 m; 10 s; cap 5 (+ `rune_add`), oldest fades first;
+   - `etch`, `owned`, `under`, `detonate`, `fade`;
+   - look: three rings, kind-specific strokes, 14 glyph marks, a soft light, rotation.
+3. **Barrier** (`Combatant.add_barrier`):
+   - absorbs hits and damage over time before life;
+   - capped at 50 % of max life;
+   - fades on time or when it breaks;
+   - `barrier_changed` signal and an "Absorbed" float.
+4. **Mechanic** (`scripts/classes/rune_resonance.gd`):
+   - Gains:
+     - etch +6;
+     - +4 per linked rune within 6 m (at most 3; links are drawn);
+     - hit on an enemy in a rune +3;
+     - conducted bolt +2.
+   - Decay: 8/s after 5 s idle.
+   - Interplay:
+     - Rune Strike +20 % more per rune under the struck ground (≤ 3);
+     - Lightning Blade conducts a bolt from every rune within 8 m to the nearest enemy within 5 m of it (40 %);
+     - Arcane Shield barrier 20 + 12 % life and a Ward rune (`warded` while standing in it);
+     - Rune Circle detonates every rune within 12 m. Each burst is 70 % × (1 + 0.15 × other runes); storm
+       runes shock and ward runes add a 5 % barrier.
+   - Effects at the impact moment wait in a queue on the mechanic itself, not in SceneTree timers. See the
+     fixed bugs.
+5. **Masteries:**
+   - Runebreaker: bursts +50 % and Brittle, +1 rune.
+   - Aegis: every etch adds a 3 % barrier, any rune wards, barrier +50 %.
+   - Stormblade: runes lash the nearest enemy within 4 m every 1.2 s (30 %); Lightning Blade bolts fork.
+6. **Visuals:**
+   - four skill VFX styles;
+   - four Meshy image-to-image icons;
+   - new gallery shot `12_runes` (one rune of each kind, linked, the Warded status on the HUD).
+7. **UI:** the class screen holds eleven classes: buttons start at y 205, 3 px gaps, font 18.
+8. **HQ character** `CHR_Runeknight_HQ.glb` (`chr_runeknight_hq`):
+   - hooded plate knight in blackened steel and indigo, built with meshy-t2.5 and a meshy-7 texture prompt;
+   - rigged at 1.8 m;
+   - sword clips: Combat Idle, Roll Dodge 1, Right-hand Sword Slash, Sword Judgment, Charged Ground Slam, Hit
+     Reaction 1, Knock Down;
+   - 1.80 m, 15,769 tris, 28 bones, 8 clips, LOD on.
+9. **Tests:** new `tests/integration/test_runeknight.gd` (6 tests): data and tree; runes, links, cap and
+   gains; conduction and fork; barrier and ward plus Aegis; detonation and spend plus Runebreaker; Stormblade
+   pulses.
+
+### DEVELOPMENT REPORT
+- **Implemented:** Runeknight as the sixth core class:
+  - runes as placed terrain, with Rune Resonance;
+  - four skills that combine with the runes;
+  - a barrier system;
+  - three exclusive masteries with capstones;
+  - icons;
+  - HQ animated character;
+  - RUNEKNIGHT.md.
+- **Changed / new files:**
+  - New:
+    - `scripts/abilities/rune.gd`, `scripts/classes/rune_resonance.gd`;
+    - `data/skills/{rune_strike,lightning_blade,arcane_shield,rune_circle}.tres`, `data/classes/runeknight.tres`;
+    - `assets/characters/meshy/CHR_Runeknight_HQ.glb` and the icons;
+    - `tests/integration/test_runeknight.gd`;
+    - `documentation/gameplay/classes/RUNEKNIGHT.md`.
+  - Changed:
+    - `tools/gen_data.py`;
+    - `scripts/combat/combatant.gd`;
+    - `scripts/abilities/{skill_definition,skill_vfx}.gd`;
+    - `scripts/classes/class_mechanic.gd`, `scripts/core/db.gd`;
+    - `scripts/ui/{ui_kit,main_menu}.gd`;
+    - `tools/preview/ui_gallery.gd`, `tools/art/ability_icon_prompts.py`;
+    - `assets/asset_registry.json`, ADR-0002.
+- **Successful tests:**
+  - suite 276/276;
+  - smoke 0 failures, input 0 failures;
+  - Runeknight loop 0 failures (14 kills, 0 deaths, boss 21 s);
+  - Runeknight region run: 0 failures, 175 kills, 0 deaths, level 11, 1290 s, Ash King 49 s;
+  - AssetCheck 0 failing.
+- **Failed tests (fixed):**
+  - UI art: the four icons were missing until generated;
+  - Arcane Shield test: a broken barrier kept its old timer, so a new short barrier did not fade.
+- **Fixed bugs:**
+  - Barrier timer reset on break.
+  - The first region run reported 2 leaked ObjectDB instances at exit. The impact-moment effects
+    (conduction, detonation) waited in SceneTree timers whose closures held the skill. They now wait in a
+    queue on the mechanic, which is freed with the player.
+  - The class screen's eleventh button overlapped the name field.
+- **Open problems:**
+  - Rune placement is automatic (where the blade lands), not aimed. A controller player may want
+    placement assist.
+  - The class screen has no room for a twelfth button (FP-06).
+- **Technical risks:** each rune carries an OmniLight (at most 6 per Runeknight), within the compatibility
+  renderer's per-object light limit. At Low FX quality runes have no light.
+- **Architecture changes:**
+  - `Combatant` barrier;
+  - `Rune` node;
+  - `ClassMechanic` subclasses may now queue impact-time effects themselves.
+- **Performance:** loop 145 fps headless; region run unchanged.
+- **Meshy credits:**
+  - icons 12;
+  - character 42: preview 5, refine 10, rig check 1, rig 5, 7 animations 21.
+  - Total 54; balance 2097.
+- **Next day block:** FP-06 Bloodbinder (Master Plan §15): life sacrifice, curses, damage over time.
+- **Acceptance status:** COMPLETED
+
+## FP-06 – Bloodbinder (Full Production step 6)
+
+Master Plan §15, class 7 *Blutpaktist*: life sacrifice, curses and damage over time. Skills Blutritual,
+Seuchenwelle, Lebensraub, Opferpakt. Mechanic *Blutpakt*: the player trades life and resources against each
+other. Masteries Blutmagier, Seuchenfürst, Paktbrecher. English names: Bloodbinder, Crimson Pact, Blood Rite,
+Plague Wave, Life Theft, Sacrificial Pact, Blood Mage, Plaguelord, Pactbreaker. "Blood Pact" is already the
+`ks_blood_magic` keystone, so the mechanic is called Crimson Pact.
+
+### Work steps
+1. **Carry-over from FP-05:** the Runeknight region rerun with the mechanic-owned effect queue finished with 0
+   failures (175 kills, 0 deaths, level 11, route 1044 s, Ash King 50 s). It still reported 2 leaked ObjectDB
+   instances at exit. A verbose run of the class tests shows what such leaks are: `AudioStreamWAV` and
+   `AudioStreamPlaybackWAV` objects of sounds still playing when the process quits. They are not mechanic
+   objects; the FP-05 report's "fixed" leak was the timer closures, and the remaining count is audio at exit.
+2. **Engine hooks:**
+   - `SkillDefinition.life_cost_pct`: a skill's own life cost, paid like a sacrifice support's
+     (`AbilityRunner.sacrifice_cost(mods, skill)`);
+   - `ClassMechanic.pay_shortfall(cost, reserved_life)` and `can_cover(...)`: `AbilityRunner.activate` asks the
+     mechanic when the mana cost cannot be paid;
+   - `AbilityRunner.can_afford(skill, mods)`: life cost, mana or the mechanic's exchange. The HUD greys skills by
+     it;
+   - status magnitude kind `dot_taken` and `StatusController.dot_taken_mult()`, which scales every DoT tick the
+     bearer takes. The data integrity test knows the new kind.
+3. **Mechanic** `scripts/classes/crimson_pact.gd` (Vitae 0–100):
+   - blood exchange: missing mana paid with 1 life per point (Blood Mage 0.7), never below 1 life;
+   - every life point spent (exchange, Blood Rite, sacrifice supports, Blood Magic) → 2 Vitae per 1 % of maximum
+     life; Life Theft overflow the same;
+   - Blood Rite returns 60 % of its life as mana;
+   - Sacrificial Pact binds the area at the impact moment (mechanic-owned queue, as in FP-05);
+   - a Pact-Bound enemy's death heals 3 % and gives 8 Vitae;
+   - masteries: Blood Mage (30 % more for life-paid skills, wider rite), Plaguelord (`contagion`: poison of the
+     dead passes on, 60 %, 2 nearest within 5 m; the wave always poisons), Pactbreaker (`pact_burst`: bound
+     corpses burst for 15 % of their life and bleed; spending Vitae heals 0.2 % per point).
+4. **Data** (`tools/gen_data.py`):
+   - skills `life_theft`, `plague_wave`, `blood_rite`, `sacrificial_pact`;
+   - status `pact_bound`;
+   - class `bloodbinder` (life 72 / mana 54, +12 / +5; learnables Blight Field and Soul Drain);
+   - tree: start at 96° linked into the Mercenary and Ranger rings; spine *Thin Blood* → *Red Tithe* → Blood
+     Mage; Plaguelord via *Festering*, Pactbreaker via *Binding Oath*; three capstones. Placed with the layout
+     search; `NODE_MOVES` moves the two spine nodes clear of the Ranger branches. The label check finds no new
+     overlap. 330° was tried and rejected (it covers the Warden start).
+   - UI names `vitae_gain`, `curse_effect`; flag stats `blood_mage`, `contagion`, `pact_burst`.
+5. **VFX:** `blood_rite`, `plague_wave` (strip along the line), `life_theft` (blood stream back), and
+   `sacrificial_pact` (binding circle and five pillars). The ground-target path plays the line and curse styles.
+6. **Icons:** four skills and the Pact-Bound status (Meshy image-to-image from the house master, 3 credits each),
+   framed and imported.
+7. **Class screen:** twelve classes. The buttons shrink to 34 px with 2 px gaps; the render shows the name row
+   clear.
+8. **HQ character** `CHR_Bloodbinder_HQ.glb`:
+   - Meshy meshy-t2.5 T-pose → meshy-7 2k texture → rig check → rig (1.75 m) → seven clips + run, merged;
+   - 1.75 m, 14,551 tris, 28 bones, 8 clips, AssetCheck 0 failing;
+   - registry entry `chr_bloodbinder_hq` (fallback `CHR_Witch.glb`).
+9. **Loop and balance:**
+   - First loop: 1 death and a 172 s boss. The bot cast Blood Rite at any life and checked only mana.
+   - `loop_driver._next_slot` now uses `AbilityRunner.can_afford` and casts no life-paid skill below 55 % life:
+     0 deaths since.
+   - A boss damage tally (temporary, removed) showed the hits land. A support enemy heals the boss while the
+     Bloodbinder's sustained damage is low.
+   - Tuning: Blood Rite 9–15, cd 0.5 s, r 4 m; Life Theft 6–11; Plague Wave 6–10, 80 % poison, up to 100 %
+     more DoT; mana 54 / +5.
+   - Life Theft moved to the left mouse button. A caster's primary is her ranged skill; Blood Rite on the LMB
+     kept the bot (and a player) in the boss's swings.
+   - A test of "cast novas from inside their radius" in the bot made it worse and was reverted.
+   - Result: 0 failures and 0 deaths over seeds 1–2, boss 70–92 s. Recorded as R-36 for the balancing phase.
+10. **Tests:** new `tests/integration/test_bloodbinder.gd` (7 tests).
+
+### DEVELOPMENT REPORT
+- **Implemented:** the Bloodbinder as the seventh core class:
+  - Crimson Pact: life pays for missing mana, spent and overflowing life becomes Vitae, and pact kills give life
+    back;
+  - four skills (Life Theft, Plague Wave, Blood Rite, Sacrificial Pact) with a new curse, Pact-Bound;
+  - three exclusive masteries with capstones;
+  - five icons, four VFX styles and an HQ animated character;
+  - BLOODBINDER.md.
+  This completes the seven core classes of Master Plan §77.
+- **Changed / new files:**
+  - New:
+    - `scripts/classes/crimson_pact.gd`;
+    - `data/skills/{life_theft,plague_wave,blood_rite,sacrificial_pact}.tres`, `data/classes/bloodbinder.tres`,
+      `data/status_effects/pact_bound.tres`;
+    - `assets/characters/meshy/CHR_Bloodbinder_HQ.glb` and the icons;
+    - `tests/integration/test_bloodbinder.gd`;
+    - `documentation/gameplay/classes/BLOODBINDER.md`.
+  - Changed:
+    - `tools/gen_data.py`, `data/passive_tree/passive_tree.tres`;
+    - `scripts/abilities/{ability_runner,skill_definition,skill_executor,skill_vfx}.gd`;
+    - `scripts/status/status_controller.gd`;
+    - `scripts/classes/class_mechanic.gd`, `scripts/core/db.gd`;
+    - `scripts/ui/{hud,ui_kit,main_menu}.gd`;
+    - `tests/integration/loop_driver.gd`, `tests/unit/test_data_integrity.gd`;
+    - `tools/art/ability_icon_prompts.py`, `assets/asset_registry.json`;
+    - ADR-0002, RISK_REGISTER (R-36), MASTER_TASK_LIST (FP-07…FP-18 added from §77).
+- **Successful tests:**
+  - suite 283/283 (test_bloodbinder 7/7);
+  - smoke 0 failures, input 0 failures (final data);
+  - Bloodbinder loop 0 failures, 0 deaths (seeds 1–2; boss 70–92 s);
+  - Bloodbinder region run (seed 11): 0 failures, 185 kills, 1 death, level 11, 1562 s, Ash King 349 s;
+  - AssetCheck 0 failing;
+  - renders: class select with 12 classes (name row clear), HUD with the HQ model, icon sheet.
+- **Failed tests (fixed):**
+  - three test checks measured life and mana after the wait, with regeneration in between. They now read the
+    mechanic's counters;
+  - Plague Wave's check ran before the wave's 0.35 s delay.
+- **Fixed bugs:**
+  - the loop bot cast life-paid skills at any life and checked only mana. It now uses `can_afford` and keeps
+    life-paid skills above 55 % life;
+  - the twelfth class button touched the name field.
+- **Open problems:**
+  - R-36: slow single-target damage under the bot (crucible boss 70–90 s, Ash King 349 s);
+  - the 2 leaked objects at exit are sound effects still playing (see step 1), not a code leak.
+- **Technical risks:** `dot_taken` scales every DoT the bearer takes, including the player's own poison if an
+  enemy ever curses the player with it. Only the Bloodbinder applies it today.
+- **Architecture changes:**
+  - `SkillDefinition.life_cost_pct`;
+  - `ClassMechanic.pay_shortfall` / `can_cover`;
+  - `AbilityRunner.can_afford`;
+  - the status kind `dot_taken`.
+- **Performance:** loop 145 fps headless; region run 64 fps (run alongside the suite and smoke).
+- **Meshy credits:**
+  - icons 15;
+  - character 42: preview 5, refine 10, rig check 1, rig 5, 7 animations 21.
+  - Total 57; balance 2040.
+- **Next day block:** FP-07 passive tree expansion (Master Plan §77 "Talentbaum erweitern").
+- **Acceptance status:** COMPLETED
+
+## FP-07 – Passive tree expansion (Full Production step 7)
+
+Master Plan §77 "Talentbaum erweitern", with §25 (node categories), §26 (example notables), §27 (keystones),
+§28 (respec, large nodes, masteries, performance) and §9 (Warden masteries). Full description:
+`documentation/gameplay/PASSIVE_TREE.md`.
+
+1. **Audit before the work:**
+   - 159 nodes: 91 small, 49 notable, 12 start, 7 keystone;
+   - the Warden had only its VS hook (Bastion);
+   - §27's Kalte Perfektion, Unsterblicher Pakt and Herr der Schatten were missing;
+   - no full respec;
+   - neighbour lookups were O(N) per call, so a passive-screen redraw cost O(N²);
+   - notable labels overlapped each other at the default zoom.
+2. **Engine support:**
+   - per-damage-type "more" (`more_stats.damage_<type>`, `DamageService._scaled`);
+   - `healing_received` on direct heals: `Combatant.heal(amount, is_regen)` and `healing_mult()`; regeneration
+     is exempt;
+   - `life_regen_pct` (`Combatant.life_regen_rate()`, shown in the character sheet);
+   - `reaction_damage` (`ReactionManager.deliver`);
+   - `<status>_duration` (`StatusController.apply`);
+   - `fire_spell_area` / `fire_spell_cost` (`SkillExecutor.area_mult`, `AbilityRunner.cost_of`);
+   - `elemental_mana_leech` (`DamageService.apply_hit`).
+3. **Warden masteries** (`CombatFocus`):
+   - Warmaster: War Rhythm, 25 % more damage on melee attacks used with 50+ Focus. Focus is read before the
+     skill's own spend, because AbilityRunner spends before `modify_activation`. Melee hits give +3 Focus,
+     and a Counter readies Challenging Shout.
+   - Earthbreaker: the first hit of Ground Breaker or Shattering Blow arms an aftershock 0.5 s later: 50 % of
+     the hit within 3.5 m, plus Brittle.
+   - Bastion gained the Unbroken Line capstone. Warmaster and Earthbreaker have Field Marshal and Faultline.
+   - Laid out with the optimiser (seed 1).
+4. **Covenant Ring:**
+   - six sectors between the prototype notables (two small, ring notable, two small), placed by the
+     optimiser per sector (`RING_MOVES`; sector 2 seed 3);
+   - ring notables: Elemental Dominance, Red Communion, Arcane Circulation, Glowing Soul, Flame Mastery,
+     Volcanic Heart;
+   - keystones on spurs: Undying Pact (sector 1), Lord of Shadows (sector 2), Cold Perfection (sector 4).
+5. **Bug found in the audit:** eight nodes granted `area_inc`, which nothing reads; area is the `area` stat
+   (`area_inc` is only an activation-mods key). The affected nodes were:
+   - Ranger: Snare Wire, Killing Ground;
+   - Summoner: Marrow, Bonecaller, Ossuary King;
+   - Runeknight: Shatterscript;
+   - the two new Warden nodes.
+   All now grant `area`. A new test audits every passive stat against reads through the Stats API, so a
+   dead stat cannot come back.
+6. **Respec:** `GameState.respec_all()` and a two-press "Refund all points" button on the passive screen
+   (gamepad cursor clicks it too).
+7. **Readability and performance:**
+   - labels are drawn last, in priority order (hover > start/allocated > keystone > mastery > notable), and a
+     colliding label is skipped;
+   - `PassiveTreeData.neighbours` uses a two-way adjacency cache built once, in the original order. A first
+     version used a different order, which changed the loop bot's passive picks: Warden seed 1 boss 146 s
+     instead of 34 s. Restoring the order gave 34.5 s again.
+   - a full redraw sweep takes 0.05 ms; reachability from all starts takes 3.3 ms.
+8. **Tests:** new `tests/integration/test_passive_expansion.gd` (9 tests).
+
+### DEVELOPMENT REPORT
+- **Implemented:** the passive tree grew from 159 to 202 nodes (120 small, 60 notable, 12 start, 10 keystone):
+  - the Warden's full mastery choice: Warmaster and Earthbreaker, plus the Bastion capstone;
+  - the Covenant Ring with the six §26-style notables;
+  - the three missing §27 keystones: Cold Perfection, Undying Pact, Lord of Shadows;
+  - the engine stats behind them;
+  - full respec, label culling, an adjacency cache and a dead-stat audit;
+  - PASSIVE_TREE.md.
+- **Changed / new files:**
+  - New:
+    - `tests/integration/test_passive_expansion.gd`;
+    - `documentation/gameplay/PASSIVE_TREE.md` and `img/passive_tree_fp07.png`.
+  - Changed:
+    - `tools/gen_data.py`, `data/passive_tree/passive_tree.tres`;
+    - `scripts/classes/combat_focus.gd`;
+    - `scripts/combat/{combatant,damage_service}.gd`;
+    - `scripts/abilities/{ability_runner,skill_executor}.gd`;
+    - `scripts/status/status_controller.gd`, `scripts/reactions/reaction_manager.gd`;
+    - `scripts/progression/passive_tree_data.gd`, `scripts/core/game_state.gd`;
+    - `scripts/ui/{passive_tree_ui,character_panel,ui_kit}.gd`;
+    - ATTRIBUTES_AND_PASSIVES.md, WARDEN.md, MASTER_TASK_LIST.md, dashboard.
+- **Successful tests:**
+  - suite 292/292 (test_passive_expansion 9/9), run twice;
+  - smoke 0 failures, input 0 failures;
+  - loops 0 failures, 0 deaths:
+    - Warden seeds 1–3: boss 34.5 / 42 / 32 s;
+    - Arcanist seed 1: boss 51 s;
+    - Ranger seed 1: boss 33 s;
+  - render: passive screen with the ring, keystones and Warden masteries, labels clear.
+- **Failed tests (fixed):**
+  - the new test file used a skill id that does not exist (`fireball`; the fire spell is `ember_lance`);
+  - a `%` in a format string was not escaped;
+  - the dead-stat audit matched any string literal at first, so it missed `area_inc`. It now requires a
+    Stats API read.
+- **Fixed bugs:**
+  - `area_inc` on eight passive nodes had no effect;
+  - notable labels overlapped;
+  - each passive-screen redraw cost O(N²) through neighbour lookups.
+- **Open problems:**
+  - respec is free; gold or Orb pricing belongs to FP-17 balancing;
+  - the ring's spur keystones and ring notables are not yet in the loop bot's passive picks (the bot takes
+    the first open neighbour).
+- **Technical risks:**
+  - `healing_received` applies to every direct heal, including future heal skills. Regeneration must keep
+    calling `heal(x, true)`.
+  - per-type "more" multiplies tooltips too, which is intended and tested.
+- **Architecture changes:**
+  - `Combatant.heal(amount, is_regen)`, `healing_mult()`, `life_regen_rate()`;
+  - `PassiveTreeData` adjacency cache;
+  - `GameState.respec_all()`;
+  - `PassiveTreeUI` label culling (`labels_drawn` / `labels_hidden`) and `press_reset()`.
+- **Performance:**
+  - can_allocate sweep over 202 nodes: 0.05 ms;
+  - reachability from all 12 starts: 3.3 ms;
+  - loops 145 fps headless.
+- **Meshy credits:** 0 (no assets needed); balance 2040.
+- **Next day block:** FP-08 all skill variants (Master Plan §77 "Alle Skillvarianten").
+- **Acceptance status:** COMPLETED
+
+## FP-08 — All skill variants (2026-12-13)
+
+Master Plan §77 "Alle Skillvarianten erweitern", §20 (one skill, many ways to play it).
+
+1. **Coverage audit.** Before FP-08 most skills fitted only amplify modifiers. Melee strikes, leap slams,
+   buffs, summons, dashes and traps had no morph, trigger, echo or sacrifice option at all.
+2. **Engine keys** (`SkillExecutor`, merged by `GameState.support_mods`):
+   - `duration_inc` for buffs, ground, curses and minions;
+   - `ground_linger`, a minimum lifetime that turns a passing wave into a cloud;
+   - `ground_travel`, ground that crawls toward the aim;
+   - `ground_explode`, an eruption along the area when it ends (`_ground_burst`);
+   - `dash_burst`, a burst at the dash origin after 0.3 s;
+   - `summon_cap_add`, `minion_more` (a "support" more-source on the minion's stats) and `trap_count_add`
+     (a 1.6 m ring).
+3. **Defensive triggers.**
+   - `SupportDefinition.TRIGGER_EVENTS` gains `hit_blocked` and `low_life`.
+   - `Combatant` emits `low_life` when a hit crosses 35 % life; `CombatEvents.EVENTS` lists it.
+   - `AbilityRunner` fires these when the player is the *target* and aims at the attacker.
+4. **Signature variants.**
+   - New export `SupportDefinition.required_skills`. The incompatibility answer is "only for <names>".
+   - Flame Rift: Volcanic Rift, Black Flame, Wandering Rift, Burning Ground, Sacrificial Flame.
+   - Two per other class:
+     - Warden: Tectonic Leap, Rallying Shout;
+     - Arcanist: Glacial Tomb, Missile Storm;
+     - Shadowblade: Viper Spread, Spreading Mark;
+     - Summoner: Marrow Burst, Phalanx;
+     - Ranger: Storm of Shafts, Cluster Charge;
+     - Runeknight: Widening Circle, Runic Echo;
+     - Bloodbinder: Lingering Miasma, Crimson Tide.
+5. **Generic variants:**
+   - morphs: Sundering Wave, Grounded Slam, Close Eruption;
+   - elements: Frost Infusion, Umbral Infusion;
+   - triggers: Riposte, Bloodlust, Last Stand, Grave Call;
+   - amplify: Lasting Resolve, Fleet Step, Grave Swarm, Feral Bond, Cluster Trap;
+   - echo: Afterimage;
+   - sacrifice: Blood Oath, Blood Effigy.
+   - The hit-based supports now also fit traps (`HIT_TRAP`).
+6. **Data.** `gen_data.py` makes 53 supports and 106 item bases. `test_data_integrity` accepts a morph with
+   an empty override when it carries ground_travel or ground_linger. It also checks that every signature
+   skill exists and fits.
+7. **Art.**
+   - 36 ability icons from Meshy image-to-image, in the VS-05 style with the same reference, framed by
+     `frame_icons.py`.
+   - 36 rune-stone item icons rendered in Blender, with new `SUPPORT_MOTIF` sigils.
+8. **Docs and tests.** SKILL_MODIFIERS.md has the new keys, signature variants and the full list. New
+   `tests/integration/test_skill_variants.gd` (6 tests).
+
+### DEVELOPMENT REPORT
+- **Implemented:** every player skill now has at least three fitting modifiers:
+  - hit skills fit one of every family;
+  - buffs and summons fit a trigger and a sacrifice;
+  - traps fit an element and a sacrifice;
+  - 19 signature variants, five of them for the Flame Rift;
+  - 53 modifiers in total, up from 17.
+- **Changed / new files:**
+  - New: `tests/integration/test_skill_variants.gd`; 36 `data/supports/*.tres` and 36 `support_*` item
+    bases; 36 ability icons (+ sources) and 36 item icons.
+  - Changed:
+    - `scripts/abilities/{skill_executor,ability_runner,support_definition}.gd`;
+    - `scripts/combat/combatant.gd`, `scripts/core/combat_events.gd`;
+    - `tools/gen_data.py`, `tools/art/ability_icon_prompts.py`, `blender/icons/item_models.py`;
+    - `tests/unit/test_data_integrity.gd`;
+    - SKILL_MODIFIERS.md, MASTER_TASK_LIST.md, dashboard.
+- **Successful tests:**
+  - suite 298/298 (test_skill_variants 6/6, test_ui_art 8/8);
+  - smoke 0 failures, input 0 failures;
+  - loops seed 1, 0 failures, 0 deaths:
+    - Arcanist boss 50.5 s;
+    - Warden boss 43.9 s;
+    - Bloodbinder boss 110 s.
+- **Failed tests (fixed):**
+  - Deadly Mark had no morph, so "mark" was removed from Close Eruption's exclusions.
+  - Last Stand never fired: `CombatEvents.subscribe` refuses unknown events, so `low_life` was added to
+    `EVENTS`.
+  - `test_ui_art` found 36 support items without icons; they are now rendered in Blender.
+- **Fixed bugs:**
+  - buff, summon and ground durations ignored any duration stat;
+  - Close Eruption could not reach mark skills.
+- **Open problems:**
+  - Warden seed 1 boss time went from 34.5 s to 43.9 s. Support items now take more of the loot table, so
+    the bot's drops and gear changed. This is not a combat change.
+  - The loop bot never sockets supports, so variant balance belongs to FP-17.
+- **Technical risks:**
+  - travelling ground moves its decal every tick. With many rifts at once this needs the VFX budget from
+    FP-18.
+  - signature ids are checked by tests, so renaming a skill breaks data integrity on purpose.
+- **Architecture changes:**
+  - `SupportDefinition.required_skills` and `DEFENSIVE_EVENTS`;
+  - `SkillExecutor._ground_burst`, plus the `ground_bursts` and `dash_bursts` counters;
+  - the `low_life` combat event.
+- **Performance:** loops 144–145 fps headless; 36 Blender item icons rendered in 52 s.
+- **Meshy credits:** 108 (36 × 3, nano-banana-2-lite image-to-image); balance about 1932.
+- **Next day block:** FP-09 Region II (Master Plan §77). Region production plan first: assets, enemies,
+  dungeons, quests, boss, regional mechanic.
+- **Acceptance status:** COMPLETED
+
+## FP-09 — Region II: The Bloodwood (in progress)
+
+Production plan: `documentation/gameplay/REGION_BLOODWOOD.md`. The sub-blocks FP-09a–h are listed in
+MASTER_TASK_LIST.md. The DEVELOPMENT REPORT follows when FP-09h is done.
+
+### Work steps
+- **FP-09a – production plan** (commit `28e1cb6`). The plan covers:
+  - story, five areas (Thornwatch, Bleeding Glade, Rotmire, Hollow Root, Thornheart) and the east road;
+  - the Blight, Regrowth and Bloodbloom mechanics;
+  - seven enemies, two bosses with new patterns, and six quests with two uniques;
+  - the asset list and Meshy budget (about 280–300 credits);
+  - build order, performance budget and acceptance criteria.
+- **FP-09b – Bloodwood kit** (commit `5db9d16`):
+  - `blender/environment/build_bloodwood_kit.py`: 22 pieces and 14 `AM_` library materials;
+  - five ground textures plus six ground ids;
+  - the `RegionComposition.BLOODWOOD` light;
+  - catalog colliders and occluders;
+  - flat bake 99/99;
+  - gallery `LIGHT=bloodwood`;
+  - KIT_REFERENCE §2a.
+- **FP-09c – regional systems:**
+  - **Blight**:
+    - `StatusEffectData` gets `decay_one_stack`, `max_life_loss_per_stack`, `on_max_status` and
+      `cleansed_by_fire`;
+    - `StatusController` gets stack decay, `remove_stack` and `max_life_mult`;
+    - `Combatant` gets the max-life factor, the burst into `overgrown` (CombatEvent `status_burst`) and
+      `fire_cleanse` (0.5 s), called from `DamageService` when fire damage is dealt;
+    - new statuses `blight` and `overgrown`, each with a Meshy icon.
+  - **Spore ground**:
+    - `Hazard.kind = "blight"` uses its own look (`LOOKS`), deals poison at 0.6 × dps and adds a Blight
+      stack on entry and then every second;
+    - `Hazard.lifetime` makes temporary clouds;
+    - `LayoutHazard.kind` and the `AreaBase.hazard(kind)` argument.
+  - **Switches**:
+    - `SwitchStyle.LANTERN` (pale flame and light) and `SAC` (swell, burst, sag);
+    - `AreaBase.SWITCH_MODELS`;
+    - the switch model is now always named `Model`.
+  - **Sphincter gate**: `LayoutDoor.Model.SPHINCTER`. `Door` collects the petals and shrinks each one
+    toward its own rim point.
+  - **Regrowth**:
+    - `EnemyDefinition.regrow`, `regrow_time` and `regrow_life`;
+    - `Enemy` state `sprout`. A non-fire death becomes a 1-life sprout that is not a kill and gives no
+      loot; it rises at 50 % life once. A struck sprout dies for good.
+  - **Death burst**: `EnemyDefinition.death_hazard`, `death_hazard_radius` and `death_hazard_time`. The
+    enemy finds its `AreaBase` through its parents.
+  - **Tests**: `tests/integration/test_bloodwood_systems.gd` 6/6.
+  - **Checks**: suite 303/304 before the icons, then the icon test passed. Smoke: 0 failures.
+  - **Meshy**: 6 credits (2 × 3), balance about 1926.
+  - **Docs**: STATUS_EFFECTS, REGION_SYSTEMS (objects table, test list) and REGION_BLOODWOOD §3.1/§7.

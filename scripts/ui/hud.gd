@@ -3,6 +3,12 @@ extends Control
 ## In-game overlay: orbs, skill bar, XP, boss bar, radar, quest tracker, messages, prompts.
 
 const KEYS := ["LMB", "RMB", "Q", "E", "R"]
+## VS-04: the input actions behind the bar slots, the flasks and the help line; their labels follow the
+## active device (InputDevice).
+const SLOT_ACTIONS := ["attack", "skill_1", "skill_2", "skill_3", "skill_4"]
+const FLASK_ACTIONS := ["potion_life", "potion_mana"]
+const HELP_ACTIONS := [["inventory", "Inventory"], ["character", "Character"], ["passives", "Passives"],
+	["skills_menu", "Skills"], ["quest_log", "Quests"], ["pause", "Menu"]]
 
 var player: Player
 var life_orb: Orb
@@ -20,9 +26,14 @@ var boss_name: Label
 var boss_c: Combatant
 var feed: VBoxContainer
 var prompt: Label
+var help_label: Label
+var _prompt_raw := ""
 var quest_box: VBoxContainer
+const TRACKED := 3  # quests in the HUD tracker
 var points_label: Label
 var status_label: Label
+var status_icons: HBoxContainer
+var _status_key := ""
 var radar: Radar
 ## "Saved" indicator (Day 18): shows briefly whenever SaveManager writes the current slot.
 var save_label: Label
@@ -36,8 +47,10 @@ func _ready() -> void:
 	EventBus.boss_engaged.connect(_on_boss)
 	EventBus.boss_defeated.connect(func(_id): boss_box.visible = false)
 	EventBus.interact_prompt.connect(func(t: String):
-		prompt.text = ("[F] " + t) if t != "" else ""
+		_prompt_raw = t
+		prompt.text = InputDevice.prompt("interact", t) if t != "" else ""
 		prompt.visible = t != "")
+	InputDevice.changed.connect(func(_pad: bool): relabel())
 	EventBus.quest_updated.connect(func(_q): _refresh_quests())
 	EventBus.xp_changed.connect(func(_a, _b, _c): _refresh_xp())
 	EventBus.level_up.connect(func(lv: int):
@@ -68,7 +81,7 @@ func bind_player(p: Player) -> void:
 func _build() -> void:
 	# bottom bar background
 	var bar_bg := Panel.new()
-	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style(Color(0.05, 0.045, 0.045, 0.85)))
+	bar_bg.add_theme_stylebox_override("panel", UIKit.panel_style())
 	UILayout.pin(bar_bg, Vector2(470, 804), Vector2(0.5, 1))
 	bar_bg.size = Vector2(660, 92)
 	bar_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,6 +108,7 @@ func _build() -> void:
 		f.color = Color(0.85, 0.15, 0.15) if i == 0 else Color(0.2, 0.35, 0.95)
 		f.custom_minimum_size = Vector2(52, 64)
 		var fid := "life_flask" if i == 0 else "mana_flask"
+		f.icon = IconLibrary.item(DB.item(fid))
 		UIKit.tip(f, func():
 			var d: ItemBase = DB.item(fid)
 			if d == null:
@@ -105,15 +119,11 @@ func _build() -> void:
 		row.add_child(f)
 	xp_bar = ProgressBar.new()
 	xp_bar.show_percentage = false
-	xp_bar.custom_minimum_size = Vector2(636, 8)
-	xp_bar.position = Vector2(12, 4)
-	xp_bar.size = Vector2(636, 8)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.75, 0.6, 0.25)
-	var bgs := StyleBoxFlat.new()
-	bgs.bg_color = Color(0.1, 0.09, 0.08)
-	xp_bar.add_theme_stylebox_override("fill", fill)
-	xp_bar.add_theme_stylebox_override("background", bgs)
+	xp_bar.custom_minimum_size = Vector2(636, 14)
+	xp_bar.position = Vector2(12, 3)
+	xp_bar.size = Vector2(636, 14)
+	xp_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#bf9940")))
+	xp_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_bg.add_child(xp_bar)
 	xp_label = UIKit.label("", 13, UIKit.DIM)
@@ -137,6 +147,11 @@ func _build() -> void:
 	status_label = UIKit.label("", 14, Color(1, 0.7, 0.5))
 	UILayout.pin(status_label, Vector2(180, 860), Vector2(0, 1))
 	add_child(status_label)
+	status_icons = HBoxContainer.new()
+	status_icons.add_theme_constant_override("separation", 4)
+	status_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UILayout.pin(status_icons, Vector2(180, 822), Vector2(0, 1))
+	add_child(status_icons)
 
 	boss_box = VBoxContainer.new()
 	UILayout.pin(boss_box, Vector2(480, 18), Vector2(0.5, 0))
@@ -150,13 +165,8 @@ func _build() -> void:
 	boss_bar = ProgressBar.new()
 	boss_bar.show_percentage = false
 	boss_bar.custom_minimum_size = Vector2(640, 18)
-	var bf := StyleBoxFlat.new()
-	bf.bg_color = Color(0.65, 0.08, 0.1)
-	var bb := UIKit.panel_style(Color(0.08, 0.05, 0.05), UIKit.EDGE, 2, 2)
-	bb.content_margin_top = 0
-	bb.content_margin_bottom = 0
-	boss_bar.add_theme_stylebox_override("fill", bf)
-	boss_bar.add_theme_stylebox_override("background", bb)
+	boss_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#a8141b")))
+	boss_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	boss_box.add_child(boss_bar)
 
 	feed = VBoxContainer.new()
@@ -190,14 +200,10 @@ func _build() -> void:
 	add_child(points_label)
 	resource_bar = ProgressBar.new()
 	resource_bar.show_percentage = false
-	resource_bar.position = Vector2(12, -16)
-	resource_bar.size = Vector2(636, 10)
-	var rfill := StyleBoxFlat.new()
-	rfill.bg_color = Color(0.95, 0.55, 0.15)
-	var rbg := StyleBoxFlat.new()
-	rbg.bg_color = Color(0.1, 0.07, 0.05, 0.85)
-	resource_bar.add_theme_stylebox_override("fill", rfill)
-	resource_bar.add_theme_stylebox_override("background", rbg)
+	resource_bar.position = Vector2(12, -18)
+	resource_bar.size = Vector2(636, 14)
+	resource_bar.add_theme_stylebox_override("fill", UITheme.box("bar_fill", "", Color("#f28c26")))
+	resource_bar.add_theme_stylebox_override("background", UITheme.box("bar_frame"))
 	resource_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resource_bar.visible = false
 	bar_bg.add_child(resource_bar)
@@ -205,9 +211,10 @@ func _build() -> void:
 	resource_label.position = Vector2(14, -34)
 	resource_label.visible = false
 	bar_bg.add_child(resource_label)
-	var help := UIKit.label("I Inventory  C Character  P Passives  K Skills  J Quests  Esc Menu", 13, UIKit.DIM)
-	UILayout.pin(help, Vector2(20, 42), Vector2(0, 0))
-	add_child(help)
+	help_label = UIKit.label("", 13, UIKit.DIM)
+	UILayout.pin(help_label, Vector2(20, 42), Vector2(0, 0))
+	add_child(help_label)
+	relabel()
 
 
 func _process(_d: float) -> void:
@@ -219,12 +226,13 @@ func _process(_d: float) -> void:
 		s.empty = sk == null
 		if sk != null:
 			s.glyph = sk.icon_glyph
+			s.icon = IconLibrary.skill(sk)
 			s.color = sk.vfx_color
 			var cd := player.runner.cooldown_left(sk.skill_id)
 			var full := sk.cooldown * float(GameState.support_mods(i).get("cooldown_mult", 1.0))
 			s.cd_left = cd
 			s.cd_ratio = cd / full if full > 0.0 else 0.0
-			s.no_mana = not player.combatant.can_pay(player.runner.cost_of(sk, GameState.support_mods(i)))
+			s.no_mana = not player.runner.can_afford(sk, GameState.support_mods(i))
 		s.queue_redraw()
 	flask_slots[0].count = GameState.inventory.count_of("life_flask")
 	flask_slots[1].count = GameState.inventory.count_of("mana_flask")
@@ -232,16 +240,59 @@ func _process(_d: float) -> void:
 		f.queue_redraw()
 	if boss_c != null and is_instance_valid(boss_c):
 		boss_bar.value = boss_c.life_ratio() * 100.0
-	var res = player.class_resource
+	var res := player.class_resource
 	resource_bar.visible = res != null
 	resource_label.visible = res != null
 	if res != null:
-		resource_bar.value = float(res.value) / float(res.MAX) * 100.0
-		resource_label.text = "%s  %d" % [res.RESOURCE_NAME, int(res.value)]
+		resource_bar.value = res.ratio() * 100.0
+		resource_label.text = res.hud_text()
+		var fill := resource_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		if fill != null and fill.bg_color != res.bar_color():
+			fill.bg_color = res.bar_color()
 	var st: Array = player.combatant.status_list()
 	status_label.text = ", ".join(st.map(_status_text))
-	points_label.text = ("%d unspent passive point(s) — press P" % GameState.passive_points) \
+	_refresh_status_icons(st)
+	points_label.text = ("%d unspent passive point(s) — press %s" % [GameState.passive_points, InputDevice.label("passives")]) \
 		if GameState.passive_points > 0 else ""
+
+
+## VS-04: every key label for the active device – bar slots, flasks, the help line, the open prompt.
+func relabel() -> void:
+	for i in mini(slots.size(), SLOT_ACTIONS.size()):
+		slots[i].key_text = InputDevice.label(SLOT_ACTIONS[i])
+		slots[i].queue_redraw()
+	for i in mini(flask_slots.size(), FLASK_ACTIONS.size()):
+		flask_slots[i].key_text = InputDevice.label(FLASK_ACTIONS[i])
+		flask_slots[i].queue_redraw()
+	if help_label != null:
+		var parts: Array = []
+		for h in HELP_ACTIONS:
+			parts.append("%s %s" % [InputDevice.label(h[0]), h[1]])
+		help_label.text = "  ".join(parts)
+	if prompt != null and _prompt_raw != "":
+		prompt.text = InputDevice.prompt("interact", _prompt_raw)
+
+
+## Player statuses as 32 px medallions above the status names (VS-05c); rebuilt only on change.
+func _refresh_status_icons(ids: Array) -> void:
+	var key := ",".join(ids)
+	if key == _status_key:
+		return
+	_status_key = key
+	for c in status_icons.get_children():
+		c.queue_free()
+	for id in ids:
+		var tex := IconLibrary.status(DB.status(id))
+		if tex == null:
+			continue
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.custom_minimum_size = Vector2(32, 32)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		status_icons.add_child(tr)
 
 
 func _status_text(id: String) -> String:
@@ -259,14 +310,17 @@ func _refresh_xp() -> void:
 
 func _refresh_quests() -> void:
 	for c in quest_box.get_children():
+		quest_box.remove_child(c)  # a queued child would still count in the box height this frame
 		c.queue_free()
-	for qid in QuestManager.tracked_quests():
-		var q: QuestDefinition = DB.quests.get(qid)
-		if q == null:
-			continue
-		quest_box.add_child(UIKit.label(q.display_name, 17, UIKit.GOLD))
+	# VS-03: main story first, at most TRACKED quests, only the objectives still open
+	var ids: Array = QuestManager.tracked_quests().filter(func(id): return DB.quests.has(id))
+	ids.sort_custom(func(a, b): return int(DB.quests[a].kind == "main") > int(DB.quests[b].kind == "main"))
+	for qid in ids.slice(0, TRACKED):
+		var q: QuestDefinition = DB.quests[qid]
+		quest_box.add_child(UIKit.label(q.display_name, 17, UIKit.GOLD if q.kind == "main" else UIKit.TEXT))
 		for line in QuestManager.objective_text(qid):
-			quest_box.add_child(UIKit.label("  " + str(line), 14, UIKit.TEXT))
+			if not str(line).begins_with("[x]"):
+				quest_box.add_child(UIKit.label("  " + str(line).trim_prefix("[ ] "), 14, UIKit.TEXT))
 
 
 func _on_boss(display_name: String, c: Node) -> void:

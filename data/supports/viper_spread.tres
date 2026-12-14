@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "viper_spread"
+display_name = "Viper Spread"
+family = "amplify"
+required_skills = ["venom_fan"]
+description = "Two more knives; +20% chance to poison."
+modifiers = {"projectile_add": 2, "status_chance_add": 20.0}
+order = 43

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "lasting_resolve"
+display_name = "Lasting Resolve"
+family = "amplify"
+description = "Buffs, lasting ground effects, curses and minions last 50% longer. 20% more mana cost."
+required_tags = PackedStringArray("duration")
+excluded_tags = PackedStringArray("movement")
+modifiers = {"duration_inc": 50.0, "mana_mult": 1.2}
+order = 25

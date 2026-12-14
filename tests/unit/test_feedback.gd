@@ -104,6 +104,32 @@ func test_feedback_reacts_to_events() -> void:
 	_release_all()
 
 
+## VS acceptance: each Ashmark area has its own ambience bed, and every bed synthesises to a loop
+## that is audible, not clipped, and seamless (its ends meet).
+func test_ashmark_ambience_beds() -> void:
+	var beds: Array = []
+	for a in ["hub", "fields", "mines", "ramparts", "keep"]:
+		Music.enter_area(a)
+		beds.append(Music.ambience)
+	var unique := {}
+	for b in beds:
+		unique[b] = true
+	runner.check(unique.size() == 5, "five Ashmark areas, five ambience beds %s" % [beds])
+	for b in unique:
+		var w: AudioStreamWAV = Music._make("amb_" + b)
+		var peak := 0
+		var sum := 0.0
+		var n := w.data.size() / 2
+		for i in range(0, n, 7):
+			var v := absi(w.data.decode_s16(i * 2))
+			peak = maxi(peak, v)
+			sum += v
+		var mean := sum / float(n / 7)
+		runner.check(peak > 1500 and peak < 24000, "%s: peak %d is audible and below the clip limit" % [b, peak])
+		runner.check(mean > 150.0, "%s: not near-silent (mean %.0f)" % [b, mean])
+		runner.check(w.loop_mode == AudioStreamWAV.LOOP_FORWARD and w.loop_end == n, "%s loops over the whole buffer" % b)
+
+
 func test_music_states() -> void:
 	var player := _dummy_target("player")
 	var enemy := _dummy_target("enemy")

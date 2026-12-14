@@ -15,6 +15,7 @@ ADR-0003) – meets the standard of its kind before it is used by gameplay. The 
 | character | ≤ 25 000 | ≤ 8 | 2048 | 1.5–2.2 | yes | Idle, Run, Dodge, Attack, Attack2, Cast, Hit, Death |
 | enemy | ≤ 15 000 | ≤ 8 | 2048 | 0.8–3.0 | yes | Idle, Run, Attack, Hit, Death |
 | boss | ≤ 40 000 | ≤ 10 | 2048 | 2.0–6.0 | yes | Idle, Run, Attack, Attack2, Cast, Hit, Death |
+| npc | ≤ 15 000 | ≤ 8 | 2048 | 1.4–2.2 | yes | Idle, Talk |
 | weapon | ≤ 5 000 | ≤ 3 | 1024 | 0.3–2.5 | no | – |
 | environment | ≤ 5 000 | ≤ 6 | 2048 | 0.05–12 | no | – |
 
@@ -69,8 +70,8 @@ texture, rig and animate only drafts that look right; always keep ≥ 500 credit
 | Rig check | `check_rigging` | 1 | gives `animation_type` |
 | Rig | `rig_model` biped, `height_meters` = target height | 5 | Mixamo-style 28-bone skeleton; includes a running clip |
 | Clips | `animate_model`, one call per contract clip | 3 each | action ids from `list_animations` |
-| Merge | `blender/meshy/merge_meshy_clips.py` | – | one GLB, contract clip names, root motion stripped, helper `Icosphere` removed, optional `--texture` downsize |
-| Weapon prep | `blender/meshy/prepare_meshy_weapon.py` | – | grip to origin, blade +Y, textures ≤ 1024 |
+| Merge | `blender/meshy/merge_meshy_clips.py` | – | one GLB, contract clip names, root motion stripped, helper `Icosphere` removed, optional `--texture` downsize, optional `--emissive` ember map |
+| Weapon prep | `blender/meshy/prepare_meshy_weapon.py` | – | grip to origin, blade +Y, textures ≤ 1024; `--grip top\|bottom\|centre`, `--offset`, `--length`, `--flip`, `--emissive` |
 | Validate | `tools/asset_check.gd` | – | must report `0 failing` |
 | Register | `assets/asset_registry.json` | – | see §4 |
 
@@ -105,10 +106,52 @@ Warrior both use `CHR_Warrior.glb`, but only `class:warden` gets the HQ knight.
 
 Total spent: **103 credits** (3 100 → 2 997), checked against `get_balance`.
 
+### Region I – The Ashmark (characters package)
+
+| id | Targets | Tris | Tex | Clips | Credits |
+|---|---|---|---|---|---|
+| `enm_ashbound_knight_hq` | `enemy:ashbound_knight` (fallback ENM_Skeleton) | 10 967 | 1024 + emission | 8 (5 contract + Walk, Block, Charge) | 48 |
+| `bos_slag_overseer_hq` | `boss:slag_overseer`, `enemy:slag_overseer` (fallback BOS_HollowKing) | 25 222 | 2048 + emission | 8 (7 contract + Walk) | 48 |
+| `bos_ash_king_hq` | `boss:ash_king`, `enemy:ash_king` (fallback BOS_HollowKing) | 24 948 | 2048 + emission | 8 (7 contract + Walk) | 48 |
+| `npc_captain_marr_hq` | `npc:captain_marr` (fallback CHR_Warrior) | 12 174 | 1024 | Idle, Talk | 36 |
+| `npc_hesk_hq` | `npc:hesk` (fallback CHR_Warrior) | 12 623 | 1024 | Idle, Talk | 39 |
+| `npc_tamsin_hq` | `npc:tamsin` (fallback CHR_Witch) | 12 681 | 1024 | Idle, Talk | 36 |
+| `npc_caddoc_hq` | `npc:caddoc` (fallback CHR_Monk) | 12 221 | 1024 | Idle, Talk | 36 |
+| `wpn_ashbound_sword_hq` | knight, right hand | 2 662 | 1024 PBR | – | 15 |
+| `wpn_ashbound_shield_hq` | knight, left forearm | 2 086 | 1024 PBR | – | 20 |
+| `wpn_slag_hammer_hq` | Slag Overseer, right hand | 2 744 | 1024 PBR | – | 20 |
+| `wpn_ash_king_greatsword_hq` | Ash King, right hand | 2 716 | 1024 PBR | – | 15 |
+| `env_ash_king_statue_hq` | `prop:ash_king_statue` (static hero prop, 3.2 m) | 4 625 | 1024 PBR + emission | – | 15 |
+| `env_funeral_pyre_hq` | `prop:funeral_pyre` (static hero prop, 1.3 m) | 4 663 | 1024 PBR + emission | – | 15 |
+
+Package total: **391 credits** (registry total 494).
+- Hero props live in `assets/environment/meshy/` (`PROP_*`, not `ENV_*`, so the static batcher's
+  `ENV_*` bake check does not apply); place them as scene instances. Notes:
+- Characters come from a reference picture (`text_to_image`) → `image_to_3d` (`meshy-t2.5`, t-pose)
+  → `texture_model` (`meshy-n1` from the picture). The t-pose strips held weapons, so weapons are
+  separate GLBs mounted as registry `attachments`.
+- Bosses register both `boss:<id>` and `enemy:<id>`, because `Enemy` loads its visual with
+  `"enemy:" + enemy_id` for every enemy, bosses included.
+- `--emissive` derives an emission map from the bright ember-orange pixels of the base colour
+  (glowing visor, cracks, molten seams); strength 2.0 (hammer 2.5).
+- **NPC models (A-10):** `AreaBase.npc()` looks for an approved `npc:<npc_id>` entry first and
+  otherwise uses the model of `NpcDefinition.look_class`. The NPC idles; when the player talks to
+  it (`Interactable.used`) it turns to the speaker and plays `Talk`, then returns to `Idle`.
+
+![Ashbound Knight](img/chars_ashbound_knight.png)
+![Slag Overseer](img/chars_slag_overseer.png)
+![The Ash King](img/chars_ash_king.png)
+![NPCs: Marr, Hesk, Tamsin, Caddoc (Idle / Talk)](img/chars_npcs.png)
+![Hero props: Ash King statue, funeral pyre](img/chars_hero_props.png)
+
 ## 6. Checks
 
 - `tests/unit/test_asset_check.gd` – the validator measures and reports problems.
 - `tests/integration/test_asset_registry.gd` – every registry entry meets its standard, has the
   §46 fields and a fallback, the spend keeps the reserve, resolve/fallback rules, and the
   Warden loads the HQ model with 8 clips and the sword attachment (procedural when disabled).
+- `tests/integration/test_region_characters.gd` – the Region I enemies/bosses resolve with their
+  clips and weapons (procedural when disabled), the NPC models meet the `npc` standard, and the NPC
+  hook plays Talk and falls back to the class model.
+- Contact sheets: `tools/preview/clip_sheet.gd` (Xvfb, several clips of one model side by side).
 - Visual check: `tools/asset_preview.gd` renders GLBs or `target@fallback` visuals in a pose.

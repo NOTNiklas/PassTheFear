@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "ashbound_knight"
+display_name = "Ashbound Knight"
+model_path = "res://assets/enemies/ENM_Skeleton.glb"
+model_scale = 1.0
+archetype = "knight"
+base_life = 75.0
+life_per_level = 18.0
+base_damage = 9.0
+damage_per_level = 2.4
+move_speed = 3.2
+attack_range = 2.2
+attack_windup = 0.7
+attack_recover = 0.7
+attack_cooldown = 1.5
+attack_shape = "cone"
+attack_radius = 2.6
+xp = 28.0
+armor = 120.0
+resistances = {"fire": 30.0, "cold": 20.0, "chaos": 20.0}
+body_radius = 0.6
+stagger_threshold = 0.25
+loot_chance = 0.5

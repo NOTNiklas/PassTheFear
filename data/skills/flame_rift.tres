@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "flame_rift"
+display_name = "Flame Rift"
+description = "Tear open a burning rift in the ground toward the target. Enemies on it burn for 3 seconds. A fire spell for Arcane Resonance."
+tags = PackedStringArray("spell", "area", "fire", "ground", "duration")
+behavior = "ground_target"
+damage_type = "fire"
+base_damage_min = 7.0
+base_damage_max = 11.0
+mana_cost = 10.0
+cooldown = 2.0
+cast_time = 0.55
+skill_range = 10.0
+area_radius = 1.1
+ground_shape = "line"
+line_length = 7.0
+duration = 3.0
+status_effect = "burn"
+status_chance = 30.0
+animation = "Cast"
+vfx_color = Color(1.0, 0.45, 0.12, 1.0)
+icon_glyph = "R"
+vfx_style = "flame_rift"

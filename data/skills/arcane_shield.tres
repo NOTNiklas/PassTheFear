@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "arcane_shield"
+display_name = "Arcane Shield"
+description = "Wrap yourself in a barrier that absorbs damage (12% of maximum life + 20) for 6 seconds and etch a Ward Rune at your feet. While you stand in it you take 25% less damage."
+tags = PackedStringArray("spell", "buff", "duration", "rune")
+behavior = "buff"
+damage_type = "physical"
+base_damage_min = 0.0
+base_damage_max = 0.0
+mana_cost = 12.0
+cooldown = 9.0
+cast_time = 0.4
+duration = 6.0
+animation = "Cast"
+vfx_color = Color(0.5, 1.0, 0.75, 1.0)
+icon_glyph = "A"
+vfx_style = "arcane_shield"
+buff_stats = {"armor_inc": 30.0, "res_all": 8.0}

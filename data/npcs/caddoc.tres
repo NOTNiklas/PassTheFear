@@ -1,13 +1,17 @@
 [gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_n"]
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
 
 [resource]
-script = ExtResource("1_n")
+script = ExtResource("1_s")
 npc_id = "caddoc"
 display_name = "Brother Caddoc"
 title = "Keeper of the Chapel"
 greeting = "The chapel stands, though its god has gone quiet. Rest here a while. The shrine still remembers how to mend."
 look_class = "monk"
 plate_color = Color(0.7, 0.85, 1, 1)
-quest_lines = {}
+absent_flag = "s1_relic_kept"
+greetings = [{"flag": "s1_relic_returned", "text": "The pilgrims are quiet. I slept through the night for the first time since winter. The chapel is yours to rest in, always."}]
+quest_lines = {"q_mist": {"offer": "Last spring a band of pilgrims went into the Cursed Forest to carry a relic to the old shrine. None came back. At night I hear them – still praying, still walking. The dead do not rest if their vow is unfinished. Go into the pines. Lay them to rest. Find the shrine.", "accepted": "The forest path leaves the Cinder Fields to the west, past Hollowbrook. Be gentle with them, if you can. They were only trying to finish what they started.", "active": "I still hear them at night. Fewer voices now, I think.", "turn_in": "You found the shrine – and the relic. I can feel it from here, like warmth from a hearth. It belongs on the shrine. And yet... it is your hand that carried it out."}}
+topics = [{"text": "The quiet god", "node": "god", "hide_flag": "s1_relic_returned"}, {"text": "The shrine", "node": "shrine"}]
+dialogue = {"god": {"text": "I prayed to the Flame That Mends for thirty years. When the keep burned, the flame went out of every candle in Ashmark at once. Perhaps it was grief. Perhaps it was shame. I keep praying. Somebody should.", "options": [{"text": "Does it answer?", "next": "god_answer"}, {"text": "Back", "next": ""}]}, "god_answer": {"text": "No. But the shrine in the chapel still heals the wounded. So something is listening. I have decided that is enough.", "options": [{"text": "Back", "next": ""}]}, "shrine": {"text": "Touch the shrine in the chapel and your wounds close, your flasks fill. It asks for nothing. I wish more things in Ashmark asked for nothing.", "options": [{"text": "Back", "next": ""}]}}

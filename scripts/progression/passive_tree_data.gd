@@ -7,6 +7,7 @@ extends Resource
 @export var nodes: Array = []
 
 var _index: Dictionary = {}
+var _adj: Dictionary = {}
 var _typed: Dictionary = {}
 
 
@@ -40,13 +41,20 @@ func get_node_data(id: String) -> Dictionary:
 	return _index.get(id, {})
 
 
+## FP-07: links are stored one way; the two-way adjacency is built once (the tree is static data), so
+## neighbour lookups stay O(degree) as the tree grows (§28: a large tree must stay fast).
 func neighbours(id: String) -> Array:
-	var n := get_node_data(id)
-	var out: Array = n.get("links", []).duplicate()
-	for other in nodes:
-		if other["links"].has(id) and not out.has(other["id"]):
-			out.append(other["id"])
-	return out
+	if _adj.is_empty():
+		# same order as before the cache: own links first, then the nodes linking here in tree order
+		for n in nodes:
+			_adj[n["id"]] = (n["links"] as Array).duplicate()
+		for n in nodes:
+			for l in n["links"]:
+				var b: Array = _adj.get(l, [])
+				if not b.has(n["id"]):
+					b.append(n["id"])
+				_adj[l] = b
+	return _adj.get(id, []).duplicate()
 
 
 func start_for_class(class_id: String) -> String:
@@ -56,14 +64,32 @@ func start_for_class(class_id: String) -> String:
 	return ""
 
 
-## A node can be allocated if it is adjacent to an allocated node.
+## A node can be allocated if it is adjacent to an allocated node. Class starts are never allocated
+## (a character owns only its own start), which also keeps the class areas behind them class-locked (VS-02).
 func can_allocate(id: String, allocated: Array) -> bool:
 	if allocated.has(id) or get_node_data(id).is_empty():
+		return false
+	if str(get_node_data(id).get("type", "")) == "start":
+		return false
+	if mastery_conflict(id, allocated) != "":
 		return false
 	for nb in neighbours(id):
 		if allocated.has(nb):
 			return true
 	return false
+
+
+## FP-01: the mastery notable already chosen that rules out `id` (a different mastery of the same class),
+## or "" when there is none.
+func mastery_conflict(id: String, allocated: Array) -> String:
+	var n := node(id)
+	if n == null or n.mastery == "":
+		return ""
+	for a in allocated:
+		var o := node(str(a))
+		if o != null and o.node_id != id and o.mastery == n.mastery:
+			return o.node_id
+	return ""
 
 
 ## A node can be refunded only if every other allocated node stays connected to the start.

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SupportDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/support_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+support_id = "spreading_mark"
+display_name = "Spreading Mark"
+family = "amplify"
+required_skills = ["deadly_mark"]
+description = "The brand covers a 60% larger area."
+modifiers = {"area_inc": 60.0}
+order = 44

@@ -54,13 +54,13 @@ active ──every objective done──► ready ──handed in to the turn-in 
 |---|---|---|---|
 | Ground patch | `LayoutGround` (ground id, size, layer) | `AreaBase.ground_patch` | One quad with a `GroundKit` material, projected in world space so patches tile seamlessly. `layer` stacks patches 1 cm apart (road over ash). Ids: `ash`, `scorch`, `embers`, `dirt`, `road`, `cobble`, `stone`, `gravel`, `forest` (§3.1). Never rename an id; add a new one. |
 | Waypoint | `LayoutPoint` WAYPOINT | `AreaBase.waypoint` | Rune stone (`ENV_Waypoint`). Runes and light come on when discovered (7 m trigger). Using it opens the travel panel. Registers spawn point `waypoint` 3 m in front. |
-| Switch | `LayoutPoint` SWITCH (style LEVER/BELL/BEACON, flag, text) | `AreaBase.switch` | One-shot. Sets its flag, animates (handle throw, bell swing, beacon fire with light and sparks), plays its sound, saves. Built in its used state when the flag is already set. |
+| Switch | `LayoutPoint` SWITCH (style LEVER/BELL/BEACON/LANTERN/SAC, flag, text) | `AreaBase.switch` | One-shot. Sets its flag, animates (handle throw, bell swing, beacon fire with light and sparks), plays its sound, saves. Built in its used state when the flag is already set. FP-09c: LANTERN (`ENV_Blood_Lantern`) gets a pale flame and a steady light, and withers the spore ground that shares its flag; SAC (`ENV_Root_Heart_Sac`) swells, bursts in a spray of sap and sags to a husk. Models per style: `AreaBase.SWITCH_MODELS`. |
 | Quest item | `LayoutPoint` QUEST_ITEM or `LayoutBoss.drop_quest_item` | `AreaBase.quest_item_drop` | Floating, turning model with a light pillar. Picking it up puts it in the quest bag. Not placed again while held. |
 | Sign | `LayoutPoint` SIGN (label, text) | inline | Shows its text (lore plaques, notices). |
 | Locked portal | `LayoutPoint` PORTAL + `requires_flag` / `requires_item` / `locked_text` | `AreaBase.portal` | Glows dim red and refuses travel until the requirement is met, then turns blue at once. |
-| Gate | `LayoutDoor` (WOOD/IRON, flags, required_item, locked_text, open_text) | `AreaBase.door` → `Door` | Built in the build pass. A shut gate blocks the navigation bake; a `NavigationLink3D` across it switches on when it opens. Opens (leaves swing 90° away from its front, gate sound) once all flags are set and the item is held. While shut, "Examine the gate" explains why. A gate already open at build time adds no blocking body. |
+| Gate | `LayoutDoor` (WOOD/IRON/SPHINCTER, flags, required_item, locked_text, open_text) | `AreaBase.door` → `Door` | Built in the build pass. A shut gate blocks the navigation bake; a `NavigationLink3D` across it switches on when it opens. Opens (leaves swing 90° away from its front, gate sound) once all flags are set and the item is held. While shut, "Examine the gate" explains why. A gate already open at build time adds no blocking body. FP-09c SPHINCTER (`ENV_Root_Sphincter`) has no leaves: its flesh petals shrink back into the root ring, each towards its own point on the rim (1.6 s, a wet burst). |
 | Event | `LayoutEvent` (+ LayoutEncounter children = waves) | `AreaEvent` | Starts when `start_flag` is set and the player is within `radius`. Spawns the waves in order; the next comes `wave_delay` s after the last enemy falls. Then sets its flag, shows `done_text` and drops a reward chest. A won event stays won; one left half-way restarts on return. |
-| Burning ground | `LayoutHazard` (circle/size, off_flag) | `AreaBase.hazard` → `Hazard` | Glowing ground with embers and light. The player standing in it gets `burn`, refreshed every 0.5 s. dps = 4 + 2.5 × area level. `off_flag` puts it out for good. |
+| Burning ground | `LayoutHazard` (circle/size, off_flag, kind) | `AreaBase.hazard` → `Hazard` | Glowing ground with embers and light. The player standing in it gets `burn`, refreshed every 0.5 s. dps = 4 + 2.5 × area level. `off_flag` puts it out for good. FP-09c `kind` "blight" (spore ground): a dark green stain with slow spores; it poisons (0.6 × dps, chaos) and adds a **Blight** stack at once and then every second. `lifetime` > 0 makes a temporary hazard (a sporebloat's death cloud) that withers and is removed. |
 | NPC | `LayoutNPC` (npc id) | `AreaBase.npc` | Character model (the `look_class` until VS-03 models), name plate, "!" / "?" quest marker. Talking opens the dialogue and counts for `talk` objectives. |
 | Random pack | `LayoutEncounter` mode PACK (rare_chance, magic_chance, min_magic) | `AreaBase.pack` | Random ids from the list, the first maybe rare, one maybe magic, `min_magic` always magic (elite areas). Returns the enemies. |
 | Boss flag/drop | `LayoutBoss.defeat_flag`, `drop_quest_item` | `LayoutBoss.apply` | Sets the flag and leaves the quest item where the boss falls. |
@@ -140,6 +140,15 @@ Ground patches use `shaders/ground.gdshader` through `GroundKit` (one shared Sha
 7. **Event:** idle until the bell flag; two waves in order (2 + 3); done flag and reward chest; a won event stays won.
 8. **Hazard:** round and rectangular coverage; dps by level; a real player burns, and the off flag puts it out.
 9. **Waypoint discovery:** not from afar; on approach, with runes and light on.
+
+10. **Bloodwood systems** (`tests/integration/test_bloodwood_systems.gd`, FP-09c):
+    - Blight data;
+    - stacks: +4 % chaos taken and −2 % maximum life each, life clamped, one stack shed per 6 s;
+    - a fire hit dealt burns a stack (not twice in 0.5 s, cold does not), and ten stacks burst into Overgrown (rooted 1.2 s, `status_burst` event);
+    - spore ground poisons and blights, the lantern lights and withers it, and both are rebuilt in their used state;
+    - two heart sacs open the sphincter, the petals withdraw, and it is rebuilt open;
+    - Regrowth: a sprout is no kill, it rises at half life once, a struck sprout dies, and fire stops it;
+    - a sporebloat cloud blights, withers and is removed.
 
 ## 6. Limits and follow-ups
 - Interactables with colliders (bell, beacon, waypoint obelisk, NPCs) are built in the populate pass, after the navigation bake. Enemies path through them and slide around them physically. This is fine for small objects; large ones belong in the build pass as props.

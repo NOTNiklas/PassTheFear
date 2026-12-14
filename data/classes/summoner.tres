@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+class_id = "summoner"
+display_name = "Summoner"
+role = "Necromancer of souls"
+roster = "core"
+description = "A grave-speaker of the drowned crypts who never fights alone. Skeletal wardens hold the line while the Summoner drains souls, harvests the fallen and bursts their bones."
+model_path = "res://assets/characters/CHR_Witch.glb"
+color = Color(0.3, 0.8, 0.75, 1.0)
+base_strength = 8
+base_dexterity = 8
+base_intelligence = 22
+base_vitality = 12
+base_willpower = 20
+base_life = 52.0
+base_mana = 76.0
+life_per_level = 9.0
+mana_per_level = 6.5
+base_armor = 10.0
+base_evasion = 12.0
+class_mechanic = "soul_energy"
+masteries = PackedStringArray("Necromancer", "Soulweaver", "Bonecaller")
+mechanic_description = "Soul Energy – enemies slain by you or your minions give up their souls (Soul-Marked ones give more), and every Soul Drain hit feeds it. Army of the Dead spends it to raise soldiers; Bone Explosion detonates the remains the fallen leave behind."
+starting_skills = PackedStringArray("skeleton_warden", "soul_drain", "bone_explosion", "army_of_the_dead", "rift_step")
+starting_items = PackedStringArray("bone_wand", "skull_focus", "mana_flask")
+move_speed = 4.9
+passive_start = "start_summoner"

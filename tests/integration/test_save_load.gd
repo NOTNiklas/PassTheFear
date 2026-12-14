@@ -51,7 +51,8 @@ func _rich_character(cid: String, rng: RandomNumberGenerator) -> void:
 		GameState.inventory.add(LootGenerator.roll_item("gold_ring", 8, ItemInstance.Rarity.RARE, rng))
 	GameState.stash.add(LootGenerator.roll_item("knight_sword", 9, ItemInstance.Rarity.EPIC, rng))
 	GameState.stash.add(ItemInstance.create("ash_shard", 7))
-	# quests, world progress, location
+	# quests, world progress, location (S1 "q_mist" is given by Brother Caddoc since VS-03)
+	QuestManager.accept("q_mist")
 	for i in 5:
 		EventBus.enemy_killed.emit("skeleton", Vector3.ZERO, 1.0, false)
 	EventBus.boss_defeated.emit("hollow_king")
@@ -116,9 +117,9 @@ func test_migration_from_old_versions() -> void:
 	runner.check(GameState.skill_bar.size() == GameState.BAR_SIZE and DB.skill(GameState.skill_bar[0]) != null,
 		"v2 empty skill bar refilled from the class")
 	runner.check(GameState.supports.size() == GameState.BAR_SIZE, "v2 supports padded")
-	QuestManager.load_dict(v2["quests"])
-	runner.check(QuestManager.is_done("q_mist") and QuestManager.states["q_hollow_king"]["status"] == "active",
-		"v2 quest states restored")
+	var qnotes := QuestManager.load_dict(v2["quests"])
+	runner.check(QuestManager.is_done("q_mist") and qnotes.is_empty() and not QuestManager.states.has("q_hollow_king"),
+		"v2 quest states restored, the retired Hollow King quest dropped silently %s" % [qnotes])
 
 
 func test_unknown_ids_are_dropped_safely() -> void:
@@ -139,7 +140,7 @@ func test_unknown_ids_are_dropped_safely() -> void:
 	var notes: Array = GameState.load_dict(d)
 	runner.check(notes.size() >= 7, "every problem reported (%d) %s" % [notes.size(), notes])
 	runner.check(GameState.passive_points == 1 and not GameState.allocated.has("no_such_node"), "unknown passive refunded")
-	runner.check(GameState.skill_bar[1] == "split_arrow", "unknown skill replaced by the class skill")
+	runner.check(GameState.skill_bar[1] == "explosive_arrow", "unknown skill replaced by the class skill")
 	runner.check(GameState.supports[0].is_empty(), "unknown support removed")
 	runner.check(GameState.current_area == "hub" and not GameState.unlocked_areas.has("atlantis"), "unknown area removed")
 	runner.check(GameState.level == GameState.MAX_LEVEL, "level clamped")

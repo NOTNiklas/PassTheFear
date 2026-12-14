@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "venom_fan"
+display_name = "Venom Fan"
+description = "Fling a fan of five poisoned throwing knives. Each knife can poison; a knife that strikes a Shadow-Marked enemy feeds the shadow like any hit."
+tags = PackedStringArray("attack", "projectile", "physical", "chaos", "shadow")
+behavior = "projectile"
+damage_type = "physical"
+base_damage_min = 2.0
+base_damage_max = 5.0
+weapon_damage_mult = 0.55
+mana_cost = 6.0
+cast_time = 0.45
+skill_range = 11.0
+projectile_count = 5
+arc_degrees = 40.0
+projectile_speed = 22.0
+status_effect = "poison"
+status_chance = 35.0
+animation = "Attack"
+vfx_color = Color(0.45, 0.75, 0.3, 1.0)
+icon_glyph = "F"
+unlock_level = 4

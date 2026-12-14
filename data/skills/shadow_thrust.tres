@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/skill_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+skill_id = "shadow_thrust"
+display_name = "Shadow Thrust"
+description = "A swift, precise thrust wreathed in shadow. Chance to poison."
+tags = PackedStringArray("attack", "melee", "physical", "shadow")
+behavior = "melee_arc"
+damage_type = "physical"
+base_damage_min = 2.0
+base_damage_max = 4.0
+weapon_damage_mult = 1.2
+cast_time = 0.4
+skill_range = 2.6
+arc_degrees = 60.0
+status_effect = "poison"
+status_chance = 20.0
+animation = "Attack"
+vfx_color = Color(0.6, 0.35, 0.9, 1.0)
+icon_glyph = "/"
+vfx_style = "shadow_thrust"

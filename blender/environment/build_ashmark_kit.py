@@ -173,9 +173,14 @@ def write_library(mm):
             props += ["normal_enabled = true", "normal_scale = 0.8", 'normal_texture = ExtResource("2_n")']
         strength = bsdf.inputs["Emission Strength"].default_value
         if strength > 0 and max(bsdf.inputs["Emission Color"].default_value[:3]) > 0:
-            e = _srgb(bsdf.inputs["Emission Color"].default_value[:3])
+            # Linear colour on purpose: the sRGB conversion washes saturated embers out to yellow.
+            e = tuple(bsdf.inputs["Emission Color"].default_value[:3])
+            # VS-01e: the Compatibility renderer has no tonemapping, so Cycles strengths clip to white in game:
+            # a fifth of the strength (max 1.4) and a darker base colour keep embers orange.
             props += ["emission_enabled = true", "emission = Color(%.4f, %.4f, %.4f, 1)" % tuple(e),
-                      "emission_energy_multiplier = %.2f" % min(strength, 4.0)]
+                      "emission_energy_multiplier = %.2f" % max(0.8, min(strength * 0.2, 1.4))]
+            props = [("albedo_color = Color(%.4f, %.4f, %.4f, 1)" % tuple(v * 0.55 for v in c))
+                     if q.startswith("albedo_color") and col_img is None else q for q in props]
         head = '[gd_resource type="StandardMaterial3D" load_steps=%d format=3]' % (len(ext) + 1)
         text = "\n\n".join([head] + ext + ["[resource]\n" + "\n".join(props)]) + "\n"
         with open(os.path.join(LIB, mat.name + ".tres"), "w") as f:

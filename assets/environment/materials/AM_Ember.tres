@@ -2,9 +2,9 @@
 
 [resource]
 resource_name = "AM_Ember"
-albedo_color = Color(1.0000, 0.6800, 0.3133, 1)
+albedo_color = Color(0.5500, 0.3740, 0.1723, 1)
 metallic = 0.000
 roughness = 0.700
 emission_enabled = true
-emission = Color(1.0000, 0.6500, 0.2717, 1)
-emission_energy_multiplier = 4.00
+emission = Color(1.0000, 0.3800, 0.0600, 1)
+emission_energy_multiplier = 1.40

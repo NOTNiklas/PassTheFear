@@ -39,3 +39,14 @@ extends Resource
 @export var support_radius: float = 9.0
 ## Status applied to the healed ally (e.g. "warded").
 @export var support_status: String = ""
+@export_group("Bloodwood (FP-09c)")
+## Regrowth: the first death (unless the killing blow was fire) leaves a sprout that rises again
+## after `regrow_time` s at `regrow_life` of its life – unless the sprout is struck first.
+@export var regrow: bool = false
+@export var regrow_time: float = 4.0
+@export var regrow_life: float = 0.5
+## Death burst: on death leaves a hazard of this kind ("" = none; "blight" = spore cloud) with this
+## radius for `death_hazard_time` s.
+@export var death_hazard: String = ""
+@export var death_hazard_radius: float = 3.0
+@export var death_hazard_time: float = 6.0
