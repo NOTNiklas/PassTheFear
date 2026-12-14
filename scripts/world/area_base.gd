@@ -138,7 +138,7 @@ func _on_player_died() -> void:
 func respawn_player() -> void:
 	player.revive()
 	GameState.spawn_point = "default"
-	SceneRouter.go_to_area("hub" if area_id != "hub" else area_id)
+	SceneRouter.go_to_area(SceneRouter.hub_of(area_id))
 
 
 # ----------------------------------------------------------------- building helpers

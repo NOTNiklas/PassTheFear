@@ -3234,6 +3234,23 @@ MASTER_TASK_LIST.md. The DEVELOPMENT REPORT follows when FP-09h is done.
     tints, leap and bleed without a guard, no leap inside 6 m). The data-integrity archetype list now
     includes `ravager`. Suite 308/308.
 
+- **FP-09e – Thornwatch, the Bleeding Glade and the east road:**
+  - **Thornwatch** (`tools/layout/areas/thornwatch.gd`, 187 markers): a palisade ring of radius 21 m with
+    two gates (south-west to the camp, north-east to the Glade), watchtowers, the grove shrine (a
+    bloodwood stump in mossy stones, fungus light) with Grovekeeper Seren, the woodcutters' hall (smithy),
+    Old Tamsin's caravan (trader), the watch fire with the stash, the waypoint, and the Bloodwood pressing
+    in outside (giant trees, thickets, fungi). No monsters.
+  - **The Bleeding Glade** (`glade.gd`, 479 markers, 110 × 140 m): the woodcutters' road past an overrun
+    logging camp (chest), the Rooted Wardens' stone ring (chest, lore sign), the Bloodbloom clearing
+    (waypoint, the event, the burn switch), three blight sap pools with reeds, ten packs (49 monsters of
+    the four Glade enemy types), thicket and giant-tree borders, deep wood beyond them, five fungus lights.
+    The Rotmire and Hollow Root exits are dressed and signed until FP-09f.
+  - **East road**: the camp's portal to Thornwatch opens with `ash_king_defeated`.
+  - **Routing**: `SceneRouter.hub_of` / `is_hub` (respawn at the region hub; music). Canopy ambience.
+  - **NPC** Seren with greeting, flag greeting and three lore topics.
+  - **Checks**: renders by eye (top and game camera); perf in budget (Glade 4.9 ms process, 49 enemies);
+    tests `test_bloodwood_areas.gd` 4/4; suite 312/312, smoke 0 failures, input 0 failures.
+
 ## Playable build pass (2026-12-14, between FP-09c and FP-09d)
 
 User request: a playable build with a working main menu, refreshed on GitHub after every large batch,

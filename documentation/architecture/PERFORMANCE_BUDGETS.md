@@ -74,6 +74,21 @@ never measured after Day 16. Today every area runs, and the Ember Crucible (Day 
 | crucible | 13 | 0.33 | 2.38 | 1.68 | 3 432 | 10 ms | PASS |
 | VFX stress, High | – | – | 3.96 | – | 128 live / 986 particles | – | PASS |
 
+### Region II areas (FP-09e, 2026-12-14)
+`PERF=1 PERF_AREAS=thornwatch,glade,fields` headless, same driver. Median of three runs; the first run
+of a session is slower (cold load: 8.1 ms process in the Glade once) and physics swings ±2 ms.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| thornwatch | 0 | 0.00 | 1.63 | 1.74 | 942 | 10 ms | PASS |
+| glade | 49 | 0.96 | 4.91 | 4.61 | 3 019 | 12–14 ms | PASS |
+| fields (reference) | 48 | 0.76 | 3.49 | 3.09 | 3 427 | 11–13 ms | PASS |
+
+The Glade's lights stay within the 12-per-area cap (5 fungus lights, the bloom, the wardens, the camp
+fire). Headless only: after a Glade run, Godot's dummy renderer prints seven
+`material_get_instance_shader_parameters: Parameter "material" is null` errors at exit. A rendered
+(OpenGL) run of the same area prints none; they are a dummy-server artefact and do not affect play.
+
 Headless physics time was inside budget in this run (3.47 ms forest), but the Day 11 note still
 applies: the monitor swings on this machine and `enemy_ai_ms` stays the figure of record.
 Draw calls are not measured headless; the last rendered figures are Day 15 (forest 842, throne

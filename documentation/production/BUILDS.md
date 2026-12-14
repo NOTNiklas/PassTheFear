@@ -26,3 +26,4 @@ All presets exclude `tests/*, tools/*, build/*`; text resources stay text
 | Date | Batch | Checks |
 |---|---|---|
 | 2026-12-14 | Playable build pass: live 3D title scene, menu previews the saved/core class, Windows + Linux presets, root EXE | suite 304/304, smoke 0, input 0, pck probe OK, rendered Linux run OK |
+| 2026-12-14 | FP-09d/e: Bloodwood enemies (Meshy), Thornwatch, Bleeding Glade, east road | suite 312/312, smoke 0, input 0, pck probe + Region II probe (scenes, NPC, 3 Meshy models with clips) OK |

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "seren"
+display_name = "Grovekeeper Seren"
+title = "Last Warden of the Wood"
+greeting = "You came through the east road? Then the king of ash is truly gone. Sit, if you like. Do not touch the trees."
+look_class = "summoner"
+plate_color = Color(0.6, 0.95, 0.65, 1)
+greetings = [{"flag": "glade_bloodbloom_burned", "text": "The Bloodbloom burned. I felt it in my roots - forgive me, in my bones. The wood flinched. It has never flinched before."}]
+quest_lines = {}
+topics = [{"text": "The Bloodwood", "node": "wood"}, {"text": "The wardens", "node": "wardens"}, {"text": "The Bleeding Glade", "node": "glade"}]
+dialogue = {"wood": {"text": "When the sky burned, the fire did not reach us. Something else did. The trees began to drink. The thorns began to move. Everything here wants to grow, and it does not care what it grows through.", "options": [{"text": "Something fell here?", "next": "wood2"}, {"text": "Back", "next": ""}]}, "wood2": {"text": "A shard of the burning sky came down in the old roots at the heart of the wood. It did not burn the forest. It fed it. Whatever lives around that heart now is fed too. And I do not think it was fed by chance.", "options": [{"text": "Back", "next": ""}]}, "wardens": {"text": "We kept the wood. Seven of us. The others stood their ground when the roots came, and the roots took the ground and them with it. You will see them in the Glade, a ring of stones with faces. I was gathering herbs. That is all that saved me.", "options": [{"text": "Back", "next": ""}]}, "glade": {"text": "North-east of the palisade. The trees there weep red. At its centre a flower the size of a house has opened, the Bloodbloom, and the wood gathers its creatures around it. Burn it, Ash-born. Fire is the one thing this place still fears.", "options": [{"text": "Back", "next": ""}]}}

@@ -10,6 +10,9 @@ const AREAS := {
 	"forest": {"scene": "res://scenes/world/forest.tscn", "name": "The Cursed Forest", "level": 2},
 	"throne": {"scene": "res://scenes/world/throne.tscn", "name": "The Hollow Throne", "level": 5},
 	"crucible": {"scene": "res://scenes/world/crucible.tscn", "name": "The Ember Crucible", "level": 2},
+	# Region II – the Bloodwood (FP-09)
+	"thornwatch": {"scene": "res://scenes/world/thornwatch.tscn", "name": "Thornwatch", "level": 7, "hub": "thornwatch"},
+	"glade": {"scene": "res://scenes/world/glade.tscn", "name": "The Bleeding Glade", "level": 8, "hub": "thornwatch"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
@@ -32,6 +35,17 @@ func _ready() -> void:
 
 func area_level(id: String) -> int:
 	return int(AREAS.get(id, {}).get("level", 1))
+
+
+## The region hub an area belongs to (where a dead player wakes): "hub" (Ashfall Camp) unless the entry
+## names another (FP-09e: the Bloodwood's areas → Thornwatch).
+func hub_of(id: String) -> String:
+	return str(AREAS.get(id, {}).get("hub", "hub"))
+
+
+## True for the safe region hubs (Ashfall Camp, Thornwatch).
+func is_hub(id: String) -> bool:
+	return hub_of(id) == id
 
 
 func area_name(id: String) -> String:

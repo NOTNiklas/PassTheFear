@@ -62,6 +62,22 @@ The Ashfall did not burn the second fragment's land. It made it grow.
 **Way in:** Ashfall Camp gets an east road, a portal marked "Thornwatch". It needs the world flag
 `ash_king_defeated` and shows "The east road is held by the dead until the Ash King falls." until then.
 
+**FP-09e implementation:**
+- `tools/layout/areas/thornwatch.gd` and `glade.gd` compose `scenes/world/thornwatch.tscn` and
+  `glade.tscn`; `SceneRouter.AREAS` has `thornwatch` (level 7) and `glade` (level 8), both with
+  `"hub": "thornwatch"`. `SceneRouter.hub_of()` sends a dead player in Region II back to Thornwatch;
+  `is_hub()` keeps Thornwatch out of combat music. Ambience bed `canopy` for both.
+- Ashfall Camp's east road: a portal right of the gate (`requires_flag` `ash_king_defeated`, locked text
+  as above), composed last in `hub.gd` so the camp's other placements did not move.
+- The Bloodbloom: event `glade_bloodbloom` (starts within 13 m; three waves from four root clusters),
+  then the beacon-style switch "Burn the Bloodbloom" (`requires_flag` `glade_bloodbloom`, sets
+  `glade_bloodbloom_burned`). The event's reward chest drops when the waves are cleared.
+- The Rotmire and Hollow Root exits are dressed (boardwalk, hollow tree) and signed; their portals and the
+  spawn points `from_rotmire` / `from_hollow_root` are in place for FP-09f.
+- NPC `seren` (Grovekeeper Seren, `data/npcs/seren.tres`) with greeting and lore topics; her quests are
+  FP-09h. Old Tamsin trades at Thornwatch as well as at the camp.
+- Tests: `tests/integration/test_bloodwood_areas.gd`. Perf: PERFORMANCE_BUDGETS.md "Region II areas".
+
 **Target time for a first play-through:** about 60–80 minutes.
 - Thornwatch: 5 minutes;
 - the Glade: 20;
@@ -102,7 +118,7 @@ Huge flower pods. The Glade's central bloom is the event "The Bloodbloom":
 
 ## 4. Areas
 
-### 4.1 Thornwatch (hub II, level 7)
+### 4.1 Thornwatch (hub II, level 7) — built (FP-09e)
 A palisaded woodcutters' outpost in a clearing at the forest edge, about 50 × 50 m. It reuses the village
 kit, overgrown and red-stained by the Bloodwood.
 
@@ -116,7 +132,7 @@ kit, overgrown and red-stained by the Bloodwood.
 | South-west gate | the road back to Ashfall Camp |
 | North-east gate | the road into the Bleeding Glade |
 
-### 4.2 The Bleeding Glade (outdoor, levels 7–8)
+### 4.2 The Bleeding Glade (outdoor, levels 7–8) — built (FP-09e)
 About 110 × 140 m. Blood-red trees with weeping sap, thorn thickets as walls, moss and blood-soaked earth.
 - **Woodcutters' road** from Thornwatch north-east, past an overrun logging camp (a pack and a chest).
 - **The Rooted Wardens:** a ring of standing stones where wardens of the wood grew into trees (lore, a
