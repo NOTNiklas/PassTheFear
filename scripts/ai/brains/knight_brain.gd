@@ -22,6 +22,18 @@ const CHARGE_EXTRA := 2.5
 const CHARGE_MULT := 1.5
 const CHARGE_STUN := 0.3
 
+## Tunables (defaults = the constants above); subclasses such as RavagerBrain change them in attach().
+var can_guard := true
+var charge_min := CHARGE_MIN
+var charge_max := CHARGE_MAX
+var charge_cooldown := CHARGE_COOLDOWN
+var charge_windup := CHARGE_WINDUP
+var charge_speed := CHARGE_SPEED
+var charge_mult := CHARGE_MULT
+## Status the charge applies on contact (stun for the knight, bleed for the ravager) and its duration.
+var charge_status := "stun"
+var charge_status_time := CHARGE_STUN
+
 ## "" (plain melee), "guard", "charge_windup" or "charging".
 var mode := ""
 var guards_done := 0
@@ -51,10 +63,10 @@ func chase(to: Vector3, dist: float, reach: float) -> Vector3:
 				return Vector3.ZERO
 			e.visual.face(to)
 			return to.normalized() if dist > reach * 0.85 else Vector3.ZERO
-	if _charge_cd <= 0.0 and dist >= CHARGE_MIN and dist <= CHARGE_MAX and _clear_line(to, dist):
+	if _charge_cd <= 0.0 and dist >= charge_min and dist <= charge_max and _clear_line(to, dist):
 		_start_charge(to, dist)
 		return Vector3.ZERO
-	if _guard_cd <= 0.0 and dist <= GUARD_RANGE and not e._wants_attack(dist, reach):
+	if can_guard and _guard_cd <= 0.0 and dist <= GUARD_RANGE and not e._wants_attack(dist, reach):
 		_start_guard()
 		return Vector3.ZERO
 	return super.chase(to, dist, reach)
@@ -85,7 +97,7 @@ func think(delta: float) -> void:
 			_last_pos = enemy.global_position
 			_charge_left -= moved
 			# Ends after its length, or when a wall stops it (moved far less than a dash step).
-			if _charge_left <= 0.0 or (_mode_t < -0.15 and moved < CHARGE_SPEED * delta * 0.25):
+			if _charge_left <= 0.0 or (_mode_t < -0.15 and moved < charge_speed * delta * 0.25):
 				_reset()
 
 
@@ -95,7 +107,7 @@ func speed_mult() -> float:
 		"guard":
 			return GUARD_SPEED
 		"charging":
-			return CHARGE_SPEED / max(enemy.def.move_speed, 0.1)
+			return charge_speed / max(enemy.def.move_speed, 0.1)
 	return 1.0
 
 
@@ -116,9 +128,9 @@ func _start_charge(to: Vector3, dist: float) -> void:
 	mode = "charge_windup"
 	_charge_dir = to.normalized()
 	_mode_len = dist + CHARGE_EXTRA
-	var wind := CHARGE_WINDUP * (0.85 if e.rarity == Enemy.Rarity.RARE else 1.0) * e.elite_windup_mult()
+	var wind := charge_windup * (0.85 if e.rarity == Enemy.Rarity.RARE else 1.0) * e.elite_windup_mult()
 	_mode_t = wind
-	_charge_cd = CHARGE_COOLDOWN + randf_range(0.0, 1.5)
+	_charge_cd = charge_cooldown + randf_range(0.0, 1.5)
 	charges_done += 1
 	e.visual.face(_charge_dir, true)
 	if e.is_inside_tree():
@@ -132,10 +144,10 @@ func _charging(dist: float, reach: float) -> Vector3:
 	var e := enemy
 	if dist <= Enemy.body_r(e.target) + e.body_radius + 0.5:
 		charge_hits += 1
-		e._deal(e.target, CHARGE_MULT)
+		e._deal(e.target, charge_mult)
 		var tc = e.target.get("combatant")
 		if tc != null and not tc.dead:
-			tc.apply_status("stun", -1.0, CHARGE_STUN, e.combatant)
+			tc.apply_status(charge_status, -1.0, charge_status_time, e.combatant)
 		if e.is_inside_tree():
 			Vfx.ring(e, e.target.global_position, 1.4, Color(1.0, 0.55, 0.2), 0.3)
 			Sfx.play("slam", e.global_position, -4.0)

@@ -231,7 +231,7 @@ production plan.
 | FP-09a | Region II production plan: areas, enemies, bosses, dungeon, quests, regional mechanics (Blight, Regrowth, Bloodblooms), assets and credit budget, build order | COMPLETED |
 | FP-09b | Bloodwood kit (Blender): 22 pieces (trees, giant and hollow tree, thorns, bloom, fungi, bog dressing, boardwalk, lantern, standing stone, Root dungeon set), 14 library materials, 6 ground ids, Bloodwood light preset, catalog colliders, bake, gallery light option | COMPLETED |
 | FP-09c | Regional systems: Blight status/hazard, cleansing lantern, heart sac, regrowth, death burst | COMPLETED |
-| FP-09d | Enemies: Thornling, Blood Ravager, Sporebloat (Meshy) + Briar Spitter, Rootbound Druid | NOT STARTED |
+| FP-09d | Enemies: Thornling, Blood Ravager, Sporebloat (Meshy) + Briar Spitter, Rootbound Druid | COMPLETED |
 | FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | NOT STARTED |
 | FP-09f | Areas: the Rotmire, the Hollow Root + Gnarlmaw | NOT STARTED |
 | FP-09g | The Thornheart + the Mother of the Thornheart | NOT STARTED |

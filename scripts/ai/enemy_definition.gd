@@ -5,8 +5,10 @@ extends Resource
 @export var display_name: String = ""
 @export var model_path: String = ""
 @export var model_scale: float = 1.0
-## melee | ranged | caster | boss
-## melee | ranged | caster | support | boss (EnemyBrain.for_archetype)
+## Multiplies the model's base colour (white = unchanged): reused models get their own look, e.g. the
+## Briar Spitter is a darker Thornling and the Rootbound Druid a moss-green Cultist (FP-09d).
+@export var model_tint: Color = Color(1, 1, 1)
+## melee | ranged | caster | support | knight | ravager | boss (EnemyBrain.for_archetype)
 @export var archetype: String = "melee"
 @export var base_life: float = 40.0
 @export var life_per_level: float = 12.0

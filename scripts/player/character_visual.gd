@@ -8,6 +8,9 @@ extends Node3D
 
 const LOOPING := ["Idle", "Run"]
 
+## Last colour passed to set_albedo_mult (white = none).
+var albedo_mult := Color(1, 1, 1)
+
 var anim: AnimationPlayer
 var model: Node3D
 var current := ""
@@ -185,6 +188,21 @@ func flash(color: Color = Color(1, 0.25, 0.2), strength: float = 0.6) -> void:
 		for m in _meshes:
 			if is_instance_valid(m):
 				m.material_overlay = null)
+
+
+## Multiplies every surface's base colour by `color` (per-instance material copies). Used for
+## enemy variants that reuse another model (EnemyDefinition.model_tint).
+func set_albedo_mult(color: Color) -> void:
+	albedo_mult = color
+	for m in _meshes:
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var src := m.get_active_material(i)
+			if src is BaseMaterial3D:
+				var mat := (src as BaseMaterial3D).duplicate() as BaseMaterial3D
+				mat.albedo_color = mat.albedo_color * color
+				m.set_surface_override_material(i, mat)
 
 
 func set_tint(color: Color) -> void:

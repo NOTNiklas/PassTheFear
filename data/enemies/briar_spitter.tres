@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "briar_spitter"
+display_name = "Briar Spitter"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 1.15
+model_tint = Color(0.8, 0.95, 0.5, 1.0)
+archetype = "ranged"
+base_life = 26.0
+life_per_level = 8.5
+base_damage = 6.0
+damage_per_level = 1.6
+damage_type = "chaos"
+move_speed = 3.2
+attack_range = 11.0
+attack_windup = 0.75
+attack_recover = 0.6
+attack_cooldown = 2.0
+attack_shape = "projectile"
+projectile_speed = 14.0
+projectile_color = Color(0.55, 0.9, 0.25, 1.0)
+xp = 12.0
+armor = 5.0
+resistances = {"fire": -25.0, "chaos": 40.0}
+status_effect = "blight"
+status_chance = 60.0
+body_radius = 0.5
+loot_chance = 0.35
+regrow = true
+regrow_time = 4.5
+regrow_life = 0.5

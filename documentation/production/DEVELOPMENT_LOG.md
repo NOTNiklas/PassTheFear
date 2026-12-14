@@ -3212,6 +3212,28 @@ MASTER_TASK_LIST.md. The DEVELOPMENT REPORT follows when FP-09h is done.
   - **Meshy**: 6 credits (2 × 3), balance about 1926.
   - **Docs**: STATUS_EFFECTS, REGION_SYSTEMS (objects table, test list) and REGION_BLOODWOOD §3.1/§7.
 
+- **FP-09d – enemies:**
+  - **Meshy models** (120 credits): Thornling, Blood Ravager and Sporebloat. Pipeline: reference picture,
+    image_to_3d (t2.5, t-pose, about 12k tris, n1 texture), rig check, biped rig, 4–5 clips each, plus
+    the rig's run and walk clips. Merged with `merge_meshy_clips.py`: 1024 px texture, Death root kept,
+    the Ravager's `Charge` (Jump Attack) root kept, Sporebloat spore emission at 1.5. Validated:
+    1.70–1.95 m, 28 bones, one material, 6–7 clips. Registered in `asset_registry.json`; the Thornling
+    entry also serves `enemy:briar_spitter`.
+  - **Data**: `thornling`, `briar_spitter`, `blood_ravager`, `sporebloat` and `rootbound_druid` in
+    `data/enemies/`. Resistances follow §5: plants −25 fire / 40 chaos; beasts get armour and 20 chaos;
+    sporebloats 75 chaos. Bloodwood traits: regrowth on the plants, a 3 s spore cloud on the Sporebloat,
+    Blight on the Spitter's spit and the Sporebloat's slam, bleed on the Thornling and the Ravager.
+  - **RavagerBrain**: `KnightBrain` tunables became variables (`can_guard`, `charge_min/max/cooldown/
+    windup/speed/mult`, `charge_status`). The Ravager uses no guard, leaps at 6–10 m and makes the target
+    bleed. New archetype `ravager`.
+  - **Variant look**: `EnemyDefinition.model_tint` multiplies the base colour through
+    `CharacterVisual.set_albedo_mult`. The Briar Spitter is an olive-tinted Thornling at 1.15 scale; the
+    Rootbound Druid is a moss-tinted Cultist. A first darker Spitter tint read too dark in a render and
+    was brightened.
+  - **Tests**: `tests/integration/test_bloodwood_enemies.gd` 4/4 (data, model resolution with clips,
+    tints, leap and bleed without a guard, no leap inside 6 m). The data-integrity archetype list now
+    includes `ravager`. Suite 308/308.
+
 ## Playable build pass (2026-12-14, between FP-09c and FP-09d)
 
 User request: a playable build with a working main menu, refreshed on GitHub after every large batch,
