@@ -12,6 +12,15 @@ Windows build in the repository root is refreshed.
 All presets exclude `tests/*, tools/*, build/*`; text resources stay text
 (`export/convert_text_resources_to_binary=false`, R-34).
 
+## Only the newest build (user rule, 2026-12-14)
+The tree holds exactly one `AshenCovenant.exe`: the newest. Each refresh overwrites it in place; old
+builds are never kept beside it (no versioned file names, no build folders in git). Refresh only after a
+large batch, because every pushed version is a new ~290 MB Git LFS object (runtime 109 MB + pck about
+180 MB, of which 145 MB are already-compressed textures). Whether GitHub frees the storage of
+superseded LFS objects could not be checked from the build session (docs.github.com unreachable); a
+GitHub Release with a replaced asset would avoid the question, but this session may not create
+releases.
+
 ## Refresh procedure
 1. `tools/run_tests.sh`, smoke test and `INPUT_TEST=1` smoke test all green.
 2. `.tools/godot --headless --path . --export-release "Windows Desktop" AshenCovenant.exe`
