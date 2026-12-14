@@ -7,6 +7,7 @@ extends RefCounted
 ##   ranged – shoot from range, back away when the target is closer than KITE_FRACTION × range
 ##   support – keep to the back line, heal/ward allies, flee when threatened
 ##   knight  – melee plus a raised shield (block) and a telegraphed charge (KnightBrain, VS-01f)
+##   ravager – melee plus a telegraphed leap that makes the target bleed (RavagerBrain, FP-09d)
 
 var enemy: Enemy
 
@@ -19,6 +20,8 @@ static func for_archetype(archetype: String) -> EnemyBrain:
 			return SupportBrain.new()
 		"knight":
 			return KnightBrain.new()
+		"ravager":
+			return RavagerBrain.new()
 	return EnemyBrain.new()
 
 

@@ -14,7 +14,8 @@ const FADE := 1.5
 const STATES := ["explore", "combat", "boss"]
 ## Ambience per area id (unknown areas use "wind"). VS acceptance: every Ashmark area has its own bed.
 const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucible": "embers",
-	"fields": "ashwind", "mines": "mine", "ramparts": "heights", "keep": "keep"}
+	"fields": "ashwind", "mines": "mine", "ramparts": "heights", "keep": "keep",
+	"thornwatch": "canopy", "glade": "canopy"}
 
 var state := "explore"
 var area := ""
@@ -74,7 +75,7 @@ func _on_hit(ctx: Dictionary) -> void:
 	var tgt = ctx.get("target")
 	var involves_player := (src is Combatant and (src as Combatant).team == "player") \
 		or (tgt is Combatant and (tgt as Combatant).team == "player")
-	if involves_player and area != "hub":
+	if involves_player and not SceneRouter.is_hub(area):
 		_combat_timer = COMBAT_HOLD
 
 
@@ -192,6 +193,15 @@ func _make(id: String) -> AudioStreamWAV:
 				var tl := fmod(k * 2.0, 1.0) * LOOP_SECONDS * 0.5  # a bell toll every 4 s
 				var toll := (sin(TAU * 98.0 * t) + sin(TAU * 196.0 * t) * 0.5 + sin(TAU * 293.7 * t) * 0.25) * exp(-tl * 1.1) * 0.12
 				v = (sin(TAU * 36.75 * t) + sin(TAU * 37.25 * t)) * 0.16 + lp2 * 2.5 + lp * 0.15 + crackle2 + toll
+			"amb_canopy":  # the Bloodwood (FP-09e): leaves in a soft wind, creaking trunks, insects, a slow sap drip
+				var sway := 0.5 - 0.5 * cos(TAU * 2.0 * k)
+				lp += lerpf(0.01, 0.035, sway) * (noise - lp)
+				lp2 += 0.3 * (noise - lp2)
+				var ck := fmod(k * 2.0 + 0.15, 1.0) * LOOP_SECONDS * 0.5  # a trunk creaks twice per loop
+				var creak := sin(TAU * (140.0 + 40.0 * sin(TAU * 3.0 * ck)) * ck) * sin(PI * clampf(ck / 0.9, 0.0, 1.0)) * 0.07 if ck < 0.9 else 0.0
+				var bugs := sin(TAU * 4200.0 * t) * (0.5 + 0.5 * sin(TAU * 32.0 * k)) * 0.012
+				var drip3 := sin(TAU * 950.0 * t) * pow(1.0 - fmod(t * 0.625 + 0.4, 1.0), 50.0) * 0.18
+				v = lp * (1.2 + 1.4 * sway) + lp2 * 0.04 * sway + creak + bugs + drip3
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS

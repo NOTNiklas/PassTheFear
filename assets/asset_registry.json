@@ -1121,6 +1121,159 @@
       "rigging": "static",
       "animation": "none",
       "import_status": "imported, validated"
+    },
+    {
+      "id": "enm_thornling_hq",
+      "name": "Thornling (HQ)",
+      "kind": "enemy",
+      "region": "region_2_bloodwood",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_Thornling_HQ.glb",
+      "targets": [
+        "enemy:thornling",
+        "enemy:briar_spitter"
+      ],
+      "fallback": "res://assets/enemies/ENM_Ghoul.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death",
+      "prompt": "Thornling: a gaunt humanoid plant being about 1.7 m tall, its body woven from twisted dark blood-red bark and sinew-like roots, long thorny spikes along shoulders, forearms and spine, claw-like twig fingers, a narrow hollow head of split bark with two faintly glowing sickly yellow-green eyes, small clusters of dark crimson leaves and moss at the joints, sap glistening in the cracks. Realistic, detailed, grim, desaturated with deep reds and mossy greens. Full figure visible including feet, no weapon, no text.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Left Slash (97)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Knock Down 1 (190)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a26cf8-3b78-72af-ade6-6eff49d99d78",
+        "preview": "01a273a3-04c4-7556-9151-aa63cbdce70e",
+        "rig_check": "01a273b1-fc7f-778e-899a-43c1508edf52",
+        "rig": "01a273b2-3b8d-74bc-a54b-53788f5c2001",
+        "Idle": "01a273b3-0356-72f6-a0b3-9430b2036133",
+        "Attack": "01a273b3-0559-71d0-9626-6a79544a3b60",
+        "Hit": "01a273b3-070d-7167-ab97-1265d8975632",
+        "Death": "01a273b3-08a7-74c8-8a98-323f54e99d5b"
+      },
+      "credits_spent": 39,
+      "validated": {
+        "height_m": 1.75,
+        "tris": 11929,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 6,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 6/6 clips",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "enm_blood_ravager_hq",
+      "name": "Blood Ravager (HQ)",
+      "kind": "enemy",
+      "region": "region_2_bloodwood",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_BloodRavager_HQ.glb",
+      "targets": [
+        "enemy:blood_ravager"
+      ],
+      "fallback": "res://assets/enemies/ENM_Ghoul.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --keep-root Charge",
+      "prompt": "Blood Ravager: a hunched, muscular mutated blood beast standing on two digitigrade legs, about 1.9 m tall, skinless dark crimson muscle with exposed sinew, patches of matted black fur on shoulders and back, thick bony plates on the forearms ending in long hooked claws, an elongated wolf-like skull head with a split jaw full of jagged teeth, bone spurs along the spine, veins pulsing faintly red. Realistic, detailed, grim, desaturated with deep blood reds. Full figure visible including feet, no weapon, no text.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Double Combo Attack (92)",
+        "Charge": "Jump Attack (86)",
+        "Hit": "Hit Reaction (179)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a26cf8-434c-72e6-ad57-ccab2017d9c6",
+        "preview": "01a273a3-0d08-7286-9785-feb760ccef06",
+        "rig_check": "01a273b1-fdc4-75f8-9e61-6d50439bc4d8",
+        "rig": "01a273b2-3ea3-72f2-bf66-2eecb775e7ed",
+        "Idle": "01a273b3-0a7e-7065-bb2e-eed9f6aeb48b",
+        "Attack": "01a273b3-0c80-771d-9c49-bf30ffecbea3",
+        "Hit": "01a273b3-0e3b-7472-a3b8-4d69b266c07f",
+        "Death": "01a273b3-1015-7712-b4ab-c0c6b548a216",
+        "Charge": "01a273b3-11d5-77fd-9acd-f4c6554379bd"
+      },
+      "credits_spent": 42,
+      "validated": {
+        "height_m": 1.95,
+        "tris": 12634,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 7,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 7/7 clips",
+      "import_status": "imported, validated"
+    },
+    {
+      "id": "enm_sporebloat_hq",
+      "name": "Sporebloat (HQ)",
+      "kind": "enemy",
+      "region": "region_2_bloodwood",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_Sporebloat_HQ.glb",
+      "targets": [
+        "enemy:sporebloat"
+      ],
+      "fallback": "res://assets/enemies/ENM_Ghoul.glb",
+      "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 1.5",
+      "prompt": "Sporebloat: a bloated mutated fungus creature on two short stumpy legs, about 1.6 m tall, a huge swollen round belly of pale fleshy fungus covered in bulging spore sacs and gills, short thick arms, a small head buried under a dark red mushroom cap, clusters of smaller mushrooms and mold on shoulders, sickly yellow-green glowing spore pores leaking faint mist. Realistic, detailed, grim and disgusting, desaturated with pale flesh, dark reds and sickly green. Full figure visible including feet, no weapon, no text.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Punch Forward with Both Fists (214)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Fall Dead from Abdominal Injury (188)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a26cf8-4b5a-72d1-b06a-6353f976b6ad",
+        "preview": "01a273a3-163e-758f-b28f-f8165e6e66e5",
+        "rig_check": "01a273b1-ff08-7016-9c1b-cdee7edc6e1f",
+        "rig": "01a273b2-41a4-7315-bf7e-da8d4c31bbbf",
+        "Idle": "01a273b3-136b-76c1-b219-7d2db5e25b82",
+        "Attack": "01a273b3-1538-74e9-8ad9-18dffe7b590c",
+        "Hit": "01a273b3-16e1-71a2-8e4b-ee32316da1e2",
+        "Death": "01a273b3-1862-7474-b248-ae820aa6fd92"
+      },
+      "credits_spent": 39,
+      "validated": {
+        "height_m": 1.7,
+        "tris": 12702,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 6,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1) + derived spore emission map",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 6/6 clips",
+      "import_status": "imported, validated"
     }
   ]
 }

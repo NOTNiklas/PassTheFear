@@ -6,7 +6,7 @@
   "branch": "claude/bold-knuth-ehkjew",
   "order": 0,
   "status": "running",
-  "current": "FP-09d: Bloodwood enemies",
+  "current": "FP-09f: Rotmire, Hollow Root + Gnarlmaw",
   "started": "2026-12-11 09:44 UTC",
   "tasks": [
     {
@@ -228,11 +228,19 @@
     {
       "time": "2026-12-13 00:43 UTC",
       "msg": "Finished FP-08 All skill variants"
+    },
+    {
+      "time": "2026-12-14 08:51 UTC",
+      "msg": "Playable build: 3D title scene, root AshenCovenant.exe via Git LFS; FP-09d enemies (Thornling, Blood Ravager, Sporebloat Meshy + Briar Spitter, Rootbound Druid, RavagerBrain)"
+    },
+    {
+      "time": "2026-12-14 09:14 UTC",
+      "msg": "FP-09e: Thornwatch (hub II), Bleeding Glade (Bloodbloom event, 49 monsters), east road after the Ash King"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 6
+    "spent": 144
   },
-  "updated": "2026-12-13 01:15 UTC"
+  "updated": "2026-12-14 09:14 UTC"
 }

@@ -7,6 +7,8 @@ extends Node
 ## default 90) and one game-camera still per point of interest: every NPC, service, shrine, waypoint,
 ## portal and door, plus every spawn point. POINTS="x,z;x,z" adds world positions; ONLY="top" or
 ## ONLY="game" limits the set. The HUD is hidden. DIST sets the camera distance (default the game's 17 m).
+## CINE="x,y,z>tx,ty,tz;..." renders free perspective stills ("cine_<n>.png", FOV env, default 50) with
+## the player hidden – used for the title screen backdrop (assets/ui/title/).
 ## Uses save slot 94 and removes it afterwards.
 
 const SLOT := 94
@@ -35,9 +37,12 @@ func _run() -> void:
 	for n in area.find_children("*", "Label3D", true, false):
 		(n as Label3D).visible = OS.get_environment("LABELS") == "1"
 	var only := OS.get_environment("ONLY")
-	if only != "game":
+	if OS.get_environment("CINE") != "":
+		await _cine(OS.get_environment("CINE"))
+		only = "none"
+	if only != "game" and only != "none":
 		await _top(float(OS.get_environment("TOP")) if OS.get_environment("TOP") != "" else 90.0)
-	if only != "top":
+	if only != "top" and only != "none":
 		await _game_shots()
 	for f in ["user://saves/slot_%d.json" % SLOT, "user://saves/slot_%d.json.bak" % SLOT]:
 		if FileAccess.file_exists(f):
@@ -70,6 +75,28 @@ func _top(size: float) -> void:
 	await _frames(8)
 	await _save("top.png")
 	cam.queue_free()
+	area.rig.camera.make_current()
+
+
+func _cine(spec: String) -> void:
+	area.player.visible = false
+	var cam := Camera3D.new()
+	cam.fov = float(OS.get_environment("FOV")) if OS.get_environment("FOV") != "" else 50.0
+	cam.far = 500.0
+	area.add_child(cam)
+	cam.make_current()
+	var i := 0
+	for shot in spec.split(";", false):
+		var parts := shot.split(">")
+		var a := parts[0].split(",")
+		var b := parts[1].split(",")
+		cam.global_position = Vector3(float(a[0]), float(a[1]), float(a[2]))
+		cam.look_at(Vector3(float(b[0]), float(b[1]), float(b[2])))
+		await _frames(10)
+		await _save("cine_%d.png" % i)
+		i += 1
+	cam.queue_free()
+	area.player.visible = true
 	area.rig.camera.make_current()
 
 

@@ -3211,3 +3211,67 @@ MASTER_TASK_LIST.md. The DEVELOPMENT REPORT follows when FP-09h is done.
   - **Checks**: suite 303/304 before the icons, then the icon test passed. Smoke: 0 failures.
   - **Meshy**: 6 credits (2 × 3), balance about 1926.
   - **Docs**: STATUS_EFFECTS, REGION_SYSTEMS (objects table, test list) and REGION_BLOODWOOD §3.1/§7.
+
+- **FP-09d – enemies:**
+  - **Meshy models** (120 credits): Thornling, Blood Ravager and Sporebloat. Pipeline: reference picture,
+    image_to_3d (t2.5, t-pose, about 12k tris, n1 texture), rig check, biped rig, 4–5 clips each, plus
+    the rig's run and walk clips. Merged with `merge_meshy_clips.py`: 1024 px texture, Death root kept,
+    the Ravager's `Charge` (Jump Attack) root kept, Sporebloat spore emission at 1.5. Validated:
+    1.70–1.95 m, 28 bones, one material, 6–7 clips. Registered in `asset_registry.json`; the Thornling
+    entry also serves `enemy:briar_spitter`.
+  - **Data**: `thornling`, `briar_spitter`, `blood_ravager`, `sporebloat` and `rootbound_druid` in
+    `data/enemies/`. Resistances follow §5: plants −25 fire / 40 chaos; beasts get armour and 20 chaos;
+    sporebloats 75 chaos. Bloodwood traits: regrowth on the plants, a 3 s spore cloud on the Sporebloat,
+    Blight on the Spitter's spit and the Sporebloat's slam, bleed on the Thornling and the Ravager.
+  - **RavagerBrain**: `KnightBrain` tunables became variables (`can_guard`, `charge_min/max/cooldown/
+    windup/speed/mult`, `charge_status`). The Ravager uses no guard, leaps at 6–10 m and makes the target
+    bleed. New archetype `ravager`.
+  - **Variant look**: `EnemyDefinition.model_tint` multiplies the base colour through
+    `CharacterVisual.set_albedo_mult`. The Briar Spitter is an olive-tinted Thornling at 1.15 scale; the
+    Rootbound Druid is a moss-tinted Cultist. A first darker Spitter tint read too dark in a render and
+    was brightened.
+  - **Tests**: `tests/integration/test_bloodwood_enemies.gd` 4/4 (data, model resolution with clips,
+    tints, leap and bleed without a guard, no leap inside 6 m). The data-integrity archetype list now
+    includes `ravager`. Suite 308/308.
+
+- **FP-09e – Thornwatch, the Bleeding Glade and the east road:**
+  - **Thornwatch** (`tools/layout/areas/thornwatch.gd`, 187 markers): a palisade ring of radius 21 m with
+    two gates (south-west to the camp, north-east to the Glade), watchtowers, the grove shrine (a
+    bloodwood stump in mossy stones, fungus light) with Grovekeeper Seren, the woodcutters' hall (smithy),
+    Old Tamsin's caravan (trader), the watch fire with the stash, the waypoint, and the Bloodwood pressing
+    in outside (giant trees, thickets, fungi). No monsters.
+  - **The Bleeding Glade** (`glade.gd`, 479 markers, 110 × 140 m): the woodcutters' road past an overrun
+    logging camp (chest), the Rooted Wardens' stone ring (chest, lore sign), the Bloodbloom clearing
+    (waypoint, the event, the burn switch), three blight sap pools with reeds, ten packs (49 monsters of
+    the four Glade enemy types), thicket and giant-tree borders, deep wood beyond them, five fungus lights.
+    The Rotmire and Hollow Root exits are dressed and signed until FP-09f.
+  - **East road**: the camp's portal to Thornwatch opens with `ash_king_defeated`.
+  - **Routing**: `SceneRouter.hub_of` / `is_hub` (respawn at the region hub; music). Canopy ambience.
+  - **NPC** Seren with greeting, flag greeting and three lore topics.
+  - **Checks**: renders by eye (top and game camera); perf in budget (Glade 4.9 ms process, 49 enemies);
+    tests `test_bloodwood_areas.gd` 4/4; suite 312/312, smoke 0 failures, input 0 failures.
+
+## Playable build pass (2026-12-14, between FP-09c and FP-09d)
+
+User request: a playable build with a working main menu, refreshed on GitHub after every large batch,
+with the EXE in the repository root.
+
+### Work steps
+- **Menu preview:** the title screen previewed the legacy `warrior` (primitive placeholder model).
+  `MainMenu.title_class()` now shows the class of the newest save, else the first core class
+  (`SaveManager.saved_class(slot)` added).
+- **Title scene:** the near-black menu background is replaced by a live 3D scene (procedural ember
+  sky, fog/glow, ash ground, cobble dais, Ashmark kit props — ruined fortress wall and tower, charred
+  trees, cliffs, burned house, graves — two flickering braziers with soft particle fire, drifting
+  embers, slow camera-facing sway of the hero, left-side readability veil). Two Meshy key-art attempts
+  were discarded (text_to_image removes the background; 18 credits).
+- **Exports:** `Windows Desktop` (embedded pck → `AshenCovenant.exe` in the root) and `Linux` presets;
+  4.7.1 Windows/Linux release templates installed. Git LFS tracks the exe.
+- **Preview tool:** `tools/preview/area_shots.gd` gained `CINE="pos>target;..."` for framed renders.
+
+### DEVELOPMENT REPORT
+- Tests: suite 304/304, smoke 0 failures, input test 0 failures; pck probe on the EXE and the Linux pck OK.
+- Rendered check of the exported Linux build (xvfb + xdotool): title → New Character → Begin →
+  Ashfall Camp; movement, skills, inventory and pause menu work.
+- Docs: `README.md` (Play section, roster), new `documentation/production/BUILDS.md`.
+- Known: the Web Editor path needs a ZIP and a full first import (no `.godot` cache in the repo).

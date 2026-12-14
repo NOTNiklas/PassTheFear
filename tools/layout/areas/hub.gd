@@ -81,6 +81,7 @@ func compose(comp: LayoutComposer) -> void:
 	_spawns()
 	_outside()
 	_ground()
+	_east_road()
 
 
 # ----------------------------------------------------------------- the ring
@@ -310,3 +311,17 @@ func _ground() -> void:
 	c.path("road", sq, S(-12.8, -2.0), 3.4, 2, 1.4)
 	c.path("road", sq, S(2.0, -9.5), 3.4, 2, 1.4)
 	c.path("road", S(3.0, 6.5), S(6.2, 12.6), 3.0, 2, 1.2)
+
+
+# ----------------------------------------------------------------- FP-09e: the east road to Thornwatch
+## Composed last so the camp's earlier random placements stay where they were. The road forks right
+## outside the gate; the portal only opens once the Ash King has fallen (REGION_BLOODWOOD §2).
+func _east_road() -> void:
+	c.begin("EastRoad")
+	c.point(LayoutPoint.Kind.PORTAL, P(GATE_AT - 9.0, R + 3.5), LayoutComposer.face(P(GATE_AT - 9.0, R), Vector3.ZERO),
+		{"target_area": "thornwatch", "target_spawn": "from_camp", "label": "Thornwatch (the east road)", "model": "none",
+		"requires_flag": "ash_king_defeated",
+		"locked_text": "The east road is held by the dead until the Ash King falls."})
+	c.prop("Village_Signpost", P(GATE_AT - 16.0, R + 1.6), LEFT + 30.0, 0.9, {"none": true})
+	c.spawn("from_thornwatch", P(GATE_AT - 6.0, 20.5), 0.0)
+	c.path("leaf_path", P(GATE_AT - 9.0, R + 1.0), P(GATE_AT - 30.0, 60.0), 3.6, 2, 1.4)

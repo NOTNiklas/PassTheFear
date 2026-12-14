@@ -13,7 +13,14 @@ they have done and what is left (rules: `documentation/production/PARALLEL_WORK.
 > Genre-inspired, but every name, model, text and UI element in this repository is original.
 
 ## Play
-Open the folder in Godot 4.7 (desktop editor or the Godot Web Editor) and press Play.
+**Windows build:** `AshenCovenant.exe` in the repository root is the latest playable build (the game
+data is embedded, a single file). It is stored with Git LFS, so `git lfs install` once before
+`git clone`/`git pull` — Git for Windows and GitHub Desktop already include LFS. Double-click to start.
+Rebuilt after every large batch (see `documentation/production/BUILDS.md`).
+
+**From source:** open the folder in Godot 4.7 (desktop editor, or the Godot Web Editor as a ZIP
+without `AshenCovenant.exe`) and press Play. The first import of ~330 MB of assets takes a while.
+
 `Main menu → New Character → pick a class → Begin`.
 
 | Input | Action |
@@ -29,11 +36,13 @@ Open the folder in Godot 4.7 (desktop editor or the Godot Web Editor) and press 
 | Mouse wheel | zoom |
 | Esc | close panels / pause menu |
 
-Loop: Ashfall Camp (hub) → The Cursed Forest (quest "Into the Mist") → The Hollow Throne (boss).
+Loop: Ashfall Camp (hub) → Region I "The Ashmark" (Cinder Fields, Mines, Ramparts, Keep → the Ash King).
+Region II "The Bloodwood" is in production (FP-09).
 
 ## Classes
-Warrior (sword & shield), Ranger (bow), Sorcerer (staff, elemental spells), Witch (wand & skull,
-chaos + bone sentinels), Monk (fists, fast melee), Mercenary (crossbow & grenades).
+Core roster: Warden, Arcanist, Shadowblade, Summoner, Ranger, Runeknight, Bloodbinder (each with
+masteries, learnable skills and skill variants). The six prototype classes (Warrior, Sorcerer, Witch,
+Monk, Mercenary and the prototype Ranger kit) remain selectable as legacy entries (ADR-0002).
 
 ## Repository layout
 ```
