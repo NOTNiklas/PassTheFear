@@ -236,11 +236,15 @@
     {
       "time": "2026-12-14 09:14 UTC",
       "msg": "FP-09e: Thornwatch (hub II), Bleeding Glade (Bloodbloom event, 49 monsters), east road after the Ash King"
+    },
+    {
+      "time": "2026-12-17 21:37 UTC",
+      "msg": "v0.100010: versioning, QA plan, agents polish+ux, Gnarlmaw model+data"
     }
   ],
   "credits": {
     "budget": 0,
-    "spent": 144
+    "spent": 191
   },
-  "updated": "2026-12-14 09:14 UTC"
+  "updated": "2026-12-17 21:37 UTC"
 }

@@ -233,7 +233,7 @@ production plan.
 | FP-09c | Regional systems: Blight status/hazard, cleansing lantern, heart sac, regrowth, death burst | COMPLETED |
 | FP-09d | Enemies: Thornling, Blood Ravager, Sporebloat (Meshy) + Briar Spitter, Rootbound Druid | COMPLETED |
 | FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | COMPLETED |
-| FP-09f | Areas: the Rotmire, the Hollow Root + Gnarlmaw | NOT STARTED |
+| FP-09f | Areas: the Rotmire, the Hollow Root + Gnarlmaw | IN PROGRESS |
 | FP-09g | The Thornheart + the Mother of the Thornheart | NOT STARTED |
 | FP-09h | Quests Q5–Q9, S2, NPCs, uniques, region driver, perf, save round trip, docs | NOT STARTED |
 | FP-10 | Region III | NOT STARTED |
@@ -245,6 +245,18 @@ production plan.
 | FP-16 | Endgame | NOT STARTED |
 | FP-17 | Balancing (open: R-33, R-36) | NOT STARTED |
 | FP-18 | Optimisation | NOT STARTED |
+
+## Quality pass (QA, runs in parallel with FP-09+)
+Player-facing polish raised to release quality (user request after FP-09e): launch, ground telegraphs,
+tutorial, QoL, build versioning. Worked by specialist agents beside the region work (PARALLEL_WORK.md).
+
+| ID | Task | Status |
+|---|---|---|
+| QA-01 | Build versioning: `application/config/version` (0.100010, +0.000001 per pushed batch until v1.0), `GameVersion`, `tools/bump_version.sh`, version label in the main menu, version in DEVELOPMENT_LOG / BUILDS / commit subjects | COMPLETED |
+| QA-02 | Launch and startup sequence: boot splash (studio card, engine credit, title card) with fades and skip, shader/material warm-up behind it, loading screen with region art, tips and real progress, fade transitions between all scenes, no black or blank frames, music/ambience fade-in, window/icon/boot settings | NOT STARTED |
+| QA-03 | Ground attack telegraphs: shader-based circle / ring / cone / line / rectangle decals with soft edges, rim, fill-progress sweep to impact, damage-type colours, readable on every ground set, impact flash, FX-quality aware; all enemy and boss telegraphs migrated | NOT STARTED |
+| QA-04 | Tutorial: guided first minutes (move, attack, skills, dodge, potions, loot, equip, passives, waypoint, portal), contextual hint popups on first occurrence, skippable and remembered per profile, Help/Codex page | NOT STARTED |
+| QA-05 | Quality of life: item labels and highlight key, loot filter tiers, auto-pickup gold, compare tooltips, stash/inventory sort, area map and minimap markers, key rebinding, damage-number and screen-shake toggles, confirm dialogs, quick restart at checkpoint | NOT STARTED |
 
 ## Carried over from the prototype plan (`docs/PLAN.md`)
 | ID | Task | Mapped to |

@@ -24,6 +24,9 @@ func test_registered_assets_meet_standards() -> void:
 				"textures", "poly_budget", "lod", "rigging", "animation", "import_status", "meshy_task_ids", "credits_spent"]:
 			runner.check(entry.has(key), "%s has %s" % [id, key])
 		var report := AssetCheck.inspect(str(entry["path"]))
+		# Optional in-game scale (EnemyDefinition.model_scale) for models generated smaller than final size.
+		if report.get("ok", false) and entry.has("model_scale"):
+			report["height"] = float(report["height"]) * float(entry["model_scale"])
 		var probs := AssetCheck.problems(report, str(entry["kind"]))
 		runner.check(probs.is_empty(), "%s meets the %s standard %s" % [id, entry["kind"], probs])
 		var fb := str(entry["fallback"])

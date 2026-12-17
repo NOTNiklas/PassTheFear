@@ -3275,3 +3275,25 @@ with the EXE in the repository root.
   Ashfall Camp; movement, skills, inventory and pause menu work.
 - Docs: `README.md` (Play section, roster), new `documentation/production/BUILDS.md`.
 - Known: the Web Editor path needs a ZIP and a full first import (no `.godot` cache in the repo).
+
+## v0.100010 – QA-01 build versioning, QA plan, token economy (2026-12-17)
+- User request: version every pushed batch (0.100010, 0.100011, … until v1.0) and show it in the main menu;
+  raise launch sequence, ground telegraphs, tutorial and QoL to release quality; keep usage to one or two
+  five-hour limits per day; keep splitting work across specialist agents.
+- `application/config/version` in `project.godot`, `GameVersion` (`scripts/core/game_version.gd`),
+  `tools/bump_version.sh`; label "Ashen Covenant v0.100010" bottom-right in the main menu
+  (`VersionLabel`). Test `tests/unit/test_game_version.gd`.
+- MASTER_TASK_LIST: new "Quality pass" block QA-01…QA-05. PARALLEL_WORK: agents `polish` (QA-02/03) and
+  `ux` (QA-04/05), token-economy and versioning rules. BUILDS: version rule.
+- The autonomous continue task now fires twice a day (07:43 and 16:43 Berlin) instead of every 3 hours.
+
+- FP-09f start – Gnarlmaw, the Root-Gorger (Meshy, 47 credits): reference → image_to_3d (t2.5, 15605 tris) →
+  rig → 9 clips (Idle, Run, Walk, Attack bite, Attack2 root slam, Cast roar, Charge burrow leap, Hit, Death),
+  `ENM_Gnarlmaw_HQ.glb` (~0.9 m, played at `model_scale` 3.1), registry kind `boss` with the new optional
+  `model_scale` field (the registry test checks height after it). Data: `data/enemies/gnarlmaw.tres`,
+  `data/bosses/gnarlmaw.tres`, phases p1 (bites, root slam with cracks) and p2 at 50 % (two blood ravagers,
+  leap, follow-up slam). Test `test_gnarlmaw_boss_data`.
+
+### DEVELOPMENT REPORT
+- Done: QA-01, Gnarlmaw model + boss data. Next: Rotmire, Hollow Root (lead); QA-02…QA-05 (agents).
+- Tests: suite 314/314 before the Gnarlmaw data, targeted suites after it green (asset, data, Bloodwood enemies).

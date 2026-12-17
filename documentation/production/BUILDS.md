@@ -21,6 +21,13 @@ superseded LFS objects could not be checked from the build session (docs.github.
 GitHub Release with a replaced asset would avoid the question, but this session may not create
 releases.
 
+## Version numbers (user rule, 2026-12-17)
+Every pushed batch carries a version: `0.100010`, then `0.100011`, `0.100012`, … until the full release
+v1.0. The number lives in `project.godot` (`application/config/version`), is read by `GameVersion` and
+shown bottom-right in the main menu (`Ashen Covenant v0.100010`). The lead runs `tools/bump_version.sh`
+once before each push; the commit subject starts with the version, and the DEVELOPMENT_LOG entry and the
+history table below name it.
+
 ## Refresh procedure
 1. `tools/run_tests.sh`, smoke test and `INPUT_TEST=1` smoke test all green.
 2. `.tools/godot --headless --path . --export-release "Windows Desktop" AshenCovenant.exe`

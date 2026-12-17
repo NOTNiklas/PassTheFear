@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "gnarlmaw_p2"
+boss_id = "gnarlmaw"
+phase_index = 2
+life_threshold = 0.5
+patterns = PackedStringArray("leap", "cleave", "slam")
+ranged_pattern = "leap"
+speed_mult = 1.15
+gap_close_chance = 0.02
+gap_close_range = 14.0
+rift_count = 4
+cracks_on_slam = true
+followup_slam = true
+summon_enemy_id = "blood_ravager"
+summon_count = 2
+summon_radius = 4.0
+message = "Gnarlmaw burrows into the roots – the ravagers answer its call!"

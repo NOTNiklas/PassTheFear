@@ -83,6 +83,7 @@ func test_meshy_models_resolve_with_clips() -> void:
 		"briar_spitter": ["ENM_Thornling_HQ", ["Idle", "Run", "Attack", "Hit", "Death"]],
 		"blood_ravager": ["ENM_BloodRavager_HQ", ["Idle", "Run", "Walk", "Attack", "Charge", "Hit", "Death"]],
 		"sporebloat": ["ENM_Sporebloat_HQ", ["Idle", "Run", "Walk", "Attack", "Hit", "Death"]],
+		"gnarlmaw": ["ENM_Gnarlmaw_HQ", ["Idle", "Run", "Attack", "Attack2", "Cast", "Charge", "Hit", "Death"]],
 	}
 	for id in expect:
 		var path := AssetRegistry.resolve("enemy:" + id, DB.enemy(id).model_path)
@@ -146,3 +147,18 @@ func test_ravager_does_not_leap_from_too_close() -> void:
 	runner.check(rb.charges_done == 0, "no leap inside 6 m")
 	runner.check(rb.mode == "", "no guard either (mode '%s')" % rb.mode)
 	await _cleanup()
+
+
+func test_gnarlmaw_boss_data() -> void:
+	var d := DB.enemy("gnarlmaw")
+	runner.check(d != null and d.archetype == "boss" and d.model_scale > 2.5, "gnarlmaw is a large boss")
+	runner.check(DB.boss("gnarlmaw") != null, "boss data")
+	var ph := DB.phases_of("gnarlmaw")
+	runner.check(ph.size() == 2, "two phases (%d)" % ph.size())
+	if ph.size() == 2:
+		var p1 := ph[0] as BossPhaseData
+		var p2 := ph[1] as BossPhaseData
+		runner.check(p1.cracks_on_slam and p1.patterns.has("slam"), "phase 1: root slam with cracks")
+		runner.check(is_equal_approx(p2.life_threshold, 0.5) and p2.summon_enemy_id == "blood_ravager"
+			and p2.summon_count == 2, "phase 2 at 50 %: two blood ravagers")
+		runner.check(p2.patterns.has("leap"), "phase 2: burrow leap")

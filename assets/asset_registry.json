@@ -1274,6 +1274,57 @@
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 6/6 clips",
       "import_status": "imported, validated"
+    },
+    {
+      "id": "enm_gnarlmaw_hq",
+      "name": "Gnarlmaw, the Root-Gorger (HQ)",
+      "kind": "boss",
+      "region": "region_2_bloodwood",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_Gnarlmaw_HQ.glb",
+      "targets": [
+        "enemy:gnarlmaw"
+      ],
+      "fallback": "res://assets/enemies/ENM_Ghoul.glb",
+      "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5, target 15000, t-pose, texture meshy-n1) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> merge_meshy_clips.py --texture 1024 --keep-root Death --keep-root Charge --emissive 0.8; model is ~0.9 m tall, scaled 3.1x via EnemyDefinition.model_scale",
+      "prompt": "Gnarlmaw, the Root-Gorger: a huge hunched mutated blood beast about 2.8 m tall fused with an ancient tree, skinless dark crimson muscle overgrown with twisted black bark plates, thick roots growing out of its back and shoulders like broken branches, long clawed arms with root tendrils, a wide jaw of jagged wooden teeth, faint glowing red sap leaking from cracks in the bark, digitigrade legs ending in root-like claws. T-pose, grey background.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "bite/strike (97)",
+        "Attack2": "root slam (214)",
+        "Cast": "roar (126)",
+        "Charge": "burrow leap (86)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dying (188)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a273db-bd0b-73e6-8b02-12df5de13d83",
+        "model": "01a285ea-1fc4-7357-a5a9-9158fba9791a",
+        "rig_check": "01a285eb-1a6e-7443-9731-3e0871478285",
+        "rig": "01a285eb-3b2b-76e2-b02d-41fab2beb64b"
+      },
+      "credits_spent": 47,
+      "validated": {
+        "height_m": 0.89,
+        "model_scale": 3.1,
+        "tris": 15605,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 9,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1) + ember emission 0.8",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 9/9 clips",
+      "import_status": "imported, validated",
+      "model_scale": 3.1
     }
   ]
 }
