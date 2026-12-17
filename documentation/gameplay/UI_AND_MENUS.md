@@ -18,9 +18,12 @@ keyboard and gamepad.
 | Stash, trader, smithy | `ServicePanel` (+ inventory) | F at the object | B at the object | stash/recipe tooltips via the shared layer |
 | Waypoint travel (VS-01s) | `WaypointPanel` | F at a waypoint | B at a waypoint | VS-04: focus navigation on the pad (D-pad/stick, A, B closes); closes when the player walks away |
 | NPC dialogue (VS-01s, VS-03) | `DialoguePanel` | F at an NPC | B at an NPC | topics [!] offer / [?] hand in, conversation topics, decisions; VS-04: focus navigation on the pad; closes when the player walks away |
-| Pause, save, quit | pause menu | Esc | Start | focus navigation; new Settings entry |
-| Settings | `SettingsPanel` | pause → Settings, title → Settings | same, by focus | new |
-| Death / respawn | death screen | click | A (focused button) | focus navigation |
+| Pause, save, quit | pause menu | Esc | Start | focus navigation; Settings and (QA-04) Help entries |
+| Settings | `SettingsPanel` | pause → Settings, title → Settings | same, by focus; LB/RB switch tabs | QA-05: General / Gameplay / Controls tabs |
+| Help (QA-04) | `CodexPanel` | pause → Help | same, by focus | every tutorial step and hint, the controls; skip/restart tutorial |
+| Tutorial (QA-04) | `TutorialPanel` (HUD, left) | "Skip tutorial" link | Help page | see [TUTORIAL.md](TUTORIAL.md) |
+| Area map (QA-05) | `AreaMap` overlay | Tab | L3 | see [QOL.md](QOL.md) |
+| Death / respawn | death screen | click | A (focused button) | focus navigation; QA-05: "Resurrect at checkpoint" |
 | New character / continue | title screen | click | focus (D-pad/stick + A) | class buttons preview on focus |
 
 Before Day 17 the skills menu, quest log and pause had no gamepad button, the character sheet had no
@@ -70,6 +73,19 @@ section `settings`), applied at boot and on every change, saved immediately.
 | `fx_quality` | 2 (High) | 0–2 | `Vfx.set_quality` (Day 16 tiers); env `FX_QUALITY` wins |
 | `vol_master/music/sfx/ambience` | 1.0 / 0.7 / 1.0 / 0.8 | 0–1 (0.05) | bus volume (linear → dB), 0 mutes |
 | `screen_shake` | 1.0 | 0–1 (0.25) | multiplier in `IsoCameraRig.add_shake` |
+| `vibration` | 1.0 | 0–1 (0.25) | gamepad rumble scale (VS-04) |
+| `tutorial_hints` (QA-04) | on | toggle | the tutorial card and hints for every character |
+| `damage_numbers` (QA-05) | on | toggle | `DamageNumbers` (reaction names always show) |
+| `loot_filter` (QA-05) | 0 | 0–2 | 0 all, 1 hide normal gear, 2 hide normal + magic gear on the ground |
+| `always_show_labels` (QA-05) | off | toggle | every ground label visible |
+| `auto_pickup` (QA-05) | on | toggle | shards and materials picked up when walked over |
+
+QA-05: the panel has three tabs. **General** (the display/audio keys), **Gameplay**
+(`Settings.GAMEPLAY_KEYS`, check buttons and the loot filter choice), **Controls** (key rebinding:
+one row per `Settings.REBINDABLE` action with its keyboard/mouse key and, dimmed, its pad button).
+Bindings are stored in the section `keys` of the same file (`key:<physical keycode>` /
+`mouse:<button>`), applied to the InputMap at boot; every prompt relabels (`Settings.changed("keys")`).
+"Reset to defaults" resets the open tab. The window centres itself in its parent.
 
 `SettingsPanel` builds one row per key from `Settings.RANGES`/`LABELS` (slider, or a choice for the
 effects tier) with a help tooltip; "Reset to defaults" and "Back". Reachable from the pause menu and

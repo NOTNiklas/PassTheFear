@@ -25,6 +25,13 @@ var _step: Dictionary = {}
 var _hint: Dictionary = {}
 var _tween: Tween
 var _toast_tween: Tween
+## True while the death screen is up: the step card steps aside, hints still show.
+var quiet := false:
+	set(v):
+		if v != quiet:
+			quiet = v
+			card.visible = not v and not _step.is_empty()
+			card.modulate.a = 1.0
 
 
 func _init() -> void:
@@ -147,7 +154,8 @@ func show_step(step: Dictionary) -> void:
 			_fade(card, false)
 		return
 	_relabel()
-	_fade(card, true)
+	if not quiet:
+		_fade(card, true)
 
 
 func queue_hint(hint: Dictionary) -> void:

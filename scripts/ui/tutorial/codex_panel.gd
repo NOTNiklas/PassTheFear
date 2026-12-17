@@ -13,6 +13,7 @@ const HEIGHT := 440.0
 
 var list: VBoxContainer
 var title: Label
+var status: Label
 var text: RichTextLabel
 var toggle_button: Button
 var entries: Dictionary = {}  # id -> Button
@@ -49,6 +50,8 @@ func _ready() -> void:
 	h.add_child(right)
 	title = UIKit.label("", 22, UIKit.GOLD)
 	right.add_child(title)
+	status = UIKit.label("", 13, UIPalette.BRONZE_300)
+	right.add_child(status)
 	text = RichTextLabel.new()
 	text.bbcode_enabled = true
 	text.fit_content = true
@@ -74,7 +77,8 @@ func _ready() -> void:
 	visibility_changed.connect(func():
 		if visible:
 			refresh()
-			focus_first())
+			focus_first()
+			_recenter.call_deferred())
 
 
 func _build_list() -> void:
@@ -101,10 +105,23 @@ func _entry(id: String, caption: String) -> void:
 	var b := Button.new()
 	b.text = caption
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.flat = true
 	b.add_theme_font_size_override("font_size", 15)
 	b.add_theme_color_override("font_hover_color", UIKit.GOLD)
 	b.add_theme_color_override("font_focus_color", UIKit.GOLD)
+	b.add_theme_color_override("font_pressed_color", UIKit.GOLD)
+	# a compact list row: no frame, a soft bronze wash on hover, the theme's focus ring on focus
+	var flat := StyleBoxFlat.new()
+	flat.bg_color = Color(0, 0, 0, 0)
+	flat.content_margin_left = 10
+	flat.content_margin_right = 8
+	flat.content_margin_top = 3
+	flat.content_margin_bottom = 3
+	var wash := flat.duplicate() as StyleBoxFlat
+	wash.bg_color = Color(UIPalette.BRONZE_700, 0.55)
+	for st in ["normal", "disabled"]:
+		b.add_theme_stylebox_override(st, flat)
+	for st in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, wash)
 	b.add_theme_stylebox_override("focus", UITheme.box("focus"))
 	b.focus_entered.connect(func(): show_entry(id))
 	b.mouse_entered.connect(func(): show_entry(id))
@@ -117,7 +134,7 @@ func _entry(id: String, caption: String) -> void:
 func refresh() -> void:
 	for id in entries:
 		var met: bool = id == "controls" or Tutorial.is_done(id) or Tutorial.is_seen(id)
-		(entries[id] as Button).add_theme_color_override("font_color", UIKit.TEXT if met else UIKit.DIM)
+		(entries[id] as Button).add_theme_color_override("font_color", UIKit.TEXT if met else UIPalette.ASH_400)
 	toggle_button.text = "Restart tutorial" if bool(Tutorial.state().get("skipped", false)) \
 		or Tutorial.state()["done"].size() >= Tutorial.data().steps.size() else "Skip tutorial"
 	show_entry(_shown if _shown != "" else str(Tutorial.data().steps[0]["id"]))
@@ -129,10 +146,16 @@ func show_entry(id: String) -> void:
 	_shown = id
 	if id == "controls":
 		title.text = "Controls"
+		status.text = "KEYBOARD AND MOUSE" if not InputDevice.pad else "GAMEPAD"
 		text.text = controls_text()
 		return
 	var e := Tutorial.entry(id)
 	title.text = str(e.get("title", ""))
+	var is_step := Tutorial.ids(Tutorial.data().steps).has(id)
+	if is_step:
+		status.text = "TUTORIAL STEP  ·  DONE" if Tutorial.is_done(id) else "TUTORIAL STEP  ·  NOT YET"
+	else:
+		status.text = "HINT  ·  SEEN" if Tutorial.is_seen(id) else "HINT  ·  NOT MET YET"
 	text.text = Tutorial.format(str(e.get("text", "")))
 
 
@@ -165,6 +188,15 @@ func focus_first() -> void:
 		first = entries.values()[0]
 	if first != null:
 		first.grab_focus.call_deferred()
+
+
+func _recenter() -> void:
+	var parent := get_parent() as Control
+	if parent == null:
+		return
+	reset_size()
+	var area := parent.size if parent.size != Vector2.ZERO else get_viewport_rect().size
+	position = ((area - size) * 0.5).max(Vector2.ZERO)
 
 
 func close() -> void:

@@ -5,13 +5,17 @@ extends Control
 ## cheapest honest picture of the area), every point of interest with its name (waypoints, exits,
 ## people, services, shrines), loot, enemies and a legend. Play goes on underneath; it takes no input.
 
-const RANGE := 70.0  # metres from the centre to the edge of the map circle
+## Metres from the centre to the edge of the map circle: fitted to the farthest point of interest,
+## within these bounds (a small camp fills the map, a long road still shows its far exit on the rim).
+const MIN_RANGE := 28.0
+const MAX_RANGE := 90.0
 const CRUMB_STEP := 2.0
 const MAX_CRUMBS := 4000
 
 var player: Node3D
 var yaw := deg_to_rad(45.0)
 var crumbs: PackedVector2Array = []  # world x/z
+var range_m := 60.0
 
 
 func _init() -> void:
@@ -38,11 +42,18 @@ func _process(_d: float) -> void:
 			crumbs.remove_at(0)
 		crumbs.append(p)
 	if visible:
+		position = Vector2.ZERO
+		size = get_viewport_rect().size  # a Control under a CanvasLayer is not sized by its anchors
+		var far := MIN_RANGE
+		for n in get_tree().get_nodes_in_group("interactable"):
+			if not Radar.marker(n).is_empty() and not n is WorldItem:
+				far = maxf(far, (n as Node3D).global_position.distance_to(player.global_position) * 1.1)
+		range_m = lerpf(range_m, minf(far, MAX_RANGE), 0.2)
 		queue_redraw()
 
 
 func _scale() -> float:
-	return minf(size.x, size.y) * 0.42 / RANGE
+	return minf(size.x, size.y) * 0.42 / range_m
 
 
 func to_map(world: Vector3) -> Vector2:
@@ -87,22 +98,36 @@ func _draw() -> void:
 		if at2.distance_to(c) <= r:
 			var big: bool = e.is_in_group("boss")
 			draw_circle(at2, 7.0 if big else 3.5, Color(1.0, 0.5, 0.1) if big else Color(0.95, 0.2, 0.15, 0.9))
+	# names: nudged down until they no longer overlap a name already placed
+	labels.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector2).y < (b[0] as Vector2).y)
+	var placed: Array[Rect2] = []
 	for l in labels:
-		var pos: Vector2 = l[0] + Vector2(10, 5)
+		var pos: Vector2 = l[0] + Vector2(12, 5)
+		var w := font.get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		for tries in 6:
+			var rr := Rect2(pos + Vector2(0, -14), Vector2(w, 17))
+			var hit := false
+			for q in placed:
+				hit = hit or q.intersects(rr)
+			if not hit:
+				break
+			pos.y += 17.0
+		placed.append(Rect2(pos + Vector2(0, -14), Vector2(w, 17)))
 		draw_string_outline(font, pos, l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0, 0, 0, 0.85))
 		draw_string(font, pos, l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, (l[2] as Color).lightened(0.2))
 	Radar.draw_player_arrow(self, c, player, yaw, 1.6)
 	# title and legend
 	var title := SceneRouter.area_name(GameState.current_area)
 	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	var tp := Vector2(c.x - tw * 0.5, c.y - r - 34.0)
+	var tp := Vector2(c.x - tw * 0.5, maxf(40.0, c.y - r - 30.0))
 	draw_string_outline(font, tp, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0, 0, 0, 0.9))
 	draw_string(font, tp, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, UIPalette.GOLD_200)
 	var hint := "%s close" % InputDevice.label("area_map")
 	var f2 := get_theme_default_font()
 	var hw := f2.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	draw_string_outline(f2, Vector2(c.x - hw * 0.5, c.y + r + 44.0), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0, 0, 0, 0.9))
-	draw_string(f2, Vector2(c.x - hw * 0.5, c.y + r + 44.0), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UIKit.DIM)
+	var hp := Vector2(c.x - hw * 0.5, tp.y + 22.0)
+	draw_string_outline(f2, hp, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0, 0, 0, 0.9))
+	draw_string(f2, hp, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UIKit.DIM)
 	var legend := [["diamond", Radar.WAYPOINT, "Waypoint"], ["ring", Radar.PORTAL, "Exit / portal"],
 		["circle", Radar.NPC, "Person"], ["square", Radar.SERVICE, "Stash, trader, smithy"],
 		["circle", Radar.SHRINE, "Shrine"], ["circle", Color(0.95, 0.2, 0.15), "Enemy"]]

@@ -11,7 +11,7 @@ extends PanelContainer
 signal closed
 
 const TABS := ["General", "Gameplay", "Controls"]
-const BODY_H := 430.0
+const BODY_H := 340.0
 
 var rows: Dictionary = {}  # key -> Range, OptionButton or CheckButton
 var bind_buttons: Dictionary = {}  # action -> Button
@@ -74,7 +74,8 @@ func _ready() -> void:
 		capturing = ""
 		if visible:
 			show_tab(0)
-			refresh())
+			refresh()
+			_recenter.call_deferred())
 	show_tab(0)
 
 
@@ -104,7 +105,9 @@ func show_tab(i: int) -> void:
 	for k in pages.size():
 		pages[k].visible = k == tab
 		tab_buttons[k].set_pressed_no_signal(k == tab)
-		tab_buttons[k].add_theme_color_override("font_color", UIKit.GOLD if k == tab else UIKit.TEXT)
+		tab_buttons[k].add_theme_color_override("font_color", UIKit.GOLD if k == tab else UIKit.DIM)
+		tab_buttons[k].add_theme_stylebox_override("normal",
+			UITheme.box("button_pressed" if k == tab else "button_normal", "button"))
 	_status.text = "Press a button, then the new key or mouse button. Esc cancels." if tab == 2 else ""
 	if visible:
 		focus_first()
@@ -159,7 +162,6 @@ func _bind_row(action: String) -> Control:
 	var b := UIKit.button("", func(): start_capture(action), 15)
 	b.custom_minimum_size = Vector2(150, 0)
 	b.name = action
-	UIKit.tip(b, "Click, then press the new key or mouse button. The gamepad button stays as it is.")
 	h.add_child(b)
 	var pad := UIKit.label("", 14, UIKit.DIM)
 	pad.custom_minimum_size = Vector2(90, 0)
@@ -201,7 +203,7 @@ func refresh() -> void:
 			_values[key].text = ("%d %%" % int(round(float(v) * 100.0)))
 	for a in bind_buttons:
 		(bind_buttons[a] as Button).text = "Press a key..." if capturing == a else InputDevice.label(a, false)
-		var pl := InputDevice.label(a, true)
+		var pl := "Left stick" if str(a).begins_with("move_") else InputDevice.label(a, true)
 		(_values["bind_" + a] as Label).text = "Pad: " + pl if pl != "–" else ""
 
 
@@ -269,6 +271,16 @@ func focus_first() -> void:
 			first = bind_buttons.get(Settings.REBINDABLE[0])
 	if first != null:
 		first.grab_focus()
+
+
+## Centres the window in its parent (the pause dim or the title screen) once its size is known.
+func _recenter() -> void:
+	var parent := get_parent() as Control
+	if parent == null:
+		return
+	reset_size()
+	var area := parent.size if parent.size != Vector2.ZERO else get_viewport_rect().size
+	position = ((area - size) * 0.5).max(Vector2.ZERO)
 
 
 func close() -> void:

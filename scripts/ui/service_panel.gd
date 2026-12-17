@@ -118,6 +118,18 @@ func _refresh_smithy() -> void:
 	UIKit.tip(sal, "Destroys the item for materials (inventory items only).")
 	_buy_box.add_child(sal)
 	_status.text = "Materials: " + _material_text()
+	_fit_smithy.call_deferred()
+	queue_redraw()
+
+
+## QA-05: the smithy grows with the selected item's affix lines, so the material line never covers the
+## salvage button.
+func _fit_smithy() -> void:
+	if mode != "smithy":
+		return
+	var h := maxf(600.0, _buy_box.position.y + _buy_box.get_combined_minimum_size().y + 76.0)
+	size = Vector2(540, h)
+	_status.position = Vector2(20, h - 64)
 	queue_redraw()
 
 

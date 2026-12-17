@@ -73,6 +73,8 @@ func open(title: String, text: String, confirm_text: String, action: Callable) -
 	text_label.text = text
 	ok_button.text = confirm_text
 	visible = true
+	position = Vector2.ZERO
+	size = get_viewport_rect().size  # full screen under GameUI's CanvasLayer
 	Tooltips.hide_tip()
 	cancel_button.grab_focus.call_deferred()
 

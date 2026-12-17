@@ -82,7 +82,7 @@ hints = Array[Dictionary]([{
 }, {
 "id": "level_up",
 "title": "Level up",
-"text": "Each level grants a passive point ({passives}). New skills unlock as you grow; see the skills panel ({skills_menu}).",
+"text": "Each level grants a passive point: spend it on the tree with {passives}. New skills unlock as you grow; {skills_menu} opens the skills panel.",
 "event": "level_up"
 }, {
 "id": "low_life",

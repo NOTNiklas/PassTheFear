@@ -23,6 +23,13 @@ var hovered := false:
 			if _label != null:
 				_label.outline_modulate = Color(UIPalette.GOLD_200, 0.95) if v else Color(0, 0, 0, 0.9)
 				_label.modulate = item.color().lightened(0.35) if v else item.color()
+				var f := HOVER_SCALE if v else 1.0
+				_label.pixel_size = LABEL_PIXEL * f
+				if _icon != null:
+					_icon.pixel_size = _icon_pixel * f
+const LABEL_PIXEL := 0.0072  # QA-05: ground names a size larger than before (0.006), easier to read and click
+const HOVER_SCALE := 1.2
+var _icon_pixel := 0.0
 var _label_w := 0.0  # label + icon width in label pixels
 var _auto_t := 0.0
 
@@ -69,9 +76,10 @@ func _ready() -> void:
 	_label.outline_modulate = Color(0, 0, 0, 0.9)
 	_label.outline_size = 8
 	_label.font_size = 26
-	_label.pixel_size = 0.006
+	_label.pixel_size = LABEL_PIXEL
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
+	_label.render_priority = 2  # drawn over the item's own light beam
 	_label.position.y = 0.55
 	add_child(_label)
 	_add_label_icon()
@@ -98,6 +106,7 @@ func _add_label_icon() -> void:
 	_icon = Sprite3D.new()
 	_icon.texture = tex
 	_icon.pixel_size = _label.pixel_size * fit
+	_icon_pixel = _icon.pixel_size
 	_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_icon.no_depth_test = true
 	_icon.render_priority = _label.render_priority

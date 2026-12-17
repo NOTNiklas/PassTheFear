@@ -105,6 +105,7 @@ func _process(_d: float) -> void:
 	_update_menu_focus()
 	if pause_menu.visible and area_map.visible:
 		area_map.visible = false
+	tutorial_panel.quiet = death.visible
 	tutorial_panel.visible = not pause_menu.visible and not area_map.visible and not (character.visible or quests.visible or skills.visible
 		or passives.visible or service.visible or waypoints.visible)
 	inventory.marked = service.selected if service.visible else null
@@ -115,10 +116,9 @@ func _process(_d: float) -> void:
 ## gear worn. Off on the gamepad, under an open panel and while paused.
 func _update_loot_hover() -> void:
 	var w: WorldItem = null
-	if not InputDevice.pad and not pause_menu.visible and not death.visible and not _mouse_over_gui():
-		var cam := get_viewport().get_camera_3d()
-		if cam != null:
-			w = WorldItem.label_at(get_tree(), cam, get_viewport().get_mouse_position())
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and not InputDevice.pad and not pause_menu.visible and not death.visible and not _mouse_over_gui():
+		w = WorldItem.label_at(get_tree(), cam, get_viewport().get_mouse_position())
 	if w == hovered_loot:
 		return
 	if hovered_loot != null and is_instance_valid(hovered_loot):
@@ -128,9 +128,9 @@ func _update_loot_hover() -> void:
 	if w != null:
 		w.hovered = true
 		var cmp: ItemInstance = GameState.inventory.compare_target(w.item) if w.item.is_equippable() else null
-		var at := get_viewport().get_mouse_position() + Vector2(18, 18)
-		Tooltips.show_text(TooltipText.item(w.item, cmp) + "\n[color=#8a857c]Click to pick up[/color]", at,
-			Rect2(at - Vector2(18, 18), Vector2(4, 4)), w)
+		var r := w.screen_rect(cam)  # beside the label, so the highlighted name stays readable
+		Tooltips.show_text(TooltipText.item(w.item, cmp) + "\n[color=#8a857c]Click to pick up[/color]", r.position,
+			r.grow(6.0), w)
 
 
 func _mouse_over_gui() -> bool:
