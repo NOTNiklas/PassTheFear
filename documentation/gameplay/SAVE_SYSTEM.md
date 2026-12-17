@@ -39,6 +39,10 @@ known). On load:
 - waypoints of unknown areas are dropped with a note;
 - unknown quest items are dropped with a note.
 
+QA-04 adds `world.tutorial = {"done": [step ids], "seen": [hint ids], "skipped": bool}`, again without a
+schema change (`Tutorial.sanitize` drops unknown ids). A save without it is an old character: it counts
+as skipped unless it is level 1 and has only seen the camp. See [TUTORIAL.md](TUTORIAL.md).
+
 Details of the region state: `documentation/gameplay/REGION_SYSTEMS.md`.
 
 `GameState.record(group, key)` increments any counter. The bus events `boss_defeated`, `enemy_killed`,

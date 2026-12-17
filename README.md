@@ -31,10 +31,11 @@ without `AshenCovenant.exe`) and press Play. The first import of ~330 MB of asse
 | Space | dodge roll (brief invulnerability) |
 | 1 / 2 | life / mana flask |
 | F | interact (portals, chests, shrines, loot) |
-| Alt | show all loot labels |
+| Alt | show all loot labels (click a label to pick the item up) |
+| Tab | area map |
 | I / C / P / K / J | inventory / character / passive tree / skills & supports / quest log |
 | Mouse wheel | zoom |
-| Esc | close panels / pause menu |
+| Esc | close panels / pause menu (Settings → Controls rebinds keys; Help lists every tip) |
 
 Loop: Ashfall Camp (hub) → Region I "The Ashmark" (Cinder Fields, Mines, Ramparts, Keep → the Ash King).
 Region II "The Bloodwood" is in production (FP-09).

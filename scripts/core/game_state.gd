@@ -161,6 +161,7 @@ func new_character(cid: String, cname: String) -> void:
 	spawn_point = "default"
 	playtime = 0.0
 	world = new_world()
+	world["tutorial"] = Tutorial.new_state()  # QA-04: a new character starts the guided steps
 	active = true
 	QuestManager.reset()
 	rebuild_stats()
@@ -537,6 +538,9 @@ func load_dict(d: Dictionary) -> Array:
 				notes.append("unknown quest item %s dropped" % id)
 			elif not (world["quest_items"] as Array).has(id):
 				(world["quest_items"] as Array).append(id)
+	# QA-04: tutorial progress; a save from before the tutorial counts as skipped unless it is a fresh start
+	var fresh := level <= 1 and (world["areas_visited"] as Array).size() <= 1
+	world["tutorial"] = Tutorial.sanitize(w.get("tutorial"), not fresh)
 	active = true
 	rebuild_stats()
 	return notes

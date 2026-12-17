@@ -222,7 +222,8 @@ func _ground_basis() -> Array:
 	return []
 
 
-func _on_skill_used(_slot: int, skill: SkillDefinition, use_time: float) -> void:
+func _on_skill_used(slot: int, skill: SkillDefinition, use_time: float) -> void:
+	EventBus.player_action.emit("skill_%d" % slot)
 	var anim_name := skill.animation if skill.animation != "" else ("Attack" if skill.is_attack() else "Cast")
 	if not visual.has(anim_name):
 		anim_name = "Attack"
@@ -249,6 +250,7 @@ func _try_dodge() -> void:
 	visual.face(motor.dodge_direction(), true)
 	visual.play_state(AnimStateMachine.State.DODGE, "Dodge", PlayerMotor.DODGE_TIME)
 	Feedback.play("dodge", global_position, motor.dodge_direction())
+	EventBus.player_action.emit("dodge")
 
 
 func start_dash(dest: Vector3, duration: float, anim_name: String) -> void:
@@ -284,6 +286,7 @@ func _use_flask(kind: String) -> void:
 		_heal_over(combatant.max_mana() * 0.5 * eff, 1.2, false)
 		Vfx.sparks(self, global_position + Vector3(0, 1, 0), Color(0.3, 0.5, 1), 20, 2.0, 0.8)
 	Sfx.play("potion")
+	EventBus.player_action.emit("flask_" + kind)
 
 
 func _heal_over(total: float, time: float, life: bool) -> void:

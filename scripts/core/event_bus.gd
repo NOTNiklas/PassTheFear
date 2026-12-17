@@ -35,3 +35,7 @@ signal waypoint_discovered(area_id: String)
 signal quest_item_changed(item_id: String, have: bool)
 ## The player opened a conversation with an NPC (GameUI shows the dialogue panel).
 signal dialogue_opened(npc_id: String)
+## QA-04: a player action the tutorial listens for: "dodge", "flask_life", "flask_mana", "skill_<slot>".
+signal player_action(action: String)
+## QA-04: an item could not be picked up because the inventory has no room.
+signal inventory_full

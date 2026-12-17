@@ -242,6 +242,61 @@ func equipped_stats() -> Dictionary:
 	return out
 
 
+## QA-05: repacks the grid: equipment first (by slot, best rarity first), then flasks, supports, shards
+## and materials. Tries a size-first order when the grouped one does not
+## fit. Never loses or duplicates an item: on failure the grid stays as it was. Returns true on success.
+func sort() -> bool:
+	var snap := _snapshot()
+	var items: Array = []
+	for e in entries:
+		items.append(e["item"])
+	for order in [0, 1]:
+		var list := items.duplicate()
+		list.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return _sort_before(a, b, order == 1))
+		entries = []
+		var ok := true
+		for it in list:
+			var spot := find_free_spot(it)
+			if spot.x < 0:
+				ok = false
+				break
+			entries.append({"item": it, "pos": spot})
+		if ok:
+			changed.emit()
+			return true
+		_restore(snap)
+	return false
+
+
+const SORT_GROUPS := ["weapon", "offhand", "helmet", "body", "gloves", "boots", "belt", "amulet", "ring", "artifact"]
+
+
+static func _sort_group(it: ItemInstance) -> int:
+	var b := it.base()
+	if b == null:
+		return 99
+	if b.slot != "":
+		var i := SORT_GROUPS.find(b.slot.trim_suffix("_l").trim_suffix("_r"))
+		return i if i >= 0 else SORT_GROUPS.size()
+	return {"potion": 20, "support": 21, "currency": 22, "material": 23}.get(b.item_class, 30)
+
+
+static func _sort_before(a: ItemInstance, b: ItemInstance, size_first: bool) -> bool:
+	var fa := a.footprint()
+	var fb := b.footprint()
+	if size_first and fa.x * fa.y != fb.x * fb.y:
+		return fa.x * fa.y > fb.x * fb.y
+	var ga := _sort_group(a)
+	var gb := _sort_group(b)
+	if ga != gb:
+		return ga < gb
+	if a.rarity != b.rarity:
+		return a.rarity > b.rarity
+	if fa.y != fb.y:
+		return fa.y > fb.y
+	return a.display_name() < b.display_name()
+
+
 func _remove_silent(item: ItemInstance) -> void:
 	for i in entries.size():
 		if entries[i]["item"] == item:
