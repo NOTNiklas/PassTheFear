@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "heartwood_ember"
+display_name = "Heartwood Ember"
+description = "A coal of living wood that will not go out. The Mire Matron kept it under her tongue. Seren says it burns the Thornheart's skin like nothing else can."
+color = Color(1, 0.55, 0.2, 1)
+model = "Mine_Crystal"

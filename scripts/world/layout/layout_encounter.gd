@@ -42,6 +42,9 @@ enum Mode { FIXED, PACK }
 @export_range(0, 3) var extra_modifiers := 0
 ## World flag set when every monster of this group has died ("" = none).
 @export var defeat_flag := ""
+## FP-09f: quest item dropped where the last enemy of the group falls ("" = none), e.g. the Mire Matron's
+## Heartwood Ember.
+@export var drop_quest_item := ""
 @export_group("Pack")
 @export_range(0.0, 1.0) var rare_chance := 0.08
 @export_range(0.0, 1.0) var magic_chance := 0.35
@@ -64,22 +67,28 @@ func apply(area: AreaBase) -> Array:
 				{"unique_name": unique_name, "extra_modifiers": extra_modifiers})
 			if e != null:
 				out.append(e)
-	if defeat_flag != "":
-		_watch_defeat(out)
+	if defeat_flag != "" or drop_quest_item != "":
+		_watch_defeat(out, area)
 	return out
 
 
 ## Sets defeat_flag once every enemy of the group has died.
-func _watch_defeat(group: Array) -> void:
+func _watch_defeat(group: Array, area: AreaBase) -> void:
 	if group.is_empty():
 		return
 	var left := {"n": group.size()}
 	var flag := defeat_flag
+	var item := drop_quest_item
 	for e: Enemy in group:
-		e.defeated.connect(func(_e: Enemy):
+		e.defeated.connect(func(dead: Enemy):
 			left.n -= 1
 			if left.n == 0:
-				GameState.set_flag(flag))
+				if flag != "":
+					GameState.set_flag(flag)
+				if item != "" and area.is_inside_tree():
+					var at := area.to_local(dead.global_position)
+					at.y = 0.0
+					area.quest_item_drop(item, at))
 
 
 func _build_preview(root: Node3D) -> void:

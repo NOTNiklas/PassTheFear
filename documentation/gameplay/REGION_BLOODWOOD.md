@@ -72,11 +72,33 @@ The Ashfall did not burn the second fragment's land. It made it grow.
 - The Bloodbloom: event `glade_bloodbloom` (starts within 13 m; three waves from four root clusters),
   then the beacon-style switch "Burn the Bloodbloom" (`requires_flag` `glade_bloodbloom`, sets
   `glade_bloodbloom_burned`). The event's reward chest drops when the waves are cleared.
-- The Rotmire and Hollow Root exits are dressed (boardwalk, hollow tree) and signed; their portals and the
-  spawn points `from_rotmire` / `from_hollow_root` are in place for FP-09f.
+- The Rotmire and Hollow Root exits (boardwalk, hollow tree) are portals since FP-09f; they land at
+  `from_glade` and come back to `from_rotmire` / `from_hollow_root`.
 - NPC `seren` (Grovekeeper Seren, `data/npcs/seren.tres`) with greeting and lore topics; her quests are
   FP-09h. Old Tamsin trades at Thornwatch as well as at the camp.
 - Tests: `tests/integration/test_bloodwood_areas.gd`. Perf: PERFORMANCE_BUDGETS.md "Region II areas".
+
+**FP-09f implementation (2026-12-17):**
+- `rotmire` (level 8) and `hollow_root` (level 9) in `SceneRouter.AREAS`, hub Thornwatch; area scripts
+  `scripts/world/rotmire.gd` / `hollow_root.gd`; layouts `tools/layout/areas/rotmire.gd` / `hollow_root.gd`
+  (scenes `scenes/world/rotmire.tscn`, 595 markers, and `hollow_root.tscn`, 276 markers). Ambience: canopy
+  and mine.
+- Rotmire: switches `rotmire_lantern_west/east/north` (LANTERN), three blight mires per lantern with its
+  flag as `off_flag`, five deep-bog mires that never wither. The area script thins the fog by 20 % of the
+  authored density per lit lantern and announces the count. The Matron's island is a ring of nine
+  `Blood_Thorn_Wall` pieces and a new THORN gate (`LayoutDoor.Model.THORN`) that needs all three lantern
+  flags. The Mire Matron is a named rare rootbound druid (encounter `mire_matron`, `defeat_flag`
+  `rotmire_matron_defeated`) whose group drops the **Heartwood Ember** through the new
+  `LayoutEncounter.drop_quest_item`. About 45 monsters in 10 packs, sporebloats in most.
+- Hollow Root: six `Root_Wall` chambers (Mines geometry), heart sacs `hollow_sac_a` / `hollow_sac_b` (SAC
+  switches), the Sphincter (SPHINCTER gate on both flags), the nursery ambush `hollow_nursery` (two waves,
+  reward chest), sap pools, and **Gnarlmaw** (`LayoutBoss`, seal, `defeat_flag` `gnarlmaw_defeated`, drops
+  the **Thornheart Seed**, opens a portal back to Thornwatch).
+- Gnarlmaw: Meshy model `ENM_Gnarlmaw_HQ.glb` (9 clips, played at ×3.1), `data/enemies/gnarlmaw.tres`,
+  `data/bosses/gnarlmaw.tres`, phases p1 (bite cleave, root slam with cracks) and p2 at 50 % (two blood
+  ravagers, leap, follow-up slam).
+- Quest items `heartwood_ember` and `thornheart_seed` (`data/quest_items/`).
+- Tests: `tests/integration/test_bloodwood_dungeons.gd`, `test_gnarlmaw_boss_data`.
 
 **Target time for a first play-through:** about 60–80 minutes.
 - Thornwatch: 5 minutes;
@@ -146,7 +168,7 @@ About 110 × 140 m. Blood-red trees with weeping sap, thorn thickets as walls, m
 - **Monsters:** about 50 in 10 packs (thornlings, briar spitters, blood ravagers, rootbound druids),
   plus the event waves.
 
-### 4.3 The Rotmire (poison bog, level 8)
+### 4.3 The Rotmire (poison bog, level 8) — built (FP-09f)
 About 90 × 120 m of black water, reeds, sunken trees and glowing fungus on raised islands linked by
 boardwalks.
 - Large blight mires cover the low ground.
@@ -156,7 +178,7 @@ boardwalks.
   closed by a thorn wall until all three lanterns burn. She drops the **Heartwood Ember** (quest item).
 - A waypoint at the boardwalk's start; a shrine; the exit back to the Glade.
 
-### 4.4 The Hollow Root (organic dungeon, level 9)
+### 4.4 The Hollow Root (organic dungeon, level 9) — built (FP-09f)
 The tunnels inside the giant hollow tree's roots: wood that has turned to something like flesh. About six
 chambers joined by corridors, like the Smoldering Mines.
 

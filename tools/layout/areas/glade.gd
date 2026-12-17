@@ -10,8 +10,8 @@ extends RegionComposition
 ##               "The Bloodbloom" (three waves); once it is cleared the pod can be burned
 ##               (flag glade_bloodbloom_burned)
 ##   north       sap pools: blight mire beside the north road (a first taste of Blight)
-##   north-west  the boardwalk down into the Rotmire (FP-09f; a sign until then)
-##   north-east  the giant hollow tree, the way into the Hollow Root (FP-09f; a sign until then)
+##   north-west  the boardwalk down into the Rotmire (FP-09f)
+##   north-east  the giant hollow tree, the way down into the Hollow Root (FP-09f)
 ## Thorn thickets and giant trees close the borders.
 
 const SCENE := "res://scenes/world/glade.tscn"
@@ -150,16 +150,19 @@ func _exits() -> void:
 	c.point(LayoutPoint.Kind.PORTAL, S(-46.0, -67.0), UP, {"target_area": "thornwatch", "target_spawn": "from_glade",
 		"label": "Thornwatch", "model": "none"})
 	c.prop("Village_Signpost", S(-36.5, -55.0), UP)
-	# north-west: the boardwalk down into the Rotmire (FP-09f opens it)
+	# north-west: the boardwalk down into the Rotmire
 	for i in 3:
 		c.prop("Blood_Boardwalk", S(-46.0 - i * 2.8, 62.0 + i * 2.8), LEFT + 90.0, 1.0, {"none": true})
-	c.point(LayoutPoint.Kind.SIGN, S(-41.0, 58.0), DOWN, {"label": "The Rotmire",
-		"text": "The boardwalk sinks into black water and rot. The planks beyond have given way – the bog is not passable yet."})
+	c.point(LayoutPoint.Kind.PORTAL, S(-51.0, 67.0), DOWN, {"target_area": "rotmire", "target_spawn": "from_glade",
+		"label": "The Rotmire", "model": "none"})
+	c.prop("Village_Signpost", S(-41.0, 58.0), DOWN)
 	c.spawn("from_rotmire", S(-40.0, 55.0), DOWN)
-	# north-east: the giant hollow tree over the Hollow Root (FP-09f opens it)
+	# north-east: the giant hollow tree over the Hollow Root
 	c.prop("Blood_Tree_Hollow", S(46.0, 66.0), DOWN - 20.0)
+	c.point(LayoutPoint.Kind.PORTAL, S(46.0, 61.0), DOWN, {"target_area": "hollow_root", "target_spawn": "from_glade",
+		"label": "The Hollow Root", "model": "none"})
 	c.point(LayoutPoint.Kind.SIGN, S(38.0, 57.0), DOWN, {"label": "The Hollow Root",
-		"text": "The roots of the hollow tree part around a dark wet throat. Something below breathes. The way is choked with living thorn."})
+		"text": "The roots of the hollow tree part around a dark wet throat. Something below breathes, slow and heavy."})
 	c.spawn("from_hollow_root", S(36.0, 54.0), DOWN)
 
 

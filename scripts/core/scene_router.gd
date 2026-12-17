@@ -13,6 +13,8 @@ const AREAS := {
 	# Region II – the Bloodwood (FP-09)
 	"thornwatch": {"scene": "res://scenes/world/thornwatch.tscn", "name": "Thornwatch", "level": 7, "hub": "thornwatch"},
 	"glade": {"scene": "res://scenes/world/glade.tscn", "name": "The Bleeding Glade", "level": 8, "hub": "thornwatch"},
+	"rotmire": {"scene": "res://scenes/world/rotmire.tscn", "name": "The Rotmire", "level": 8, "hub": "thornwatch"},
+	"hollow_root": {"scene": "res://scenes/world/hollow_root.tscn", "name": "The Hollow Root", "level": 9, "hub": "thornwatch"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

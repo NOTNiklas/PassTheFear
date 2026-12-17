@@ -114,6 +114,12 @@
       "title": "Region II: The Bloodwood",
       "state": "doing",
       "note": "FP-09a-c done (plan, kit, regional systems); next FP-09d enemies"
+    },
+    {
+      "id": "FP-09f",
+      "title": "FP-09f",
+      "state": "done",
+      "note": "Rotmire, Hollow Root, Gnarlmaw"
     }
   ],
   "next": [
@@ -240,11 +246,19 @@
     {
       "time": "2026-12-17 21:37 UTC",
       "msg": "v0.100010: versioning, QA plan, agents polish+ux, Gnarlmaw model+data"
+    },
+    {
+      "time": "2026-12-17 22:00 UTC",
+      "msg": "Finished FP-09f FP-09f"
+    },
+    {
+      "time": "2026-12-17 22:00 UTC",
+      "msg": "v0.100011 FP-09f done: Rotmire, Hollow Root, Gnarlmaw"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-17 21:37 UTC"
+  "updated": "2026-12-17 22:00 UTC"
 }

@@ -1,0 +1,2168 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/hollow_root.gd" id="1_8j84h"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_n4dc6"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="3_onpog"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="4_p4w1b"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="5_6vbrm"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="6_0bjwm"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="7_xhupu"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_hazard.gd" id="8_d18i6"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_event.gd" id="9_2qt8r"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_door.gd" id="10_naob6"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_boss.gd" id="11_vc3wa"]
+
+[node name="HollowRoot" type="Node3D" unique_id=1492353827]
+script = ExtResource("1_8j84h")
+
+[node name="Layout" type="Node3D" parent="." unique_id=1336120892]
+script = ExtResource("2_n4dc6")
+background_color = Color(0.01, 0.006, 0.006, 1)
+fog_color = Color(0.07, 0.035, 0.03, 1)
+fog_density = 0.024
+ambient_color = Color(0.42, 0.38, 0.36, 1)
+ambient_energy = 0.4
+sun_color = Color(0.95, 0.78, 0.7, 1)
+sun_energy = 0.2
+sun_rotation = Vector3(-62, 35, 0)
+ground_size = Vector2(108, 125)
+ground_center = Vector3(-30.759146, 0, -33.58757)
+ground_yaw = 45.0
+bounds = Rect2(-78.75915, -90.08757, 96, 113)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=474202409]
+
+[node name="Structure" type="Node3D" parent="Layout/Composed" unique_id=1491155074]
+
+[node name="Root_Wall_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=1176245367]
+transform = Transform3D(-0.7127849, 0, -0.7013827, 0, 1, 0, 0.7013827, 0, -0.7127849, -1.143156, 0, 15.002449)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0594705
+collider = 3
+occluder = true
+
+[node name="Root_Wall_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=1311749333]
+transform = Transform3D(-0.7255729, 0, -0.68814534, 0, 1, 0, 0.68814534, 0, -0.7255729, 1.0960157, 0, 12.763277)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0731984
+collider = 3
+occluder = true
+
+[node name="Root_Wall_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=1159857260]
+transform = Transform3D(-0.73664516, 0, -0.6762795, 0, 1, 0, 0.6762795, 0, -0.73664516, 3.335187, 0, 10.524106)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0557595
+collider = 3
+occluder = true
+
+[node name="Root_Wall_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=1003744125]
+transform = Transform3D(-0.6786073, 0, -0.7345013, 0, 1, 0, 0.7345013, 0, -0.6786073, 10.524106, 0, 3.335187)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99561095
+collider = 3
+occluder = true
+
+[node name="Root_Wall_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=1374007388]
+transform = Transform3D(-0.6658421, 0, -0.7460927, 0, 1, 0, 0.7460927, 0, -0.6658421, 12.763277, 0, 1.0960157)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0927058
+collider = 3
+occluder = true
+
+[node name="Root_Wall_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=896463993]
+transform = Transform3D(-0.6717023, 0, -0.7408211, 0, 1, 0, 0.7408211, 0, -0.6717023, 15.002448, 0, -1.1431553)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0158391
+collider = 3
+occluder = true
+
+[node name="Root_Wall_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=572060680]
+transform = Transform3D(0.70757025, 0, 0.70664304, 0, 1, 0, -0.70664304, 0, 0.70757025, -15.002449, 0, 1.143156)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9895307
+collider = 3
+occluder = true
+
+[node name="Root_Wall_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=639577285]
+transform = Transform3D(0.7004291, 0, 0.713722, 0, 1, 0, -0.713722, 0, 0.7004291, -12.763277, 0, -1.0960157)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0641093
+collider = 3
+occluder = true
+
+[node name="Root_Wall_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=965205398]
+transform = Transform3D(0.6666133, 0, 0.7454037, 0, 1, 0, -0.7454037, 0, 0.6666133, -10.524106, 0, -3.335187)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0667597
+collider = 3
+occluder = true
+
+[node name="Root_Wall_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=995113191]
+transform = Transform3D(0.75212705, 0, 0.65901816, 0, 1, 0, -0.65901816, 0, 0.75212705, -3.335187, 0, -10.524106)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0586741
+collider = 3
+occluder = true
+
+[node name="Root_Wall_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=1167644245]
+transform = Transform3D(0.7390345, 0, 0.6736676, 0, 1, 0, -0.6736676, 0, 0.7390345, -1.0960157, 0, -12.763277)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0005788
+collider = 3
+occluder = true
+
+[node name="Root_Wall_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=918980612]
+transform = Transform3D(0.72017604, 0, 0.6937914, 0, 1, 0, -0.6937914, 0, 0.72017604, 1.1431553, 0, -15.002448)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0331639
+collider = 3
+occluder = true
+
+[node name="Root_Wall_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=1758932415]
+transform = Transform3D(-0.72134584, 0, 0.69257504, 0, 1, 0, -0.69257504, 0, -0.72134584, -3.9597983, 0, 14.142136)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.98980564
+collider = 3
+occluder = true
+
+[node name="Root_Wall_14" type="Node3D" parent="Layout/Composed/Structure" unique_id=1402859118]
+transform = Transform3D(-0.688598, 0, 0.7251433, 0, 1, 0, -0.7251433, 0, -0.688598, -6.5053825, 0, 11.596551)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0019771
+collider = 3
+occluder = true
+
+[node name="Root_Wall_15" type="Node3D" parent="Layout/Composed/Structure" unique_id=1335260000]
+transform = Transform3D(-0.68691254, 0, 0.72674006, 0, 1, 0, -0.72674006, 0, -0.68691254, -9.050967, 0, 9.050967)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0156362
+collider = 3
+occluder = true
+
+[node name="Root_Wall_16" type="Node3D" parent="Layout/Composed/Structure" unique_id=1075622898]
+transform = Transform3D(-0.65670544, 0, 0.7541472, 0, 1, 0, -0.7541472, 0, -0.65670544, -11.596551, 0, 6.505383)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99666184
+collider = 3
+occluder = true
+
+[node name="Root_Wall_17" type="Node3D" parent="Layout/Composed/Structure" unique_id=467237033]
+transform = Transform3D(-0.68606776, 0, 0.72753763, 0, 1, 0, -0.72753763, 0, -0.68606776, -14.142135, 0, 3.9597988)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0942442
+collider = 3
+occluder = true
+
+[node name="Root_Wall_18" type="Node3D" parent="Layout/Composed/Structure" unique_id=866954519]
+transform = Transform3D(0.71174365, 0, -0.70243925, 0, 1, 0, 0.70243925, 0, 0.71174365, 14.142136, 0, -3.9597983)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.98364425
+collider = 3
+occluder = true
+
+[node name="Root_Wall_19" type="Node3D" parent="Layout/Composed/Structure" unique_id=1000620027]
+transform = Transform3D(0.6674969, 0, -0.7446126, 0, 1, 0, 0.7446126, 0, 0.6674969, 11.596551, 0, -6.5053825)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0644895
+collider = 3
+occluder = true
+
+[node name="Root_Wall_20" type="Node3D" parent="Layout/Composed/Structure" unique_id=476954740]
+transform = Transform3D(0.69851196, 0, -0.7155984, 0, 1, 0, 0.7155984, 0, 0.69851196, 9.050967, 0, -9.050967)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0296645
+collider = 3
+occluder = true
+
+[node name="Root_Wall_21" type="Node3D" parent="Layout/Composed/Structure" unique_id=1938180963]
+transform = Transform3D(0.7285052, 0, -0.6850403, 0, 1, 0, 0.6850403, 0, 0.7285052, 6.505383, 0, -11.596551)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0386375
+collider = 3
+occluder = true
+
+[node name="Root_Wall_22" type="Node3D" parent="Layout/Composed/Structure" unique_id=1007301763]
+transform = Transform3D(0.6571899, 0, -0.753725, 0, 1, 0, 0.753725, 0, 0.6571899, 3.9597988, 0, -14.142135)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0088837
+collider = 3
+occluder = true
+
+[node name="Root_Pillar_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=2120263559]
+transform = Transform3D(0.50118464, 0, -0.86534035, 0, 1, 0, 0.86534035, 0, 0.50118464, -2.1213202, 0, 14.000714)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0272839
+collider = 3
+
+[node name="Root_Pillar_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=493431106]
+transform = Transform3D(0.89274734, 0, 0.45055765, 0, 1, 0, -0.45055765, 0, 0.89274734, -14.000714, 0, 2.1213202)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0028425
+collider = 3
+
+[node name="Root_Pillar_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=1043990719]
+transform = Transform3D(-0.97865075, 0, 0.2055304, 0, 1, 0, -0.2055304, 0, -0.97865075, 14.000714, 0, -2.1213202)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0723435
+collider = 3
+
+[node name="Root_Pillar_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=638016208]
+transform = Transform3D(0.29900467, 0, -0.95425165, 0, 1, 0, 0.95425165, 0, 0.29900467, 2.1213202, 0, -14.000714)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0741516
+collider = 3
+
+[node name="Root_Wall_23" type="Node3D" parent="Layout/Composed/Structure" unique_id=1140508854]
+transform = Transform3D(-0.745862, 0, 0.6661005, 0, 1, 0, -0.6661005, 0, -0.745862, -10.936585, 0, -4.855467)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0290009
+collider = 3
+occluder = true
+
+[node name="Root_Wall_24" type="Node3D" parent="Layout/Composed/Structure" unique_id=1100810955]
+transform = Transform3D(-0.74688816, 0, 0.66494966, 0, 1, 0, -0.66494966, 0, -0.74688816, -14.000714, 0, -7.9195957)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0776919
+collider = 3
+occluder = true
+
+[node name="Root_Wall_25" type="Node3D" parent="Layout/Composed/Structure" unique_id=845321806]
+transform = Transform3D(-0.6565576, 0, 0.75427586, 0, 1, 0, -0.75427586, 0, -0.6565576, -17.064842, 0, -10.983725)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0741681
+collider = 3
+occluder = true
+
+[node name="Root_Wall_26" type="Node3D" parent="Layout/Composed/Structure" unique_id=737602812]
+transform = Transform3D(0.71763223, 0, -0.6964223, 0, 1, 0, 0.6964223, 0, 0.71763223, -4.855467, 0, -10.936585)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99956435
+collider = 3
+occluder = true
+
+[node name="Root_Wall_27" type="Node3D" parent="Layout/Composed/Structure" unique_id=1290214705]
+transform = Transform3D(0.65940785, 0, -0.7517854, 0, 1, 0, 0.7517854, 0, 0.65940785, -7.9195957, 0, -14.000714)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9794619
+collider = 3
+occluder = true
+
+[node name="Root_Wall_28" type="Node3D" parent="Layout/Composed/Structure" unique_id=1604420017]
+transform = Transform3D(0.664353, 0, -0.74741894, 0, 1, 0, 0.74741894, 0, 0.664353, -10.983725, 0, -17.064842)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0067347
+collider = 3
+occluder = true
+
+[node name="Root_Wall_29" type="Node3D" parent="Layout/Composed/Structure" unique_id=238921380]
+transform = Transform3D(-0.6882849, 0, -0.7254405, 0, 1, 0, 0.7254405, 0, -0.6882849, -24.831234, 0, -5.1500955)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0861793
+collider = 3
+occluder = true
+
+[node name="Root_Wall_30" type="Node3D" parent="Layout/Composed/Structure" unique_id=321297639]
+transform = Transform3D(-0.7079481, 0, -0.7062645, 0, 1, 0, 0.7062645, 0, -0.7079481, -21.884954, 0, -8.096374)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.003152
+collider = 3
+occluder = true
+
+[node name="Root_Wall_31" type="Node3D" parent="Layout/Composed/Structure" unique_id=1338358929]
+transform = Transform3D(-0.7540535, 0, -0.6568131, 0, 1, 0, 0.6568131, 0, -0.7540535, -18.938677, 0, -11.042651)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0294971
+collider = 3
+occluder = true
+
+[node name="Root_Wall_32" type="Node3D" parent="Layout/Composed/Structure" unique_id=1777216128]
+transform = Transform3D(-0.68122536, 0, -0.7320738, 0, 1, 0, 0.7320738, 0, -0.68122536, -11.042651, 0, -18.938677)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0571425
+collider = 3
+occluder = true
+
+[node name="Root_Wall_33" type="Node3D" parent="Layout/Composed/Structure" unique_id=259776096]
+transform = Transform3D(-0.74039257, 0, -0.67217475, 0, 1, 0, 0.67217475, 0, -0.74039257, -8.096374, 0, -21.884954)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97092247
+collider = 3
+occluder = true
+
+[node name="Root_Wall_34" type="Node3D" parent="Layout/Composed/Structure" unique_id=200389054]
+transform = Transform3D(-0.74324435, 0, -0.66902006, 0, 1, 0, 0.66902006, 0, -0.74324435, -5.1500955, 0, -24.831234)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97307634
+collider = 3
+occluder = true
+
+[node name="Root_Wall_35" type="Node3D" parent="Layout/Composed/Structure" unique_id=1786708278]
+transform = Transform3D(0.68488944, 0, 0.728647, 0, 1, 0, -0.728647, 0, 0.68488944, -40.10474, 0, -20.423601)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0671675
+collider = 3
+occluder = true
+
+[node name="Root_Wall_36" type="Node3D" parent="Layout/Composed/Structure" unique_id=1423259857]
+transform = Transform3D(0.732659, 0, 0.68059593, 0, 1, 0, -0.68059593, 0, 0.732659, -37.158463, 0, -23.369879)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99615103
+collider = 3
+occluder = true
+
+[node name="Root_Wall_37" type="Node3D" parent="Layout/Composed/Structure" unique_id=2063663648]
+transform = Transform3D(0.66910267, 0, 0.74317, 0, 1, 0, -0.74317, 0, 0.66910267, -34.21218, 0, -26.316156)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0758288
+collider = 3
+occluder = true
+
+[node name="Root_Wall_38" type="Node3D" parent="Layout/Composed/Structure" unique_id=1744591754]
+transform = Transform3D(0.7365129, 0, 0.6764235, 0, 1, 0, -0.6764235, 0, 0.7365129, -26.316156, 0, -34.21218)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0257607
+collider = 3
+occluder = true
+
+[node name="Root_Wall_39" type="Node3D" parent="Layout/Composed/Structure" unique_id=526346834]
+transform = Transform3D(0.6770395, 0, 0.73594666, 0, 1, 0, -0.73594666, 0, 0.6770395, -23.369879, 0, -37.158463)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.98935586
+collider = 3
+occluder = true
+
+[node name="Root_Wall_40" type="Node3D" parent="Layout/Composed/Structure" unique_id=1607022414]
+transform = Transform3D(0.6945859, 0, 0.71940976, 0, 1, 0, -0.71940976, 0, 0.6945859, -20.423601, 0, -40.10474)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0032535
+collider = 3
+occluder = true
+
+[node name="Root_Wall_41" type="Node3D" parent="Layout/Composed/Structure" unique_id=569753704]
+transform = Transform3D(-0.73170435, 0, 0.68162215, 0, 1, 0, -0.68162215, 0, -0.73170435, -27.877686, 0, -5.5331106)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.057034
+collider = 3
+occluder = true
+
+[node name="Root_Wall_42" type="Node3D" parent="Layout/Composed/Structure" unique_id=588944431]
+transform = Transform3D(-0.7363848, 0, 0.6765629, 0, 1, 0, -0.6765629, 0, -0.7363848, -30.175781, 0, -7.8312073)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97831243
+collider = 3
+occluder = true
+
+[node name="Root_Wall_43" type="Node3D" parent="Layout/Composed/Structure" unique_id=1846357106]
+transform = Transform3D(-0.6993799, 0, 0.7147501, 0, 1, 0, -0.7147501, 0, -0.6993799, -37.423626, 0, -15.079052)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0708346
+collider = 3
+occluder = true
+
+[node name="Root_Wall_44" type="Node3D" parent="Layout/Composed/Structure" unique_id=1659391565]
+transform = Transform3D(-0.66891164, 0, 0.7433419, 0, 1, 0, -0.7433419, 0, -0.66891164, -39.72172, 0, -17.37715)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0209699
+collider = 3
+occluder = true
+
+[node name="Root_Wall_45" type="Node3D" parent="Layout/Composed/Structure" unique_id=764243809]
+transform = Transform3D(0.6781855, 0, -0.73489076, 0, 1, 0, 0.73489076, 0, 0.6781855, -5.5331106, 0, -27.877686)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0099694
+collider = 3
+occluder = true
+
+[node name="Root_Wall_46" type="Node3D" parent="Layout/Composed/Structure" unique_id=1882069231]
+transform = Transform3D(0.69646513, 0, -0.71759063, 0, 1, 0, 0.71759063, 0, 0.69646513, -7.8312073, 0, -30.175781)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9891574
+collider = 3
+occluder = true
+
+[node name="Root_Wall_47" type="Node3D" parent="Layout/Composed/Structure" unique_id=959977463]
+transform = Transform3D(0.7009435, 0, -0.7132168, 0, 1, 0, 0.7132168, 0, 0.7009435, -15.079052, 0, -37.423626)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0931545
+collider = 3
+occluder = true
+
+[node name="Root_Wall_48" type="Node3D" parent="Layout/Composed/Structure" unique_id=717716042]
+transform = Transform3D(0.6731721, 0, -0.7394858, 0, 1, 0, 0.7394858, 0, 0.6731721, -17.37715, 0, -39.72172)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0410467
+collider = 3
+occluder = true
+
+[node name="Root_Pillar_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=1832864317]
+transform = Transform3D(0.97929823, 0, 0.20242268, 0, 1, 0, -0.20242268, 0, 0.97929823, -26.16295, 0, -5.7982755)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0816879
+collider = 3
+
+[node name="Root_Pillar_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=1649695411]
+transform = Transform3D(-0.77384067, 0, 0.63338035, 0, 1, 0, -0.63338035, 0, -0.77384067, -39.45656, 0, -19.091883)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0574934
+collider = 3
+
+[node name="Root_Pillar_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=1223081620]
+transform = Transform3D(-0.9782219, 0, -0.20756195, 0, 1, 0, 0.20756195, 0, -0.9782219, -5.7982755, 0, -26.16295)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0869693
+collider = 3
+
+[node name="Root_Pillar_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=1662487386]
+transform = Transform3D(-0.30143094, 0, 0.953488, 0, 1, 0, -0.953488, 0, -0.30143094, -19.091883, 0, -39.45656)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.038753
+collider = 3
+
+[node name="Root_Wall_49" type="Node3D" parent="Layout/Composed/Structure" unique_id=815962961]
+transform = Transform3D(-0.673938, 0, -0.73878795, 0, 1, 0, 0.73878795, 0, -0.673938, -31.489822, 0, -7.6838937)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.014871
+collider = 3
+occluder = true
+
+[node name="Root_Wall_50" type="Node3D" parent="Layout/Composed/Structure" unique_id=1059085802]
+transform = Transform3D(-0.74090415, 0, -0.6716108, 0, 1, 0, 0.6716108, 0, -0.74090415, -34.082546, 0, -5.0911694)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0126742
+collider = 3
+occluder = true
+
+[node name="Root_Wall_51" type="Node3D" parent="Layout/Composed/Structure" unique_id=512440071]
+transform = Transform3D(-0.7302389, 0, -0.68319184, 0, 1, 0, 0.68319184, 0, -0.7302389, -36.67527, 0, -2.498445)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.98386246
+collider = 3
+occluder = true
+
+[node name="Root_Wall_52" type="Node3D" parent="Layout/Composed/Structure" unique_id=760264873]
+transform = Transform3D(0.6894907, 0, 0.72429454, 0, 1, 0, -0.72429454, 0, 0.6894907, -37.570942, 0, -13.765011)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.020785
+collider = 3
+occluder = true
+
+[node name="Root_Wall_53" type="Node3D" parent="Layout/Composed/Structure" unique_id=739265739]
+transform = Transform3D(0.72594064, 0, 0.6877574, 0, 1, 0, -0.6877574, 0, 0.72594064, -40.163666, 0, -11.172287)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0942892
+collider = 3
+occluder = true
+
+[node name="Root_Wall_54" type="Node3D" parent="Layout/Composed/Structure" unique_id=721412261]
+transform = Transform3D(0.7523088, 0, 0.6588107, 0, 1, 0, -0.6588107, 0, 0.7523088, -42.75639, 0, -8.579562)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99120045
+collider = 3
+occluder = true
+
+[node name="Root_Wall_55" type="Node3D" parent="Layout/Composed/Structure" unique_id=968719854]
+transform = Transform3D(-0.68887043, 0, -0.72488445, 0, 1, 0, 0.72488445, 0, -0.68887043, -46.103363, 0, 14.707821)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0068433
+collider = 3
+occluder = true
+
+[node name="Root_Wall_56" type="Node3D" parent="Layout/Composed/Structure" unique_id=1559661780]
+transform = Transform3D(-0.6826215, 0, -0.73077214, 0, 1, 0, 0.73077214, 0, -0.6826215, -43.274937, 0, 11.879394)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9766329
+collider = 3
+occluder = true
+
+[node name="Root_Wall_57" type="Node3D" parent="Layout/Composed/Structure" unique_id=1373073977]
+transform = Transform3D(-0.7097846, 0, -0.7044187, 0, 1, 0, 0.7044187, 0, -0.7097846, -40.446507, 0, 9.050966)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0014138
+collider = 3
+occluder = true
+
+[node name="Root_Wall_58" type="Node3D" parent="Layout/Composed/Structure" unique_id=1907982797]
+transform = Transform3D(-0.7439458, 0, -0.66823995, 0, 1, 0, 0.66823995, 0, -0.7439458, -37.61808, 0, 6.222539)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0428449
+collider = 3
+occluder = true
+
+[node name="Root_Wall_59" type="Node3D" parent="Layout/Composed/Structure" unique_id=1124847322]
+transform = Transform3D(-0.6681861, 0, -0.7439941, 0, 1, 0, 0.7439941, 0, -0.6681861, -34.789654, 0, 3.394112)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9980433
+collider = 3
+occluder = true
+
+[node name="Root_Wall_60" type="Node3D" parent="Layout/Composed/Structure" unique_id=646632510]
+transform = Transform3D(0.70083624, 0, 0.7133222, 0, 1, 0, -0.7133222, 0, 0.70083624, -59.962654, 0, 0.8485287)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.037474
+collider = 3
+occluder = true
+
+[node name="Root_Wall_61" type="Node3D" parent="Layout/Composed/Structure" unique_id=1805556609]
+transform = Transform3D(0.65926117, 0, 0.751914, 0, 1, 0, -0.751914, 0, 0.65926117, -57.134228, 0, -1.9798985)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0001843
+collider = 3
+occluder = true
+
+[node name="Root_Wall_62" type="Node3D" parent="Layout/Composed/Structure" unique_id=1354101103]
+transform = Transform3D(0.7380273, 0, 0.6747709, 0, 1, 0, -0.6747709, 0, 0.7380273, -54.3058, 0, -4.808326)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9776821
+collider = 3
+occluder = true
+
+[node name="Root_Wall_63" type="Node3D" parent="Layout/Composed/Structure" unique_id=1565886546]
+transform = Transform3D(0.665741, 0, 0.74618286, 0, 1, 0, -0.74618286, 0, 0.665741, -51.47737, 0, -7.6367526)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0960851
+collider = 3
+occluder = true
+
+[node name="Root_Wall_64" type="Node3D" parent="Layout/Composed/Structure" unique_id=991117356]
+transform = Transform3D(0.73711693, 0, 0.6757653, 0, 1, 0, -0.6757653, 0, 0.73711693, -48.648945, 0, -10.465179)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99213856
+collider = 3
+occluder = true
+
+[node name="Root_Wall_65" type="Node3D" parent="Layout/Composed/Structure" unique_id=1582324083]
+transform = Transform3D(-0.6560635, 0, 0.7547057, 0, 1, 0, -0.7547057, 0, -0.6560635, -49.21463, 0, 14.142136)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0613409
+collider = 3
+occluder = true
+
+[node name="Root_Wall_66" type="Node3D" parent="Layout/Composed/Structure" unique_id=827751627]
+transform = Transform3D(-0.6870602, 0, 0.7266005, 0, 1, 0, -0.7266005, 0, -0.6870602, -51.760216, 0, 11.596551)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.096021
+collider = 3
+occluder = true
+
+[node name="Root_Wall_67" type="Node3D" parent="Layout/Composed/Structure" unique_id=506144178]
+transform = Transform3D(-0.71296746, 0, 0.70119715, 0, 1, 0, -0.70119715, 0, -0.71296746, -54.3058, 0, 9.050966)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.05075
+collider = 3
+occluder = true
+
+[node name="Root_Wall_68" type="Node3D" parent="Layout/Composed/Structure" unique_id=1195794208]
+transform = Transform3D(-0.7532859, 0, 0.6576932, 0, 1, 0, -0.6576932, 0, -0.7532859, -56.851383, 0, 6.505383)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0926397
+collider = 3
+occluder = true
+
+[node name="Root_Wall_69" type="Node3D" parent="Layout/Composed/Structure" unique_id=1569756025]
+transform = Transform3D(-0.6841956, 0, 0.72929853, 0, 1, 0, -0.72929853, 0, -0.6841956, -59.396965, 0, 3.9597995)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9719013
+collider = 3
+occluder = true
+
+[node name="Root_Wall_70" type="Node3D" parent="Layout/Composed/Structure" unique_id=1531022261]
+transform = Transform3D(0.7173931, 0, -0.69666857, 0, 1, 0, 0.69666857, 0, 0.7173931, -35.05482, 0, 0.58336365)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0875343
+collider = 3
+occluder = true
+
+[node name="Root_Wall_71" type="Node3D" parent="Layout/Composed/Structure" unique_id=839948708]
+transform = Transform3D(0.6633652, 0, -0.7482958, 0, 1, 0, 0.7482958, 0, 0.6633652, -36.999363, 0, -1.3611801)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0750124
+collider = 3
+occluder = true
+
+[node name="Root_Wall_72" type="Node3D" parent="Layout/Composed/Structure" unique_id=1271699027]
+transform = Transform3D(0.7279634, 0, -0.685616, 0, 1, 0, 0.685616, 0, 0.7279634, -43.893654, 0, -8.255471)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0790076
+collider = 3
+occluder = true
+
+[node name="Root_Wall_73" type="Node3D" parent="Layout/Composed/Structure" unique_id=2043424065]
+transform = Transform3D(0.72204334, 0, -0.6918478, 0, 1, 0, 0.6918478, 0, 0.72204334, -45.838196, 0, -10.200015)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.98433363
+collider = 3
+occluder = true
+
+[node name="Root_Pillar_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=965416194]
+transform = Transform3D(0.6024513, 0, -0.7981556, 0, 1, 0, 0.7981556, 0, 0.6024513, -47.376156, 0, 14.000714)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.95159745
+collider = 3
+
+[node name="Root_Pillar_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=695446636]
+transform = Transform3D(-0.16699338, 0, -0.98595804, 0, 1, 0, 0.98595804, 0, -0.16699338, -59.255547, 0, 2.1213202)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.9569139
+collider = 3
+
+[node name="Root_Pillar_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=271014651]
+transform = Transform3D(-0.4492304, 0, -0.8934159, 0, 1, 0, 0.8934159, 0, -0.4492304, -35.49676, 0, 2.1213202)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.084732
+collider = 3
+
+[node name="Root_Pillar_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=64623762]
+transform = Transform3D(-0.80898106, 0, -0.5878347, 0, 1, 0, 0.5878347, 0, -0.80898106, -47.376156, 0, -9.758074)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.92134255
+collider = 3
+
+[node name="Root_Wall_74" type="Node3D" parent="Layout/Composed/Structure" unique_id=1317561985]
+transform = Transform3D(0.70806986, 0, 0.70614237, 0, 1, 0, -0.70614237, 0, 0.70806986, -13.765011, 0, -37.570942)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0912529
+collider = 3
+occluder = true
+
+[node name="Root_Wall_75" type="Node3D" parent="Layout/Composed/Structure" unique_id=92745612]
+transform = Transform3D(0.7390981, 0, 0.6735978, 0, 1, 0, -0.6735978, 0, 0.7390981, -11.172287, 0, -40.163666)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0297748
+collider = 3
+occluder = true
+
+[node name="Root_Wall_76" type="Node3D" parent="Layout/Composed/Structure" unique_id=1098396941]
+transform = Transform3D(0.7145202, 0, 0.69961476, 0, 1, 0, -0.69961476, 0, 0.7145202, -8.579562, 0, -42.75639)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97009796
+collider = 3
+occluder = true
+
+[node name="Root_Wall_77" type="Node3D" parent="Layout/Composed/Structure" unique_id=648621949]
+transform = Transform3D(-0.7339554, 0, -0.67919767, 0, 1, 0, 0.67919767, 0, -0.7339554, -7.6838937, 0, -31.489822)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.05971
+collider = 3
+occluder = true
+
+[node name="Root_Wall_78" type="Node3D" parent="Layout/Composed/Structure" unique_id=1489893389]
+transform = Transform3D(-0.73317313, 0, -0.680042, 0, 1, 0, 0.680042, 0, -0.73317313, -5.0911694, 0, -34.082546)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0548896
+collider = 3
+occluder = true
+
+[node name="Root_Wall_79" type="Node3D" parent="Layout/Composed/Structure" unique_id=751133293]
+transform = Transform3D(-0.6588633, 0, -0.7522627, 0, 1, 0, 0.7522627, 0, -0.6588633, -2.498445, 0, -36.67527)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9828364
+collider = 3
+occluder = true
+
+[node name="Root_Wall_80" type="Node3D" parent="Layout/Composed/Structure" unique_id=1476302741]
+transform = Transform3D(-0.6789666, 0, -0.7341692, 0, 1, 0, 0.7341692, 0, -0.6789666, 3.394112, 0, -34.789654)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0422907
+collider = 3
+occluder = true
+
+[node name="Root_Wall_81" type="Node3D" parent="Layout/Composed/Structure" unique_id=2096275733]
+transform = Transform3D(-0.7546176, 0, -0.6561649, 0, 1, 0, 0.6561649, 0, -0.7546176, 6.222539, 0, -37.61808)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0194502
+collider = 3
+occluder = true
+
+[node name="Root_Wall_82" type="Node3D" parent="Layout/Composed/Structure" unique_id=2011561008]
+transform = Transform3D(-0.68972427, 0, -0.72407216, 0, 1, 0, 0.72407216, 0, -0.68972427, 9.050966, 0, -40.446507)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97148013
+collider = 3
+occluder = true
+
+[node name="Root_Wall_83" type="Node3D" parent="Layout/Composed/Structure" unique_id=1348423087]
+transform = Transform3D(-0.6877592, 0, -0.72593886, 0, 1, 0, 0.72593886, 0, -0.6877592, 11.879394, 0, -43.274937)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.98744947
+collider = 3
+occluder = true
+
+[node name="Root_Wall_84" type="Node3D" parent="Layout/Composed/Structure" unique_id=294962863]
+transform = Transform3D(-0.66863054, 0, -0.74359477, 0, 1, 0, 0.74359477, 0, -0.66863054, 14.707821, 0, -46.103363)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9720645
+collider = 3
+occluder = true
+
+[node name="Root_Wall_85" type="Node3D" parent="Layout/Composed/Structure" unique_id=780165509]
+transform = Transform3D(-0.6989066, 0, -0.71521294, 0, 1, 0, 0.71521294, 0, -0.6989066, 17.536247, 0, -48.93179)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0485212
+collider = 3
+occluder = true
+
+[node name="Root_Wall_86" type="Node3D" parent="Layout/Composed/Structure" unique_id=652744884]
+transform = Transform3D(0.6858103, 0, 0.72778034, 0, 1, 0, -0.72778034, 0, 0.6858103, -10.465179, 0, -48.648945)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0178758
+collider = 3
+occluder = true
+
+[node name="Root_Wall_87" type="Node3D" parent="Layout/Composed/Structure" unique_id=1322561919]
+transform = Transform3D(0.7208489, 0, 0.6930922, 0, 1, 0, -0.6930922, 0, 0.7208489, -7.6367526, 0, -51.47737)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0389414
+collider = 3
+occluder = true
+
+[node name="Root_Wall_88" type="Node3D" parent="Layout/Composed/Structure" unique_id=786856077]
+transform = Transform3D(0.6968257, 0, 0.7172405, 0, 1, 0, -0.7172405, 0, 0.6968257, -4.808326, 0, -54.3058)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0011542
+collider = 3
+occluder = true
+
+[node name="Root_Wall_89" type="Node3D" parent="Layout/Composed/Structure" unique_id=52648941]
+transform = Transform3D(0.7405231, 0, 0.67203087, 0, 1, 0, -0.67203087, 0, 0.7405231, -1.9798985, 0, -57.134228)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0401784
+collider = 3
+occluder = true
+
+[node name="Root_Wall_90" type="Node3D" parent="Layout/Composed/Structure" unique_id=1414068499]
+transform = Transform3D(0.6872773, 0, 0.72639513, 0, 1, 0, -0.72639513, 0, 0.6872773, 0.8485287, 0, -59.962654)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.98595595
+collider = 3
+occluder = true
+
+[node name="Root_Wall_91" type="Node3D" parent="Layout/Composed/Structure" unique_id=1672278564]
+transform = Transform3D(0.7200269, 0, 0.6939461, 0, 1, 0, -0.6939461, 0, 0.7200269, 3.6769557, 0, -62.79108)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0979594
+collider = 3
+occluder = true
+
+[node name="Root_Wall_92" type="Node3D" parent="Layout/Composed/Structure" unique_id=1026292393]
+transform = Transform3D(-0.7066324, 0, 0.70758086, 0, 1, 0, -0.70758086, 0, -0.7066324, 0.58336365, 0, -35.05482)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0797693
+collider = 3
+occluder = true
+
+[node name="Root_Wall_93" type="Node3D" parent="Layout/Composed/Structure" unique_id=1494466997]
+transform = Transform3D(-0.72726625, 0, 0.6863555, 0, 1, 0, -0.6863555, 0, -0.72726625, -1.3611801, 0, -36.999363)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0327032
+collider = 3
+occluder = true
+
+[node name="Root_Wall_94" type="Node3D" parent="Layout/Composed/Structure" unique_id=542816562]
+transform = Transform3D(-0.68408394, 0, 0.72940326, 0, 1, 0, -0.72940326, 0, -0.68408394, -8.255471, 0, -43.893654)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0018175
+collider = 3
+occluder = true
+
+[node name="Root_Wall_95" type="Node3D" parent="Layout/Composed/Structure" unique_id=1982901943]
+transform = Transform3D(-0.72994566, 0, 0.6835052, 0, 1, 0, -0.6835052, 0, -0.72994566, -10.200015, 0, -45.838196)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97353315
+collider = 3
+occluder = true
+
+[node name="Root_Wall_96" type="Node3D" parent="Layout/Composed/Structure" unique_id=67090182]
+transform = Transform3D(0.72945833, 0, -0.6840253, 0, 1, 0, 0.6840253, 0, 0.72945833, 16.970562, 0, -52.043056)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97707033
+collider = 3
+occluder = true
+
+[node name="Root_Wall_97" type="Node3D" parent="Layout/Composed/Structure" unique_id=352126024]
+transform = Transform3D(0.7456157, 0, -0.6663762, 0, 1, 0, 0.6663762, 0, 0.7456157, 14.424978, 0, -54.588642)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0900445
+collider = 3
+occluder = true
+
+[node name="Root_Wall_98" type="Node3D" parent="Layout/Composed/Structure" unique_id=961029715]
+transform = Transform3D(0.66845435, 0, -0.7437532, 0, 1, 0, 0.7437532, 0, 0.66845435, 11.879394, 0, -57.134228)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.027849
+collider = 3
+occluder = true
+
+[node name="Root_Wall_99" type="Node3D" parent="Layout/Composed/Structure" unique_id=161796643]
+transform = Transform3D(0.6982334, 0, -0.71587014, 0, 1, 0, 0.71587014, 0, 0.6982334, 9.33381, 0, -59.67981)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0474358
+collider = 3
+occluder = true
+
+[node name="Root_Wall_100" type="Node3D" parent="Layout/Composed/Structure" unique_id=978876406]
+transform = Transform3D(0.72838366, 0, -0.6851695, 0, 1, 0, 0.6851695, 0, 0.72838366, 6.7882266, 0, -62.225395)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9838956
+collider = 3
+occluder = true
+
+[node name="Root_Pillar_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=179834061]
+transform = Transform3D(0.997519, 0, 0.070397936, 0, 1, 0, -0.070397936, 0, 0.997519, 2.1213202, 0, -35.49676)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.90019673
+collider = 3
+
+[node name="Root_Pillar_14" type="Node3D" parent="Layout/Composed/Structure" unique_id=889320958]
+transform = Transform3D(-0.5023836, 0, 0.8646449, 0, 1, 0, -0.8646449, 0, -0.5023836, -9.758074, 0, -47.376156)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0760176
+collider = 3
+
+[node name="Root_Pillar_15" type="Node3D" parent="Layout/Composed/Structure" unique_id=1926083741]
+transform = Transform3D(-0.9538305, 0, 0.30034545, 0, 1, 0, -0.30034545, 0, -0.9538305, 16.829142, 0, -50.204582)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.9193765
+collider = 3
+
+[node name="Root_Pillar_16" type="Node3D" parent="Layout/Composed/Structure" unique_id=153188945]
+transform = Transform3D(-0.7744115, 0, -0.63268226, 0, 1, 0, 0.63268226, 0, -0.7744115, 4.9497476, 0, -62.083977)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0687473
+collider = 3
+
+[node name="Root_Wall_101" type="Node3D" parent="Layout/Composed/Structure" unique_id=1234759386]
+transform = Transform3D(-0.7201433, 0, 0.6938253, 0, 1, 0, -0.6938253, 0, -0.7201433, -33.976482, 0, -27.895363)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0170685
+collider = 3
+occluder = true
+
+[node name="Root_Wall_102" type="Node3D" parent="Layout/Composed/Structure" unique_id=2117162361]
+transform = Transform3D(-0.6786185, 0, 0.734491, 0, 1, 0, -0.734491, 0, -0.6786185, -36.451355, 0, -30.370235)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0170138
+collider = 3
+occluder = true
+
+[node name="Root_Wall_103" type="Node3D" parent="Layout/Composed/Structure" unique_id=547931398]
+transform = Transform3D(-0.68080735, 0, 0.7324625, 0, 1, 0, -0.7324625, 0, -0.68080735, -38.926228, 0, -32.845108)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0758568
+collider = 3
+occluder = true
+
+[node name="Root_Wall_104" type="Node3D" parent="Layout/Composed/Structure" unique_id=540315196]
+transform = Transform3D(-0.72960925, 0, 0.6838643, 0, 1, 0, -0.6838643, 0, -0.72960925, -41.401104, 0, -35.319984)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0878106
+collider = 3
+occluder = true
+
+[node name="Root_Wall_105" type="Node3D" parent="Layout/Composed/Structure" unique_id=124397789]
+transform = Transform3D(0.65930563, 0, -0.75187504, 0, 1, 0, 0.75187504, 0, 0.65930563, -27.895363, 0, -33.976482)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0289111
+collider = 3
+occluder = true
+
+[node name="Root_Wall_106" type="Node3D" parent="Layout/Composed/Structure" unique_id=1824072916]
+transform = Transform3D(0.66799814, 0, -0.744163, 0, 1, 0, 0.744163, 0, 0.66799814, -30.370235, 0, -36.451355)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0944657
+collider = 3
+occluder = true
+
+[node name="Root_Wall_107" type="Node3D" parent="Layout/Composed/Structure" unique_id=389832129]
+transform = Transform3D(0.72730166, 0, -0.6863179, 0, 1, 0, 0.6863179, 0, 0.72730166, -32.845108, 0, -38.926228)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99577534
+collider = 3
+occluder = true
+
+[node name="Root_Wall_108" type="Node3D" parent="Layout/Composed/Structure" unique_id=297294710]
+transform = Transform3D(0.66986144, 0, -0.7424861, 0, 1, 0, 0.7424861, 0, 0.66986144, -35.319984, 0, -41.401104)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0096456
+collider = 3
+occluder = true
+
+[node name="Root_Wall_109" type="Node3D" parent="Layout/Composed/Structure" unique_id=1167167998]
+transform = Transform3D(-0.6975126, 0, -0.71657246, 0, 1, 0, 0.71657246, 0, -0.6975126, -44.954315, 0, -33.110275)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97438204
+collider = 3
+occluder = true
+
+[node name="Root_Wall_110" type="Node3D" parent="Layout/Composed/Structure" unique_id=381153668]
+transform = Transform3D(-0.68915933, 0, -0.7246098, 0, 1, 0, 0.7246098, 0, -0.68915933, -42.656216, 0, -35.40837)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.095005
+collider = 3
+occluder = true
+
+[node name="Root_Wall_111" type="Node3D" parent="Layout/Composed/Structure" unique_id=1283430465]
+transform = Transform3D(-0.72225064, 0, -0.6916314, 0, 1, 0, 0.6916314, 0, -0.72225064, -35.40837, 0, -42.656216)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97753054
+collider = 3
+occluder = true
+
+[node name="Root_Wall_112" type="Node3D" parent="Layout/Composed/Structure" unique_id=1674287942]
+transform = Transform3D(-0.6916592, 0, -0.722224, 0, 1, 0, 0.722224, 0, -0.6916592, -33.110275, 0, -44.954315)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0094266
+collider = 3
+occluder = true
+
+[node name="Root_Wall_113" type="Node3D" parent="Layout/Composed/Structure" unique_id=1919706634]
+transform = Transform3D(0.71619064, 0, 0.6979047, 0, 1, 0, -0.6979047, 0, 0.71619064, -53.156754, 0, -41.312717)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0398977
+collider = 3
+occluder = true
+
+[node name="Root_Wall_114" type="Node3D" parent="Layout/Composed/Structure" unique_id=313978997]
+transform = Transform3D(0.75168496, 0, 0.65952235, 0, 1, 0, -0.65952235, 0, 0.75168496, -50.858658, 0, -43.610813)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0261405
+collider = 3
+occluder = true
+
+[node name="Root_Wall_115" type="Node3D" parent="Layout/Composed/Structure" unique_id=1571411309]
+transform = Transform3D(0.6930685, 0, 0.72087175, 0, 1, 0, -0.72087175, 0, 0.6930685, -43.610813, 0, -50.858658)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0665131
+collider = 3
+occluder = true
+
+[node name="Root_Wall_116" type="Node3D" parent="Layout/Composed/Structure" unique_id=1347943592]
+transform = Transform3D(0.7209733, 0, 0.6929628, 0, 1, 0, -0.6929628, 0, 0.7209733, -41.312717, 0, -53.156754)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.014521
+collider = 3
+occluder = true
+
+[node name="Root_Wall_117" type="Node3D" parent="Layout/Composed/Structure" unique_id=356369193]
+transform = Transform3D(-0.70509773, 0, 0.70911014, 0, 1, 0, -0.70911014, 0, -0.70509773, -47.70614, 0, -33.846844)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0936743
+collider = 3
+occluder = true
+
+[node name="Root_Wall_118" type="Node3D" parent="Layout/Composed/Structure" unique_id=1978292531]
+transform = Transform3D(-0.6942467, 0, 0.7197371, 0, 1, 0, -0.7197371, 0, -0.6942467, -50.06316, 0, -36.20387)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0873139
+collider = 3
+occluder = true
+
+[node name="Root_Wall_119" type="Node3D" parent="Layout/Composed/Structure" unique_id=1298006617]
+transform = Transform3D(-0.7415956, 0, 0.6708471, 0, 1, 0, -0.6708471, 0, -0.7415956, -52.420185, 0, -38.56089)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0124991
+collider = 3
+occluder = true
+
+[node name="Root_Wall_120" type="Node3D" parent="Layout/Composed/Structure" unique_id=1626032619]
+transform = Transform3D(0.7214932, 0, -0.69242156, 0, 1, 0, 0.69242156, 0, 0.7214932, -33.846844, 0, -47.70614)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0377121
+collider = 3
+occluder = true
+
+[node name="Root_Wall_121" type="Node3D" parent="Layout/Composed/Structure" unique_id=1323253887]
+transform = Transform3D(0.69097084, 0, -0.7228826, 0, 1, 0, 0.7228826, 0, 0.69097084, -36.20387, 0, -50.06316)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.015193
+collider = 3
+occluder = true
+
+[node name="Root_Wall_122" type="Node3D" parent="Layout/Composed/Structure" unique_id=1661212219]
+transform = Transform3D(0.6919991, 0, -0.7218984, 0, 1, 0, 0.7218984, 0, 0.6919991, -38.56089, 0, -52.420185)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.99953014
+collider = 3
+occluder = true
+
+[node name="Root_Pillar_17" type="Node3D" parent="Layout/Composed/Structure" unique_id=1895273356]
+transform = Transform3D(-0.31504017, 0, 0.9490783, 0, 1, 0, -0.9490783, 0, -0.31504017, -45.96194, 0, -34.082546)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0415015
+collider = 3
+
+[node name="Root_Pillar_18" type="Node3D" parent="Layout/Composed/Structure" unique_id=538710105]
+transform = Transform3D(0.17401114, 0, -0.98474365, 0, 1, 0, 0.98474365, 0, 0.17401114, -52.18448, 0, -40.305088)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.96722275
+collider = 3
+
+[node name="Root_Pillar_19" type="Node3D" parent="Layout/Composed/Structure" unique_id=1689716044]
+transform = Transform3D(-0.9980024, 0, 0.06317617, 0, 1, 0, -0.06317617, 0, -0.9980024, -34.082546, 0, -45.96194)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0472981
+collider = 3
+
+[node name="Root_Pillar_20" type="Node3D" parent="Layout/Composed/Structure" unique_id=1842892655]
+transform = Transform3D(-0.94006777, 0, 0.34098762, 0, 1, 0, -0.34098762, 0, -0.94006777, -40.305088, 0, -52.18448)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.93977463
+collider = 3
+
+[node name="Root_Wall_123" type="Node3D" parent="Layout/Composed/Structure" unique_id=817354571]
+transform = Transform3D(-0.6683991, 0, 0.74380285, 0, 1, 0, -0.74380285, 0, -0.6683991, -51.12382, 0, -45.0427)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0443571
+collider = 3
+occluder = true
+
+[node name="Root_Wall_124" type="Node3D" parent="Layout/Composed/Structure" unique_id=236976732]
+transform = Transform3D(-0.67686695, 0, 0.7361054, 0, 1, 0, -0.7361054, 0, -0.67686695, -53.952248, 0, -47.871128)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0166585
+collider = 3
+occluder = true
+
+[node name="Root_Wall_125" type="Node3D" parent="Layout/Composed/Structure" unique_id=1242890311]
+transform = Transform3D(0.7400625, 0, -0.6725381, 0, 1, 0, 0.6725381, 0, 0.7400625, -45.0427, 0, -51.12382)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0367787
+collider = 3
+occluder = true
+
+[node name="Root_Wall_126" type="Node3D" parent="Layout/Composed/Structure" unique_id=1197771763]
+transform = Transform3D(0.73977154, 0, -0.6728581, 0, 1, 0, 0.6728581, 0, 0.73977154, -47.871128, 0, -53.952248)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0631282
+collider = 3
+occluder = true
+
+[node name="Root_Wall_127" type="Node3D" parent="Layout/Composed/Structure" unique_id=1795346475]
+transform = Transform3D(-0.6634521, 0, -0.7482188, 0, 1, 0, 0.7482188, 0, -0.6634521, -63.206505, 0, -40.313923)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.033031
+collider = 3
+occluder = true
+
+[node name="Root_Wall_128" type="Node3D" parent="Layout/Composed/Structure" unique_id=1411793564]
+transform = Transform3D(-0.66351914, 0, -0.7481593, 0, 1, 0, 0.7481593, 0, -0.66351914, -60.64324, 0, -42.877186)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.973944
+collider = 3
+occluder = true
+
+[node name="Root_Wall_129" type="Node3D" parent="Layout/Composed/Structure" unique_id=1335585490]
+transform = Transform3D(-0.7333696, 0, -0.6798302, 0, 1, 0, 0.6798302, 0, -0.7333696, -58.079983, 0, -45.44045)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9752103
+collider = 3
+occluder = true
+
+[node name="Root_Wall_130" type="Node3D" parent="Layout/Composed/Structure" unique_id=256418935]
+transform = Transform3D(-0.75340694, 0, -0.6575545, 0, 1, 0, 0.6575545, 0, -0.75340694, -55.51672, 0, -48.003708)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0128956
+collider = 3
+occluder = true
+
+[node name="Root_Wall_131" type="Node3D" parent="Layout/Composed/Structure" unique_id=1740587679]
+transform = Transform3D(-0.69548225, 0, -0.71854323, 0, 1, 0, 0.71854323, 0, -0.69548225, -48.003708, 0, -55.51672)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0694973
+collider = 3
+occluder = true
+
+[node name="Root_Wall_132" type="Node3D" parent="Layout/Composed/Structure" unique_id=1104159687]
+transform = Transform3D(-0.724979, 0, -0.68877095, 0, 1, 0, 0.68877095, 0, -0.724979, -45.44045, 0, -58.079983)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0108163
+collider = 3
+occluder = true
+
+[node name="Root_Wall_133" type="Node3D" parent="Layout/Composed/Structure" unique_id=399224910]
+transform = Transform3D(-0.6909836, 0, -0.72287047, 0, 1, 0, 0.72287047, 0, -0.6909836, -42.877186, 0, -60.64324)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0005157
+collider = 3
+occluder = true
+
+[node name="Root_Wall_134" type="Node3D" parent="Layout/Composed/Structure" unique_id=1963169763]
+transform = Transform3D(-0.7417617, 0, -0.67066354, 0, 1, 0, 0.67066354, 0, -0.7417617, -40.313923, 0, -63.206505)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9755082
+collider = 3
+occluder = true
+
+[node name="Root_Wall_135" type="Node3D" parent="Layout/Composed/Structure" unique_id=1180217096]
+transform = Transform3D(0.69435334, 0, 0.71963423, 0, 1, 0, -0.71963423, 0, 0.69435334, -82.59007, 0, -59.962658)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0004034
+collider = 3
+occluder = true
+
+[node name="Root_Wall_136" type="Node3D" parent="Layout/Composed/Structure" unique_id=2052029275]
+transform = Transform3D(0.68848354, 0, 0.725252, 0, 1, 0, -0.725252, 0, 0.68848354, -79.76165, 0, -62.791084)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0383167
+collider = 3
+occluder = true
+
+[node name="Root_Wall_137" type="Node3D" parent="Layout/Composed/Structure" unique_id=163158848]
+transform = Transform3D(0.75186735, 0, 0.6593144, 0, 1, 0, -0.6593144, 0, 0.75186735, -76.93322, 0, -65.619514)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0854111
+collider = 3
+occluder = true
+
+[node name="Root_Wall_138" type="Node3D" parent="Layout/Composed/Structure" unique_id=579189525]
+transform = Transform3D(0.670909, 0, 0.7415397, 0, 1, 0, -0.7415397, 0, 0.670909, -74.10479, 0, -68.44794)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0142514
+collider = 3
+occluder = true
+
+[node name="Root_Wall_139" type="Node3D" parent="Layout/Composed/Structure" unique_id=908978543]
+transform = Transform3D(0.7506328, 0, 0.66071963, 0, 1, 0, -0.66071963, 0, 0.7506328, -71.27637, 0, -71.27637)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9891502
+collider = 3
+occluder = true
+
+[node name="Root_Wall_140" type="Node3D" parent="Layout/Composed/Structure" unique_id=785732838]
+transform = Transform3D(0.67232823, 0, 0.74025315, 0, 1, 0, -0.74025315, 0, 0.67232823, -68.44794, 0, -74.10479)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9747452
+collider = 3
+occluder = true
+
+[node name="Root_Wall_141" type="Node3D" parent="Layout/Composed/Structure" unique_id=698708286]
+transform = Transform3D(0.70014685, 0, 0.71399885, 0, 1, 0, -0.71399885, 0, 0.70014685, -65.619514, 0, -76.93322)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0889523
+collider = 3
+occluder = true
+
+[node name="Root_Wall_142" type="Node3D" parent="Layout/Composed/Structure" unique_id=1800018149]
+transform = Transform3D(0.6847537, 0, 0.72877455, 0, 1, 0, -0.72877455, 0, 0.6847537, -62.791084, 0, -79.76165)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0015892
+collider = 3
+occluder = true
+
+[node name="Root_Wall_143" type="Node3D" parent="Layout/Composed/Structure" unique_id=475229384]
+transform = Transform3D(0.7329725, 0, 0.6802583, 0, 1, 0, -0.6802583, 0, 0.7329725, -59.962658, 0, -82.59007)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9878069
+collider = 3
+occluder = true
+
+[node name="Root_Wall_144" type="Node3D" parent="Layout/Composed/Structure" unique_id=586815557]
+transform = Transform3D(-0.6948428, 0, 0.7191617, 0, 1, 0, -0.7191617, 0, -0.6948428, -66.444466, 0, -41.271465)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9750927
+collider = 3
+occluder = true
+
+[node name="Root_Wall_145" type="Node3D" parent="Layout/Composed/Structure" unique_id=178911033]
+transform = Transform3D(-0.7029786, 0, 0.711211, 0, 1, 0, -0.711211, 0, -0.7029786, -69.5086, 0, -44.335594)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.97444445
+collider = 3
+occluder = true
+
+[node name="Root_Wall_146" type="Node3D" parent="Layout/Composed/Structure" unique_id=1854681221]
+transform = Transform3D(-0.6632938, 0, 0.74835914, 0, 1, 0, -0.74835914, 0, -0.6632938, -72.57272, 0, -47.399727)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0221714
+collider = 3
+occluder = true
+
+[node name="Root_Wall_147" type="Node3D" parent="Layout/Composed/Structure" unique_id=1320545949]
+transform = Transform3D(-0.7449841, 0, 0.66708225, 0, 1, 0, -0.66708225, 0, -0.7449841, -75.636856, 0, -50.463852)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0617286
+collider = 3
+occluder = true
+
+[node name="Root_Wall_148" type="Node3D" parent="Layout/Composed/Structure" unique_id=873765921]
+transform = Transform3D(-0.6976375, 0, 0.7164509, 0, 1, 0, -0.7164509, 0, -0.6976375, -78.70098, 0, -53.527985)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0485961
+collider = 3
+occluder = true
+
+[node name="Root_Wall_149" type="Node3D" parent="Layout/Composed/Structure" unique_id=473566361]
+transform = Transform3D(-0.74149823, 0, 0.6709548, 0, 1, 0, -0.6709548, 0, -0.74149823, -81.765114, 0, -56.592113)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9966982
+collider = 3
+occluder = true
+
+[node name="Root_Wall_150" type="Node3D" parent="Layout/Composed/Structure" unique_id=846535652]
+transform = Transform3D(0.68726426, 0, -0.72640747, 0, 1, 0, 0.72640747, 0, 0.68726426, -41.271465, 0, -66.444466)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0508884
+collider = 3
+occluder = true
+
+[node name="Root_Wall_151" type="Node3D" parent="Layout/Composed/Structure" unique_id=287388111]
+transform = Transform3D(0.68659025, 0, -0.7270446, 0, 1, 0, 0.7270446, 0, 0.68659025, -44.335594, 0, -69.5086)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0246072
+collider = 3
+occluder = true
+
+[node name="Root_Wall_152" type="Node3D" parent="Layout/Composed/Structure" unique_id=150100970]
+transform = Transform3D(0.6800081, 0, -0.7332046, 0, 1, 0, 0.7332046, 0, 0.6800081, -47.399727, 0, -72.57272)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0819962
+collider = 3
+occluder = true
+
+[node name="Root_Wall_153" type="Node3D" parent="Layout/Composed/Structure" unique_id=1605563314]
+transform = Transform3D(0.6643409, 0, -0.7474297, 0, 1, 0, 0.7474297, 0, 0.6643409, -50.463852, 0, -75.636856)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.064882
+collider = 3
+occluder = true
+
+[node name="Root_Wall_154" type="Node3D" parent="Layout/Composed/Structure" unique_id=766189121]
+transform = Transform3D(0.65973324, 0, -0.75149983, 0, 1, 0, 0.75149983, 0, 0.65973324, -53.527985, 0, -78.70098)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9941564
+collider = 3
+occluder = true
+
+[node name="Root_Wall_155" type="Node3D" parent="Layout/Composed/Structure" unique_id=1482491176]
+transform = Transform3D(0.6597275, 0, -0.7515049, 0, 1, 0, 0.7515049, 0, 0.6597275, -56.592113, 0, -81.765114)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0132627
+collider = 3
+occluder = true
+
+[node name="Root_Pillar_21" type="Node3D" parent="Layout/Composed/Structure" unique_id=244104756]
+transform = Transform3D(-0.5462746, 0, 0.83760613, 0, 1, 0, -0.83760613, 0, -0.5462746, -64.34672, 0, -41.153614)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.9335788
+collider = 3
+
+[node name="Root_Pillar_22" type="Node3D" parent="Layout/Composed/Structure" unique_id=976138353]
+transform = Transform3D(-0.565349, 0, -0.8248518, 0, 1, 0, 0.8248518, 0, -0.565349, -81.882965, 0, -58.68986)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.99480355
+collider = 3
+
+[node name="Root_Pillar_23" type="Node3D" parent="Layout/Composed/Structure" unique_id=1240126014]
+transform = Transform3D(-0.9971635, 0, 0.075266555, 0, 1, 0, -0.075266555, 0, -0.9971635, -41.153614, 0, -64.34672)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.087922
+collider = 3
+
+[node name="Root_Pillar_24" type="Node3D" parent="Layout/Composed/Structure" unique_id=279302656]
+transform = Transform3D(0.371486, 0, -0.92843854, 0, 1, 0, 0.92843854, 0, 0.371486, -58.68986, 0, -81.882965)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.0018144
+collider = 3
+
+[node name="Root_Wall_156" type="Node3D" parent="Layout/Composed/Structure" unique_id=2015858309]
+transform = Transform3D(0.67137235, 0, -0.7411202, 0, 1, 0, 0.7411202, 0, 0.67137235, 10.818734, 0, 4.737615)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 1.0402613
+collider = 3
+occluder = true
+
+[node name="Root_Wall_157" type="Node3D" parent="Layout/Composed/Structure" unique_id=1087320275]
+transform = Transform3D(-0.6595024, 0, 0.7517025, 0, 1, 0, -0.7517025, 0, -0.6595024, 4.737615, 0, 10.818734)
+script = ExtResource("3_onpog")
+env_name = "Root_Wall"
+model_scale = 0.9961081
+collider = 3
+occluder = true
+
+[node name="RootGate" type="Node3D" parent="Layout/Composed" unique_id=1938051568]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=1833143999]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.535534, 0, 3.535534)
+script = ExtResource("4_p4w1b")
+
+[node name="Spawn_from_glade_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=1042066517]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.535534, 0, 3.535534)
+script = ExtResource("4_p4w1b")
+spawn_name = "from_glade"
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=242847962]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.424621, 0, 7.424621)
+script = ExtResource("4_p4w1b")
+kind = 1
+target_area = "glade"
+target_spawn = "from_hollow_root"
+label = "The Bleeding Glade"
+model = "none"
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=1110938292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.071068, 3, 7.071068)
+script = ExtResource("5_6vbrm")
+energy = 1.0
+light_range = 6.0
+color = Color(0.85, 0.7, 0.65, 1)
+flicker = false
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=7703791]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -2.828427, 0, 7.071068)
+script = ExtResource("4_p4w1b")
+kind = 7
+
+[node name="Blood_Roots_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=263421385]
+transform = Transform3D(0.072684586, 0, 0.997355, 0, 1, 0, -0.997355, 0, 0.072684586, 7.071068, 0, -1.4142135)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.2
+
+[node name="Blood_Roots_2" type="Node3D" parent="Layout/Composed/RootGate" unique_id=1213492008]
+transform = Transform3D(-0.8865514, 0, 0.4626301, 0, 1, 0, -0.4626301, 0, -0.8865514, -7.071068, 0, 0)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.2
+
+[node name="Blood_Roots_3" type="Node3D" parent="Layout/Composed/RootGate" unique_id=2125537156]
+transform = Transform3D(0.70691925, 0, 0.7072942, 0, 1, 0, -0.7072942, 0, 0.70691925, 0.70710677, 0, -9.192389)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.2
+
+[node name="Bones_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=2040340065]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -10.253048, 0, 1.767767)
+script = ExtResource("3_onpog")
+env_name = "Bones"
+
+[node name="Blood_Log_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=993291414]
+transform = Transform3D(-0.42261818, 0, -0.9063078, 0, 1, 0, 0.9063078, 0, -0.42261818, 4.9497476, 0, -6.363961)
+script = ExtResource("3_onpog")
+env_name = "Blood_Log"
+model_scale = 0.9
+collider = 3
+
+[node name="Blood_Fungus_B_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=2021132631]
+transform = Transform3D(0.8318748, 0, 0.55496335, 0, 1, 0, -0.55496335, 0, 0.8318748, -11.313708, 0, 2.828427)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_B"
+model_scale = 1.1
+
+[node name="Blood_Fungus_A_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=770273964]
+transform = Transform3D(-0.7702313, 0, 0.6377647, 0, 1, 0, -0.6377647, 0, -0.7702313, -10.253048, 0, 2.616295)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_A"
+model_scale = 0.9
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/RootGate" unique_id=160794339]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.313708, 1, 2.828427)
+script = ExtResource("5_6vbrm")
+energy = 1.2
+light_range = 6.0
+color = Color(0.55, 0.95, 0.4, 1)
+flicker = false
+
+[node name="Blood_Roots_4" type="Node3D" parent="Layout/Composed/RootGate" unique_id=615679394]
+transform = Transform3D(-0.82182133, 0, 0.56974524, 0, 1, 0, -0.56974524, 0, -0.82182133, 11.313708, 0, -2.828427)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 0.8
+
+[node name="Ground_sap_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=34356719]
+transform = Transform3D(0.19611049, 0, 0.9805818, 0, 1, 0, -0.9805818, 0, 0.19611049, 11.313708, 0, -2.828427)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(2.4, 2.08)
+layer = 3
+edge = 1.0
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/RootGate" unique_id=1528098666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.313708, 1, -2.828427)
+script = ExtResource("5_6vbrm")
+energy = 0.96
+light_range = 4.800000000000001
+color = Color(1, 0.2, 0.18, 1)
+flicker = false
+
+[node name="Pack_root_gate_1" type="Node3D" parent="Layout/Composed/RootGate" unique_id=841214728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1213202, 0, -4.9497476)
+script = ExtResource("7_xhupu")
+mode = 1
+encounter_id = "root_gate"
+enemies = Array[String](["thornling", "briar_spitter"])
+count = 4
+spread = Vector2(2.5, 2.5)
+
+[node name="VeinGallery" type="Node3D" parent="Layout/Composed" unique_id=1505935359]
+
+[node name="Blood_Roots_5" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=427174066]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -34.294678, 0, -19.445436)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.4
+
+[node name="Switch_1" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1684439156]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -34.294678, 0, -19.445436)
+script = ExtResource("4_p4w1b")
+kind = 8
+label = "Burst the heart sac"
+style = 4
+flag = "hollow_sac_a"
+text = "The sac splits in a gush of hot sap. Deep in the root something convulses – one of the gate's two hearts is still."
+
+[node name="Root_Pillar_25" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1511197227]
+transform = Transform3D(-0.811875, 0, -0.58383137, 0, 1, 0, 0.58383137, 0, -0.811875, -24.04163, 0, -16.970562)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.85
+collider = 3
+
+[node name="Root_Pillar_26" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=227153666]
+transform = Transform3D(0.57512754, 0, -0.81806374, 0, 1, 0, 0.81806374, 0, 0.57512754, -20.506096, 0, -28.991379)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.85
+collider = 3
+
+[node name="Root_Pillar_27" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1115107514]
+transform = Transform3D(0.22868738, 0, -0.9734999, 0, 1, 0, 0.9734999, 0, 0.22868738, -18.384777, 0, -18.384777)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.85
+collider = 3
+
+[node name="Blood_Log_2" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=546063365]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -11.313708, 0, -25.455845)
+script = ExtResource("3_onpog")
+env_name = "Blood_Log"
+collider = 3
+
+[node name="Blood_Fungus_B_2" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1293372281]
+transform = Transform3D(-0.47186974, 0, -0.88166827, 0, 1, 0, 0.88166827, 0, -0.47186974, -26.516504, 0, -8.838835)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_B"
+model_scale = 1.1
+
+[node name="Blood_Fungus_A_2" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=54582789]
+transform = Transform3D(-0.80314887, 0, -0.5957784, 0, 1, 0, 0.5957784, 0, -0.80314887, -25.455845, 0, -9.050967)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_A"
+model_scale = 0.9
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1399895844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.516504, 1, -8.838835)
+script = ExtResource("5_6vbrm")
+energy = 1.2
+light_range = 6.0
+color = Color(0.55, 0.95, 0.4, 1)
+flicker = false
+
+[node name="Blood_Roots_6" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=734671858]
+transform = Transform3D(-0.460466, 0, 0.8876774, 0, 1, 0, -0.8876774, 0, -0.460466, -19.091883, 0, -36.062447)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+
+[node name="Ground_sap_2" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=2144170761]
+transform = Transform3D(0.47537532, 0, 0.8797831, 0, 1, 0, -0.8797831, 0, 0.47537532, -19.091883, 0, -36.062447)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(3, 2.6)
+layer = 3
+edge = 1.0
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1859065502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.091883, 1, -36.062447)
+script = ExtResource("5_6vbrm")
+energy = 1.2
+light_range = 6.0
+color = Color(1, 0.2, 0.18, 1)
+flicker = false
+
+[node name="Pack_gallery_west_1" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1982658273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.16295, 0, -17.67767)
+script = ExtResource("7_xhupu")
+mode = 1
+encounter_id = "gallery_west"
+enemies = Array[String](["thornling", "rootbound_druid"])
+count = 5
+spread = Vector2(3, 3)
+
+[node name="Pack_gallery_east_1" type="Node3D" parent="Layout/Composed/VeinGallery" unique_id=1920490788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.79899, 0, -28.284271)
+script = ExtResource("7_xhupu")
+mode = 1
+encounter_id = "gallery_east"
+enemies = Array[String](["blood_ravager", "briar_spitter"])
+count = 4
+spread = Vector2(2.5, 2.5)
+
+[node name="SporeNursery" type="Node3D" parent="Layout/Composed" unique_id=876339079]
+
+[node name="Hazard_SporeMire_1" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=813762789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.91169, 0, 1.4142135)
+script = ExtResource("8_d18i6")
+size = Vector2(6, 5)
+kind = "blight"
+
+[node name="Ground_sap_3" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=2090785463]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -50.91169, 0, 1.4142135)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(7.5, 6.5)
+layer = 3
+edge = 1.5
+
+[node name="Blood_Fungus_A_3" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=345424860]
+transform = Transform3D(-0.83012545, 0, 0.5575767, 0, 1, 0, -0.5575767, 0, -0.83012545, -42.77996, 0, -2.4748738)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_A"
+model_scale = 1.1335499
+
+[node name="Blood_Fungus_B_3" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=589235455]
+transform = Transform3D(0.8879733, 0, -0.459895, 0, 1, 0, 0.459895, 0, 0.8879733, -49.05848, 0, -4.1571975)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_B"
+model_scale = 1.2432482
+
+[node name="Blood_Fungus_A_4" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=994255597]
+transform = Transform3D(0.29598275, 0, -0.9551933, 0, 1, 0, 0.9551933, 0, 0.29598275, -53.65467, 0, 0.43899655)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_A"
+model_scale = 0.9446412
+
+[node name="Blood_Fungus_B_4" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=1301153579]
+transform = Transform3D(-0.31193838, 0, 0.9501023, 0, 1, 0, -0.9501023, 0, -0.31193838, -51.972347, 0, 6.7175145)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_B"
+model_scale = 1.0597188
+
+[node name="Blood_Fungus_A_5" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=190161107]
+transform = Transform3D(-0.8823692, 0, 0.47055766, 0, 1, 0, -0.47055766, 0, -0.8823692, -45.69383, 0, 8.399838)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_A"
+model_scale = 0.953189
+
+[node name="Blood_Fungus_B_5" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=909273015]
+transform = Transform3D(-0.86375326, 0, -0.503915, 0, 1, 0, 0.503915, 0, -0.86375326, -41.097637, 0, 3.8036442)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_B"
+model_scale = 1.0803266
+
+[node name="Blood_Fungus_B_6" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=1224964646]
+transform = Transform3D(0.93077916, 0, -0.36558187, 0, 1, 0, 0.36558187, 0, 0.93077916, -47.729706, 0, 10.9601555)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_B"
+model_scale = 1.32
+
+[node name="Blood_Fungus_A_6" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=1152696600]
+transform = Transform3D(-0.19771071, 0, 0.98026043, 0, 1, 0, -0.98026043, 0, -0.19771071, -46.66905, 0, 10.748023)
+script = ExtResource("3_onpog")
+env_name = "Blood_Fungus_A"
+model_scale = 1.08
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=846470155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.729706, 1, 10.9601555)
+script = ExtResource("5_6vbrm")
+energy = 1.44
+light_range = 7.199999999999999
+color = Color(0.55, 0.95, 0.4, 1)
+flicker = false
+
+[node name="Event_NurseryAmbush_1" type="Node3D" parent="Layout/Composed/SporeNursery" unique_id=2045990163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.376156, 0, 2.1213202)
+script = ExtResource("9_2qt8r")
+event_id = "hollow_nursery"
+radius = 6.5
+wave_delay = 1.5
+start_text = "The pods along the walls split open – the nursery wakes!"
+done_text = "The last pod lies empty."
+
+[node name="Wave_1" type="Node3D" parent="Layout/Composed/SporeNursery/Event_NurseryAmbush_1" unique_id=888886082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6568527, 0, 0)
+script = ExtResource("7_xhupu")
+encounter_id = "nursery_wave_1"
+enemies = Array[String](["sporebloat", "thornling"])
+count = 5
+spread = Vector2(3, 3)
+
+[node name="Wave_2" type="Node3D" parent="Layout/Composed/SporeNursery/Event_NurseryAmbush_1" unique_id=264886474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.949749, 0, 0.7071068)
+script = ExtResource("7_xhupu")
+encounter_id = "nursery_wave_2"
+enemies = Array[String](["thornling", "sporebloat", "briar_spitter"])
+count = 6
+rarity = 1
+spread = Vector2(3, 3)
+
+[node name="SapWell" type="Node3D" parent="Layout/Composed" unique_id=174453559]
+
+[node name="Hazard_SapPool_1" type="Node3D" parent="Layout/Composed/SapWell" unique_id=1191418521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.70710677, 0, -48.790367)
+script = ExtResource("8_d18i6")
+size = Vector2(5, 5)
+kind = "blight"
+
+[node name="Ground_sap_4" type="Node3D" parent="Layout/Composed/SapWell" unique_id=374238696]
+transform = Transform3D(0.946487, 0, 0.32274187, 0, 1, 0, -0.32274187, 0, 0.946487, -0.70710677, 0, -48.790367)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(7, 6.6)
+layer = 3
+edge = 1.4
+
+[node name="Hazard_SapPool_2" type="Node3D" parent="Layout/Composed/SapWell" unique_id=198667608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.485281, 0, -49.497475)
+script = ExtResource("8_d18i6")
+size = Vector2(4.5, 4.5)
+kind = "blight"
+
+[node name="Ground_sap_5" type="Node3D" parent="Layout/Composed/SapWell" unique_id=688504838]
+transform = Transform3D(0.4977111, 0, 0.8673429, 0, 1, 0, -0.8673429, 0, 0.4977111, 8.485281, 0, -49.497475)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(6.5, 6.1)
+layer = 3
+edge = 1.4
+
+[node name="Hazard_SapPool_3" type="Node3D" parent="Layout/Composed/SapWell" unique_id=1932365738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1213202, 0, -54.447224)
+script = ExtResource("8_d18i6")
+size = Vector2(3.5, 3.5)
+kind = "blight"
+
+[node name="Ground_sap_6" type="Node3D" parent="Layout/Composed/SapWell" unique_id=1780279651]
+transform = Transform3D(0.912849, 0, 0.40829733, 0, 1, 0, -0.40829733, 0, 0.912849, 2.1213202, 0, -54.447224)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(5.5, 5.1)
+layer = 3
+edge = 1.4
+
+[node name="Blood_Roots_7" type="Node3D" parent="Layout/Composed/SapWell" unique_id=1623552053]
+transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, 9.899495, 0, -53.740116)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.4
+
+[node name="Switch_2" type="Node3D" parent="Layout/Composed/SapWell" unique_id=173330299]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 9.899495, 0, -53.740116)
+script = ExtResource("4_p4w1b")
+kind = 8
+label = "Burst the heart sac"
+style = 4
+flag = "hollow_sac_b"
+text = "The second heart bursts. The whole root shudders, and far to the north something wet unclenches."
+
+[node name="Blood_Roots_8" type="Node3D" parent="Layout/Composed/SapWell" unique_id=745659660]
+transform = Transform3D(0.9806615, 0, 0.19571148, 0, 1, 0, -0.19571148, 0, 0.9806615, 4.9497476, 0, -59.39697)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.2
+
+[node name="Ground_sap_7" type="Node3D" parent="Layout/Composed/SapWell" unique_id=555607005]
+transform = Transform3D(0.99835277, 0, 0.0573736, 0, 1, 0, -0.0573736, 0, 0.99835277, 4.9497476, 0, -59.39697)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(3.6000001, 3.1200001)
+layer = 3
+edge = 1.0
+
+[node name="Light_7" type="Node3D" parent="Layout/Composed/SapWell" unique_id=40939805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9497476, 1, -59.39697)
+script = ExtResource("5_6vbrm")
+energy = 1.44
+light_range = 7.199999999999999
+color = Color(1, 0.2, 0.18, 1)
+flicker = false
+
+[node name="Blood_Roots_9" type="Node3D" parent="Layout/Composed/SapWell" unique_id=1115073174]
+transform = Transform3D(0.38255247, 0, 0.92393374, 0, 1, 0, -0.92393374, 0, 0.38255247, 3.1819806, 0, -39.244427)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+
+[node name="Ground_sap_8" type="Node3D" parent="Layout/Composed/SapWell" unique_id=504479554]
+transform = Transform3D(0.68459517, 0, 0.7289235, 0, 1, 0, -0.7289235, 0, 0.68459517, 3.1819806, 0, -39.244427)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(3, 2.6)
+layer = 3
+edge = 1.0
+
+[node name="Light_8" type="Node3D" parent="Layout/Composed/SapWell" unique_id=993103029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1819806, 1, -39.244427)
+script = ExtResource("5_6vbrm")
+energy = 1.2
+light_range = 6.0
+color = Color(1, 0.2, 0.18, 1)
+flicker = false
+
+[node name="Pack_sap_well_1" type="Node3D" parent="Layout/Composed/SapWell" unique_id=2001762588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.535534, 0, -50.204582)
+script = ExtResource("7_xhupu")
+mode = 1
+encounter_id = "sap_well"
+enemies = Array[String](["blood_ravager", "sporebloat"])
+count = 5
+spread = Vector2(3, 3)
+
+[node name="Sphincter" type="Node3D" parent="Layout/Composed" unique_id=774351982]
+
+[node name="Door_1" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=773245311]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -34.64823, 0, -34.64823)
+script = ExtResource("10_naob6")
+model = 2
+flags = Array[String](["hollow_sac_a", "hollow_sac_b"])
+locked_text = "A ring of muscle clenched shut. Two hearts beat behind the walls of this root – it will not open while they do."
+open_text = "The flesh gate shudders and draws back with a wet sigh."
+
+[node name="Blood_Roots_10" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=527227662]
+transform = Transform3D(-0.47444436, 0, 0.8802855, 0, 1, 0, -0.8802855, 0, -0.47444436, -35.001785, 0, -30.759146)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 0.8
+
+[node name="Ground_sap_9" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=2029753624]
+transform = Transform3D(0.92127705, 0, 0.388907, 0, 1, 0, -0.388907, 0, 0.92127705, -35.001785, 0, -30.759146)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(2.4, 2.08)
+layer = 3
+edge = 1.0
+
+[node name="Light_9" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=1917480001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.001785, 1, -30.759146)
+script = ExtResource("5_6vbrm")
+energy = 0.96
+light_range = 4.800000000000001
+color = Color(1, 0.2, 0.18, 1)
+flicker = false
+
+[node name="Ground_sap_10" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=398183900]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -43.133514, 0, -43.133514)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(14, 7)
+layer = 3
+edge = 2.0
+
+[node name="Root_Pillar_28" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=768128261]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -48.08326, 0, -39.59798)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.9
+collider = 3
+
+[node name="Root_Pillar_29" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=278923645]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -38.183765, 0, -46.66905)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 0.9
+collider = 3
+
+[node name="Pack_hall_guard_1" type="Node3D" parent="Layout/Composed/Sphincter" unique_id=304943891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.840622, 0, -43.840622)
+script = ExtResource("7_xhupu")
+mode = 1
+encounter_id = "hall_guard"
+enemies = Array[String](["blood_ravager", "rootbound_druid"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.15
+min_magic = 1
+
+[node name="GorgingHall" type="Node3D" parent="Layout/Composed" unique_id=1544441327]
+
+[node name="Root_Heart_Sac_1" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=2134357753]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -68.589355, 0, -68.589355)
+script = ExtResource("3_onpog")
+env_name = "Root_Heart_Sac"
+model_scale = 2.0
+collider = 3
+
+[node name="Light_10" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=95645847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.589355, 2, -68.589355)
+script = ExtResource("5_6vbrm")
+energy = 2.6
+light_range = 12.0
+color = Color(1, 0.2, 0.18, 1)
+
+[node name="Root_Pillar_30" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=94477690]
+transform = Transform3D(0.37011236, 0, 0.928987, 0, 1, 0, -0.928987, 0, 0.37011236, -75.66042, 0, -58.68986)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.15
+collider = 3
+
+[node name="Root_Pillar_31" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=479555835]
+transform = Transform3D(0.11597182, 0, -0.9932525, 0, 1, 0, 0.9932525, 0, 0.11597182, -58.68986, 0, -75.66042)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.15
+collider = 3
+
+[node name="Root_Pillar_32" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=444588048]
+transform = Transform3D(0.9312882, 0, -0.36428332, 0, 1, 0, 0.36428332, 0, 0.9312882, -65.053825, 0, -46.66905)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.15
+collider = 3
+
+[node name="Root_Pillar_33" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=668274705]
+transform = Transform3D(0.9768782, 0, -0.21379647, 0, 1, 0, 0.21379647, 0, 0.9768782, -46.66905, 0, -65.053825)
+script = ExtResource("3_onpog")
+env_name = "Root_Pillar"
+model_scale = 1.15
+collider = 3
+
+[node name="Bones_2" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=1940661951]
+transform = Transform3D(0.91004086, 0, -0.41451862, 0, 1, 0, 0.41451862, 0, 0.91004086, -70.00357, 0, -58.68986)
+script = ExtResource("3_onpog")
+env_name = "Bones"
+
+[node name="Bones_3" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=1516914165]
+transform = Transform3D(-0.48254088, 0, -0.87587345, 0, 1, 0, 0.87587345, 0, -0.48254088, -53.740116, 0, -66.46804)
+script = ExtResource("3_onpog")
+env_name = "Bones"
+
+[node name="Bones_4" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=787385816]
+transform = Transform3D(-0.14144556, 0, -0.989946, 0, 1, 0, 0.989946, 0, -0.14144556, -57.982758, 0, -52.3259)
+script = ExtResource("3_onpog")
+env_name = "Bones"
+
+[node name="Bones_5" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=842593387]
+transform = Transform3D(-0.9503275, 0, -0.31125164, 0, 1, 0, 0.31125164, 0, -0.9503275, -63.63961, 0, -72.12489)
+script = ExtResource("3_onpog")
+env_name = "Bones"
+
+[node name="Blood_Roots_11" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=828932408]
+transform = Transform3D(0.40268236, 0, -0.91533977, 0, 1, 0, 0.91533977, 0, 0.40268236, -79.19596, 0, -57.982758)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.3
+
+[node name="Ground_sap_11" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=2144451240]
+transform = Transform3D(0.0061209574, 0, 0.9999813, 0, 1, 0, -0.9999813, 0, 0.0061209574, -79.19596, 0, -57.982758)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(3.8999999, 3.3799996)
+layer = 3
+edge = 1.0
+
+[node name="Light_11" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=1133839716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.19596, 1, -57.982758)
+script = ExtResource("5_6vbrm")
+energy = 1.56
+light_range = 7.800000000000001
+color = Color(1, 0.2, 0.18, 1)
+flicker = false
+
+[node name="Blood_Roots_12" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=1880115220]
+transform = Transform3D(-0.04248453, 0, 0.9990971, 0, 1, 0, -0.9990971, 0, -0.04248453, -43.840622, 0, -65.053825)
+script = ExtResource("3_onpog")
+env_name = "Blood_Roots"
+model_scale = 1.1
+
+[node name="Ground_sap_12" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=1391077238]
+transform = Transform3D(0.9975143, 0, 0.07046411, 0, 1, 0, -0.07046411, 0, 0.9975143, -43.840622, 0, -65.053825)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(3.3000002, 2.86)
+layer = 3
+edge = 1.0
+
+[node name="Light_12" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=2132342380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.840622, 1, -65.053825)
+script = ExtResource("5_6vbrm")
+energy = 1.32
+light_range = 6.6000000000000005
+color = Color(1, 0.2, 0.18, 1)
+flicker = false
+
+[node name="Ground_sap_13" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=1590213894]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -64.34672, 0, -64.34672)
+script = ExtResource("6_0bjwm")
+ground = "sap"
+size = Vector2(12, 7)
+layer = 3
+edge = 2.5
+
+[node name="Boss_Gnarlmaw_1" type="Node3D" parent="Layout/Composed/GorgingHall" unique_id=27772304]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -63.63961, 0, -63.63961)
+script = ExtResource("11_vc3wa")
+enemy_id = "gnarlmaw"
+seal_point = Vector3(-52.679455, 0, -52.679455)
+seal_width = 8.0
+seal_yaw = 45.0
+return_target = "thornwatch"
+return_label = "Return to Thornwatch"
+return_point = Vector3(-60.104076, 0, -54.447224)
+drop_quest_item = "thornheart_seed"
+defeat_flag = "gnarlmaw_defeated"
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=1988121313]
+
+[node name="Ground_bog_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1757354435]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -29.698484, 0, -32.526913)
+script = ExtResource("6_0bjwm")
+ground = "bog"
+size = Vector2(110, 125)
+
+[node name="Ground_bloodsoil_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=595691045]
+transform = Transform3D(0.7102102, 0, 0.7039896, 0, 1, 0, -0.7039896, 0, 0.7102102, 0, 0, 0)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(26, 20)
+layer = 1
+edge = 3.0
+
+[node name="Ground_bloodsoil_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1478224460]
+transform = Transform3D(0.6976992, 0, 0.71639085, 0, 1, 0, -0.71639085, 0, 0.6976992, -22.627417, 0, -22.627417)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(32, 22)
+layer = 1
+edge = 3.0
+
+[node name="Ground_bloodsoil_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1925906230]
+transform = Transform3D(0.65875477, 0, 0.7523577, 0, 1, 0, -0.7523577, 0, 0.65875477, -47.376156, 0, 2.1213202)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(20, 20)
+layer = 1
+edge = 3.0
+
+[node name="Ground_bloodsoil_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=1447579599]
+transform = Transform3D(0.7534385, 0, 0.6575184, 0, 1, 0, -0.6575184, 0, 0.7534385, 3.535534, 0, -48.790367)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(24, 20)
+layer = 1
+edge = 3.0
+
+[node name="Ground_bloodsoil_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=1957657979]
+transform = Transform3D(0.6665124, 0, 0.7454939, 0, 1, 0, -0.7454939, 0, 0.6665124, -61.51829, 0, -61.51829)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(36, 28)
+layer = 1
+edge = 3.0
+
+[node name="Ground_moss_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1866691582]
+transform = Transform3D(0.57357645, 0, 0.81915206, 0, 1, 0, -0.81915206, 0, 0.57357645, -47.376156, 0, 2.1213202)
+script = ExtResource("6_0bjwm")
+ground = "moss"
+size = Vector2(14, 14)
+layer = 2
+edge = 3.0
+
+[node name="Ground_bloodsoil_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1374862562]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -61.51829, 0, -61.51829)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(26, 18)
+layer = 2
+edge = 3.0
+
+[node name="Ground_bloodsoil_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=46009905]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -3.1819801, 0, -3.1819801)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(6.5, 38.25)
+layer = 1
+edge = 1.2
+
+[node name="Ground_bloodsoil_8" type="Node3D" parent="Layout/Composed/Ground" unique_id=869358545]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -22.627417, 0, -22.627417)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(6.5, 55.249996)
+layer = 1
+edge = 1.2
+
+[node name="Ground_bloodsoil_9" type="Node3D" parent="Layout/Composed/Ground" unique_id=1027983048]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -41.01219, 0, -41.01219)
+script = ExtResource("6_0bjwm")
+ground = "bloodsoil"
+size = Vector2(6.5, 35.25)
+layer = 1
+edge = 1.2

@@ -233,7 +233,7 @@ production plan.
 | FP-09c | Regional systems: Blight status/hazard, cleansing lantern, heart sac, regrowth, death burst | COMPLETED |
 | FP-09d | Enemies: Thornling, Blood Ravager, Sporebloat (Meshy) + Briar Spitter, Rootbound Druid | COMPLETED |
 | FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | COMPLETED |
-| FP-09f | Areas: the Rotmire, the Hollow Root + Gnarlmaw | IN PROGRESS |
+| FP-09f | Areas: the Rotmire (three cleansing lanterns, thorn-walled Mire Matron → Heartwood Ember), the Hollow Root (six chambers, heart sacs, Sphincter, nursery ambush) + Gnarlmaw (Meshy, 2 phases → Thornheart Seed), Glade portals | COMPLETED |
 | FP-09g | The Thornheart + the Mother of the Thornheart | NOT STARTED |
 | FP-09h | Quests Q5–Q9, S2, NPCs, uniques, region driver, perf, save round trip, docs | NOT STARTED |
 | FP-10 | Region III | NOT STARTED |

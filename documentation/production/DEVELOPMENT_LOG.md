@@ -3297,3 +3297,26 @@ with the EXE in the repository root.
 ### DEVELOPMENT REPORT
 - Done: QA-01, Gnarlmaw model + boss data. Next: Rotmire, Hollow Root (lead); QA-02…QA-05 (agents).
 - Tests: suite 314/314 before the Gnarlmaw data, targeted suites after it green (asset, data, Bloodwood enemies).
+
+## v0.100011 – FP-09f: the Rotmire, the Hollow Root and Gnarlmaw (2026-12-17)
+- **The Rotmire** (level 8, `tools/layout/areas/rotmire.gd`, 595 markers): bog of black water and reeds, raised
+  islands joined by boardwalks; waypoint and shrine by the way in from the Glade. Three cleansing lanterns
+  on guarded islands, each withering its three blight mires (`off_flag`); five deep-bog mires stay. The area
+  script (`scripts/world/rotmire.gd`) thins the fog by a fifth per lantern and counts them. The Mire Matron
+  (named rare rootbound druid) waits behind a ring of thorn walls whose new THORN gate opens on all three
+  lanterns; she drops the Heartwood Ember. About 45 monsters.
+- **The Hollow Root** (level 9, `hollow_root.gd`, 276 markers): six chambers of Root_Wall flesh-wood – root
+  gate (waypoint), vein gallery (heart sac A), spore nursery (ambush, chest), sap well (heart sac B, sap
+  pools), the Sphincter (opens on both sacs) and the Gorging Hall with **Gnarlmaw** (seal, Thornheart Seed,
+  portal back to Thornwatch). Dungeon look tuned after renders (less saturated red fog, no corridor arches
+  in front of the iso camera, blood-soil floors).
+- Engine: `LayoutDoor.Model.THORN` (`Blood_Thorn_Wall`, withers like the sphincter);
+  `LayoutEncounter.drop_quest_item`. Quest items `heartwood_ember`, `thornheart_seed`. Glade signs became
+  portals. SceneRouter, ambience (canopy / mine).
+- Docs: REGION_BLOODWOOD §2 notes + §4.3/§4.4 built, REGION_SYSTEMS (THORN, group drop), PERFORMANCE_BUDGETS.
+
+### DEVELOPMENT REPORT
+- Done: FP-09f. Next: FP-09g (the Thornheart and the Mother, Meshy boss), then FP-09h. QA agents running.
+- Tests: suite 319/319, smoke 0, input 0. Perf: rotmire 2.93 / 3.43 ms (45 enemies), hollow_root 3.25 /
+  6.35 ms – both PASS. Renders checked by eye (lantern island, thorn gate, boardwalks, sac chamber, root gate).
+- Meshy: 47 credits this block (Gnarlmaw), balance 1 743.

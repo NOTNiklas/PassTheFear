@@ -15,7 +15,7 @@ const STATES := ["explore", "combat", "boss"]
 ## Ambience per area id (unknown areas use "wind"). VS acceptance: every Ashmark area has its own bed.
 const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucible": "embers",
 	"fields": "ashwind", "mines": "mine", "ramparts": "heights", "keep": "keep",
-	"thornwatch": "canopy", "glade": "canopy"}
+	"thornwatch": "canopy", "glade": "canopy", "rotmire": "canopy", "hollow_root": "mine"}
 
 var state := "explore"
 var area := ""

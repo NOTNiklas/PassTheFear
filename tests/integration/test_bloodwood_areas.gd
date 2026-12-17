@@ -155,10 +155,11 @@ func test_glade_packs_bloodbloom_and_sap() -> void:
 	var p: Array = []
 	for x in _interactables(a, "portal"):
 		p.append(x.target_area)
-	runner.check(p == ["thornwatch"], "one way back to Thornwatch for now %s" % str(p))
+	p.sort()
+	runner.check(p == ["hollow_root", "rotmire", "thornwatch"], "ways to Thornwatch, the Rotmire, the Hollow Root %s" % str(p))
 	runner.check(_interactables(a, "waypoint").size() == 1, "the Bloodbloom waypoint")
 	runner.check(_interactables(a, "chest").size() >= 2, "logging camp and warden chests")
-	runner.check(_interactables(a, "sign").size() >= 3, "lore and the closed exits are signed")
+	runner.check(_interactables(a, "sign").size() >= 2, "lore signs")
 	var enemies := 0
 	var kinds := {}
 	for id in res["encounters"]:
