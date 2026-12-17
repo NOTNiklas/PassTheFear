@@ -13,6 +13,7 @@ var selected: ItemInstance = null
 var _item_info: RichTextLabel
 var _buy_box: VBoxContainer
 var _status: Label
+var sort_button: Button
 
 
 func _ready() -> void:
@@ -30,6 +31,13 @@ func _ready() -> void:
 	_status.size = Vector2(size.x - 40, 52)
 	add_child(_status)
 	EventBus.inventory_changed.connect(_refresh)
+	sort_button = UIKit.button("Sort", func():
+		if _stash().sort():
+			Sfx.play("ui", null, -8.0)
+			queue_redraw(), 14)  # QA-05
+	sort_button.position = Vector2(GRID_POS.x + CELL * Inventory.WIDTH - 64, 14)
+	sort_button.custom_minimum_size = Vector2(64, 0)
+	add_child(sort_button)
 
 
 func open(p_mode: String) -> void:
@@ -56,6 +64,7 @@ func _refresh() -> void:
 	for c in _buy_box.get_children():
 		c.queue_free()
 	_buy_box.visible = mode in ["trader", "smithy"]
+	sort_button.visible = mode == "stash"
 	if mode == "smithy":
 		_refresh_smithy()
 		return
@@ -104,7 +113,7 @@ func _refresh_smithy() -> void:
 		UIKit.tip(btn, r.description + ("" if why == "" else "\n[color=#ff6655]" + why + "[/color]"))
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_buy_box.add_child(btn)
-	var sal := UIKit.button("Salvage selected item", salvage_selected, 14)
+	var sal := UIKit.button("Salvage selected item", ask_salvage, 14)
 	sal.disabled = selected == null or GameState.inventory.find_entry(selected).is_empty()
 	UIKit.tip(sal, "Destroys the item for materials (inventory items only).")
 	_buy_box.add_child(sal)
@@ -129,6 +138,15 @@ func craft(recipe_id: String) -> bool:
 		GameState.rebuild_stats()
 	_refresh()
 	return ok
+
+
+## QA-05: rare and better items ask before they are broken down.
+func ask_salvage() -> void:
+	if selected != null and selected.rarity >= ItemInstance.Rarity.RARE:
+		ConfirmDialog.ask(get_tree(), "Salvage %s?" % selected.rarity_name().to_lower(),
+			"%s will be broken down into materials." % selected.display_name(), "Salvage", salvage_selected)
+	else:
+		salvage_selected()
 
 
 func salvage_selected() -> bool:

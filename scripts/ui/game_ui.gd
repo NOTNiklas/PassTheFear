@@ -18,8 +18,20 @@ var quit_confirm: PanelContainer
 var quit_error: Label
 var _quit_action := Callable()
 var settings: SettingsPanel
+## QA-04: guided steps + hints (logic), their card on the HUD, and the Help page of the pause menu.
+var tutorial: Tutorial
+var tutorial_panel: TutorialPanel
+var codex: CodexPanel
+## QA-05: "Are you sure?" for selling / salvaging rare and better items.
+var confirm: ConfirmDialog
+## QA-05: the full-screen area map (Tab / L3).
+var area_map: AreaMap
 var death: Control
+var death_checkpoint: Button
+var death_camp: Button
 var cursor: GamepadCursor
+## QA-05: the ground item whose label is under the mouse (highlighted, tooltip, click picks it up).
+var hovered_loot: WorldItem
 var _view := Vector2.ZERO
 
 
@@ -28,6 +40,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hud = HUD.new()
 	add_child(hud)
+	area_map = AreaMap.new()
+	add_child(area_map)
 	inventory = InventoryPanel.new()
 	_place(inventory, Vector2(716, 170))
 	character = CharacterPanel.new()
@@ -50,6 +64,14 @@ func _ready() -> void:
 	inventory.item_selected.connect(service.select)
 	pause_menu = _build_pause()
 	death = _build_death()
+	tutorial = Tutorial.new()
+	add_child(tutorial)
+	tutorial_panel = TutorialPanel.new()
+	UILayout.pin(tutorial_panel, Vector2(20, 290), Vector2(0, 0))
+	add_child(tutorial_panel)
+	tutorial_panel.bind(tutorial)
+	confirm = ConfirmDialog.new()
+	add_child(confirm)
 	UIKit.focusable(pause_menu)
 	UIKit.focusable(death)
 	cursor = GamepadCursor.new()
@@ -81,7 +103,55 @@ func _process(_d: float) -> void:
 		_view = v
 		relayout()
 	_update_menu_focus()
+	if pause_menu.visible and area_map.visible:
+		area_map.visible = false
+	tutorial_panel.visible = not pause_menu.visible and not area_map.visible and not (character.visible or quests.visible or skills.visible
+		or passives.visible or service.visible or waypoints.visible)
 	inventory.marked = service.selected if service.visible else null
+	_update_loot_hover()
+
+
+## QA-05: highlights the ground label under the mouse and shows the item's tooltip, compared with the
+## gear worn. Off on the gamepad, under an open panel and while paused.
+func _update_loot_hover() -> void:
+	var w: WorldItem = null
+	if not InputDevice.pad and not pause_menu.visible and not death.visible and not _mouse_over_gui():
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			w = WorldItem.label_at(get_tree(), cam, get_viewport().get_mouse_position())
+	if w == hovered_loot:
+		return
+	if hovered_loot != null and is_instance_valid(hovered_loot):
+		hovered_loot.hovered = false
+		Tooltips.hide_tip(hovered_loot)
+	hovered_loot = w
+	if w != null:
+		w.hovered = true
+		var cmp: ItemInstance = GameState.inventory.compare_target(w.item) if w.item.is_equippable() else null
+		var at := get_viewport().get_mouse_position() + Vector2(18, 18)
+		Tooltips.show_text(TooltipText.item(w.item, cmp) + "\n[color=#8a857c]Click to pick up[/color]", at,
+			Rect2(at - Vector2(18, 18), Vector2(4, 4)), w)
+
+
+func _mouse_over_gui() -> bool:
+	var c := get_viewport().gui_get_hovered_control()
+	return c != null and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and c.is_visible_in_tree()
+
+
+## Picks up the hovered ground item if the player is close enough. Returns true when the click was used.
+func click_loot() -> bool:
+	if hovered_loot == null or not is_instance_valid(hovered_loot) or hovered_loot.is_queued_for_deletion():
+		return false
+	var p := get_tree().get_first_node_in_group("player") as Player
+	if p == null or p.is_dead():
+		return false
+	if p.global_position.distance_to(hovered_loot.global_position) > WorldItem.PICKUP_REACH:
+		hud.show_message("Too far away", UIKit.DIM)
+		return true
+	Tooltips.hide_tip(hovered_loot)
+	hovered_loot.interact(p)
+	hovered_loot = null
+	return true
 
 
 ## The open button-list panel (dialogue or waypoint travel), or null.
@@ -126,6 +196,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if cursor != null and not pause_menu.visible and not death.visible and cursor.handle(event):
 		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT \
+			and not pause_menu.visible and not death.visible and not _mouse_over_gui() and click_loot():
+		get_viewport().set_input_as_handled()  # the click took an item; it must not also swing the weapon
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -134,6 +208,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		if settings.visible:
 			settings.close()
+		elif codex.visible:
+			codex.close()
 		elif _close_all():
 			pass
 		else:
@@ -144,6 +220,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if GamepadCursor.menu_focus and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
 		return  # VS-04: D-pad at the end of a focus menu must not open the character sheet / skills
+	if event.is_action_pressed("area_map"):
+		area_map.toggle()
+		Sfx.play("ui", null, -12.0)
+		get_viewport().set_input_as_handled()
+		return
 	var map := {"inventory": inventory, "character": character, "passives": passives, "skills_menu": skills,
 		"quest_log": quests}
 	for a in map:
@@ -216,6 +297,7 @@ func _toggle_pause(on: bool) -> void:
 	pause_menu.visible = on
 	get_tree().paused = on
 	settings.visible = false
+	codex.visible = false
 	pause_box.visible = true
 	if quit_confirm != null:
 		quit_confirm.visible = false
@@ -230,6 +312,11 @@ static func _focus_first(root: Node) -> void:
 		if (b as Control).is_visible_in_tree():
 			(b as Control).grab_focus.call_deferred()
 			return
+
+
+func open_codex() -> void:
+	pause_box.visible = false
+	codex.visible = true
 
 
 func open_settings() -> void:
@@ -256,10 +343,19 @@ func _build_pause() -> Control:
 	settings.closed.connect(func():
 		pause_box.visible = true
 		_focus_first(pause_box))
+	codex = CodexPanel.new()
+	codex.visible = false
+	codex.set_anchors_preset(Control.PRESET_CENTER)
+	codex.position = Vector2(-370, -285)
+	dim.add_child(codex)
+	codex.closed.connect(func():
+		pause_box.visible = true
+		_focus_first(pause_box))
 	var b := UIKit.body(p)
 	b.add_theme_constant_override("separation", 8)
 	b.add_child(UIKit.button("Resume", func(): _toggle_pause(false)))
 	b.add_child(UIKit.button("Settings", open_settings))
+	b.add_child(UIKit.button("Help", open_codex))
 	b.add_child(UIKit.button("Save game", func():
 		if not SaveManager.save_game():
 			hud.show_message("Saving failed: " + SaveManager.last_error, Color(1, 0.4, 0.3))))
@@ -327,15 +423,32 @@ func _build_death() -> Control:
 	var s := UIKit.label("Your experience this level is diminished.", 16, UIKit.DIM)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(s)
-	v.add_child(UIKit.button("Return to Ashfall Camp", _respawn, 20))
+	# QA-05: rise again where this area was entered (or at its waypoint) – or go back to the camp
+	death_checkpoint = UIKit.button("Resurrect at checkpoint", _respawn_checkpoint, 20)
+	v.add_child(death_checkpoint)
+	death_camp = UIKit.button("Return to Ashfall Camp", _respawn, 20)
+	v.add_child(death_camp)
 	return dim
 
 
 func show_death() -> void:
 	_close_all()
+	area_map.visible = false
+	var area_id := GameState.current_area
+	death_camp.text = "Return to " + SceneRouter.area_name(SceneRouter.hub_of(area_id))
+	death_checkpoint.visible = not SceneRouter.is_hub(area_id)
 	death.visible = true
 	_focus_first(death)
 	GameState.xp = max(0.0, GameState.xp - GameState.xp_needed() * 0.05)
+
+
+func _respawn_checkpoint() -> void:
+	death.visible = false
+	var area := get_tree().current_scene
+	if area.has_method("respawn_at_checkpoint"):
+		area.respawn_at_checkpoint()
+	elif area.has_method("respawn_player"):
+		area.respawn_player()
 
 
 func _respawn() -> void:

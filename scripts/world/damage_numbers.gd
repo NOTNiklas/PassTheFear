@@ -25,6 +25,8 @@ func _on_reaction(pos: Vector3, text: String, color: Color) -> void:
 func _on_number(pos: Vector3, amount: float, is_crit: bool, dtype: String, to_player: bool) -> void:
 	if _count > 40:
 		return
+	if amount >= 0.0 and not Settings.flag("damage_numbers"):
+		return  # QA-05: the Damage numbers setting (reaction names still show)
 	var l := Label3D.new()
 	if amount < 0.0:
 		l.text = dtype

@@ -8,7 +8,7 @@ const KEYS := ["LMB", "RMB", "Q", "E", "R"]
 const SLOT_ACTIONS := ["attack", "skill_1", "skill_2", "skill_3", "skill_4"]
 const FLASK_ACTIONS := ["potion_life", "potion_mana"]
 const HELP_ACTIONS := [["inventory", "Inventory"], ["character", "Character"], ["passives", "Passives"],
-	["skills_menu", "Skills"], ["quest_log", "Quests"], ["pause", "Menu"]]
+	["skills_menu", "Skills"], ["quest_log", "Quests"], ["area_map", "Map"], ["pause", "Menu"]]
 
 var player: Player
 var life_orb: Orb
@@ -51,6 +51,9 @@ func _ready() -> void:
 		prompt.text = InputDevice.prompt("interact", t) if t != "" else ""
 		prompt.visible = t != "")
 	InputDevice.changed.connect(func(_pad: bool): relabel())
+	Settings.changed.connect(func(k: String, _v: Variant):
+		if k == "keys":
+			relabel())  # QA-05: rebound keys relabel the bar, flasks and help line
 	EventBus.quest_updated.connect(func(_q): _refresh_quests())
 	EventBus.xp_changed.connect(func(_a, _b, _c): _refresh_xp())
 	EventBus.level_up.connect(func(lv: int):
