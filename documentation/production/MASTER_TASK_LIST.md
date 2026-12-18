@@ -235,7 +235,7 @@ production plan.
 | FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | COMPLETED |
 | FP-09f | Areas: the Rotmire (three cleansing lanterns, thorn-walled Mire Matron → Heartwood Ember), the Hollow Root (six chambers, heart sacs, Sphincter, nursery ambush) + Gnarlmaw (Meshy, 2 phases → Thornheart Seed), Glade portals | COMPLETED |
 | FP-09g | The Thornheart (thorn gate needs Ember + Seed, beating hero heart, way in from the Hollow Root) + the Mother of the Thornheart (Meshy, 3 phases: volley, blight pools, blight edge) | COMPLETED |
-| FP-09h | Quests Q5–Q9, S2, NPCs, uniques, region driver, perf, save round trip, docs | NOT STARTED |
+| FP-09h | Quests Q5–Q9, S2, NPC quest lines, uniques (done, v0.100014); region driver, save round trip, docs (open) | IN PROGRESS |
 | FP-10 | Region III | NOT STARTED |
 | FP-11 | Region IV | NOT STARTED |
 | FP-12 | Region V | NOT STARTED |

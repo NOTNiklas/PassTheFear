@@ -276,6 +276,22 @@ The bosses use the Day 12 boss data (phases, patterns, seal). New boss patterns:
 | Q9 Mother of the Thornheart | Seren | enter the Thornheart; defeat the Mother | xp, passive point, unique item |
 | S2 Sap for the Caravan (side) | Old Tamsin | collect 5 bloodsap clusters (dropped by sporebloats and plants in the Rotmire) | gold, a support gem |
 
+**As built (FP-09h, v0.100014):**
+- Quest data: `data/quests/q5_east_road … q9_thornheart.tres`, `s2_sap_caravan.tres`.
+- Quest lines are written for Marr (Q5), Seren (Q5 hand-in and Q6–Q9) and Tamsin (S2).
+- Q7 and Q8 both open after Q6; Q9 needs both.
+- Q7 counts the Matron through her defeat flag (`event`) and the Ember through the quest bag.
+- Rewards differ from the table above:
+  - Q8's "crafting recipe" became a Fortune shard plus a Renewal shard; there is no recipe item yet.
+  - S2 pays shards instead of gold and a support gem: quests have no gold reward.
+- S2 counts 5 sporebloat kills: the generic `collect` objective has no progress yet.
+- Uniques as built (simplified, no new mechanics):
+  - Thornmother's Embrace: armour, life, life regeneration and chaos resistance (stands in for poison). The
+    thorn-on-kill effect is not built.
+  - Rootsplitter: drop level 9, more physical and damage-over-time damage, leech. The bonus against rooted or
+    poisoned enemies is not built.
+  - Both have Blender-rendered icons.
+
 **New unique items:**
 - Q9 reward: **Thornmother's Embrace**, a body armour. It regenerates life and gives poison resistance;
   each kill grows a thorn that returns damage for 3 s.

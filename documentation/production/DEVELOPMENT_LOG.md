@@ -3378,3 +3378,21 @@ with the EXE in the repository root.
 - Tests: suite 349/349, smoke 0, input 0.
 - A 20 s rendered launch showed no script errors.
 - EXE refreshed; pck probe OK.
+
+## v0.100014 – FP-09h part 1: the Bloodwood quest chain (2026-12-18)
+- Q5–Q9 and S2 are in data, with quest lines for Marr, Seren and Tamsin:
+  - Q5 runs from Marr after the Ash King to Seren at Thornwatch;
+  - Q6 is the Bloodbloom;
+  - Q7 (lanterns, Matron, Ember) and Q8 (sacs, Gnarlmaw, Seed) both open after Q6;
+  - Q9, the Mother, needs Q7 and Q8;
+  - S2 is Tamsin's 5 sporebloats.
+- Uniques: Thornmother's Embrace (Q9 reward) and Rootsplitter (drop level 9), with icons.
+- New test `test_bloodwood_quests.gd` (3): the whole chain, save round trip, S2, uniques.
+- Fixed the flaky `test_bone_explosion_on_remains`: both blasts now use the same seeded roll.
+
+### DEVELOPMENT REPORT
+- Done: FP-09h quests, NPC lines, uniques.
+- Open in FP-09h: the Region II loop driver (Thornwatch → Thornheart with the bot), its save round trip,
+  and the final region docs.
+- Tests: suite 352/352, smoke 0. Code push only; EXE not refreshed (small
+  batch).

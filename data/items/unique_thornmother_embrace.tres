@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_thornmother_embrace"
+display_name = "Thornmother's Embrace"
+item_class = "body"
+slot = "body"
+footprint = Vector2i(2, 3)
+required_level = 10
+drop_level = 12
+tags = PackedStringArray("armour", "body", "unique")
+icon_glyph = "B"
+icon_color = Color(0.55, 0.85, 0.35, 1.0)
+base_stats = {"armor": 120.0, "life": 60.0, "life_regen": 6.0, "res_chaos": 35.0}
+flavor = "She holds you the way the wood holds everything: completely."

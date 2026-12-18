@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q8_hollow_root"
+kind = "main"
+display_name = "The Hollow Root"
+description = "Under the hollow giant the roots have become a body, with hearts and a throat. Something gorges in its deepest hall, and it swallowed the seed the Thornheart grew from."
+prerequisites = PackedStringArray("q6_bleeding_glade")
+giver = "seren"
+turn_in = "seren"
+objectives = [{"id": "enter", "text": "Enter the Hollow Root", "type": "enter", "target": "hollow_root", "count": 1}, {"id": "sac_a", "text": "Burst the first heart sac", "type": "interact", "target": "hollow_sac_a", "count": 1}, {"id": "sac_b", "text": "Burst the second heart sac", "type": "interact", "target": "hollow_sac_b", "count": 1}, {"id": "boss", "text": "Defeat Gnarlmaw, the Root-Gorger", "type": "kill_boss", "target": "gnarlmaw", "count": 1}, {"id": "seed", "text": "Take the Thornheart Seed", "type": "item", "target": "thornheart_seed", "count": 1}]
+reward_xp = 3000.0
+reward_items = PackedStringArray("shard_renewal", "shard_fortune")

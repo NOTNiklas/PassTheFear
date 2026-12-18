@@ -126,12 +126,14 @@ func test_bone_explosion_on_remains() -> void:
 	await a.frames(3)
 	var se: SoulEnergy = p.class_resource
 	var d0 := plain.combatant.life
+	seed(4242)  # same hit roll for both blasts: the comparison is about the remains, not the roll
 	await a.activate(p, BONES, plain.global_position)
 	await a.wait(0.3)
 	var plain_dmg := d0 - plain.combatant.life
 	runner.check(plain_dmg > 0.0 and se.remains_used == 0, "without remains: a plain blast (%.1f)" % plain_dmg)
 	se.add_remains(Vector3(5.5, 0, 6.0))
 	var b0 := boosted.combatant.life
+	seed(4242)
 	await a.activate(p, BONES, Vector3(4, 0, 7.0))
 	await a.wait(0.3)
 	var big := b0 - boosted.combatant.life

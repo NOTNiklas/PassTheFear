@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q6_bleeding_glade"
+kind = "main"
+display_name = "The Bleeding Glade"
+description = "At the Glade's heart a flower the size of a house has opened. The wood gathers its creatures around it. Seren asks for fire."
+prerequisites = PackedStringArray("q5_east_road")
+giver = "seren"
+turn_in = "seren"
+objectives = [{"id": "enter", "text": "Enter the Bleeding Glade", "type": "enter", "target": "glade", "count": 1}, {"id": "burn", "text": "Burn the Bloodbloom", "type": "event", "target": "glade_bloodbloom_burned", "count": 1}]
+reward_xp = 2300.0
+reward_items = PackedStringArray("ash_shard", "ash_shard", "rune_dust")

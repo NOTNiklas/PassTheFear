@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q9_thornheart"
+kind = "main"
+display_name = "Mother of the Thornheart"
+description = "Ember and seed: the thorns around the heart of the wood will answer to both. Beyond them waits the one the forest calls Mother."
+prerequisites = PackedStringArray("q7_rot_and_lantern", "q8_hollow_root")
+giver = "seren"
+turn_in = "seren"
+objectives = [{"id": "enter", "text": "Enter the Thornheart", "type": "enter", "target": "thornheart", "count": 1}, {"id": "boss", "text": "Defeat the Mother of the Thornheart", "type": "kill_boss", "target": "thorn_mother", "count": 1}]
+reward_xp = 4200.0
+reward_items = PackedStringArray("unique_thornmother_embrace")
+reward_passive_points = 1

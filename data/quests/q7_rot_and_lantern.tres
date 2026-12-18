@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q7_rot_and_lantern"
+kind = "main"
+display_name = "Rot and Lantern"
+description = "Three cleansing lanterns stand dark in the Rotmire. Light them, and the thorns around the Mire Matron's island will fall. She carries an ember of the old heartwood."
+prerequisites = PackedStringArray("q6_bleeding_glade")
+giver = "seren"
+turn_in = "seren"
+objectives = [{"id": "west", "text": "Light the west lantern", "type": "interact", "target": "rotmire_lantern_west", "count": 1}, {"id": "east", "text": "Light the east lantern", "type": "interact", "target": "rotmire_lantern_east", "count": 1}, {"id": "north", "text": "Light the north lantern", "type": "interact", "target": "rotmire_lantern_north", "count": 1}, {"id": "matron", "text": "Defeat the Mire Matron", "type": "event", "target": "rotmire_matron_defeated", "count": 1}, {"id": "ember", "text": "Take the Heartwood Ember", "type": "item", "target": "heartwood_ember", "count": 1}]
+reward_xp = 2700.0
+reward_items = PackedStringArray("shard_fortune")
+reward_passive_points = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q5_east_road"
+kind = "main"
+display_name = "The East Road"
+description = "The Ash King is ash. East of the camp, past the burnt toll house, the road runs into a forest that drinks. Captain Marr wants to know what holds Thornwatch, and who is left there."
+prerequisites = PackedStringArray("q4_ash_king")
+giver = "captain_marr"
+turn_in = "seren"
+objectives = [{"id": "enter", "text": "Reach Thornwatch", "type": "enter", "target": "thornwatch", "count": 1}, {"id": "talk", "text": "Speak with Grovekeeper Seren", "type": "talk", "target": "seren", "count": 1}]
+reward_xp = 2000.0
+reward_items = PackedStringArray("life_flask", "ash_shard")
