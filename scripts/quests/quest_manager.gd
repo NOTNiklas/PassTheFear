@@ -249,8 +249,17 @@ func _finish(qid: String, choice: Dictionary = {}) -> void:
 	var items: Array = Array(q.reward_items) + Array(choice.get("reward_items", []))
 	for g in q.reward_gems:
 		items.append(gem_item_id(g))
+	var made: Array = []
 	for id in items:
-		var it := ItemInstance.create(id, GameState.level)
+		made.append(ItemInstance.create(id, GameState.level))
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for id in q.reward_rare_items:
+		made.append(LootGenerator.roll_item(id, GameState.level, ItemInstance.Rarity.RARE, rng))
+	for it: ItemInstance in made:
+		if it == null:
+			continue
+		var id := it.base_id
 		if not GameState.inventory.add(it):
 			# a full bag never loses a reward: it drops at the player's feet
 			var area := Engine.get_main_loop().current_scene as AreaBase if Engine.get_main_loop() is SceneTree else null
@@ -297,6 +306,9 @@ func reward_lines(qid: String) -> Array:
 		var b := DB.item(str(id))
 		var nm: String = b.display_name if b != null else str(id)
 		out.append(nm if int(counts[id]) == 1 else "%d× %s" % [counts[id], nm])
+	for id in q.reward_rare_items:
+		var rb := DB.item(str(id))
+		out.append("Rare " + (rb.display_name if rb != null else str(id)))
 	for g in q.reward_gems:
 		var gb := DB.item(gem_item_id(g))
 		out.append("Support gem: " + (gb.display_name.trim_suffix(" Support") if gb != null else str(g)))

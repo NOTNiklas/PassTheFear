@@ -243,8 +243,8 @@ production plan.
 | FP-10d | Hub Saltmere Landing, coast road from Thornwatch, Tide-Reader Oriel | COMPLETED |
 | FP-10e | Areas: the Drowned Causeway (currents, the Turning Tide event), the Coral Quarter (three sluices, Archivist Thessane → Tide Sigil); ambience | COMPLETED |
 | FP-10f | The Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (Meshy, 2 phases → Pearl Seal) | NOT STARTED |
-| FP-10g | The Crown Sanctum + the Drowned Emperor (Meshy, 3 phases: volley, whirlpool pools via pool_kind, maelstrom edge) | NOT STARTED |
-| FP-10h | Quests Q10–Q14, S3, NPC lines, uniques; region driver, save round trip, perf, docs | NOT STARTED |
+| FP-10g | The Crown Sanctum + the Drowned Emperor (3 phases: volley, whirlpool pools via `BossPhaseData.pool_kind`, maelstrom edge); Crown Gate (Tide Sigil flag + Pearl Seal), Saltmere's drowned stair (after Corallith), loading art, perf. Placeholder model: the Ash King's HQ rig ×1.3, turquoise tint (own Meshy model pending) | COMPLETED |
+| FP-10h | Quests Q10–Q14, S3, NPC lines (Oriel, Seren, Tamsin), uniques (Tidebound Diadem, Undertow, Vaultwarden's Bulwark), Pearlforge recipe — done (tides block). Open: region driver, save round trip of the whole region, Pearl Seal/Archive asserts once FP-10f merges | IN PROGRESS |
 | FP-11 | Region IV | NOT STARTED |
 | FP-12 | Region V | NOT STARTED |
 | FP-13 | Region VI | NOT STARTED |

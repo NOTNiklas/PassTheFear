@@ -24,6 +24,7 @@ const AREAS := {
 	"saltmere": {"scene": "res://scenes/world/saltmere.tscn", "name": "Saltmere Landing", "level": 11, "hub": "saltmere"},
 	"causeway": {"scene": "res://scenes/world/causeway.tscn", "name": "The Drowned Causeway", "level": 11, "hub": "saltmere"},
 	"coral_quarter": {"scene": "res://scenes/world/coral_quarter.tscn", "name": "The Coral Quarter", "level": 12, "hub": "saltmere"},
+	"crown_sanctum": {"scene": "res://scenes/world/crown_sanctum.tscn", "name": "The Crown Sanctum", "level": 15, "hub": "saltmere"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

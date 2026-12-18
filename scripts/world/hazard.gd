@@ -188,7 +188,12 @@ func carry_all(delta: float) -> void:
 	if soak:
 		_t = TICK
 	for b in bodies:
-		if carry(b, delta) != Vector3.ZERO and soak:
+		var moved := Vector3.ZERO
+		if b == area.player and LegendaryEffects.stands_fast(area.player.combatant):
+			moved = flow_at(b.global_position)  # FP-10h Tidebound Diadem: in the water, but not carried
+		else:
+			moved = carry(b, delta)
+		if moved != Vector3.ZERO and soak:
 			# standing in the water soaks: Wet conducts lightning (electrified ground) and resists ignition
 			var c: Combatant = b.get("combatant")
 			if c != null:

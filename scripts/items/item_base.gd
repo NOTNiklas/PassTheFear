@@ -29,3 +29,7 @@ extends Resource
 @export_multiline var flavor: String = ""
 ## Legendary effect ids (Day 13, LegendaryEffects): behaviour hooks of Legendary/Mythic bases.
 @export var legendary_effects: PackedStringArray = []
+## FP-10h: a unique that a boss drops rarely, on top of its loot: the boss's enemy id ("" = none) and the
+## chance per defeat (LootGenerator.boss_uniques). The item still drops from the general unique pool too.
+@export var boss_drop: String = ""
+@export var boss_drop_chance: float = 0.0

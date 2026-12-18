@@ -97,6 +97,19 @@ of a session is slower (cold load: 8.1 ms process in the Glade once) and physics
 | coral_quarter | 50 | 1.08 | 4.05 | 4.75 | 3 022 | 14 ms | PASS |
 | thornwatch (with the coast road) | 0 | 0.00 | 3.14 | 1.55 | 1 185 | 10 ms | PASS |
 
+### The Crown Sanctum (FP-10g, 2026-12-18)
+`PERF=1 PERF_AREAS=crown_sanctum` headless, same driver, single run. Draw calls from a rendered run (Xvfb,
+OpenGL, software rasteriser: its frame times are not meaningful).
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Draw calls (≤ 2 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|---|
+| crown_sanctum | 11 + the Emperor | 0.32 | 2.29 | 3.99 | 1 672 | 482 | 13 ms | PASS |
+
+The fight adds at most 2 Drowned Courtiers (phase 2), one whirlpool pool every 8 s (each lives 8 s, so at most
+two at once) and the 18 maelstrom pieces of phase 3: 20 water hazards at the peak, above the 12-per-area
+guideline (§10 of REGION_SUNKEN_CROWN.md allows the maelstrom in a boss arena with few enemies). Nine dynamic
+lights (cap 12).
+
 The Turning Tide's three waves (3 × 3 culvert spawns) and the Coral Quarter's Thessane encounter are not
 counted in the start-of-area figures; both stay under the 60-enemy cap with every pack alive.
 

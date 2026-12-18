@@ -150,6 +150,17 @@ static func reroll_affixes(it: ItemInstance, rng: RandomNumberGenerator) -> void
 		add_random_affix(it, rng, force)
 
 
+## FP-10h: the uniques `boss_id` drops on a defeat (ItemBase.boss_drop), each rolled at its own chance.
+static func boss_uniques(boss_id: String, rng: RandomNumberGenerator) -> Array:
+	var out: Array = []
+	for id in DB.items:
+		var b: ItemBase = DB.items[id]
+		if b.boss_drop == boss_id and b.boss_drop != "" and rng.randf() < b.boss_drop_chance:
+			out.append(id)
+	out.sort()
+	return out
+
+
 static func unique_for_level(area_level: int, rng: RandomNumberGenerator) -> String:
 	var pool := []
 	for id in DB.items:

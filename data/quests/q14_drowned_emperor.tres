@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q14_drowned_emperor"
+kind = "main"
+display_name = "The Drowned Emperor"
+description = "Sigil and seal: the Crown Gate will open to both. Beyond it, on a throne of coral at the bottom of the trough, the last sovereign of the Tidecrown holds the sea open with a shard of the burning sky – and believes his reign never ended."
+prerequisites = PackedStringArray("q12_sluice_and_sigil", "q13_pearl_vaults")
+giver = "oriel"
+turn_in = "oriel"
+objectives = [{"id": "enter", "text": "Enter the Crown Sanctum", "type": "enter", "target": "crown_sanctum", "count": 1}, {"id": "boss", "text": "Defeat the Drowned Emperor", "type": "kill_boss", "target": "drowned_emperor", "count": 1}]
+reward_xp = 7000.0
+reward_items = PackedStringArray("unique_tidebound_diadem")
+reward_passive_points = 1

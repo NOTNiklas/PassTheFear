@@ -5,7 +5,7 @@ extends Enemy
 ## Pattern library: "cleave" (wide cone), "slam" (long line), "rifts" (circles around the target),
 ## "leap" (VS-01g: jumps onto the target's telegraphed spot), "volley" (FP-09g: a fan of projectiles). Phases
 ## may add a timed nova and a burning arena edge (BossPhaseData "Arena"), spreading blight pools and a blight
-## edge (BossPhaseData "Bloodwood").
+## edge (BossPhaseData "Bloodwood"), and (FP-10) whirlpool pools (`pool_kind`) and the maelstrom edge.
 ## documentation/gameplay/BOSSES_AND_ELITES.md
 
 var boss_data: BossData
@@ -20,6 +20,10 @@ var _nova_t := 0.0
 var _edge_decals: Array = []
 var _pool_t := 0.0
 var pools_spread := 0
+## FP-10g: the hazards the timed pools left (tests; freed hazards stay in the list until they are gone).
+var pools: Array = []
+## FP-10g: the pull of a whirlpool pool in m/s (REGION_SUNKEN_CROWN §4.6).
+const WHIRLPOOL_PULL := 2.6
 
 
 func _ready() -> void:
@@ -90,21 +94,36 @@ func _tick_pools(delta: float) -> void:
 	spread_pool(target.global_position, ph)
 
 
-## A telegraphed blight pool at `at` that lingers for the phase's `pool_time` (FP-09g).
+## A telegraphed pool at `at` that lingers for the phase's `pool_time`: blight mire (FP-09g) or, with
+## `pool_kind` "whirlpool" (FP-10g, the Drowned Emperor), a whirlpool pulling at WHIRLPOOL_PULL m/s.
 func spread_pool(at: Vector3, ph: BossPhaseData) -> void:
 	pools_spread += 1
 	if not is_inside_tree():
 		return
 	var scene := get_tree().current_scene
+	var whirl := ph.pool_kind == "whirlpool"
 	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", 1.0,
-		{"radius": ph.pool_radius, "color": Color(0.45, 0.85, 0.25, 0.5)})
-	var radius := ph.pool_radius
-	var life := ph.pool_time
+		{"radius": ph.pool_radius, "color": Color(0.3, 0.85, 0.95, 0.5) if whirl else Color(0.45, 0.85, 0.25, 0.5)})
 	t.resolved.connect(func(ts: Array):
 		_hit_all(ts, 0.6, "rift", at)
-		if state != "dead" and is_inside_tree() and scene.has_method("hazard"):
-			var h: Hazard = scene.hazard(scene.to_local(at), Vector2(radius * 2.0, radius * 2.0), true, "", 0.0, "blight")
-			h.lifetime = life)
+		if state != "dead" and is_inside_tree():
+			spawn_pool(scene, at, ph))
+
+
+## The hazard a resolved pool leaves at `at` (global) in `scene` (an AreaBase); null if the scene builds none.
+func spawn_pool(scene: Node, at: Vector3, ph: BossPhaseData) -> Hazard:
+	if scene == null or not scene.has_method("hazard"):
+		return null
+	var d := Vector2(ph.pool_radius * 2.0, ph.pool_radius * 2.0)
+	var h: Hazard
+	if ph.pool_kind == "whirlpool":
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "whirlpool", WHIRLPOOL_PULL)
+	else:
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "blight")
+	h.lifetime = ph.pool_time
+	pools = pools.filter(func(x): return is_instance_valid(x))
+	pools.append(h)
+	return h
 
 
 ## A telegraphed burst round the boss (phase nova).

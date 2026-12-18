@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q12_sluice_and_sigil"
+kind = "main"
+display_name = "Sluice and Sigil"
+description = "In the Coral Quarter three mill-races feed the moat round the old reading hall. Inside, Archivist Thessane still reads the Emperor's decrees, and she keeps the Tide Sigil – one of the two keys to the Crown Gate."
+prerequisites = PackedStringArray("q11_turning_tide")
+giver = "oriel"
+turn_in = "oriel"
+objectives = [{"id": "west", "text": "Close the west sluice", "type": "interact", "target": "coral_sluice_west", "count": 1}, {"id": "north", "text": "Close the north sluice", "type": "interact", "target": "coral_sluice_north", "count": 1}, {"id": "east", "text": "Close the east sluice", "type": "interact", "target": "coral_sluice_east", "count": 1}, {"id": "thessane", "text": "Defeat Archivist Thessane", "type": "event", "target": "coral_thessane_defeated", "count": 1}, {"id": "sigil", "text": "Take the Tide Sigil", "type": "item", "target": "tide_sigil", "count": 1}]
+reward_xp = 5200.0
+reward_passive_points = 1

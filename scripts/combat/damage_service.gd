@@ -229,7 +229,7 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 	for dtype in hit.damage:
 		var amount: float = hit.damage[dtype] * vs_more
 		if dtype == "physical":
-			amount *= 1.0 - armor_reduction(ts.get_stat("armor"), amount)
+			amount *= 1.0 - armor_reduction(ts.get_stat("armor") + LegendaryEffects.extra_armor(target), amount)
 		else:
 			amount *= resist_mult(ts.get_stat("res_" + dtype))
 		amount *= target.damage_taken_mult(dtype)

@@ -13,12 +13,22 @@ extends Node
 ##   root_splitter – (FP-09h, Rootsplitter) the player's hits deal ROOTSPLITTER_MORE more damage to
 ##                 enemies that are rooted (Overgrown) or poisoned (Poison, Blight). DamageService.apply_hit
 ##                 asks hit_more() before mitigation.
+##   tidebound   – (FP-10h, The Tidebound Diadem) a kill by the player while Wet (standing in water soaks)
+##                 grants "tide_surge" for TIDE_SURGE_TIME s: skills cost no mana (AbilityRunner.cost_of).
+##                 Water cannot carry the wearer (Hazard.carry_all asks stands_fast()); it still soaks.
+##   undertow    – (FP-10h, Undertow) the player's hits on a Wet enemy chain UNDERTOW_CHAIN of the damage dealt,
+##                 as lightning, to the nearest other Wet enemy within UNDERTOW_RADIUS m (a chain never chains).
+##   coral_ward  – (FP-10h, Vaultwarden's Bulwark) blocking a hit grows a coral ward for CORAL_WARD_TIME s:
+##                 +CORAL_WARD_ARMOR armour (DamageService.apply_hit adds extra_armor()).
 
 const EFFECTS := {
 	"ember_heart": "Killing a Burning enemy spreads Burn to enemies within 4 m and leaves burning ground for 3 seconds.",
 	"bone_pact": "Your minions' hits heal you for 8% of the damage they deal.",
 	"thorn_bloom": "Each kill grows a thorn: for 3 seconds, melee hits against you return 40% of their damage to the attacker.",
 	"root_splitter": "Deals 40% more damage to Rooted or Poisoned enemies.",
+	"tidebound": "While you stand in water, a kill makes your skills cost no mana for 2 seconds. Currents and whirlpools cannot carry you.",
+	"undertow": "Hits on Wet enemies chain 60% of their damage as lightning to another Wet enemy within 6 m.",
+	"coral_ward": "Blocking a hit grows a coral ward: +300 armour for 3 seconds.",
 }
 const SPREAD_RADIUS := 4.0
 const BONE_PACT_LEECH := 0.08
@@ -28,17 +38,27 @@ const THORNS_REFLECT := 0.4
 const ROOTSPLITTER_MORE := 0.4
 ## Statuses that count as rooted or poisoned for root_splitter.
 const ROOTSPLITTER_STATUSES := ["overgrown", "poison", "blight"]
+const TIDE_SURGE_STATUS := "tide_surge"
+const TIDE_SURGE_TIME := 2.0
+const UNDERTOW_CHAIN := 0.6
+const UNDERTOW_RADIUS := 6.0
+const CORAL_WARD_STATUS := "coral_ward"
+const CORAL_WARD_ARMOR := 300.0
+const CORAL_WARD_TIME := 3.0
 
 var spread_count := 0
 var zones_spawned := 0
 var pact_healed := 0.0
 var thorns_reflected := 0.0
+var undertow_chains := 0
+var wards_grown := 0
 var _fire_ground: ReactionData
 
 
 func _ready() -> void:
 	CombatEvents.subscribe("enemy_killed", _on_enemy_killed)
 	CombatEvents.subscribe("hit", _on_hit)
+	CombatEvents.subscribe("hit_blocked", _on_blocked)
 	_fire_ground = ReactionData.new()
 	_fire_ground.reaction_id = "ember_heart_ground"
 	_fire_ground.display_name = "Last King's Embers"
@@ -78,6 +98,8 @@ func _on_enemy_killed(ctx: Dictionary) -> void:
 		_ember_heart(src, target)
 	if not src.is_minion and not src.dead and active("thorn_bloom"):
 		src.apply_status(THORNS_STATUS, THORNS_REFLECT, THORNS_TIME, src)
+	if not src.is_minion and not src.dead and src.has_status("wet") and active("tidebound"):
+		src.apply_status(TIDE_SURGE_STATUS, 1.0, TIDE_SURGE_TIME, src)
 
 
 func _ember_heart(src: Combatant, target: Combatant) -> void:
@@ -100,6 +122,7 @@ func _ember_heart(src: Combatant, target: Combatant) -> void:
 
 func _on_hit(ctx: Dictionary) -> void:
 	_thorns(ctx)
+	_undertow(ctx)
 	var src = ctx.get("source")
 	if src == null or not is_instance_valid(src) or not src.is_minion or src.team != "player":
 		return
@@ -153,3 +176,76 @@ func hit_more(src: Combatant, target: Combatant) -> float:
 	if afflicted and active("root_splitter"):
 		return 1.0 + ROOTSPLITTER_MORE
 	return 1.0
+
+
+## tidebound: true when water cannot carry `c` (the player wearing the Tidebound Diadem).
+func stands_fast(c: Combatant) -> bool:
+	return c != null and c.team == "player" and not c.is_minion and active("tidebound")
+
+
+## tidebound: true while `c`'s skills cost no mana (the tide surge after a kill in the water).
+static func free_casts(c: Combatant) -> bool:
+	return c != null and c.has_status(TIDE_SURGE_STATUS)
+
+
+## undertow: a player hit on a Wet enemy chains part of its damage as lightning to another Wet enemy nearby.
+func _undertow(ctx: Dictionary) -> void:
+	var src = ctx.get("source")
+	var target = ctx.get("target")
+	if src == null or not is_instance_valid(src) or src.team != "player" or src.is_minion:
+		return
+	if target == null or not is_instance_valid(target) or target.team == "player" or not target.has_status("wet"):
+		return
+	var hit: HitData = ctx.get("hit")
+	if hit == null or hit.tags.has("undertow") or not active("undertow"):
+		return
+	var actor: Node3D = target.actor()
+	if actor == null or not actor.is_inside_tree():
+		return
+	var total := 0.0
+	for v in (ctx.get("dealt", {}) as Dictionary).values():
+		total += float(v)
+	if total <= 0.0:
+		return
+	var best: Combatant = null
+	var best_d := INF
+	for hb in HitQuery.hurtboxes_in_radius(actor, actor.global_position, UNDERTOW_RADIUS, Hurtbox.layer_for("enemy")):
+		var c: Combatant = hb.actor.get("combatant")
+		if c == null or c == target or c.dead or not c.has_status("wet"):
+			continue
+		var d: float = (hb.actor as Node3D).global_position.distance_to(actor.global_position)
+		if d < best_d:
+			best_d = d
+			best = c
+	if best == null:
+		return
+	var h := HitData.new()
+	h.source = src
+	h.skill_id = "undertow"
+	h.tags = PackedStringArray(["undertow", "lightning"])
+	h.damage = {"lightning": total * UNDERTOW_CHAIN}
+	h.can_be_evaded = false
+	h.attacker_level = src.level
+	undertow_chains += 1
+	var other := best.actor()
+	if other != null and other.is_inside_tree():
+		Vfx.sparks(other, other.global_position + Vector3(0, 1.2, 0), Color(0.5, 0.85, 1.0), 12, 2.5, 0.4)
+	DamageService.apply_hit(h, best)
+
+
+## coral_ward: a block by the player grows the ward.
+func _on_blocked(ctx: Dictionary) -> void:
+	var target = ctx.get("target")
+	if target == null or not is_instance_valid(target) or target.team != "player" or target.is_minion or target.dead:
+		return
+	if not active("coral_ward"):
+		return
+	if target.apply_status(CORAL_WARD_STATUS, CORAL_WARD_ARMOR, CORAL_WARD_TIME, target):
+		wards_grown += 1
+
+
+## coral_ward: armour added to `c` while the ward lasts (DamageService.apply_hit).
+static func extra_armor(c: Combatant) -> float:
+	if c == null or not c.has_status(CORAL_WARD_STATUS):
+		return 0.0
+	return float(c.status.magnitude(CORAL_WARD_STATUS))
