@@ -1,0 +1,1805 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/tide_archive.gd" id="1_yyfdv"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_xexg3"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="3_k3wqh"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="4_8xfqq"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="5_bkslh"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="6_1iwec"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="7_qw2th"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_hazard.gd" id="8_vyfuh"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_event.gd" id="9_a6v3e"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_door.gd" id="10_vqwhc"]
+
+[node name="TideArchive" type="Node3D" unique_id=646547599]
+script = ExtResource("1_yyfdv")
+
+[node name="Layout" type="Node3D" parent="." unique_id=1042603411]
+script = ExtResource("2_xexg3")
+background_color = Color(0.01, 0.02, 0.026, 1)
+fog_color = Color(0.035, 0.08, 0.09, 1)
+fog_density = 0.022
+ambient_color = Color(0.34, 0.44, 0.48, 1)
+ambient_energy = 0.5
+sun_color = Color(0.72, 0.9, 1, 1)
+sun_energy = 0.4
+sun_rotation = Vector3(-60, -40, 0)
+ground_size = Vector2(124, 98)
+ground_center = Vector3(-26.16295, 0, -17.67767)
+ground_yaw = 45.0
+bounds = Rect2(-82.16295, -60.67767, 112, 86)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=22858501]
+
+[node name="Structure" type="Node3D" parent="Layout/Composed" unique_id=649083382]
+
+[node name="Sunk_Wall_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=1407077156]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -0.19445409, 0, 13.770905)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=1315990991]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 2.8107498, 0, 10.765701)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=526990243]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 10.765701, 0, 2.8107498)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=393432299]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 13.770905, 0, -0.19445409)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=1786392242]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -13.770905, 0, 0.19445409)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=619507495]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -10.765701, 0, -2.8107498)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=1367276466]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -2.8107498, 0, -10.765701)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=78693037]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0.19445409, 0, -13.770905)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=1309319222]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -4.666905, 0, 13.152186)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=20342529]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -8.909546, 0, 8.909546)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=2076339817]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -13.152186, 0, 4.666905)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=1358261919]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 13.152186, 0, -4.666905)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=67486973]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 8.909546, 0, -8.909546)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_14" type="Node3D" parent="Layout/Composed/Structure" unique_id=1004246341]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 4.666905, 0, -13.152186)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=1713780570]
+transform = Transform3D(0.8767517, 0, -0.48094326, 0, 1, 0, 0.48094326, 0, 0.8767517, -2.1213202, 0, 15.132085)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=875494550]
+transform = Transform3D(0.5809128, 0, -0.8139658, 0, 1, 0, 0.8139658, 0, 0.5809128, -15.132085, 0, 2.1213202)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=1649428500]
+transform = Transform3D(0.9878341, 0, 0.15551148, 0, 1, 0, -0.15551148, 0, 0.9878341, 15.132085, 0, -2.1213202)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=706391113]
+transform = Transform3D(0.16886362, 0, 0.98563945, 0, 1, 0, -0.98563945, 0, 0.16886362, 2.1213202, 0, -15.132085)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_15" type="Node3D" parent="Layout/Composed/Structure" unique_id=62285394]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -11.384419, 0, -5.5861435)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_16" type="Node3D" parent="Layout/Composed/Structure" unique_id=842353850]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -15.62706, 0, -9.828784)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_17" type="Node3D" parent="Layout/Composed/Structure" unique_id=1972141556]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -5.5861435, 0, -11.384419)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_18" type="Node3D" parent="Layout/Composed/Structure" unique_id=2133165686]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -9.828784, 0, -15.62706)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_19" type="Node3D" parent="Layout/Composed/Structure" unique_id=1109749325]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -22.998648, 0, -5.8513083)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_20" type="Node3D" parent="Layout/Composed/Structure" unique_id=445801823]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -18.932783, 0, -9.917172)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_21" type="Node3D" parent="Layout/Composed/Structure" unique_id=1945477381]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -9.917172, 0, -18.932783)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_22" type="Node3D" parent="Layout/Composed/Structure" unique_id=539226117]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -5.8513083, 0, -22.998648)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_23" type="Node3D" parent="Layout/Composed/Structure" unique_id=1748789827]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -39.403522, 0, -22.256186)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_24" type="Node3D" parent="Layout/Composed/Structure" unique_id=127509549]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -35.33766, 0, -26.322048)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_25" type="Node3D" parent="Layout/Composed/Structure" unique_id=1064439272]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -26.322048, 0, -35.33766)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_26" type="Node3D" parent="Layout/Composed/Structure" unique_id=410558770]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -22.256186, 0, -39.403522)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_27" type="Node3D" parent="Layout/Composed/Structure" unique_id=379817024]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -27.205935, 0, -5.1442018)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_28" type="Node3D" parent="Layout/Composed/Structure" unique_id=1326149416]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -29.857584, 0, -7.795852)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_29" type="Node3D" parent="Layout/Composed/Structure" unique_id=1606141342]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -37.45898, 0, -15.39725)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_30" type="Node3D" parent="Layout/Composed/Structure" unique_id=1078703132]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -40.110634, 0, -18.0489)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_31" type="Node3D" parent="Layout/Composed/Structure" unique_id=216892341]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -5.1442018, 0, -27.205935)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_32" type="Node3D" parent="Layout/Composed/Structure" unique_id=351847588]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -7.795852, 0, -29.857584)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_33" type="Node3D" parent="Layout/Composed/Structure" unique_id=2064921736]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -15.39725, 0, -37.45898)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_34" type="Node3D" parent="Layout/Composed/Structure" unique_id=1508314337]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -18.0489, 0, -40.110634)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=563245964]
+transform = Transform3D(0.90770185, 0, 0.41961572, 0, 1, 0, -0.41961572, 0, 0.90770185, -25.455845, 0, -3.9597979)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=2013315791]
+transform = Transform3D(0.18807645, 0, -0.98215437, 0, 1, 0, 0.98215437, 0, 0.18807645, -41.295036, 0, -19.79899)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=251608424]
+transform = Transform3D(0.82131237, 0, 0.5704788, 0, 1, 0, -0.5704788, 0, 0.82131237, -3.9597979, 0, -25.455845)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=1339658185]
+transform = Transform3D(-0.49429905, 0, -0.8692919, 0, 1, 0, 0.8692919, 0, -0.49429905, -19.79899, 0, -41.295036)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_35" type="Node3D" parent="Layout/Composed/Structure" unique_id=1801678567]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -31.749094, 0, -7.7074637)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_36" type="Node3D" parent="Layout/Composed/Structure" unique_id=1696770271]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -34.577522, 0, -4.8790364)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_37" type="Node3D" parent="Layout/Composed/Structure" unique_id=977808999]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -37.547367, 0, -13.505738)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_38" type="Node3D" parent="Layout/Composed/Structure" unique_id=901716637]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -40.375797, 0, -10.677311)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_39" type="Node3D" parent="Layout/Composed/Structure" unique_id=931403058]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -46.527626, 0, 19.091885)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_40" type="Node3D" parent="Layout/Composed/Structure" unique_id=1776163802]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -42.85067, 0, 15.414928)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_41" type="Node3D" parent="Layout/Composed/Structure" unique_id=1954225072]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -39.173714, 0, 11.737973)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_42" type="Node3D" parent="Layout/Composed/Structure" unique_id=795484928]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -35.49676, 0, 8.061018)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_43" type="Node3D" parent="Layout/Composed/Structure" unique_id=996507238]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -31.819805, 0, 4.384063)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_44" type="Node3D" parent="Layout/Composed/Structure" unique_id=29982208]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -64.34672, 0, 1.2727944)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_45" type="Node3D" parent="Layout/Composed/Structure" unique_id=1075540388]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -60.66976, 0, -2.4041615)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_46" type="Node3D" parent="Layout/Composed/Structure" unique_id=711120215]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -56.992805, 0, -6.081117)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_47" type="Node3D" parent="Layout/Composed/Structure" unique_id=1336277885]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -53.31585, 0, -9.758072)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_48" type="Node3D" parent="Layout/Composed/Structure" unique_id=571080162]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -49.638897, 0, -13.435027)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_49" type="Node3D" parent="Layout/Composed/Structure" unique_id=2024026317]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -50.71723, 0, 19.427757)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_50" type="Node3D" parent="Layout/Composed/Structure" unique_id=1471092908]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -53.722435, 0, 16.422554)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_51" type="Node3D" parent="Layout/Composed/Structure" unique_id=429300025]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -61.677387, 0, 8.467603)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_52" type="Node3D" parent="Layout/Composed/Structure" unique_id=1933859635]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -64.682594, 0, 5.462399)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_53" type="Node3D" parent="Layout/Composed/Structure" unique_id=506268304]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -31.483929, 0, 0.19445409)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_54" type="Node3D" parent="Layout/Composed/Structure" unique_id=1074050000]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -34.489132, 0, -2.8107498)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_55" type="Node3D" parent="Layout/Composed/Structure" unique_id=1700118764]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -42.444084, 0, -10.765701)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_56" type="Node3D" parent="Layout/Composed/Structure" unique_id=1252244502]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -45.449287, 0, -13.770905)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=909898507]
+transform = Transform3D(-0.06506747, 0, 0.9978809, 0, 1, 0, -0.9978809, 0, -0.06506747, -48.790367, 0, 20.788939)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=289679691]
+transform = Transform3D(-0.93423635, 0, -0.3566545, 0, 1, 0, 0.3566545, 0, -0.93423635, -66.04377, 0, 3.535534)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=294269941]
+transform = Transform3D(-0.14319396, 0, 0.98969465, 0, 1, 0, -0.98969465, 0, -0.14319396, -30.12275, 0, 2.1213202)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=1818050584]
+transform = Transform3D(0.5073494, 0, 0.86174047, 0, 1, 0, -0.86174047, 0, 0.5073494, -47.376156, 0, -15.132085)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_57" type="Node3D" parent="Layout/Composed/Structure" unique_id=1633422545]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -57.912045, 0, 21.99102)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_58" type="Node3D" parent="Layout/Composed/Structure" unique_id=536115869]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -54.37651, 0, 18.455486)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_59" type="Node3D" parent="Layout/Composed/Structure" unique_id=559795359]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -67.24586, 0, 12.657212)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_60" type="Node3D" parent="Layout/Composed/Structure" unique_id=1104767391]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -63.71032, 0, 9.121678)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_61" type="Node3D" parent="Layout/Composed/Structure" unique_id=1504786417]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -62.64966, 0, 21.637466)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_62" type="Node3D" parent="Layout/Composed/Structure" unique_id=2016779018]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -66.8923, 0, 17.394825)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=1192445368]
+transform = Transform3D(-0.9956184, 0, -0.093509324, 0, 1, 0, 0.093509324, 0, -0.9956184, -60.104076, 0, 23.617367)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_14" type="Node3D" parent="Layout/Composed/Structure" unique_id=1370739547]
+transform = Transform3D(0.21456024, 0, 0.97671074, 0, 1, 0, -0.97671074, 0, 0.21456024, -68.8722, 0, 14.849242)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_15" type="Node3D" parent="Layout/Composed/Structure" unique_id=865038960]
+transform = Transform3D(-0.09619589, 0, 0.9953624, 0, 1, 0, -0.9953624, 0, -0.09619589, -52.750164, 0, 16.263456)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_16" type="Node3D" parent="Layout/Composed/Structure" unique_id=1674638498]
+transform = Transform3D(0.5744973, 0, 0.8185065, 0, 1, 0, -0.8185065, 0, 0.5744973, -61.51829, 0, 7.495332)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_63" type="Node3D" parent="Layout/Composed/Structure" unique_id=1713898900]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -13.505738, 0, -37.547367)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_64" type="Node3D" parent="Layout/Composed/Structure" unique_id=1797650180]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -10.677311, 0, -40.375797)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_65" type="Node3D" parent="Layout/Composed/Structure" unique_id=1494324939]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -7.7074637, 0, -31.749094)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_66" type="Node3D" parent="Layout/Composed/Structure" unique_id=1641178880]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -4.8790364, 0, -34.577522)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_67" type="Node3D" parent="Layout/Composed/Structure" unique_id=1578891144]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.6769557, 0, -32.526913)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_68" type="Node3D" parent="Layout/Composed/Structure" unique_id=160748764]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 7.3539104, 0, -36.203865)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_69" type="Node3D" parent="Layout/Composed/Structure" unique_id=1588826017]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 11.030866, 0, -39.88082)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_70" type="Node3D" parent="Layout/Composed/Structure" unique_id=1039117195]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 14.707819, 0, -43.557774)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_71" type="Node3D" parent="Layout/Composed/Structure" unique_id=1636982052]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 18.384777, 0, -47.234734)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_72" type="Node3D" parent="Layout/Composed/Structure" unique_id=859158441]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -12.739706, 0, -48.920002)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_73" type="Node3D" parent="Layout/Composed/Structure" unique_id=220853886]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -9.086321, 0, -52.573387)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_74" type="Node3D" parent="Layout/Composed/Structure" unique_id=942804689]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -5.4329376, 0, -56.226772)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_75" type="Node3D" parent="Layout/Composed/Structure" unique_id=604715918]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 2.5809407, 0, -64.24065)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_76" type="Node3D" parent="Layout/Composed/Structure" unique_id=1306440842]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -0.335876, 0, -32.01426)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_77" type="Node3D" parent="Layout/Composed/Structure" unique_id=730757597]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -2.9875264, 0, -34.66591)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_78" type="Node3D" parent="Layout/Composed/Structure" unique_id=71332330]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -10.588924, 0, -42.267307)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_79" type="Node3D" parent="Layout/Composed/Structure" unique_id=866128517]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -13.240575, 0, -44.918957)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_80" type="Node3D" parent="Layout/Composed/Structure" unique_id=1189691195]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 18.27871, 0, -51.86628)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_81" type="Node3D" parent="Layout/Composed/Structure" unique_id=1650867547]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 14.389622, 0, -55.755367)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_82" type="Node3D" parent="Layout/Composed/Structure" unique_id=1015080155]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 10.500535, 0, -59.644455)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_83" type="Node3D" parent="Layout/Composed/Structure" unique_id=1897868175]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 6.6114473, 0, -63.533543)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_17" type="Node3D" parent="Layout/Composed/Structure" unique_id=1769786279]
+transform = Transform3D(0.69292825, 0, 0.7210065, 0, 1, 0, -0.7210065, 0, 0.69292825, 1.4142135, 0, -30.829855)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_18" type="Node3D" parent="Layout/Composed/Structure" unique_id=779848545]
+transform = Transform3D(-0.6783, 0, 0.734785, 0, 1, 0, -0.734785, 0, -0.6783, -14.424978, 0, -46.66905)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_19" type="Node3D" parent="Layout/Composed/Structure" unique_id=3430008]
+transform = Transform3D(-0.7104961, 0, 0.7037011, 0, 1, 0, -0.7037011, 0, -0.7104961, 20.081833, 0, -49.497475)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_20" type="Node3D" parent="Layout/Composed/Structure" unique_id=948050591]
+transform = Transform3D(0.4673024, 0, -0.8840975, 0, 1, 0, 0.8840975, 0, 0.4673024, 4.2426405, 0, -65.33667)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_84" type="Node3D" parent="Layout/Composed/Structure" unique_id=1577734610]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -9.970204, 0, -65.83164)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_85" type="Node3D" parent="Layout/Composed/Structure" unique_id=1484156355]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -6.4346704, 0, -69.36717)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_86" type="Node3D" parent="Layout/Composed/Structure" unique_id=2056435831]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -6.4346704, 0, -57.912045)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_87" type="Node3D" parent="Layout/Composed/Structure" unique_id=793842996]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -9.970204, 0, -61.44758)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_88" type="Node3D" parent="Layout/Composed/Structure" unique_id=997994975]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 1.4849231, 0, -65.83164)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_89" type="Node3D" parent="Layout/Composed/Structure" unique_id=19210990]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -2.0506108, 0, -69.36717)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_21" type="Node3D" parent="Layout/Composed/Structure" unique_id=703091001]
+transform = Transform3D(0.8055036, 0, 0.59259087, 0, 1, 0, -0.59259087, 0, 0.8055036, -4.2426405, 0, -56.285698)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_22" type="Node3D" parent="Layout/Composed/Structure" unique_id=1608204129]
+transform = Transform3D(0.57842296, 0, -0.815737, 0, 1, 0, 0.815737, 0, 0.57842296, -11.596551, 0, -63.63961)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_23" type="Node3D" parent="Layout/Composed/Structure" unique_id=1018659918]
+transform = Transform3D(0.8239137, 0, -0.56671524, 0, 1, 0, 0.56671524, 0, 0.8239137, 3.11127, 0, -63.63961)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_24" type="Node3D" parent="Layout/Composed/Structure" unique_id=96243010]
+transform = Transform3D(-0.9958493, 0, -0.09101732, 0, 1, 0, 0.09101732, 0, -0.9958493, -4.2426405, 0, -70.99352)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_90" type="Node3D" parent="Layout/Composed/Structure" unique_id=332949361]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -35.42605, 0, -29.627773)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_91" type="Node3D" parent="Layout/Composed/Structure" unique_id=1750256828]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -39.66869, 0, -33.870415)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_92" type="Node3D" parent="Layout/Composed/Structure" unique_id=453397910]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -29.627773, 0, -35.42605)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_93" type="Node3D" parent="Layout/Composed/Structure" unique_id=1567723695]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -33.870415, 0, -39.66869)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_94" type="Node3D" parent="Layout/Composed/Structure" unique_id=175396716]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -42.88603, 0, -34.04719)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_95" type="Node3D" parent="Layout/Composed/Structure" unique_id=1510641309]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -34.04719, 0, -42.88603)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_96" type="Node3D" parent="Layout/Composed/Structure" unique_id=1477352783]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -54.871487, 0, -46.386204)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_97" type="Node3D" parent="Layout/Composed/Structure" unique_id=1465427048]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -50.628845, 0, -50.628845)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_98" type="Node3D" parent="Layout/Composed/Structure" unique_id=1682853543]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -46.386204, 0, -54.871487)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_99" type="Node3D" parent="Layout/Composed/Structure" unique_id=2120588052]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -47.564716, 0, -33.988266)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_100" type="Node3D" parent="Layout/Composed/Structure" unique_id=863661740]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -51.335953, 0, -37.759502)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_101" type="Node3D" parent="Layout/Composed/Structure" unique_id=1115088020]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -55.10719, 0, -41.53074)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_102" type="Node3D" parent="Layout/Composed/Structure" unique_id=1006068805]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -33.988266, 0, -47.564716)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_103" type="Node3D" parent="Layout/Composed/Structure" unique_id=659416709]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -37.759502, 0, -51.335953)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_104" type="Node3D" parent="Layout/Composed/Structure" unique_id=1114406600]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -41.53074, 0, -55.10719)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_25" type="Node3D" parent="Layout/Composed/Structure" unique_id=720104079]
+transform = Transform3D(0.10922017, 0, 0.9940176, 0, 1, 0, -0.9940176, 0, 0.10922017, -45.254833, 0, -32.24407)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_26" type="Node3D" parent="Layout/Composed/Structure" unique_id=758736754]
+transform = Transform3D(-0.95831674, 0, 0.28570786, 0, 1, 0, -0.28570786, 0, -0.95831674, -56.851383, 0, -43.840622)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_27" type="Node3D" parent="Layout/Composed/Structure" unique_id=1774509022]
+transform = Transform3D(-0.68346643, 0, -0.72998196, 0, 1, 0, 0.72998196, 0, -0.68346643, -32.24407, 0, -45.254833)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Column_28" type="Node3D" parent="Layout/Composed/Structure" unique_id=1704487698]
+transform = Transform3D(-0.82817566, 0, 0.5604686, 0, 1, 0, -0.5604686, 0, -0.82817566, -43.840622, 0, -56.851383)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.85
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_105" type="Node3D" parent="Layout/Composed/Structure" unique_id=1762556096]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 10.323759, 0, 4.5254836)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Sunk_Wall_106" type="Node3D" parent="Layout/Composed/Structure" unique_id=888333861]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 4.5254836, 0, 10.323759)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Portico" type="Node3D" parent="Layout/Composed" unique_id=209486617]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=1809986882]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.535534, 0, 3.535534)
+script = ExtResource("4_8xfqq")
+
+[node name="Spawn_from_causeway_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=2017852530]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.535534, 0, 3.535534)
+script = ExtResource("4_8xfqq")
+spawn_name = "from_causeway"
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=1026686211]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.424621, 0, 7.424621)
+script = ExtResource("4_8xfqq")
+kind = 1
+target_area = "causeway"
+target_spawn = "from_archive"
+label = "The Drowned Causeway (the portico stair)"
+model = "none"
+
+[node name="Sunk_Stairs_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=445096892]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.071068, 0, 7.071068)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Stairs"
+model_scale = 1.3
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=350679180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7175145, 3.5, 6.7175145)
+script = ExtResource("5_bkslh")
+energy = 1.2
+light_range = 8.0
+color = Color(0.75, 0.88, 1, 1)
+flicker = false
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=405077076]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -2.828427, 0, 7.7781744)
+script = ExtResource("4_8xfqq")
+kind = 7
+
+[node name="Sunk_Column_29" type="Node3D" parent="Layout/Composed/Portico" unique_id=957946352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7175145, 0, 2.4748738)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.8
+collider = 3
+
+[node name="Sunk_Column_30" type="Node3D" parent="Layout/Composed/Portico" unique_id=552066721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4748738, 0, -6.7175145)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column"
+model_scale = 0.8
+collider = 3
+
+[node name="Sunk_Statue_King_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=1093014141]
+transform = Transform3D(0.29408586, 0, -0.955779, 0, 1, 0, 0.955779, 0, 0.29408586, 9.192389, 0, -2.828427)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Statue_King"
+model_scale = 0.75
+collider = 3
+
+[node name="Sign_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=1760645278]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -9.899495, 0, -0.70710677)
+script = ExtResource("4_8xfqq")
+kind = 10
+label = "Read the lintel"
+text = "WHAT THE TIDE TEACHES, THE ARCHIVE KEEPS. – Above the inner door, half-drowned. Below it a later hand has cut: TWO LOCKS, TWO KEYS. THE STAIR SLEEPS UNTIL BOTH WAKE."
+
+[node name="Pack_portico_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=1344129536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35355338, 0, -4.5961943)
+script = ExtResource("6_1iwec")
+mode = 1
+encounter_id = "portico"
+enemies = Array[String](["drowned_courtier", "tidecaller"])
+count = 4
+spread = Vector2(2.5, 2.5)
+
+[node name="Sunk_Kelp_A_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=77621498]
+transform = Transform3D(0.9023482, 0, 0.43100777, 0, 1, 0, -0.43100777, 0, 0.9023482, -2.3673933, 0, -3.9958599)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_A"
+model_scale = 0.9127549
+
+[node name="Sunk_Kelp_A_2" type="Node3D" parent="Layout/Composed/Portico" unique_id=795719895]
+transform = Transform3D(0.9996656, 0, 0.025858434, 0, 1, 0, -0.025858434, 0, 0.9996656, -1.6407876, 0, 1.788978)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_A"
+model_scale = 0.9130476
+
+[node name="Sunk_Kelp_A_3" type="Node3D" parent="Layout/Composed/Portico" unique_id=1662281545]
+transform = Transform3D(-0.3362765, 0, -0.9417633, 0, 1, 0, 0.9417633, 0, -0.3362765, 3.9509258, 0, -3.412103)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_A"
+model_scale = 1.0646334
+
+[node name="Sunk_Shells_1" type="Node3D" parent="Layout/Composed/Portico" unique_id=604960272]
+transform = Transform3D(-0.7831984, 0, 0.6217719, 0, 1, 0, -0.6217719, 0, -0.7831984, -10.160269, 0, 1.9389964)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Shells"
+model_scale = 1.117919
+
+[node name="Sunk_Shells_2" type="Node3D" parent="Layout/Composed/Portico" unique_id=543937238]
+transform = Transform3D(0.4063498, 0, -0.91371757, 0, 1, 0, 0.91371757, 0, 0.4063498, 2.2091005, 0, -0.6300839)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Shells"
+model_scale = 0.94636935
+
+[node name="Sunk_Shells_3" type="Node3D" parent="Layout/Composed/Portico" unique_id=1791513168]
+transform = Transform3D(0.6631746, 0, -0.7484647, 0, 1, 0, 0.7484647, 0, 0.6631746, 4.472641, 0, -7.9966407)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Shells"
+model_scale = 1.1005337
+
+[node name="Stacks" type="Node3D" parent="Layout/Composed" unique_id=104194654]
+
+[node name="Sunk_Wall_Ruin_1" type="Node3D" parent="Layout/Composed/Stacks" unique_id=654216586]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -25.102291, 0, -13.081475)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall_Ruin"
+model_scale = 0.75
+collider = 3
+
+[node name="Village_Crate_1" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1996030221]
+transform = Transform3D(-0.92311823, 0, -0.3845162, 0, 1, 0, 0.3845162, 0, -0.92311823, -22.203154, 0, -13.717872)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+model_scale = 0.9
+collider = 3
+
+[node name="Sunk_Wall_Ruin_2" type="Node3D" parent="Layout/Composed/Stacks" unique_id=54355643]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -31.466251, 0, -19.445436)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall_Ruin"
+model_scale = 0.75
+collider = 3
+
+[node name="Village_Crate_2" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1389783027]
+transform = Transform3D(0.9994506, 0, -0.033142522, 0, 1, 0, 0.033142522, 0, 0.9994506, -28.567114, 0, -20.081833)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+model_scale = 0.9
+collider = 3
+
+[node name="Sunk_Wall_Ruin_3" type="Node3D" parent="Layout/Composed/Stacks" unique_id=979539223]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -13.081475, 0, -25.102291)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall_Ruin"
+model_scale = 0.75
+collider = 3
+
+[node name="Village_Crate_3" type="Node3D" parent="Layout/Composed/Stacks" unique_id=232978968]
+transform = Transform3D(0.17725627, 0, -0.9841647, 0, 1, 0, 0.9841647, 0, 0.17725627, -13.717872, 0, -22.203154)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+model_scale = 0.9
+collider = 3
+
+[node name="Sunk_Wall_Ruin_4" type="Node3D" parent="Layout/Composed/Stacks" unique_id=624424935]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -19.445436, 0, -31.466251)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Wall_Ruin"
+model_scale = 0.75
+collider = 3
+
+[node name="Village_Crate_4" type="Node3D" parent="Layout/Composed/Stacks" unique_id=569511044]
+transform = Transform3D(0.92477155, 0, -0.38052285, 0, 1, 0, 0.38052285, 0, 0.92477155, -20.081833, 0, -28.567114)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+model_scale = 0.9
+collider = 3
+
+[node name="Sunk_Column_Fallen_1" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1380622828]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -25.455845, 0, -31.112698)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column_Fallen"
+model_scale = 0.8
+collider = 3
+
+[node name="Switch_1" type="Node3D" parent="Layout/Composed/Stacks" unique_id=811571282]
+transform = Transform3D(-0.17666392, 0, 0.9842712, 0, 1, 0, -0.9842712, 0, -0.17666392, -36.416, 0, -20.152544)
+script = ExtResource("4_8xfqq")
+kind = 8
+label = "Wake the rune obelisk"
+style = 6
+flag = "archive_obelisk_a"
+text = "The glyphs wake one by one. Far to the north a rune lock answers – one of two."
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1008550599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.545941, 2.5, -25.102291)
+script = ExtResource("5_bkslh")
+energy = 1.1
+light_range = 8.0
+color = Color(0.3, 0.95, 0.9, 1)
+flicker = false
+
+[node name="Pack_stacks_west_1" type="Node3D" parent="Layout/Composed/Stacks" unique_id=2086719354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.870058, 0, -21.213203)
+script = ExtResource("6_1iwec")
+mode = 1
+encounter_id = "stacks_west"
+enemies = Array[String](["drowned_courtier", "pearl_archivist", "tidecaller"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.1
+
+[node name="Pack_stacks_east_1" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1280300577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.031223, 0, -24.395184)
+script = ExtResource("6_1iwec")
+mode = 1
+encounter_id = "stacks_east"
+enemies = Array[String](["crownguard", "drowned_courtier"])
+count = 4
+spread = Vector2(2.5, 2.5)
+rare_chance = 0.1
+
+[node name="Sunk_Kelp_B_1" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1939576088]
+transform = Transform3D(-0.8297862, 0, 0.55808145, 0, 1, 0, -0.55808145, 0, -0.8297862, -24.345499, 0, -17.816532)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_B"
+model_scale = 1.068855
+
+[node name="Sunk_Kelp_B_2" type="Node3D" parent="Layout/Composed/Stacks" unique_id=514693287]
+transform = Transform3D(0.8306558, 0, 0.55678624, 0, 1, 0, -0.55678624, 0, 0.8306558, -27.351059, 0, -24.563004)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_B"
+model_scale = 1.1184549
+
+[node name="Sunk_Kelp_B_3" type="Node3D" parent="Layout/Composed/Stacks" unique_id=894760273]
+transform = Transform3D(-0.7320594, 0, -0.6812408, 0, 1, 0, 0.6812408, 0, -0.7320594, -31.56062, 0, -23.347015)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_B"
+model_scale = 0.8577925
+
+[node name="Sunk_Kelp_B_4" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1398609246]
+transform = Transform3D(0.24112613, 0, 0.9704938, 0, 1, 0, -0.9704938, 0, 0.24112613, -17.387083, 0, -20.14401)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_B"
+model_scale = 0.9438964
+
+[node name="Sunk_Shells_4" type="Node3D" parent="Layout/Composed/Stacks" unique_id=1104739585]
+transform = Transform3D(-0.25754067, 0, 0.96626747, 0, 1, 0, -0.96626747, 0, -0.25754067, -20.86667, 0, -22.92992)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Shells"
+model_scale = 1.049567
+
+[node name="ReadingPool" type="Node3D" parent="Layout/Composed" unique_id=645187663]
+
+[node name="Ground_shallows_1" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1259208284]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -48.08326, 0, 2.828427)
+script = ExtResource("7_qw2th")
+ground = "shallows"
+size = Vector2(24, 22)
+layer = 3
+edge = 1.0
+
+[node name="Hazard_Whirlpool_1" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1140019610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.861435, 0, 3.535534)
+script = ExtResource("8_vyfuh")
+size = Vector2(5.5, 5.5)
+kind = "whirlpool"
+flow = 2.2
+
+[node name="Hazard_Whirlpool_2" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1396895553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.790367, 0, -4.9497476)
+script = ExtResource("8_vyfuh")
+size = Vector2(5.5, 5.5)
+kind = "whirlpool"
+flow = 2.2
+
+[node name="Hazard_Whirlpool_3" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1276017227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.547726, 0, 7.7781744)
+script = ExtResource("8_vyfuh")
+size = Vector2(5.5, 5.5)
+kind = "whirlpool"
+flow = 2.2
+
+[node name="Ground_wet_flagstone_1" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1032895274]
+transform = Transform3D(0.97201777, 0, 0.2349073, 0, 1, 0, -0.2349073, 0, 0.97201777, -48.08326, 0, 2.828427)
+script = ExtResource("7_qw2th")
+ground = "wet_flagstone"
+size = Vector2(5.5, 5)
+layer = 4
+edge = 1.0
+
+[node name="Ground_wet_flagstone_2" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1339907450]
+transform = Transform3D(0.23308595, 0, 0.97245616, 0, 1, 0, -0.97245616, 0, 0.23308595, -50.91169, 0, 11.313708)
+script = ExtResource("7_qw2th")
+ground = "wet_flagstone"
+size = Vector2(5.5, 5)
+layer = 4
+edge = 1.0
+
+[node name="Ground_wet_flagstone_3" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=602603930]
+transform = Transform3D(0.99445856, 0, 0.10512907, 0, 1, 0, -0.10512907, 0, 0.99445856, -40.305088, 0, -0.70710677)
+script = ExtResource("7_qw2th")
+ground = "wet_flagstone"
+size = Vector2(5.5, 5)
+layer = 4
+edge = 1.0
+
+[node name="Ground_wet_flagstone_4" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=190732100]
+transform = Transform3D(0.7873099, 0, 0.6165575, 0, 1, 0, -0.6165575, 0, 0.7873099, -55.154327, 0, -2.828427)
+script = ExtResource("7_qw2th")
+ground = "wet_flagstone"
+size = Vector2(5.5, 5)
+layer = 4
+edge = 1.0
+
+[node name="Sunk_Pearl_Altar_1" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=82171011]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -55.154327, 0, -2.828427)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Pearl_Altar"
+model_scale = 0.9
+collider = 3
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=349662246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.154327, 2.2, -2.828427)
+script = ExtResource("5_bkslh")
+energy = 1.5
+light_range = 10.0
+color = Color(0.3, 0.95, 0.9, 1)
+flicker = false
+
+[node name="Sunk_Coral_Fan_1" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=2115892518]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -48.790367, 0, 16.263456)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Coral_Fan"
+model_scale = 1.1
+collider = 3
+
+[node name="Sunk_Coral_A_1" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1026713283]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -47.729706, 0, -10.9601555)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Coral_A"
+model_scale = 1.1
+collider = 3
+
+[node name="Event_ReadingPool_1" type="Node3D" parent="Layout/Composed/ReadingPool" unique_id=1764592023]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -48.08326, 0, 2.828427)
+script = ExtResource("9_a6v3e")
+event_id = "archive_reading_pool"
+radius = 8.0
+wave_delay = 1.5
+start_text = "The pool heaves. Things that drowned reading here come up out of the water!"
+done_text = "The pool stills. Something heavy rises out of the water at its heart."
+
+[node name="Wave_1" type="Node3D" parent="Layout/Composed/ReadingPool/Event_ReadingPool_1" unique_id=1809893770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.19239, 0, 0.7071068)
+script = ExtResource("6_1iwec")
+encounter_id = "pool_wave_1"
+enemies = Array[String](["brine_bloat", "reef_stalker"])
+count = 5
+spread = Vector2(3, 3)
+
+[node name="Wave_2" type="Node3D" parent="Layout/Composed/ReadingPool/Event_ReadingPool_1" unique_id=1234181093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7781715, 0, -0.7071068)
+script = ExtResource("6_1iwec")
+encounter_id = "pool_wave_2"
+enemies = Array[String](["reef_stalker", "brine_bloat", "drowned_courtier"])
+count = 6
+rarity = 1
+spread = Vector2(3, 3)
+
+[node name="RuneVault" type="Node3D" parent="Layout/Composed" unique_id=1947402337]
+
+[node name="Door_1" type="Node3D" parent="Layout/Composed/RuneVault" unique_id=44446000]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -57.27565, 0, 12.020815)
+script = ExtResource("10_vqwhc")
+model = 4
+flags = Array[String](["archive_vault"])
+locked_text = "A round vault door in the pool room's wall, its rune lock dark. Its obelisk is not in this room."
+open_text = "Across the archive a hidden obelisk wakes. The vault door behind the reading pool rolls aside."
+
+[node name="Sunk_Treasure_1" type="Node3D" parent="Layout/Composed/RuneVault" unique_id=50496670]
+transform = Transform3D(-0.90630776, 0, 0.42261833, 0, 1, 0, -0.42261833, 0, -0.90630776, -61.87184, 0, 16.61701)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Treasure"
+collider = 3
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/RuneVault" unique_id=1733241342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.87184, 1, 16.61701)
+script = ExtResource("5_bkslh")
+energy = 1.3
+light_range = 6.0
+color = Color(1, 0.72, 0.32, 1)
+flicker = false
+
+[node name="Chest_1" type="Node3D" parent="Layout/Composed/RuneVault" unique_id=781878232]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -59.043415, 0, 18.738329)
+script = ExtResource("4_8xfqq")
+kind = 2
+
+[node name="Chest_2" type="Node3D" parent="Layout/Composed/RuneVault" unique_id=525732497]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -63.993164, 0, 13.788582)
+script = ExtResource("4_8xfqq")
+kind = 2
+
+[node name="Scriptorium" type="Node3D" parent="Layout/Composed" unique_id=1400820904]
+
+[node name="Hazard_Aisle_1" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=589640027]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -2.828427, 0, -42.426407)
+script = ExtResource("8_vyfuh")
+circle = false
+size = Vector2(3.5, 18)
+kind = "current"
+
+[node name="Ground_shallows_2" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=1820873576]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -2.828427, 0, -42.426407)
+script = ExtResource("7_qw2th")
+ground = "shallows"
+size = Vector2(4.5, 19)
+layer = 4
+edge = 0.8
+
+[node name="Hazard_Aisle_2" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=1491928862]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 8.485281, 0, -53.740116)
+script = ExtResource("8_vyfuh")
+circle = false
+size = Vector2(3.5, 18)
+kind = "current"
+
+[node name="Ground_shallows_3" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=120401897]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 8.485281, 0, -53.740116)
+script = ExtResource("7_qw2th")
+ground = "shallows"
+size = Vector2(4.5, 19)
+layer = 4
+edge = 0.8
+
+[node name="Village_Crate_5" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=1205245160]
+transform = Transform3D(-0.9793123, 0, -0.2023546, 0, 1, 0, 0.2023546, 0, -0.9793123, 5.303301, 0, -43.48707)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Village_Crate_6" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=691754660]
+transform = Transform3D(0.6701487, 0, 0.7422269, 0, 1, 0, -0.7422269, 0, 0.6701487, 6.7175145, 0, -46.315495)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+model_scale = 0.85
+collider = 3
+
+[node name="Village_Crate_7" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=832445528]
+transform = Transform3D(-0.2996639, 0, -0.9540448, 0, 1, 0, 0.9540448, 0, -0.2996639, 1.767767, 0, -47.022602)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Village_Crate_8" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=138053114]
+transform = Transform3D(-0.276376, 0, -0.96104956, 0, 1, 0, 0.96104956, 0, -0.276376, 3.1819806, 0, -49.85103)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+model_scale = 0.85
+collider = 3
+
+[node name="Village_Crate_9" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=1776229990]
+transform = Transform3D(-0.29562896, 0, 0.95530283, 0, 1, 0, -0.95530283, 0, -0.29562896, -1.767767, 0, -50.558136)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Village_Crate_10" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=737719121]
+transform = Transform3D(0.98649746, 0, -0.16377656, 0, 1, 0, 0.16377656, 0, 0.98649746, -0.35355338, 0, -53.386562)
+script = ExtResource("3_k3wqh")
+env_name = "Village_Crate"
+model_scale = 0.85
+collider = 3
+
+[node name="Brazier_1" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=1602840024]
+transform = Transform3D(0.29791653, 0, -0.95459193, 0, 1, 0, 0.95459193, 0, 0.29791653, -3.535534, 0, -54.447224)
+script = ExtResource("3_k3wqh")
+env_name = "Brazier"
+model_scale = 1.1
+collider = 1
+height = 1.5
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=1140352735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.535534, 1.7, -54.447224)
+script = ExtResource("5_bkslh")
+energy = 2.6
+light_range = 9.5
+color = Color(1, 0.72, 0.32, 1)
+
+[node name="Brazier_2" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=137404791]
+transform = Transform3D(-0.75000155, 0, -0.6614361, 0, 1, 0, 0.6614361, 0, -0.75000155, 9.192389, 0, -41.7193)
+script = ExtResource("3_k3wqh")
+env_name = "Brazier"
+model_scale = 1.1
+collider = 1
+height = 1.5
+
+[node name="Switch_2" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=2131395559]
+transform = Transform3D(0.1559628, 0, -0.9877629, 0, 1, 0, 0.9877629, 0, 0.1559628, 16.263456, 0, -50.204582)
+script = ExtResource("4_8xfqq")
+kind = 8
+label = "Wake the rune obelisk"
+style = 6
+flag = "archive_obelisk_b"
+text = "The glyphs climb the obelisk in cold light. Far to the north the second rune lock answers."
+
+[node name="Chest_3" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=24079124]
+transform = Transform3D(0.3589791, 0, 0.9333456, 0, 1, 0, -0.9333456, 0, 0.3589791, -6.363961, 0, -51.618793)
+script = ExtResource("4_8xfqq")
+kind = 2
+
+[node name="Pack_scriptorium_1" type="Node3D" parent="Layout/Composed/Scriptorium" unique_id=1286608383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.071068, 0, -48.08326)
+script = ExtResource("6_1iwec")
+mode = 1
+encounter_id = "scriptorium"
+enemies = Array[String](["tidecaller", "pearl_archivist", "crownguard"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.12
+min_magic = 1
+
+[node name="Niche" type="Node3D" parent="Layout/Composed" unique_id=1429676895]
+
+[node name="Switch_3" type="Node3D" parent="Layout/Composed/Niche" unique_id=1262723502]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -5.656854, 0, -65.053825)
+script = ExtResource("4_8xfqq")
+kind = 8
+label = "Wake the rune obelisk"
+style = 6
+flag = "archive_vault"
+text = "A small obelisk, hidden from the scribes. Its glyphs wake – and far to the west, behind the reading pool, a vault door grinds."
+
+[node name="Sunk_Column_Fallen_2" type="Node3D" parent="Layout/Composed/Niche" unique_id=1321840842]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -3.535534, 0, -60.811184)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Column_Fallen"
+model_scale = 0.6
+collider = 3
+
+[node name="Sunk_Kelp_A_4" type="Node3D" parent="Layout/Composed/Niche" unique_id=1977709534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4142135, 0, -65.053825)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Kelp_A"
+
+[node name="SealedStair" type="Node3D" parent="Layout/Composed" unique_id=1173178809]
+
+[node name="Door_2" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=1445485280]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -38.890873, 0, -38.890873)
+script = ExtResource("10_vqwhc")
+model = 4
+flags = Array[String](["archive_obelisk_a", "archive_obelisk_b"])
+locked_text = "The Sealed Stair. A round door of green bronze with two rune locks, both dark. Two obelisks in the archive hold their keys."
+open_text = "Both locks burn turquoise. The great disc rolls aside, and cold air breathes up from below."
+
+[node name="Pack_stair_guard_1" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=688639276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.941124, 0, -33.941124)
+script = ExtResource("6_1iwec")
+mode = 1
+encounter_id = "stair_guard"
+enemies = Array[String](["crownguard", "crownguard", "tidecaller"])
+count = 4
+spread = Vector2(2.5, 2.5)
+rare_chance = 0.25
+min_magic = 1
+
+[node name="Spawn_from_vaults_1" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=1893412597]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -44.547726, 0, -44.547726)
+script = ExtResource("4_8xfqq")
+spawn_name = "from_vaults"
+
+[node name="Sunk_Arch_1" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=1943205523]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -49.356052, 0, -49.356052)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Arch"
+model_scale = 0.9
+collider = 3
+
+[node name="Ground_shallows_4" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=1773612834]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -48.08326, 0, -48.08326)
+script = ExtResource("7_qw2th")
+ground = "shallows"
+size = Vector2(5, 4)
+layer = 4
+edge = 0.6
+
+[node name="Portal_2" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=971101582]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -48.436813, 0, -48.436813)
+script = ExtResource("4_8xfqq")
+kind = 1
+target_area = "pearl_vaults"
+target_spawn = "from_archive"
+label = "The Pearl Vaults (the Sealed Stair)"
+model = "none"
+
+[node name="Sunk_Statue_King_2" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=961244310]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -51.972347, 0, -43.48707)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Statue_King"
+model_scale = 0.7
+collider = 3
+
+[node name="Sunk_Statue_King_3" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=1104396852]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -43.48707, 0, -51.972347)
+script = ExtResource("3_k3wqh")
+env_name = "Sunk_Statue_King"
+model_scale = 0.7
+collider = 3
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/SealedStair" unique_id=560891417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.08326, 2, -48.08326)
+script = ExtResource("5_bkslh")
+energy = 1.4
+light_range = 8.0
+color = Color(1, 0.72, 0.32, 1)
+flicker = false
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=1221205129]
+
+[node name="Ground_wet_flagstone_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=1498865516]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -25.455845, 0, -16.970562)
+script = ExtResource("7_qw2th")
+ground = "wet_flagstone"
+size = Vector2(130, 100)
+
+[node name="Ground_stone_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1453575744]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("7_qw2th")
+ground = "stone"
+size = Vector2(25, 19)
+layer = 1
+edge = 1.5
+
+[node name="Ground_stone_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1092864496]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -22.627417, 0, -22.627417)
+script = ExtResource("7_qw2th")
+ground = "stone"
+size = Vector2(31, 23)
+layer = 1
+edge = 1.5
+
+[node name="Ground_stone_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=274920381]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 2.828427, 0, -48.08326)
+script = ExtResource("7_qw2th")
+ground = "stone"
+size = Vector2(27, 23)
+layer = 1
+edge = 1.5
+
+[node name="Ground_stone_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=106626362]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -44.547726, 0, -44.547726)
+script = ExtResource("7_qw2th")
+ground = "stone"
+size = Vector2(19, 17)
+layer = 1
+edge = 1.5
+
+[node name="Ground_stone_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=715631529]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -60.811184, 0, 15.556349)
+script = ExtResource("7_qw2th")
+ground = "stone"
+size = Vector2(11, 13)
+layer = 1
+edge = 1.5
+
+[node name="Ground_stone_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1126851551]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -4.2426405, 0, -63.63961)
+script = ExtResource("7_qw2th")
+ground = "stone"
+size = Vector2(11, 11)
+layer = 1
+edge = 1.5
+
+[node name="Ground_shallows_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=677066163]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.4142135, 0, 1.4142135)
+script = ExtResource("7_qw2th")
+ground = "shallows"
+size = Vector2(18, 10)
+layer = 3
+edge = 2.0
+
+[node name="Ground_wet_flagstone_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=689864501]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -15.202796, 0, -15.202796)
+script = ExtResource("7_qw2th")
+ground = "wet_flagstone"
+size = Vector2(6, 70)
+layer = 2
+edge = 1.0
+
+[node name="Ground_wet_flagstone_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=1413020469]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -22.627417, 0, -22.627417)
+script = ExtResource("7_qw2th")
+ground = "wet_flagstone"
+size = Vector2(6, 49)
+layer = 2
+edge = 1.0
+
+[node name="Ground_kelp_mat_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=709371886]
+transform = Transform3D(0.57357645, 0, 0.81915206, 0, 1, 0, -0.81915206, 0, 0.57357645, -22.627417, 0, -22.627417)
+script = ExtResource("7_qw2th")
+ground = "kelp_mat"
+size = Vector2(10, 14)
+layer = 3
+edge = 2.0

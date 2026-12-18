@@ -192,6 +192,21 @@ func flash(color: Color = Color(1, 0.25, 0.2), strength: float = 0.6) -> void:
 
 ## Multiplies every surface's base colour by `color` (per-instance material copies). Used for
 ## enemy variants that reuse another model (EnemyDefinition.model_tint).
+## Height of the model's top above the visual's origin, from its meshes' bounds (0 when no mesh or
+## not in the tree yet). Placement of life bars and names follows the model, not a formula.
+func model_height() -> float:
+	if not is_inside_tree():
+		return 0.0
+	var top := 0.0
+	var inv := global_transform.affine_inverse()
+	for m in _meshes:
+		if not is_instance_valid(m) or m.mesh == null:
+			continue
+		var box: AABB = (inv * m.global_transform) * m.get_aabb()
+		top = maxf(top, box.end.y)
+	return top
+
+
 func set_albedo_mult(color: Color) -> void:
 	albedo_mult = color
 	for m in _meshes:
@@ -200,9 +215,22 @@ func set_albedo_mult(color: Color) -> void:
 		for i in m.mesh.get_surface_count():
 			var src := m.get_active_material(i)
 			if src is BaseMaterial3D:
-				var mat := (src as BaseMaterial3D).duplicate() as BaseMaterial3D
-				mat.albedo_color = mat.albedo_color * color
-				m.set_surface_override_material(i, mat)
+				m.set_surface_override_material(i, _tinted(src as BaseMaterial3D, color))
+
+
+## Tinted copies are shared by every model with the same source material and tint: one material per
+## kind of enemy, not one per spawn (batching, and no per-instance material churn when packs are freed).
+static var _tint_cache := {}
+
+
+static func _tinted(src: BaseMaterial3D, color: Color) -> BaseMaterial3D:
+	var key := "%d|%s" % [src.get_instance_id(), color.to_html()]
+	var mat: BaseMaterial3D = _tint_cache.get(key)
+	if mat == null:
+		mat = src.duplicate() as BaseMaterial3D
+		mat.albedo_color = mat.albedo_color * color
+		_tint_cache[key] = mat
+	return mat
 
 
 func set_tint(color: Color) -> void:

@@ -96,6 +96,11 @@ of a session is slower (cold load: 8.1 ms process in the Glade once) and physics
 | causeway | 47 | 0.88 | 4.41 | 5.00 | 2 704 | 15 ms | PASS |
 | coral_quarter | 50 | 1.08 | 4.05 | 4.75 | 3 022 | 14 ms | PASS |
 | thornwatch (with the coast road) | 0 | 0.00 | 3.14 | 1.55 | 1 185 | 10 ms | PASS |
+| tide_archive (FP-10f) | 22 + 11 in the ambush | 0.38 | 2.42 | 2.50 | 2 182 | 9 ms | PASS |
+| pearl_vaults (FP-10f) | 14 + Corallith (+ 2 summons) | 0.19 | 1.47 | 1.33 | 1 867 | 8 ms | PASS |
+
+FP-10f rows: `PERF=1 PERF_AREAS=tide_archive,pearl_vaults` headless, same driver, single run. The archive
+has 5 water hazards and 6 dynamic lights, the vaults 10 lights (gold braziers and treasure glints).
 
 ### The Crown Sanctum (FP-10g, 2026-12-18)
 `PERF=1 PERF_AREAS=crown_sanctum` headless, same driver, single run. Draw calls from a rendered run (Xvfb,

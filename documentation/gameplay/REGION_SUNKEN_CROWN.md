@@ -223,6 +223,53 @@ Three vault halls behind the Sealed Stair, heaped with the Dominion's treasure.
 | 1 | 100–50 % | `cleave`, `slam` with `cracks_on_slam` (coral shards); `rifts` (3) at range |
 | 2 | < 50 % | `leap` at range; summons 2 Crownguards (`summon_enemy_id`); `nova_interval` 10 s (r 6, "the vault-lock pulses"); faster (`speed_mult` 0.85) |
 
+### 4.4–4.5 As built (FP-10f, 2026-12-18)
+Compositions `tools/layout/areas/{tide_archive,pearl_vaults}.gd` on a shared helper
+`tools/layout/sunken_dungeon.gd` (rooms and corridors walled with `Sunk_Wall`, frieze inward; braziers and
+treasure heaps with gold lights), scripts `scripts/world/{tide_archive,pearl_vaults}.gd`, tests
+`tests/integration/test_tide_archive.gd` (5 tests).
+
+- **Levels (SceneRouter):** `tide_archive` 13, `pearl_vaults` 14, both with hub `saltmere`. Ambience
+  `archive` and `vault` (already mapped). Loading art `assets/ui/loading/{tide_archive,pearl_vaults}.jpg`
+  (the Reading Pool; the west vault hall's gold).
+- **Way in:** the Causeway's north-east portico sign ("too deep to pass") is now a portal
+  (`tide_archive` / `from_causeway`); the archive's portico stair leads back to `causeway` / `from_archive`.
+  Only that marker changed in `causeway.gd`.
+- **Tide Archive** (about 110 × 85 m, 6 chambers):
+  - Portico: the waypoint, a lintel sign with the hint ("two locks, two keys"), a pack.
+  - Stacks: toppled shelving, two packs, **rune obelisk A** (`archive_obelisk_a`).
+  - Reading Pool: three whirlpools (flow 2.2) between islands of floor; the ambush event
+    `archive_reading_pool` (2 waves of brine bloats, reef stalkers and courtiers, reward chest).
+  - Scriptorium: two aisle currents (3 m/s, opposite directions), a chest, braziers, a pack,
+    **rune obelisk B** (`archive_obelisk_b`).
+  - Sealed Stair: a VAULT door needing both obelisk flags; a guard pack in front of it; beyond it the
+    portal `pearl_vaults` / `from_archive` and the spawn `from_vaults`. A "Rune locks woken: n / 2"
+    counter message.
+  - Rune vault (S3): a VAULT door in the Reading Pool's west wall (`archive_vault`), its obelisk hidden in a
+    niche off the Scriptorium's north wall; a treasure heap and two chests inside.
+  - 22 enemies in packs plus 11 in the ambush; 5 water hazards; 6 dynamic lights.
+- **Pearl Vaults** (about 90 × 105 m):
+  - Landing: the portal back to the archive (`tide_archive` / `from_vaults`), the waypoint, a sign.
+  - Three vault halls: 8 treasure heaps (`Sunk_Treasure`; 12 in the area) in gold brazier light. The
+    west and east halls each hold a Crownguard pack (`crownguard_west`, `crownguard_east`; crownguards
+    and a pearl archivist) and a bonus chest. The centre hall has a mage-king statue and a small pack.
+  - The Warden's Hall: a ring of drowned columns and four braziers. The `LayoutBoss` **Corallith**
+    (level 14 + 1) seals the gate behind the player. `defeat_flag` `corallith_defeated`; it drops the quest
+    item `pearl_seal` (`data/quest_items/pearl_seal.tres`).
+  - The great VAULT door (flag `corallith_defeated`) opens onto the reward room. The area script puts a
+    chest there with `Interactable.guaranteed_rare = 1` (a rare-or-better roll on top of the usual drops,
+    new in FP-10f). The return portal to `saltmere` / `default` appears there 3 s after the defeat.
+  - 14 enemies plus Corallith and its 2 summons; 10 dynamic lights.
+- **Corallith:** `data/enemies/corallith.tres` (archetype boss, life 760 + 110/level, armour 160, cold 40,
+  fire 20, lightning −15, chaos 30, bleed on hit); `data/bosses/corallith.tres` (5 loot rolls, 1
+  guaranteed rare, coral accent); phases `data/boss_phases/corallith_p1/p2.tres` exactly per the table
+  above. The phase-2 message carries "the vault-lock pulses"; novas have no own message.
+  - **Model:** reuse placeholder, own Meshy model pending. It uses the rigged Slag Overseer HQ
+    (`bos_slag_overseer_hq`, target `enemy:corallith` added; 2.6 m) at `model_scale` 1.2 with a coral
+    `model_tint`. The overseer's sledgehammer attachment comes with it.
+- **Quest hooks for FP-10g/h:** Q13 enter `tide_archive`; interact `archive_obelisk_a`,
+  `archive_obelisk_b`; kill flag `corallith_defeated`; item `pearl_seal`. S3 vault flag `archive_vault`.
+
 ### 4.6 The Crown Sanctum (boss, level 15)
 The Emperor's throne hall at the bottom of the trough: a round hall of drowned columns open to the sky,
 water streaming down its walls. The approach: two packs, a waypoint, the statues of the mage-kings.
@@ -289,7 +336,7 @@ Composition `tools/layout/areas/crown_sanctum.gd`, script `scripts/world/crown_s
 | `crownguard` | Sunken Crownguard | knight (`KnightBrain`) | the Emperor's guard; shield and charge; soaks | Ashbound Knight model, `model_tint` sea-green — done |
 | `brine_bloat` | Brine Bloat | melee (slow) | bloated drowned; bursts into a 3 s whirlpool on death | Sporebloat model, `model_tint` sea-blue — done |
 | `pearl_archivist` | Pearl Archivist | support | heals and wards allies, chill bolts | Cultist model, `model_tint` pale blue — done |
-| `corallith` | Corallith, the Vault Warden | boss (mini) | §4.5 | new (Meshy) |
+| `corallith` | Corallith, the Vault Warden | boss (mini) | §4.5 | model: reuse placeholder, own Meshy model pending (Slag Overseer HQ ×1.2, coral tint) — data done (FP-10f) |
 | `drowned_emperor` | The Drowned Emperor | boss | §4.6 | new (Meshy) |
 
 **FP-10a implementation:** data in `data/enemies/<id>.tres`. The three new Meshy models are about 0.95 m
@@ -423,7 +470,7 @@ Tests: `tests/integration/test_sunken_quests.gd`.
 | Drowned Courtier | enemy | text-to-image reference → image_to_3d t2.5 (t-pose, 12k) → texture n1 → rig → 4 clips (+ rig walk/run) | 38 (done) |
 | Tidecaller | enemy | same | 38 (done) |
 | Reef Stalker | enemy | same, +Charge clip | 41 (done) |
-| Corallith | mini-boss | same, 6 clips (Attack, Attack2, Cast, Charge, Hit, Death) | ~44 |
+| Corallith | mini-boss | same, 6 clips (Attack, Attack2, Cast, Charge, Hit, Death) | ~44 (pending; placeholder reuse in FP-10f) |
 | The Drowned Emperor | boss | same, 6 clips | ~44 |
 | Tide-Reader Oriel | NPC (idle, talk) | same, 2 clips | ~27 (optional) |
 | The Emperor's throne | hero prop | text-to-3D → PBR texture | ~30 (optional) |
@@ -445,7 +492,7 @@ above the 900 floor and leaves room for the regions still to come.
 5. **FP-10e:** the Drowned Causeway (currents, the Turning Tide event) and the Coral Quarter (three sluices,
    Archivist Thessane → Tide Sigil); ambience beds.
 6. **FP-10f:** the Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (Meshy,
-   2 phases → Pearl Seal).
+   2 phases → Pearl Seal). — done (placeholder model; §4.4–4.5 as built)
 7. **FP-10g:** the Crown Sanctum and the Drowned Emperor (Meshy, 3 phases: volley, whirlpool pools via
    `pool_kind`, the maelstrom edge).
 8. **FP-10h:** quests Q10–Q14 and S3, NPC lines, the uniques. The region driver goes from Thornwatch

@@ -12,7 +12,7 @@ extends RegionComposition
 ##   centre      the Plaza of Tides, a dry basin ringed by columns: the Turning Tide (three culverts, three
 ##               waves, then the sluice wheel "Seal the culverts"), the waypoint at its south edge
 ##   north-west  a broken arch in the city wall: the way into the Coral Quarter
-##   north-east  a stair down into a half-flooded portico (the Tide Archive, FP-10f; flooded for now)
+##   north-east  a stair down into a half-flooded portico: the way into the Tide Archive (FP-10f)
 ## About fifty drowned in ten packs, plus the event's waves.
 
 const SCENE := "res://scenes/world/causeway.tscn"
@@ -185,8 +185,9 @@ func _exits() -> void:
 		c.prop("Sunk_Column_Broken", LayoutComposer.at(por, pyaw, Vector3(s * 4.2, 0, -6.0)), 90.0, 1.0)
 	c.prop("Sunk_Stairs", LayoutComposer.at(por, pyaw, Vector3(0, 0, -2.5)), pyaw + 180.0, 1.3, {"none": true})
 	c.ground("shallows", LayoutComposer.at(por, pyaw, Vector3(0, 0, -5.0)), Vector2(8.0, 7.0), pyaw, 4, 1.5)
-	c.point(LayoutPoint.Kind.SIGN, LayoutComposer.at(por, pyaw, Vector3(0, 0, 1.5)), pyaw, {"label": "Look down the stair",
-		"text": "Broad steps lead down into a half-flooded portico. Below, black water fills the doorways to the tide-mages' archive, and it is still too deep to pass."})
+	# FP-10f: the stair down into the Tide Archive's portico (it replaced the "too deep to pass" sign)
+	c.point(LayoutPoint.Kind.PORTAL, LayoutComposer.at(por, pyaw, Vector3(0, 0, -3.5)), pyaw + 180.0, {"target_area": "tide_archive",
+		"target_spawn": "from_causeway", "label": "The Tide Archive (the portico stair)", "model": "none"})
 	c.spawn("from_archive", LayoutComposer.at(por, pyaw, Vector3(0, 0, 5.0)), pyaw)
 	c.light(LayoutComposer.at(por, pyaw, Vector3(0, 2.0, -3.0)), 1.0, 6.0, TIDE, false)
 	c.occupy(por, 6.5)

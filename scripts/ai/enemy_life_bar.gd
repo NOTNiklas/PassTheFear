@@ -15,7 +15,9 @@ var _pips: Array[MeshInstance3D] = []
 
 func build(e: Enemy) -> void:
 	enemy = e
-	position.y = max(2.2, e.body_radius * 4.4) * e.def.model_scale
+	var top := e.visual.model_height() if e.visual != null else 0.0
+	# a little above the head; the old size formula only for models without mesh bounds
+	position.y = top + 0.35 if top > 0.5 else max(2.2, e.body_radius * 4.4) * e.def.model_scale
 	var w := 1.1 if e.rarity == Enemy.Rarity.NORMAL else 1.5
 	_quad(Vector2(w + 0.06, 0.14), Color(0, 0, 0, 0.75), 0)
 	var col := Color(0.85, 0.15, 0.12)

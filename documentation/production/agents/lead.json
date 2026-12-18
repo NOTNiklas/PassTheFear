@@ -254,11 +254,23 @@
     {
       "time": "2026-12-17 22:00 UTC",
       "msg": "v0.100011 FP-09f done: Rotmire, Hollow Root, Gnarlmaw"
+    },
+    {
+      "time": "2026-12-18 20:56 UTC",
+      "msg": "Merged drowned FP-10c/d/e (Saltmere, Causeway, Coral Quarter); suite 378/378"
+    },
+    {
+      "time": "2026-12-18 21:09 UTC",
+      "msg": "v0.100016 pushed: FP-10c/d/e merged, Region II loop green for 5 classes; vaults + tides agents running"
+    },
+    {
+      "time": "2026-12-18 21:26 UTC",
+      "msg": "Merged vaults FP-10f (Tide Archive, Pearl Vaults, Corallith); suite 384/384"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-17 22:00 UTC"
+  "updated": "2026-12-18 21:26 UTC"
 }

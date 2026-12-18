@@ -31,6 +31,7 @@ func _play(cid: String) -> void:
 	while GameState.level < lv:
 		GameState.add_xp(GameState.xp_needed())
 	_allocate_passives()
+	_region_one_kit()
 	# Ashmark is behind the player: its chain done, the Ash King down
 	var done := {}
 	for q in ["q1_smoke", "q2_deep", "q3_ramparts", "q4_ash_king"]:
@@ -99,6 +100,26 @@ func _play(cid: String) -> void:
 		for q in ["q5_east_road", "q6_bleeding_glade", "q7_rot_and_lantern", "q8_hollow_root", "q9_thornheart"]:
 			_check(QuestManager.is_done(q), "%s: quest %s done after save/load" % [cid, q])
 	_finish(r, kill_cb, pick_cb, t0)
+
+
+## A player reaches Thornwatch with what Ashmark dropped: the best of a few dozen level-10 rares and a
+## belt of flasks. A bare starter kit at level 12 is no character anyone brings to Region II.
+func _region_one_kit() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(GameState.class_id) ^ 0x51ab
+	var inv := GameState.inventory
+	for i in 40:
+		var it := LootGenerator.roll_rare_or_better(10, rng)
+		if it != null:
+			inv.add(it)
+		_equip_upgrades()
+		for e in inv.entries.duplicate():
+			var x: ItemInstance = e["item"]
+			if x.is_equippable():
+				inv.remove(x)
+	for i in 4:
+		inv.add(ItemInstance.create("life_flask"))
+		inv.add(ItemInstance.create("mana_flask"))
 
 
 ## Region II save slot (REGION_SLOT, default 7).

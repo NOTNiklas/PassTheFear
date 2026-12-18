@@ -90,7 +90,11 @@ func think(delta: float) -> void:
 				mode = "charging"
 				_charge_left = _mode_len
 				_last_pos = enemy.global_position
-				enemy.visual.play("Charge" if enemy.visual.has("Charge") else "Run", 1.4, 0.05, true)
+				if enemy.visual.has("Charge"):
+					# the whole clip over the charge (a 5.9 s jump-attack clip at a fixed speed showed only its start)
+					enemy.visual.play_timed("Charge", _mode_len / maxf(charge_speed, 1.0) + 0.1, 0.05)
+				else:
+					enemy.visual.play("Run", 1.4, 0.05, true)
 				Sfx.play("dodge", enemy.global_position, -6.0)
 		"charging":
 			var moved := enemy.global_position.distance_to(_last_pos)

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "corallith"
+display_name = "Corallith, the Vault Warden"
+model_path = "res://assets/enemies/BOS_HollowKing.glb"
+model_scale = 1.2
+model_tint = Color(1.0, 0.62, 0.52, 1.0)
+archetype = "boss"
+base_life = 760.0
+life_per_level = 110.0
+base_damage = 13.0
+damage_per_level = 2.6
+move_speed = 3.0
+attack_range = 3.8
+attack_windup = 0.95
+attack_recover = 0.85
+attack_cooldown = 1.4
+attack_shape = "cone"
+attack_radius = 4.4
+xp = 420.0
+armor = 160.0
+resistances = {"cold": 40.0, "fire": 20.0, "lightning": -15.0, "chaos": 30.0}
+status_effect = "bleed"
+status_chance = 25.0
+body_radius = 1.1
+stagger_threshold = 0.5
+loot_chance = 1.0
