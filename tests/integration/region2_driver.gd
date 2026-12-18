@@ -224,6 +224,7 @@ func _hollow_root(cid: String, r: Dictionary) -> bool:
 	_check(GameState.has_flag("hollow_sac_a") and GameState.has_flag("hollow_sac_b"), cid + ": both heart sacs burst")
 	await _wait(1.0)
 	await _via(HR_HALL)
+	_route = HR_GALLERY + HR_HALL.slice(2)  # a death in the hall: back from the entrance through the gallery
 	# the walk up the hall can already have drawn and killed him (the bot fights whatever comes close)
 	if not GameState.has_flag("gnarlmaw_defeated") and not await _boss(r, "gnarlmaw", cid):
 		return false
@@ -263,6 +264,7 @@ func _thornheart(cid: String, r: Dictionary) -> bool:
 		gate_open = (d as Door).is_open or (d as Door).conditions_met()
 	_check(gate_open, cid + ": the thorn gate knows the Ember and the Seed")
 	await _via(TH_IN)
+	_route = TH_UP + TH_IN
 	if not GameState.has_flag("thornheart_defeated") and not await _boss(r, "thorn_mother", cid):
 		return false
 	await _wait(3.8)
