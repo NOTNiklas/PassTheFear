@@ -138,3 +138,19 @@ func test_reef_stalker_leaps() -> void:
 	runner.check(p.combatant.life < life0 and p.combatant.has_status("bleed"), "the target bleeds")
 	await _cleanup()
 
+
+
+## Life bars sit just above the model's head, whatever its model_scale (a size formula put them
+## metres above the 2x-scaled Meshy models).
+func test_life_bar_follows_the_model() -> void:
+	_arena()
+	for id in ["drowned_courtier", "tidecaller", "reef_stalker", "crownguard", "brine_bloat"]:
+		var e := _enemy(id, Vector3(0, 0, 0))
+		await _frames(1)
+		var top := e.visual.model_height()
+		var bar := e.life_bar.position.y
+		print("    %s: model top %.2f bar %.2f" % [id, top, bar])
+		runner.check(top > 0.5, "%s: model has bounds" % id)
+		runner.check(bar > top and bar < top + 0.6, "%s: bar just above the head (%.2f over %.2f)" % [id, bar, top])
+		e.queue_free()
+	await _cleanup()

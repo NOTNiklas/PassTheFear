@@ -192,6 +192,21 @@ func flash(color: Color = Color(1, 0.25, 0.2), strength: float = 0.6) -> void:
 
 ## Multiplies every surface's base colour by `color` (per-instance material copies). Used for
 ## enemy variants that reuse another model (EnemyDefinition.model_tint).
+## Height of the model's top above the visual's origin, from its meshes' bounds (0 when no mesh or
+## not in the tree yet). Placement of life bars and names follows the model, not a formula.
+func model_height() -> float:
+	if not is_inside_tree():
+		return 0.0
+	var top := 0.0
+	var inv := global_transform.affine_inverse()
+	for m in _meshes:
+		if not is_instance_valid(m) or m.mesh == null:
+			continue
+		var box: AABB = (inv * m.global_transform) * m.get_aabb()
+		top = maxf(top, box.end.y)
+	return top
+
+
 func set_albedo_mult(color: Color) -> void:
 	albedo_mult = color
 	for m in _meshes:
