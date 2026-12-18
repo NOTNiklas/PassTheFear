@@ -3428,3 +3428,24 @@ with the EXE in the repository root.
 - Tests: suite 370/370, smoke 0, input 0, Region II loop 0 failures.
 - EXE refreshed; pck probe OK.
 - Meshy: 117 credits (drowned agent), balance about 1 561.
+
+
+## v0.100016 – Region III areas FP-10c/d/e, Region II loop for more classes (2026-12-18)
+
+- **FP-10c/d/e (drowned agent, merged):**
+  - Saltmere Landing (hub, level 11), the Drowned Causeway (level 11, the Turning Tide event, a rune vault), and the Coral Quarter (level 12, three sluices, Archivist Thessane → Tide Sigil).
+  - Sluice and rune-obelisk switches, the VAULT door, six new ground types.
+  - The Thornwatch coast road is gated by `thornheart_defeated`.
+  - Tide-Reader Oriel.
+  - Loading art.
+  - `test_sunken_areas.gd` (8 tests).
+- **Region II driver:**
+  - After a death in the Hollow Root hall or the Thornheart, the bot walks the whole corridor back to the boss. Before, it tried the last leg from the entrance.
+  - The bot now starts Region II with a "carried from Ashmark" kit (the best of 40 level-10 rares, 4 life and 4 mana flasks). A bare starter kit at level 12 made the Arcanist (life 120–140, no gear) die to Hollow Root packs.
+- **Region II loop results (assisted):** warden 0 deaths, arcanist 0 deaths, ranger 1, summoner 2, bloodbinder 0. All clear the region through the Mother's hand-in. The ranger, summoner and bloodbinder ran before the kit change.
+- **EXE refreshed.** The pck probe loads the Saltmere, Causeway and Coral Quarter scenes, the Oriel NPC and the loading art; version 0.100016.
+
+### DEVELOPMENT REPORT
+- Suite 378/378, smoke 0, input 0, REGION=2 loop 0 failures (arcanist + warden after the fix; ranger, summoner, bloodbinder passed before it).
+- Known issue: headless runs log "Parameter material is null" (dummy renderer) when tinted enemies are freed. It does not happen in rendered runs.
+- Next: FP-10f (vaults agent), FP-10g/h (tides agent: Crown Sanctum, the Drowned Emperor, Q10–Q14, S3, uniques; no Meshy because of permission prompts, placeholder models).
