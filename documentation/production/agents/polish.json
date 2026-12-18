@@ -1,0 +1,45 @@
+{
+  "id": "polish",
+  "name": "Polish",
+  "work": "Quality pass QA-02/QA-03",
+  "role": "Launch flow, loading screens, ground telegraphs",
+  "branch": "worktree-agent-aeec6e6c905ea13d4",
+  "order": 50,
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew (v0.100013)",
+  "started": "2026-12-17 21:31 UTC",
+  "tasks": [
+    {
+      "id": "QA-02",
+      "title": "Launch and startup sequence",
+      "state": "done",
+      "note": "boot splash, loading screen, test_launch_flow"
+    },
+    {
+      "id": "QA-03",
+      "title": "Ground attack telegraphs",
+      "state": "done",
+      "note": "shader telegraphs, test_telegraph"
+    }
+  ],
+  "next": [],
+  "log": [
+    {
+      "time": "2026-12-17 22:03 UTC",
+      "msg": "QA-03 shader telegraphs (circle/ring/cone/line, palette per damage type) migrated; QA-02 boot splash, loading screen, crossfades, music fade working; full suite running"
+    },
+    {
+      "time": "2026-12-18 07:04 UTC",
+      "msg": "Finished QA-02 Launch and startup sequence"
+    },
+    {
+      "time": "2026-12-18 07:04 UTC",
+      "msg": "Finished QA-03 Ground attack telegraphs"
+    }
+  ],
+  "credits": {
+    "budget": 30,
+    "spent": 0
+  },
+  "updated": "2026-12-18 07:04 UTC"
+}
