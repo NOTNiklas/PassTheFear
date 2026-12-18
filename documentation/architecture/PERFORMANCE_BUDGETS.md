@@ -85,6 +85,7 @@ of a session is slower (cold load: 8.1 ms process in the Glade once) and physics
 | fields (reference) | 48 | 0.76 | 3.49 | 3.09 | 3 427 | 11–13 ms | PASS |
 | rotmire (FP-09f) | 45 | 0.44 | 2.93 | 3.43 | 3 105 | 14 ms | PASS |
 | hollow_root (FP-09f) | 24 + 11 in the ambush | 0.56 | 3.25 | 6.35 | 1 992 | 13 ms | PASS |
+| thornheart (FP-09g) | 12 + the Mother | 0.18 | 2.52 | 1.96 | 1 534 | 10 ms | PASS |
 
 The Glade's lights stay within the 12-per-area cap (5 fungus lights, the bloom, the wardens, the camp
 fire). Headless only: after a Glade run, Godot's dummy renderer prints seven

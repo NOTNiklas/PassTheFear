@@ -4,7 +4,7 @@ extends RefCounted
 ## until the full release v1.0. Source of truth: project.godot application/config/version,
 ## bumped with tools/bump_version.sh. See documentation/production/BUILDS.md.
 
-const FALLBACK := "0.100011"
+const FALLBACK := "0.100012"
 
 
 static func string() -> String:

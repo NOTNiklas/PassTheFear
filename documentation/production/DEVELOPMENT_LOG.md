@@ -3320,3 +3320,36 @@ with the EXE in the repository root.
 - Tests: suite 319/319, smoke 0, input 0. Perf: rotmire 2.93 / 3.43 ms (45 enemies), hollow_root 3.25 /
   6.35 ms – both PASS. Renders checked by eye (lantern island, thorn gate, boardwalks, sac chamber, root gate).
 - Meshy: 47 credits this block (Gnarlmaw), balance 1 743.
+
+## v0.100012 – FP-09g: the Thornheart and the Mother; QA-04/QA-05 merged (2026-12-18)
+- **The Mother of the Thornheart** (`thorn_mother`): Meshy boss model (13.3k tris, 8 clips), `model_scale` 3.8.
+  - Three phases: thorn volleys; thornlings plus spreading blight pools; nova plus a blight edge.
+  - Boss engine additions:
+    - the new `volley` pattern: a cone telegraph, then a fan of projectiles;
+    - `pool_interval` spreading blight pools;
+    - `edge_kind = "blight"`: hazard rings in place of burning decals.
+- **The Thornheart** area (level 10):
+  - Reached by a root tunnel from the Hollow Root's Gorging Hall.
+  - Approach with a waypoint, a shrine and two packs.
+  - A clearing ringed by 17 thorn walls. Its THORN gate asks for the Heartwood Ember **and** the Thornheart
+    Seed: `Door.required_item` now takes a comma-separated list.
+  - Meshy hero prop `prop:thornheart`, decimated to 4.8k tris, with a lub-dub pulsing light from the area
+    script.
+  - Defeat sets `thornheart_defeated` and opens the return to Thornwatch.
+- **Merged the ux agent's branch:**
+  - QA-04: tutorial with 10 steps and 13 hints, plus a Help page.
+  - QA-05: QoL – settings tabs, rebinding, ground labels and loot filter, sorting, area map, confirm dialogs,
+    resurrect at checkpoint.
+  - Report: `documentation/production/agents/ux_REPORT.md`.
+- Fixed the flaky `test_flame_rift_variants`: the eruption is now judged by its extra hit and a 15 % damage
+  margin.
+- New tests: `test_thornheart.gd` (3) and `test_thorn_mother_boss_data`.
+
+### DEVELOPMENT REPORT
+- Done: FP-09g, QA-04, QA-05. In progress: QA-02/03 (polish agent, resumed after the usage limit).
+  Next: FP-09h.
+- Tests: suite 338/338, smoke 0, input 0.
+- Perf: thornheart 2.52 / 1.96 ms (PASS).
+- Renders checked by eye: the gate, the heart, the Mother at scale.
+- EXE refreshed; pck probe OK.
+- Meshy: Mother 44, Thornheart reference 6, prop 20 – 70 credits this block, about 1 673 left.

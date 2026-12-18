@@ -197,7 +197,7 @@ chambers joined by corridors, like the Smoldering Mines.
 - The hall seals behind the player. Defeat drops the **Thornheart Seed** and opens a portal back to
   Thornwatch.
 
-### 4.5 The Thornheart (boss, level 10)
+### 4.5 The Thornheart (boss, level 10) — built (FP-09g)
 The heart of the forest. A short approach (two packs and a waypoint) climbs to a round clearing walled in
 thorns. The Thornheart beats in the middle: a giant hero prop with a pulsing light.
 - The entry is a thorn gate. It needs the Heartwood Ember (burns the thorns) **and** the Thornheart Seed
@@ -214,6 +214,27 @@ thorns. The Thornheart beats in the middle: a giant hero prop with a pulsing lig
 - Engaging seals the clearing.
 - Defeat sets `thornheart_defeated`, drops a guaranteed rare-or-better item and opens the portal home to
   Thornwatch.
+
+**As built (FP-09g):**
+- `scenes/world/thornheart.tscn`, composed by `tools/layout/areas/thornheart.gd`; area script
+  `scripts/world/thornheart.gd`.
+  - The way in is a root tunnel from the Hollow Root's Gorging Hall (portal behind the heart sac,
+    spawn `from_thornheart`).
+  - Approach: waypoint, a shrine at the last bend, two packs (magic-or-better, about 11 monsters).
+- **Thorn gate:** `Door.required_item` now takes a comma-separated list. The gate asks for
+  `heartwood_ember,thornheart_seed`; one item alone keeps it shut.
+- **The heart:** the Thornheart hero prop `prop:thornheart` (Meshy, 4.8k tris, 5 m × 1.3).
+  - The area script hangs an OmniLight on it that beats lub-dub (`beat_energy`, period 1.6 s).
+- **The Mother** (`thorn_mother`, Meshy model, `model_scale` 3.8, 3 phases):
+
+  | Phase | Pattern | What it does |
+  |---|---|---|
+  | 1 | `volley` (new) | a fan of 5 thorn bolts behind a cone telegraph, at 55 % damage each |
+  | 2 | `pool_interval` (new) | every 6 s a telegraphed blight pool (2.6 m, lasts 12 s) under the target, 4 thornlings, a 7-bolt volley |
+  | 3 | `edge_kind = "blight"` (new) | the burning edge becomes a ring of blight hazards; nova every 10 s, 9-bolt volley, pools every 7 s |
+
+- **Boss engine additions** (`BossPhaseData` group "Bloodwood"): `volley_count`, `volley_spread`,
+  `pool_interval`, `pool_radius`, `pool_time`, `edge_kind`.
 
 ## 5. Enemies
 

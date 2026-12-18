@@ -1325,6 +1325,91 @@
       "animation": "complete: 9/9 clips",
       "import_status": "imported, validated",
       "model_scale": 3.1
+    },
+    {
+      "id": "enm_thorn_mother_hq",
+      "name": "The Mother of the Thornheart (HQ)",
+      "kind": "boss",
+      "region": "region_2_bloodwood",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_ThornMother_HQ.glb",
+      "targets": [
+        "enemy:thorn_mother"
+      ],
+      "fallback": "res://assets/enemies/BOS_HollowKing.glb",
+      "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5, target 15000, t-pose, texture meshy-n1) -> rig_model (biped) -> animate_model per clip + rig running/walking -> merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 0.9; ~0.95 m tall, played at model_scale 3.2",
+      "prompt": "The Mother of the Thornheart: a tall gaunt feminine forest horror about 3 m tall, body woven from blood-red thorned vines and dark bark over pale sinew, a trailing skirt of roots and thorns, elongated arms with thorn-claw fingers, a crown of curved thorns and small red blossoms around a pale wooden mask-face, a glowing red sap-heart inside a ribcage of branches, moss on the shoulders. T-pose, grey background.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "thorn lash combo (92)",
+        "Attack2": "heavy lash (99)",
+        "Cast": "cast (126)",
+        "Hit": "Hit Reaction (179)",
+        "Death": "Dying (190)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a28605-fa9a-7451-ab18-96be712bb76a",
+        "model": "01a28606-6bc3-7549-b41c-e511971bcd60",
+        "rig": "01a28607-352a-7422-89bb-518c2fd317cf"
+      },
+      "credits_spent": 44,
+      "validated": {
+        "height_m": 0.95,
+        "model_scale": 3.2,
+        "tris": 13342,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 8,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1) + ember emission 0.9",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 8/8 clips",
+      "import_status": "imported, validated",
+      "model_scale": 3.8
+    },
+    {
+      "id": "env_thornheart_hq",
+      "name": "The Thornheart (HQ)",
+      "kind": "environment",
+      "region": "region_2_bloodwood",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/environment/meshy/PROP_Thornheart_HQ.glb",
+      "targets": [
+        "prop:thornheart"
+      ],
+      "fallback": "",
+      "pipeline": "text_to_image (nano-banana-2 reference) -> image_to_3d (smart topology, triangle, 12k faces, meshy-n1 texture) -> blender/meshy/prepare_meshy_weapon.py --grip bottom --offset 0 --length 5.0 --texture 1024 --emissive 1.5 (origin at the base centre, +Y up) -> Blender decimate to 4.8k tris (environment budget)",
+      "prompt": "A giant living heart about 5 m tall grown out of a knot of ancient tree roots, dark crimson muscle with blackened veins, wrapped and pierced by thorned vines, cracked bark plates, glowing red sap seeping from splits.",
+      "meshy_task_ids": {
+        "reference": "01a28607-d1b7-7484-a33c-6ed473b4d16c",
+        "image_to_3d": "01a2860b-2402-7548-9cdd-fe94aa346ae8"
+      },
+      "credits_spent": 26,
+      "validated": {
+        "height_m": 5.0,
+        "tris": 4800,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 0,
+        "clips": 0,
+        "lod": true
+      },
+      "textures": "base colour 1024 px, emission map",
+      "poly_budget": 5000,
+      "lod": "Godot generated",
+      "rigging": "static",
+      "animation": "none",
+      "import_status": "imported, validated"
     }
   ]
 }

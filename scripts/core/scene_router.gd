@@ -15,6 +15,7 @@ const AREAS := {
 	"glade": {"scene": "res://scenes/world/glade.tscn", "name": "The Bleeding Glade", "level": 8, "hub": "thornwatch"},
 	"rotmire": {"scene": "res://scenes/world/rotmire.tscn", "name": "The Rotmire", "level": 8, "hub": "thornwatch"},
 	"hollow_root": {"scene": "res://scenes/world/hollow_root.tscn", "name": "The Hollow Root", "level": 9, "hub": "thornwatch"},
+	"thornheart": {"scene": "res://scenes/world/thornheart.tscn", "name": "The Thornheart", "level": 10, "hub": "thornwatch"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

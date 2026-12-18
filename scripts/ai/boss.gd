@@ -3,8 +3,9 @@ extends Enemy
 ## Generic data-driven boss controller (Day 12). Behaviour comes from BossData (engage range,
 ## immunities, rewards) and BossPhaseData (thresholds, pattern lists, speed, summons, rifts, cracks).
 ## Pattern library: "cleave" (wide cone), "slam" (long line), "rifts" (circles around the target),
-## "leap" (VS-01g: jumps onto the target's telegraphed spot). Phases may add a timed nova and a burning
-## arena edge (BossPhaseData "Arena").
+## "leap" (VS-01g: jumps onto the target's telegraphed spot), "volley" (FP-09g: a fan of projectiles). Phases
+## may add a timed nova and a burning arena edge (BossPhaseData "Arena"), spreading blight pools and a blight
+## edge (BossPhaseData "Bloodwood").
 ## documentation/gameplay/BOSSES_AND_ELITES.md
 
 var boss_data: BossData
@@ -17,6 +18,8 @@ var arena_center := Vector3.INF
 var novas_cast := 0
 var _nova_t := 0.0
 var _edge_decals: Array = []
+var _pool_t := 0.0
+var pools_spread := 0
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func _physics_process(delta: float) -> void:
 		visual.play("Idle")
 		return
 	_tick_nova(delta)
+	_tick_pools(delta)
 	super._physics_process(delta)
 
 
@@ -73,6 +77,34 @@ func _tick_nova(delta: float) -> void:
 		return
 	_nova_t = ph.nova_interval
 	cast_nova(ph.nova_radius)
+
+
+func _tick_pools(delta: float) -> void:
+	var ph := current_phase()
+	if ph == null or ph.pool_interval <= 0.0 or state == "dead" or not _valid_target():
+		return
+	_pool_t -= delta
+	if _pool_t > 0.0:
+		return
+	_pool_t = ph.pool_interval
+	spread_pool(target.global_position, ph)
+
+
+## A telegraphed blight pool at `at` that lingers for the phase's `pool_time` (FP-09g).
+func spread_pool(at: Vector3, ph: BossPhaseData) -> void:
+	pools_spread += 1
+	if not is_inside_tree():
+		return
+	var scene := get_tree().current_scene
+	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", 1.0,
+		{"radius": ph.pool_radius, "color": Color(0.45, 0.85, 0.25, 0.5)})
+	var radius := ph.pool_radius
+	var life := ph.pool_time
+	t.resolved.connect(func(ts: Array):
+		_hit_all(ts, 0.6, "rift", at)
+		if state != "dead" and is_inside_tree() and scene.has_method("hazard"):
+			var h: Hazard = scene.hazard(scene.to_local(at), Vector2(radius * 2.0, radius * 2.0), true, "", 0.0, "blight")
+			h.lifetime = life)
 
 
 ## A telegraphed burst round the boss (phase nova).
@@ -190,7 +222,29 @@ func _begin_attack() -> void:
 				tr.resolved.connect(func(ts: Array): _hit_all(ts, 0.9, "rift", tr.global_position))
 		"leap":
 			_leap(wind * 1.1)
+		"volley":
+			_state_t = wind
+			visual.play_timed("Cast", wind + 0.3)
+			var vt := Telegraph.spawn(scene, global_position, _attack_dir, "cone", wind,
+				{"radius": 6.0, "degrees": (ph.volley_spread if ph != null else 50.0) + 10.0,
+				"color": Color(0.45, 0.85, 0.25, 0.4)})
+			vt.resolved.connect(func(_ts: Array): _volley(ph))
 	Sfx.play("telegraph", global_position, -4.0)
+
+
+## Fires the phase's fan of projectiles (FP-09g "volley"); hits roll the boss's own damage and status.
+func _volley(ph: BossPhaseData) -> void:
+	if state == "dead" or not is_inside_tree():
+		return
+	var n := ph.volley_count if ph != null else 5
+	var spread := deg_to_rad(ph.volley_spread if ph != null else 50.0)
+	for i in n:
+		var a := -spread * 0.5 + spread * (float(i) / float(maxi(1, n - 1)))
+		var dir := _attack_dir.rotated(Vector3.UP, a)
+		Projectile.spawn(get_tree().current_scene, global_position + Vector3(0, 1.6, 0) + dir * 0.8, dir,
+			def.projectile_speed, 18.0, "player_team", def.projectile_color, func(t: Node3D): _deal(t, 0.55),
+			{"size": 0.6})
+	Sfx.play("arrow", global_position, -2.0)
 
 
 func _followup_slam(delay: float) -> void:
@@ -288,10 +342,17 @@ func _burning_edge(ph: BossPhaseData) -> void:
 		arena_center = global_position
 	if is_inside_tree():
 		var n := 18
+		var scene := get_tree().current_scene
 		for i in n:
 			var a := TAU * float(i) / float(n)
 			var p := arena_center + Vector3(cos(a), 0, sin(a)) * (ph.edge_radius + 1.6)
-			_edge_decals.append(Vfx.ground_decal(self, p, 2.0, Color(accent(), 0.4), 900.0))
+			if ph.edge_kind == "blight" and scene.has_method("hazard"):
+				# FP-09g: the arena's edge turns to blight mire (the ring damages through the edge check below)
+				var h: Hazard = scene.hazard(scene.to_local(p), Vector2(4.4, 4.4), true, "", 0.0, "blight")
+				h.dps = 0.0
+				_edge_decals.append(h)
+			else:
+				_edge_decals.append(Vfx.ground_decal(self, p, 2.0, Color(accent(), 0.4), 900.0))
 	while is_instance_valid(self) and state != "dead" and is_inside_tree():
 		await get_tree().create_timer(0.5).timeout
 		if not is_instance_valid(self) or state == "dead":

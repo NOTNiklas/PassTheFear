@@ -264,6 +264,13 @@ func _hall() -> void:
 		"return_point": S(cen.x - 4.0, cen.y - 6.0), "drop_quest_item": "thornheart_seed",
 		"defeat_flag": "gnarlmaw_defeated"})
 	c.occupy(boss.position, 4.0)
+	# FP-09g: a root tunnel climbs from behind the heart toward a deeper heartbeat – the Thornheart
+	c.spawn("from_thornheart", S(cen.x + 11.0, cen.y + 8.0), DOWN)
+	c.point(LayoutPoint.Kind.PORTAL, S(cen.x + 13.0, cen.y + 11.0), DOWN, {"target_area": "thornheart",
+		"target_spawn": "from_hollow_root", "label": "The Thornheart", "model": "none"})
+	c.prop("Root_Arch", S(cen.x + 13.0, cen.y + 11.5), UP - 45.0, 1.0)
+	c.light(S(cen.x + 13.0, cen.y + 11.0) + Vector3(0, 2.0, 0), 1.2, 6.0, SAP, false)
+	c.occupy(S(cen.x + 13.0, cen.y + 11.0), 2.5)
 
 
 func _ground() -> void:

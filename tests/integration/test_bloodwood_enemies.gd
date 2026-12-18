@@ -162,3 +162,20 @@ func test_gnarlmaw_boss_data() -> void:
 		runner.check(is_equal_approx(p2.life_threshold, 0.5) and p2.summon_enemy_id == "blood_ravager"
 			and p2.summon_count == 2, "phase 2 at 50 %: two blood ravagers")
 		runner.check(p2.patterns.has("leap"), "phase 2: burrow leap")
+
+
+func test_thorn_mother_boss_data() -> void:
+	var d := DB.enemy("thorn_mother")
+	runner.check(d != null and d.archetype == "boss" and d.model_scale > 2.5, "thorn mother is a large boss")
+	runner.check(DB.boss("thorn_mother") != null, "boss data")
+	var ph := DB.phases_of("thorn_mother")
+	runner.check(ph.size() == 3, "three phases (%d)" % ph.size())
+	if ph.size() == 3:
+		var p1 := ph[0] as BossPhaseData
+		var p2 := ph[1] as BossPhaseData
+		var p3 := ph[2] as BossPhaseData
+		runner.check(p1.patterns.has("volley") and p1.ranged_pattern == "volley", "phase 1: thorn volley")
+		runner.check(p2.summon_enemy_id != "" and p2.pool_interval > 0.0, "phase 2: thornlings and blight pools")
+		runner.check(p3.edge_kind == "blight" and p3.edge_radius > 0.0 and p3.nova_interval > 0.0,
+			"phase 3: blight edge closes in, nova")
+		runner.check(p3.volley_count > p2.volley_count and p2.volley_count > p1.volley_count, "volleys widen")

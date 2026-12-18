@@ -33,3 +33,14 @@ extends Resource
 ## (0 = off): the player team takes `edge_damage` × a hit every half second out there.
 @export var edge_radius: float = 0.0
 @export var edge_damage: float = 0.15
+@export_group("Bloodwood (FP-09g)")
+## The "volley" pattern: `volley_count` projectiles in a fan of `volley_spread` degrees at the target.
+@export var volley_count: int = 5
+@export var volley_spread: float = 50.0
+## Every `pool_interval` seconds (0 = never) a telegraphed blight pool spreads under the target; it lasts
+## `pool_time` seconds.
+@export var pool_interval: float = 0.0
+@export var pool_radius: float = 2.6
+@export var pool_time: float = 12.0
+## "" = the arena edge burns (decals); "blight" = the edge becomes a ring of blight mire.
+@export var edge_kind: String = ""
