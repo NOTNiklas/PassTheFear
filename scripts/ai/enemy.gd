@@ -231,7 +231,7 @@ func _on_stunned(duration: float) -> void:
 
 func _cancel_telegraph() -> void:
 	if _telegraph != null and is_instance_valid(_telegraph):
-		_telegraph.queue_free()
+		_telegraph.cancel()
 	_telegraph = null
 
 
@@ -351,7 +351,7 @@ func _death_explosion(m: EliteModifierData) -> void:
 		return
 	var at := global_position
 	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", m.death_explosion_delay,
-		{"radius": m.death_explosion_radius, "target_group": "player_team", "color": Color(m.color, 0.5)})
+		{"radius": m.death_explosion_radius, "target_group": "player_team", "damage_type": m.death_explosion_type})
 	t.resolved.connect(func(ts: Array):
 		Vfx.flash(scene, at + Vector3(0, 0.5, 0), m.death_explosion_radius, Color(m.color, 0.8), 0.3)
 		Sfx.play("fire", at, -2.0)
@@ -568,24 +568,20 @@ func _begin_attack() -> void:
 	match def.attack_shape:
 		"cone":
 			_telegraph = Telegraph.spawn(get_tree().current_scene, global_position, _attack_dir, "cone", wind,
-				{"radius": def.attack_radius + 0.3, "degrees": 100.0, "target_group": group, "color": _tele_color()})
+				{"radius": def.attack_radius + 0.3, "degrees": 100.0, "target_group": group, "damage_type": def.damage_type, "ally": is_minion})
 		"circle":
 			var p := target.global_position
 			_telegraph = Telegraph.spawn(get_tree().current_scene, p, _attack_dir, "circle", wind,
-				{"radius": def.attack_radius, "target_group": group, "color": _tele_color()})
+				{"radius": def.attack_radius, "target_group": group, "damage_type": def.damage_type, "ally": is_minion})
 		"line":
 			_telegraph = Telegraph.spawn(get_tree().current_scene, global_position, _attack_dir, "line", wind,
-				{"length": def.attack_range + 1.0, "width": def.attack_radius, "target_group": group, "color": _tele_color()})
+				{"length": def.attack_range + 1.0, "width": def.attack_radius, "target_group": group, "damage_type": def.damage_type, "ally": is_minion})
 		"projectile":
 			_telegraph = null
 	if _telegraph != null:
 		_telegraph.resolved.connect(_on_telegraph_resolved)
 	if not is_minion:
 		Sfx.play("telegraph", global_position, -10.0)
-
-
-func _tele_color() -> Color:
-	return Color(0.3, 1.0, 0.5, 0.25) if is_minion else Color(1.0, 0.25, 0.1, 0.5)
 
 
 func _on_telegraph_resolved(targets: Array) -> void:

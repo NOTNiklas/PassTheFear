@@ -45,3 +45,4 @@ history table below name it.
 | 2026-12-14 | FP-09d/e: Bloodwood enemies (Meshy), Thornwatch, Bleeding Glade, east road | suite 312/312, smoke 0, input 0, pck probe + Region II probe (scenes, NPC, 3 Meshy models with clips) OK |
 | 2026-12-17 | v0.100010 versioning + Gnarlmaw data; v0.100011 FP-09f Rotmire, Hollow Root (code push, EXE not refreshed) | suite 319/319, smoke 0, input 0 |
 | 2026-12-18 | v0.100012: FP-09g Thornheart + Mother of the Thornheart, QA-04 tutorial, QA-05 QoL (ux agent) – EXE refreshed | suite 338/338, smoke 0, input 0, pck probe OK (Thornheart scenes, Meshy boss + hero prop, tutorial data, version 0.100012) |
+| 2026-12-18 | v0.100013: QA-02 boot card + loading screens + fades, QA-03 shader telegraphs (polish agent), loading art for Rotmire/Hollow Root/Thornheart – EXE refreshed | suite 349/349, smoke 0, input 0, pck probe OK (boot scene, telegraph shader, loading art, version 0.100013) |

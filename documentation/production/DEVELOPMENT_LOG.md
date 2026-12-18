@@ -3353,3 +3353,28 @@ with the EXE in the repository root.
 - Renders checked by eye: the gate, the heart, the Mother at scale.
 - EXE refreshed; pck probe OK.
 - Meshy: Mother 44, Thornheart reference 6, prop 20 – 70 credits this block, about 1 673 left.
+
+## v0.100013 – QA-02 launch sequence and QA-03 ground telegraphs merged (2026-12-18)
+- Merged the polish agent's branch. Report: `documentation/production/agents/polish_REPORT.md`; docs:
+  `LAUNCH.md`, `art/TELEGRAPHS.md`.
+- **QA-02, launch:**
+  - The boot card (`scenes/boot/boot.tscn`) is now the main scene: original crest, wordmark and engine credit,
+    skippable.
+  - Shaders warm up behind the card while the menu loads on a background thread.
+  - Area changes show a loading screen with region art, tips and a real progress bar, and music fades out and
+    in. Other scene changes cross-fade.
+  - The window has an icon, and the engine's boot splash now uses the game's dark colour instead of an image.
+- **QA-03, ground telegraphs:** one shader (`shaders/fx/telegraph.gdshader`) for circle, ring, cone and
+  line/rect.
+  - Soft edges, a pulsing rim and a fill that sweeps to impact.
+  - Damage-type colours and a short impact flash.
+  - FX-quality aware.
+  - The Telegraph API is unchanged.
+- **Lead:** resolved the `project.godot` conflict (version plus the boot main scene). Rendered loading art for
+  `rotmire`, `hollow_root` and `thornheart` (the heart).
+
+### DEVELOPMENT REPORT
+- Done: QA-02, QA-03; the whole quality pass (QA-01…05) is complete. Next: FP-09h.
+- Tests: suite 349/349, smoke 0, input 0.
+- A 20 s rendered launch showed no script errors.
+- EXE refreshed; pck probe OK.

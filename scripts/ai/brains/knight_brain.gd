@@ -136,7 +136,7 @@ func _start_charge(to: Vector3, dist: float) -> void:
 	if e.is_inside_tree():
 		Telegraph.spawn(e.get_tree().current_scene, e.global_position, _charge_dir, "line", wind,
 			{"length": _mode_len, "width": e.body_radius * 2.0 + 0.6,
-			"target_group": "enemy" if e.is_minion else "player_team", "color": e._tele_color()})
+			"target_group": "enemy" if e.is_minion else "player_team", "damage_type": e.def.damage_type, "ally": e.is_minion})
 		Sfx.play("telegraph", e.global_position, -8.0)
 
 

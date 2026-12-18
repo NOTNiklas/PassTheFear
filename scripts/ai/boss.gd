@@ -117,7 +117,7 @@ func cast_nova(radius: float) -> void:
 	_state_t = wind + 0.1
 	visual.play_timed("Cast", wind + 0.3)
 	var t := Telegraph.spawn(get_tree().current_scene, global_position, Vector3.FORWARD, "circle", wind,
-		{"radius": radius, "color": Color(accent(), 0.5)})
+		{"radius": radius, "damage_type": def.damage_type})
 	t.resolved.connect(func(ts: Array): _hit_all(ts, 1.3, "nova", global_position))
 	Sfx.play("telegraph", global_position, -2.0)
 
@@ -200,7 +200,7 @@ func _begin_attack() -> void:
 			_state_t = wind
 			visual.play_timed("Attack", wind + 0.35)
 			var t := Telegraph.spawn(scene, global_position, _attack_dir, "cone", wind,
-				{"radius": def.attack_radius + 0.5, "degrees": 140.0})
+				{"radius": def.attack_radius + 0.5, "degrees": 140.0, "damage_type": def.damage_type})
 			t.resolved.connect(func(ts: Array): _hit_all(ts, 1.0, "cleave"))
 			if ph != null and ph.followup_slam:
 				_followup_slam(wind + 0.25)
@@ -209,7 +209,7 @@ func _begin_attack() -> void:
 			_state_t = wind
 			visual.play_timed("Attack2", wind + 0.4)
 			var t2 := Telegraph.spawn(scene, global_position, _attack_dir, "line", wind,
-				{"length": 10.0, "width": 2.4})
+				{"length": 10.0, "width": 2.4, "damage_type": def.damage_type})
 			t2.resolved.connect(func(ts: Array): _hit_all(ts, 1.5, "slam"))
 		"rifts":
 			_state_t = wind
@@ -218,7 +218,7 @@ func _begin_attack() -> void:
 			for i in n:
 				var off := Vector3.ZERO if i == 0 else Vector3(randf_range(-4, 4), 0, randf_range(-4, 4))
 				var tr := Telegraph.spawn(scene, target.global_position + off, Vector3.FORWARD, "circle",
-					wind + 0.35 + 0.12 * i, {"radius": 2.0, "color": Color(accent(), 0.5)})
+					wind + 0.35 + 0.12 * i, {"radius": 2.0, "damage_type": def.damage_type})
 				tr.resolved.connect(func(ts: Array): _hit_all(ts, 0.9, "rift", tr.global_position))
 		"leap":
 			_leap(wind * 1.1)
@@ -252,7 +252,7 @@ func _followup_slam(delay: float) -> void:
 	if state == "dead" or not is_instance_valid(self) or not _valid_target():
 		return
 	var t := Telegraph.spawn(get_tree().current_scene, global_position, _attack_dir, "line", 0.55,
-		{"length": 10.0, "width": 2.4})
+		{"length": 10.0, "width": 2.4, "damage_type": def.damage_type})
 	t.resolved.connect(func(ts: Array): _hit_all(ts, 1.2, "slam"))
 	visual.play_timed("Attack2", 0.9)
 	state = "windup"
@@ -317,7 +317,7 @@ func _leap(wind: float) -> void:
 	_state_t = wind + 0.15
 	visual.play_timed("Attack2", wind + 0.4)
 	var t := Telegraph.spawn(get_tree().current_scene, dest, Vector3.FORWARD, "circle", wind,
-		{"radius": 3.0, "color": Color(accent(), 0.5)})
+		{"radius": 3.0, "damage_type": def.damage_type})
 	t.resolved.connect(func(ts: Array): _hit_all(ts, 1.4, "leap", dest))
 	var tw := create_tween()
 	tw.tween_interval(wind * 0.35)

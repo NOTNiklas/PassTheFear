@@ -7,9 +7,12 @@ config_version=5
 
 config/name="Ashen Covenant"
 config/description="Dark-fantasy action RPG. See documentation/README.md."
-config/version="0.100012"
-run/main_scene="res://scenes/ui/main_menu.tscn"
+config/version="0.100013"
+run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/ui/brand/icon.png"
+boot_splash/bg_color=Color(0.03, 0.025, 0.03, 1)
+boot_splash/show_image=false
 
 [autoload]
 
