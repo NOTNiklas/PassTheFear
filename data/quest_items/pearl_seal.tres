@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "pearl_seal"
+display_name = "Pearl Seal"
+description = "A great pearl set in a ring of coral-crusted gold, warm in the hand as nothing else in the trough is. It sat in Corallith's chest as the vault's lock. The other half of what the Crown Gate asks for."
+color = Color(1.0, 0.86, 0.72, 1)
+model = "Sigil"

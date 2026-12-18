@@ -17,6 +17,9 @@ var reach_id := ""
 var opened := false
 var area_level := 1
 var radius := 2.6
+## FP-10f chest: equipment drops rolled at rare rarity or better, on top of the usual 2–4 (the Pearl
+## Vaults' reward chest).
+var guaranteed_rare := 0
 ## VS-01s. switch: the world flag it sets and its look ("lever", "bell", "beacon").
 var flag := ""
 var style := "lever"
@@ -71,6 +74,10 @@ func interact(by: Node) -> void:
 					if it != null:
 						scene.drop_item(it, global_position + Vector3(GameState.rng.randf_range(-1.2, 1.2), 0,
 							GameState.rng.randf_range(0.6, 1.6)).rotated(Vector3.UP, rotation.y))
+				for i in guaranteed_rare:
+					var rare := LootGenerator.roll_rare_or_better(area_level, GameState.rng, 60.0)
+					if rare != null:
+						scene.drop_item(rare, global_position + Vector3(0, 0, 1.2).rotated(Vector3.UP, rotation.y))
 			var lid := find_child("*Lid*", true, false) as Node3D
 			if lid != null:
 				var tw := create_tween()

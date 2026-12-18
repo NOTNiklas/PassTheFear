@@ -242,7 +242,7 @@ production plan.
 | FP-10c | Sluice wheel and rune obelisk switch styles, VAULT door model, ground materials, hub shrine on the brazier | COMPLETED |
 | FP-10d | Hub Saltmere Landing, coast road from Thornwatch, Tide-Reader Oriel | COMPLETED |
 | FP-10e | Areas: the Drowned Causeway (currents, the Turning Tide event), the Coral Quarter (three sluices, Archivist Thessane → Tide Sigil); ambience | COMPLETED |
-| FP-10f | The Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (Meshy, 2 phases → Pearl Seal) | NOT STARTED |
+| FP-10f | The Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (2 phases → Pearl Seal; placeholder model, own Meshy model pending) | COMPLETED |
 | FP-10g | The Crown Sanctum + the Drowned Emperor (Meshy, 3 phases: volley, whirlpool pools via pool_kind, maelstrom edge) | NOT STARTED |
 | FP-10h | Quests Q10–Q14, S3, NPC lines, uniques; region driver, save round trip, perf, docs | NOT STARTED |
 | FP-11 | Region IV | NOT STARTED |

@@ -24,6 +24,8 @@ const AREAS := {
 	"saltmere": {"scene": "res://scenes/world/saltmere.tscn", "name": "Saltmere Landing", "level": 11, "hub": "saltmere"},
 	"causeway": {"scene": "res://scenes/world/causeway.tscn", "name": "The Drowned Causeway", "level": 11, "hub": "saltmere"},
 	"coral_quarter": {"scene": "res://scenes/world/coral_quarter.tscn", "name": "The Coral Quarter", "level": 12, "hub": "saltmere"},
+	"tide_archive": {"scene": "res://scenes/world/tide_archive.tscn", "name": "The Tide Archive", "level": 13, "hub": "saltmere"},
+	"pearl_vaults": {"scene": "res://scenes/world/pearl_vaults.tscn", "name": "The Pearl Vaults", "level": 14, "hub": "saltmere"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
