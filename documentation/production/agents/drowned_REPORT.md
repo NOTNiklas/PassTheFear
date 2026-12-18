@@ -1,68 +1,107 @@
-# Drowned agent report – FP-10a/b Region III "The Sunken Crown"
+# Drowned agent report – FP-10c/d/e Region III "The Sunken Crown": switches, hub, first two areas
 
-Branch `worktree-agent-aff583a9a1668153e`, rebased onto `claude/bold-knuth-ehkjew` 5d443a1 (v0.100014, FP-09h
-part 1) before any work, so it builds on Region II's final state (pool_interval, edge_kind). One commit.
+Branch `worktree-agent-a444e2a832c43e42e`, reset to `claude/bold-knuth-ehkjew` 1f56a54 (v0.100015) before any
+work. One commit. No version bump, nothing pushed. No bosses or quests made; `data/quests`, `data/bosses`,
+`data/boss_phases` and `scripts/ai/boss*.gd` untouched.
 
 ## What was done
-1. **Region production plan** `documentation/gameplay/REGION_SUNKEN_CROWN.md` (modelled on REGION_BLOODWOOD.md):
-   story (the Tidecrown Dominion, Vael Ithra, the fragment's bargain), area flow (hub Saltmere Landing + the
-   Drowned Causeway, the Coral Quarter, the Tide Archive, the Pearl Vaults, the Crown Sanctum; ids
-   `saltmere`, `causeway`, `coral_quarter`, `tide_archive`, `pearl_vaults`, `crown_sanctum`), per-area design,
-   regional mechanics (currents, rune locks, hidden vaults, the Turning Tide event), enemies table with
-   resistances, mini-boss Corallith (2 phases) and the Drowned Emperor (3 phases on the existing patterns
-   cleave/slam/rifts/leap/volley + pool_interval + edge_kind), two new mechanics (water hazards – built;
-   `pool_kind` whirlpool pools – proposed), quests Q10–Q14 + side quest S3, NPC Tide-Reader Oriel, three
-   uniques, kit list, Meshy budget, build order FP-10a…h, perf budget, acceptance.
-   FP-10 and FP-10a–h rows added to `MASTER_TASK_LIST.md`.
-2. **Currents (implemented):** `Hazard.kind` "current" (carries the player and ordinary enemies along the
-   node's −Z at `flow` m/s) and "whirlpool" (pulls to the centre; negative flow throws out). No damage; Wet
-   while carried (reactions: electrified ground, steam burst); `move_and_collide` so walls stop bodies;
-   bosses stand fast; `off_flag` stills the water (sluice). `AreaBase.hazard(..., flow)` (NAN = default),
-   `LayoutHazard.kind` + `flow` with an arrow preview. Boss `edge_kind = "current"`: the maelstrom, 18
-   tangential current pieces round the arena (`Boss.build_edge()` extracted from `_burning_edge`, behaviour
-   for "" and "blight" unchanged). Brine Bloat death burst = whirlpool.
-3. **FP-10a enemies:** `data/enemies/` drowned_courtier, tidecaller, reef_stalker (new Meshy models, rigged,
-   6/6/7 clips, played at model_scale 1.95/1.9/2.0), crownguard (Ashbound Knight model, tint), brine_bloat
-   (Sporebloat model, tint, whirlpool death burst), pearl_archivist (Cultist model, tint, support).
-   Resistances: cold resist, lightning −20/−30. Models `assets/enemies/meshy/ENM_{DrownedCourtier,Tidecaller,
-   ReefStalker}_HQ.glb`, references in `_source/ref_{courtier,tidecaller,reefstalker}.png`; registry entries
-   added, crownguard/brine_bloat added as targets of the knight/sporebloat entries.
-4. **FP-10b kit:** `blender/environment/build_sunken_kit.py`, 23 pieces (`ENV_Sunk_*`), 13 new library
-   materials (AM_Sunk*, Coral*, Kelp, Barnacle, Verdigris, Shell, Pearl, RuneTide), imported, baked
-   (`assets/environment/flat/`), colliders in `KitCatalog`, `RegionComposition.SUNKEN` + `TIDE` light preset,
-   `kit_gallery.gd LIGHT=sunken`, contact sheet `documentation/asset_pipeline/img/sunken_kit.jpg`,
-   KIT_REFERENCE.md §2b.
+1. **FP-10c systems**
+   - `LayoutPoint.SwitchStyle` SLUICE (`Sunk_Sluice`) and RUNE (`Sunk_Obelisk`).
+     - The sluice wheel is rigged at build time (`Interactable.rig_sluice`: wheel, teeth, spokes and axle
+       under a `Wheel` pivot) and turns twice, lighting its rune and a turquoise light.
+     - The obelisk wakes its glyphs one by one, bottom to top, with a light pillar.
+     - Both get prompts and default lines, and are built in their used state when the flag is already set.
+   - `LayoutDoor.Model` VAULT (`Sunk_Vault_Door`): the stone disc and its fittings roll 3.5 m sideways into
+     the wall, turning as they roll (`Door._set_leaves`, 2.2 s).
+   - Ground ids `wet_flagstone`, `tidal_sand`, `kelp_mat`, `shallows` (new textures wetstone, tidesand,
+     kelpmat and shallows from `build_ground.py`; imported with mipmaps, normal_map=2), plus `cliff_turf`
+     and `salt_lane` (tints of existing textures).
+   - A shrine whose look begins with `Sunk_` gets a breathing turquoise flame light (the Saltmere brazier).
+2. **FP-10d Saltmere Landing (`saltmere`, hub III, level 11)**
+   - Points of interest:
+     - lighthouse shrine (Sunk_Brazier) with Tide-Reader Oriel
+     - net-shed smithy
+     - harbour with Old Tamsin
+     - fish-market stash
+     - central waypoint
+     - cliff-stair arch portal to the Causeway
+     - coast road portal to Thornwatch
+   - Thornwatch: a third palisade gate (`_coast_road()` clears the palisade and towers along the road), a
+     portal to Saltmere locked until `thornheart_defeated`, and the spawn `from_saltmere`.
+   - `data/npcs/oriel.tres`: greetings change on `causeway_turning_tide` and `coral_thessane_defeated`; four
+     lore topics; `quest_lines` is empty.
+3. **FP-10e areas**
+   - **Drowned Causeway (`causeway`, level 11)**
+     - Currents: the tidal flats (1.5 m/s), the race (3 m/s), a canal, and two tide-pool whirlpools.
+     - The Turning Tide at the Plaza of Tides (`causeway_turning_tide`): 3 waves, each from 3 culverts.
+       The culverts open into whirlpools when the event starts.
+     - A sluice ("Seal the culverts") sets `causeway_culverts_sealed`, which stills the culverts and leaves a
+       chest.
+     - Colossus lore sign; a VAULT alcove behind a rune obelisk (`causeway_vault`).
+     - Portal to the Coral Quarter.
+     - North-east portico: a sign placeholder plus the spawn `from_archive` (FP-10f).
+     - 9 packs.
+   - **Coral Quarter (`coral_quarter`, level 12)**
+     - Three canals (5 m/s), each with a sluice and a guard pack: `coral_sluice_west/north/east`.
+     - Each sluice also stills one side of the moat round the reading hall.
+     - The hall's IRON gate needs all three flags; a "Sluices closed n / 3" message tracks progress.
+     - **Archivist Thessane**: FIXED rare tidecaller with +1 modifier and a guard. Sets
+       `coral_thessane_defeated` and drops `tide_sigil` (`data/quest_items/tide_sigil.tres`).
+     - Waypoint and pearl-altar shrine at the entry; a VAULT alcove (`coral_vault`); 6 packs.
+   - SceneRouter: saltmere 11, causeway 11, coral_quarter 12, all with hub `saltmere`. The loading screen
+     shows region III's name.
+   - MusicDirector: new synthesized ambience loops `tide` (the three areas), `archive`, `vault` and
+     `sanctum` (mapped already for FP-10f/h).
+   - Loading art: `assets/ui/loading/{saltmere,causeway,coral_quarter}.jpg`.
+4. **Tests:** `tests/integration/test_sunken_areas.gd`, 8 tests:
+   - sluice stills a current
+   - rune obelisk plus vault door
+   - grounds and brazier shrine
+   - markers reference existing content
+   - coast road opens after the Mother
+   - Saltmere is hub III
+   - Causeway currents and Turning Tide
+   - Coral sluices and Thessane
 
-## Tests
-- New: `tests/integration/test_sunken_systems.gd` (7), `test_sunken_enemies.gd` (3), `test_sunken_kit.gd` (2).
-- `test_ashmark_kit.gd` now includes `ENV_Sunk_*` in its generic kit checks.
-- Full suite: **364 passed, 0 failed**. Smoke: **SMOKE RESULT: 0 failures**.
+   `test_bloodwood_areas.gd`: the Thornwatch gate count goes from 2 to 3.
+5. **Docs:**
+   - `REGION_SUNKEN_CROWN.md` §4.1–4.3 "as built"
+   - `REGION_SYSTEMS.md`: switch styles, VAULT door, ground ids
+   - `PERFORMANCE_BUDGETS.md`: Region III rows
+   - `MASTER_TASK_LIST.md`: FP-10c/d/e COMPLETED
 
-## Meshy credits
-- Spent **117** (balance 1,678 → 1,561): 3 × text_to_image nano-banana-2 (6), 3 × image_to_3d t2.5 + n1
-  (15), 3 × rig (5), 13 animations (3). Registry `credits_spent` +117.
-- The boss models (Corallith, the Drowned Emperor) were planned with the remaining budget, but the Meshy
-  server answered every `text_to_image` call after the enemies with "unknown tool" (HTTP 400), several times
-  over ~30 minutes. Nothing was spent on them; they move to FP-10f/g.
+## Quest hooks for the tides block (FP-10g)
+- Q10: enter `saltmere`, talk to `oriel`.
+- Q11: event flag `causeway_turning_tide`, interact flag `causeway_culverts_sealed`.
+- Q12: interact flags `coral_sluice_west`, `coral_sluice_north`, `coral_sluice_east`; flag
+  `coral_thessane_defeated`; item `tide_sigil`.
+- S3: vault flags `causeway_vault`, `coral_vault`.
+- Tide Archive entrance: Causeway spawn `from_archive` at the portico. FP-10f replaces the sign there with
+  a portal.
+
+## Checks
+- `tools/run_tests.sh`: the full suite ran 377 passed and 8 failed. All 8 failures were the new ground
+  textures' mipmap import setting. After fixing that, only the affected tests were re-run
+  (`TEST_FILTER=ashmark_kit,launch_flow,sunken`): 28 passed, 0 failed. The full suite was not run again.
+- Smoke run: `SMOKE RESULT: 0 failures`. `INPUT_TEST=1` run: `INPUT RESULT: 0 failures`.
+- Perf: every BUDGET line PASS. Single run, all four areas in one `PERF=1 PERF_AREAS=…` command:
+
+  | Area | Enemies | Enemy AI | Process | Physics | Nodes |
+  |---|---|---|---|---|---|
+  | saltmere | 0 | 0.00 ms | 2.42 ms | 1.66 ms | 1 024 |
+  | causeway | 47 | 0.88 ms | 4.41 ms | 5.00 ms | 2 704 |
+  | coral_quarter | 50 | 1.08 ms | 4.05 ms | 4.75 ms | 3 022 |
+  | thornwatch | 0 | 0.00 ms | 3.14 ms | 1.55 ms | 1 185 |
 
 ## Known issues
-- Corallith and the Drowned Emperor have no data or models yet (plan only, FP-10f/g).
-- The Meshy enemy models are ~0.95 m as generated and are scaled ×1.9–2.0 via `model_scale`; the enemy life
-  bar height also scales with `model_scale`, so it floats higher over these three than over Bloodwood
-  enemies (same as Gnarlmaw/Thorn Mother). A life-bar offset from the visual's real height would fix it.
-- The Reef Stalker's `Charge` clip is Meshy action 86 ("Basic Jump", as the Blood Ravager's), 5.9 s long; the
-  leap plays only its first part.
-- The kit is procedural and reads well under the Sunken light but has no ground materials yet (FP-10c).
-- The full suite prints "22 ObjectDB instances leaked / 3 resources in use" at exit; the new tests alone do
-  not leak (checked), so it predates this work.
+- Headless only: `Parameter "material" is null` errors when the Coral Quarter's tinted enemy models (FP-10a
+  reuses: crownguard and others) are freed. This is the dummy-renderer artefact already noted for the
+  Glade. Tests pass.
+- The Tide Archive exit is a sign placeholder until FP-10f.
+- The areas read somewhat monotone blue-grey; a colour pass could come with FP-10h.
 
-## Files touched outside the new region files
-- `scripts/world/hazard.gd`, `scripts/world/area_base.gd` (hazard `flow` parameter), `scripts/world/layout/layout_hazard.gd`
-- `scripts/ai/boss.gd` (`build_edge()` extracted, current edge), `scripts/ai/boss_phase_data.gd` (doc line),
-  `scripts/ai/enemy.gd` (death-burst flash colour for water)
-- `scripts/world/kit_catalog.gd`, `tools/layout/region_composition.gd`, `tools/preview/kit_gallery.gd`
-- `assets/asset_registry.json` (3 entries; 2 extra targets)
-- `tests/integration/test_ashmark_kit.gd` (Sunk_ prefix)
-- docs: MASTER_TASK_LIST.md, KIT_REFERENCE.md, REGION_SYSTEMS.md, BOSSES_AND_ELITES.md
-- No Region II area files, no project.godot, no version bump.
-- A local `.tools` symlink to the main checkout's tools was created in the worktree (not committed).
+## Files outside the region's own files
+`scripts/world/{area_base,interactable,door,ground_kit}.gd`, `scripts/world/layout/{layout_point,layout_door}.gd`,
+`scripts/core/scene_router.gd`, `scripts/boot/loading_screen.gd`, `scripts/fx/music_director.gd`,
+`blender/environment/build_ground.py`, `tools/layout/areas/thornwatch.gd` + `scenes/world/thornwatch.tscn`,
+`tests/integration/test_bloodwood_areas.gd`.

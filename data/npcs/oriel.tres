@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "oriel"
+display_name = "Tide-Reader Oriel"
+title = "Keeper of the Dominion's Lore"
+greeting = "Your step is new on these stones. Heavy, and smelling of thorn-sap. Come and stand by the brazier, Ash-born. The sea has stopped breathing, and I would like someone to hear it with me."
+look_class = "arcanist"
+plate_color = Color(0.55, 0.9, 0.95, 1)
+greetings = [{"flag": "causeway_turning_tide", "text": "The tide turned on the Causeway and you were still standing when it went out again. The water remembers that. So do I."}, {"flag": "coral_thessane_defeated", "text": "Thessane is quiet at last. She read the Emperor's decrees aloud for a thousand years. I hope the silence is kind to her."}]
+quest_lines = {}
+topics = [{"text": "The Tidecrown Dominion", "node": "dominion"}, {"text": "The night of the drowning", "node": "drowning"}, {"text": "The fragment's bargain", "node": "bargain"}, {"text": "The bay below", "node": "bay"}]
+dialogue = {"dominion": {"text": "Before the Ashfall, before your Ashmark had a name, the tide-mages ruled this coast from Vael Ithra. They wrote runes into the sea itself and the sea obeyed. Every current, every flood, every ebb, on a schedule kept in a great archive under the causeway.", "options": [{"text": "And their ruler?", "next": "dominion2"}, {"text": "Back", "next": ""}]}, "dominion2": {"text": "The last sovereign was not content to schedule the tide. He wanted it bound, forever, to his will alone. He wore the Tidecrown to the sanctum and began the great working. The sea listened to the end, and then it answered.", "options": [{"text": "Back", "next": ""}]}, "drowning": {"text": "One night. That is all it took. The sea rose over the walls without a wave, quiet as a bath filling. The bells rang underwater until morning. My order kept the story because no one else was left to.", "options": [{"text": "Your order?", "next": "drowning2"}, {"text": "Back", "next": ""}]}, "drowning2": {"text": "Tide-readers. We listened to the water and wrote down what it said. I lost my sight young, and the order said that made me a better listener. They were right, and it did not make me any less blind.", "options": [{"text": "Back", "next": ""}]}, "bargain": {"text": "When the sky burned, the third shard fell into the bay. It did not boil the sea or burn it. It made the sea let go. The water drew back from the city and stands there still, held open like a held breath.", "options": [{"text": "Who holds it?", "next": "bargain2"}, {"text": "Back", "next": ""}]}, "bargain2": {"text": "The Emperor. He woke on his coral throne, and he thinks his reign never ended. But listen: the shard was offered to him, not taken. The tide told me so. Someone knew where it would fall, Ash-born, and someone wanted him to have it.", "options": [{"text": "Back", "next": ""}]}, "bay": {"text": "Take the cliff stair past the old arch. The Causeway runs from the cliff foot to the city gate, across the sea floor. The currents still move there at his command, so mind your feet in the water, and mind the tide. It does not stay out forever.", "options": [{"text": "Back", "next": ""}]}}

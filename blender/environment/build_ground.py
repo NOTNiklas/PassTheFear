@@ -19,6 +19,11 @@ Bloodwood (FP-09b, REGION_BLOODWOOD.md §8.1):
     bog        black wet mud with standing water and reed litter (low roughness in GroundKit)
     sap        clotted red sap pools (has a faint emission map)
     flesh      the Hollow Root floor: wood turned to flesh, ridged with veins (emission map)
+The Sunken Crown (FP-10c, REGION_SUNKEN_CROWN.md §7):
+    wetstone   drowned flagstones, sea-stained, with silt in the joints and standing water
+    tidesand   rippled grey tidal sand with shell grit
+    kelpmat    stranded kelp and wrack lying over wet sand
+    shallows   a film of shallow water over sand (glossy in GroundKit)
 With arguments, only the named grounds are written:  build_ground.py moss bog
 """
 import math
@@ -327,10 +332,88 @@ def flesh():
     write("flesh", c, h, 9.0, e)
 
 
+# ----------------------------------------------------------------------------- the Sunken Crown (FP-10c)
+def wetstone():
+    f1, f2, cid = voronoi(121, 7, 0.75)
+    edge = f2 - f1
+    slab = np.clip(edge * 4.0, 0, 1) ** 0.5
+    rng = np.random.default_rng(122)
+    tint = rng.uniform(0.8, 1.15, 7 * 7)[cid]
+    green = rng.uniform(0.0, 1.0, 7 * 7)[cid]
+    low = fbm(123, 1.8, lo=2)
+    fine = fbm(124, 0.8)
+    stain = np.clip((fbm(125, 1.5, lo=3) - 0.45) * 2.5, 0, 1)  # verdigris and algae stains
+    puddle = np.clip((low - 0.62) * 5.0, 0, 1)  # standing water in the low slabs
+    cracks = np.clip(1.0 - np.abs(fbm(126, 1.3) - 0.5) / 0.008, 0, 1) * slab
+    h = slab * (0.6 + 0.2 * low) + 0.08 * fine - 0.25 * cracks - 0.15 * puddle
+    c = lerp(col((0.11, 0.13, 0.125)), col((0.15, 0.17, 0.16)), green) * tint[..., None]
+    c = lerp(c, col((0.07, 0.12, 0.1)), stain * 0.55)
+    c *= (0.85 + 0.25 * fine)[..., None]
+    silt = col((0.06, 0.065, 0.055)) * (0.8 + 0.4 * fine)[..., None]
+    c = lerp(silt, c, slab)
+    c = lerp(c, col((0.04, 0.05, 0.05)), cracks * 0.8)
+    c = lerp(c, col((0.035, 0.055, 0.06)), puddle * 0.75)
+    write("wetstone", c, h, 10.0)
+
+
+def tidesand():
+    low = fbm(131, 2.0, lo=2)
+    fine = fbm(132, 0.7)
+    warp = fbm(133, 1.6)
+    yy, xx = np.mgrid[0:N, 0:N] / N
+    ripple = 0.5 + 0.5 * np.sin(2 * np.pi * (xx * 22 + yy * 6 + (warp - 0.5) * 2.5))  # wave ripples, whole cycles
+    ripple = ripple ** 1.6
+    grit = speckle(134, 380, 1.6)
+    shells = speckle(135, 45, 3.2)
+    damp = np.clip((fbm(136, 1.8, lo=3) - 0.5) * 2.5, 0, 1)
+    h = 0.25 * low + 0.3 * ripple + 0.1 * fine + 0.2 * grit + 0.3 * shells
+    c = lerp(col((0.2, 0.19, 0.16)), col((0.27, 0.255, 0.22)), ripple * 0.6 + fine * 0.4)
+    c = lerp(c, col((0.12, 0.12, 0.11)), damp * 0.6)
+    c = lerp(c, col((0.32, 0.3, 0.27)), np.clip(grit * 1.2, 0, 1) * 0.5)
+    c = lerp(c, col((0.42, 0.36, 0.32)), np.clip(shells * 1.4, 0, 1))
+    write("tidesand", c, h, 7.0)
+
+
+def kelpmat():
+    low = fbm(141, 1.9, lo=2)
+    fine = fbm(142, 0.7)
+    s1 = np.clip(1.0 - np.abs(fbm(143, 1.2, (5.0, 1.0)) - 0.5) / 0.1, 0, 1)
+    s2 = np.clip(1.0 - np.abs(fbm(144, 1.2, (1.0, 4.0)) - 0.5) / 0.09, 0, 1)
+    s3 = np.clip(1.0 - np.abs(fbm(145, 1.1, (3.0, 3.0)) - 0.5) / 0.07, 0, 1)
+    strands = np.maximum(np.maximum(s1, s2 * 0.9), s3 * 0.8)
+    cover = np.clip((fbm(146, 1.7, lo=2) - 0.2) * 2.2, 0, 1)
+    k = strands * cover
+    bladders = speckle(147, 120, 2.0) * k
+    h = 0.2 * low + 0.45 * k + 0.2 * bladders + 0.08 * fine
+    c = lerp(col((0.11, 0.105, 0.09)), col((0.16, 0.15, 0.125)), fine)  # wet sand beneath
+    kc = lerp(col((0.035, 0.045, 0.015)), col((0.09, 0.08, 0.025)), np.clip(low * 1.3, 0, 1))
+    c = lerp(c, kc, np.clip(k * 1.4, 0, 1))
+    c = lerp(c, col((0.13, 0.1, 0.03)), bladders * 0.7)
+    c *= (0.85 + 0.25 * fine)[..., None]
+    write("kelpmat", c, h, 8.0)
+
+
+def shallows():
+    low = fbm(151, 2.0, lo=2)
+    fine = fbm(152, 0.8)
+    yy, xx = np.mgrid[0:N, 0:N] / N
+    warp = fbm(153, 1.5)
+    ripple = 0.5 + 0.5 * np.sin(2 * np.pi * (xx * 9 - yy * 14 + (warp - 0.5) * 3.0))
+    ripple2 = 0.5 + 0.5 * np.sin(2 * np.pi * (xx * 17 + yy * 5 + (fbm(154, 1.5) - 0.5) * 3.0))
+    bed = speckle(155, 160, 2.4)  # pebbles seen through the water
+    h = 0.35 * ripple + 0.25 * ripple2 + 0.1 * fine  # the normal map is the water's surface
+    depth = np.clip(low * 1.4 - 0.2, 0, 1)
+    c = lerp(col((0.06, 0.085, 0.08)), col((0.025, 0.05, 0.06)), depth)
+    c = lerp(c, col((0.09, 0.1, 0.09)), bed * (1 - depth) * 0.35)
+    c = lerp(c, col((0.1, 0.14, 0.14)), np.clip((ripple * ripple2 - 0.7) * 3.0, 0, 1) * 0.35)  # glints
+    c *= (0.9 + 0.2 * fine)[..., None]
+    write("shallows", c, h, 3.0)
+
 
 def build(names=()):
     os.makedirs(OUT, exist_ok=True)
-    for g in (ash, scorch, dirt, cobble, embers, gravel, macro, moss, bloodsoil, bog, sap, flesh):
+    for g in (ash, scorch, dirt, cobble, embers, gravel, macro, moss, bloodsoil, bog, sap, flesh, wetstone, tidesand,
+              kelpmat, shallows):
         if not names or g.__name__ in names:
             g()
 

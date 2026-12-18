@@ -20,6 +20,10 @@ const AREAS := {
 	"rotmire": {"scene": "res://scenes/world/rotmire.tscn", "name": "The Rotmire", "level": 8, "hub": "thornwatch"},
 	"hollow_root": {"scene": "res://scenes/world/hollow_root.tscn", "name": "The Hollow Root", "level": 9, "hub": "thornwatch"},
 	"thornheart": {"scene": "res://scenes/world/thornheart.tscn", "name": "The Thornheart", "level": 10, "hub": "thornwatch"},
+	# Region III – the Sunken Crown (FP-10)
+	"saltmere": {"scene": "res://scenes/world/saltmere.tscn", "name": "Saltmere Landing", "level": 11, "hub": "saltmere"},
+	"causeway": {"scene": "res://scenes/world/causeway.tscn", "name": "The Drowned Causeway", "level": 11, "hub": "saltmere"},
+	"coral_quarter": {"scene": "res://scenes/world/coral_quarter.tscn", "name": "The Coral Quarter", "level": 12, "hub": "saltmere"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

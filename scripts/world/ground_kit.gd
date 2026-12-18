@@ -45,6 +45,14 @@ const MATERIALS := {
 	"sap": {"texture": "sap", "tile": 6.0, "tint": Color(1, 1, 1), "roughness": 0.2, "emission": 0.3, "pulse": 0.25},
 	"flesh": {"texture": "flesh", "tile": 9.0, "tint": Color(1, 1, 1), "roughness": 0.55, "emission": 0.8, "pulse": 0.4},
 	"leaf_path": {"texture": "bloodsoil", "tile": 6.0, "tint": Color(0.95, 0.85, 0.8), "normal": 1.2},
+	# FP-10c, the Sunken Crown (REGION_SUNKEN_CROWN.md §7): drowned flagstones, tidal sand, stranded kelp, a film
+	# of shallow water (glossy, lay it under currents); Saltmere's cliff-top turf and lanes
+	"wet_flagstone": {"texture": "wetstone", "tile": 7.0, "tint": Color(1, 1, 1), "roughness": 0.5, "normal": 1.1},
+	"tidal_sand": {"texture": "tidesand", "tile": 8.0, "tint": Color(0.7, 0.7, 0.68), "roughness": 0.85},
+	"kelp_mat": {"texture": "kelpmat", "tile": 7.0, "tint": Color(1, 1, 1), "roughness": 0.45},
+	"shallows": {"texture": "shallows", "tile": 9.0, "tint": Color(1, 1, 1), "roughness": 0.08, "normal": 0.7},
+	"cliff_turf": {"texture": "scorch", "tile": 7.0, "tint": Color(0.88, 0.9, 0.84)},
+	"salt_lane": {"texture": "dirt", "tile": 6.0, "tint": Color(0.82, 0.84, 0.86), "normal": 1.2},
 }
 
 static var _cache: Dictionary = {}
