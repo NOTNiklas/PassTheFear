@@ -3275,3 +3275,124 @@ with the EXE in the repository root.
   Ashfall Camp; movement, skills, inventory and pause menu work.
 - Docs: `README.md` (Play section, roster), new `documentation/production/BUILDS.md`.
 - Known: the Web Editor path needs a ZIP and a full first import (no `.godot` cache in the repo).
+
+## v0.100010 – QA-01 build versioning, QA plan, token economy (2026-12-17)
+- User request: version every pushed batch (0.100010, 0.100011, … until v1.0) and show it in the main menu;
+  raise launch sequence, ground telegraphs, tutorial and QoL to release quality; keep usage to one or two
+  five-hour limits per day; keep splitting work across specialist agents.
+- `application/config/version` in `project.godot`, `GameVersion` (`scripts/core/game_version.gd`),
+  `tools/bump_version.sh`; label "Ashen Covenant v0.100010" bottom-right in the main menu
+  (`VersionLabel`). Test `tests/unit/test_game_version.gd`.
+- MASTER_TASK_LIST: new "Quality pass" block QA-01…QA-05. PARALLEL_WORK: agents `polish` (QA-02/03) and
+  `ux` (QA-04/05), token-economy and versioning rules. BUILDS: version rule.
+- The autonomous continue task now fires twice a day (07:43 and 16:43 Berlin) instead of every 3 hours.
+
+- FP-09f start – Gnarlmaw, the Root-Gorger (Meshy, 47 credits): reference → image_to_3d (t2.5, 15605 tris) →
+  rig → 9 clips (Idle, Run, Walk, Attack bite, Attack2 root slam, Cast roar, Charge burrow leap, Hit, Death),
+  `ENM_Gnarlmaw_HQ.glb` (~0.9 m, played at `model_scale` 3.1), registry kind `boss` with the new optional
+  `model_scale` field (the registry test checks height after it). Data: `data/enemies/gnarlmaw.tres`,
+  `data/bosses/gnarlmaw.tres`, phases p1 (bites, root slam with cracks) and p2 at 50 % (two blood ravagers,
+  leap, follow-up slam). Test `test_gnarlmaw_boss_data`.
+
+### DEVELOPMENT REPORT
+- Done: QA-01, Gnarlmaw model + boss data. Next: Rotmire, Hollow Root (lead); QA-02…QA-05 (agents).
+- Tests: suite 314/314 before the Gnarlmaw data, targeted suites after it green (asset, data, Bloodwood enemies).
+
+## v0.100011 – FP-09f: the Rotmire, the Hollow Root and Gnarlmaw (2026-12-17)
+- **The Rotmire** (level 8, `tools/layout/areas/rotmire.gd`, 595 markers): bog of black water and reeds, raised
+  islands joined by boardwalks; waypoint and shrine by the way in from the Glade. Three cleansing lanterns
+  on guarded islands, each withering its three blight mires (`off_flag`); five deep-bog mires stay. The area
+  script (`scripts/world/rotmire.gd`) thins the fog by a fifth per lantern and counts them. The Mire Matron
+  (named rare rootbound druid) waits behind a ring of thorn walls whose new THORN gate opens on all three
+  lanterns; she drops the Heartwood Ember. About 45 monsters.
+- **The Hollow Root** (level 9, `hollow_root.gd`, 276 markers): six chambers of Root_Wall flesh-wood – root
+  gate (waypoint), vein gallery (heart sac A), spore nursery (ambush, chest), sap well (heart sac B, sap
+  pools), the Sphincter (opens on both sacs) and the Gorging Hall with **Gnarlmaw** (seal, Thornheart Seed,
+  portal back to Thornwatch). Dungeon look tuned after renders (less saturated red fog, no corridor arches
+  in front of the iso camera, blood-soil floors).
+- Engine: `LayoutDoor.Model.THORN` (`Blood_Thorn_Wall`, withers like the sphincter);
+  `LayoutEncounter.drop_quest_item`. Quest items `heartwood_ember`, `thornheart_seed`. Glade signs became
+  portals. SceneRouter, ambience (canopy / mine).
+- Docs: REGION_BLOODWOOD §2 notes + §4.3/§4.4 built, REGION_SYSTEMS (THORN, group drop), PERFORMANCE_BUDGETS.
+
+### DEVELOPMENT REPORT
+- Done: FP-09f. Next: FP-09g (the Thornheart and the Mother, Meshy boss), then FP-09h. QA agents running.
+- Tests: suite 319/319, smoke 0, input 0. Perf: rotmire 2.93 / 3.43 ms (45 enemies), hollow_root 3.25 /
+  6.35 ms – both PASS. Renders checked by eye (lantern island, thorn gate, boardwalks, sac chamber, root gate).
+- Meshy: 47 credits this block (Gnarlmaw), balance 1 743.
+
+## v0.100012 – FP-09g: the Thornheart and the Mother; QA-04/QA-05 merged (2026-12-18)
+- **The Mother of the Thornheart** (`thorn_mother`): Meshy boss model (13.3k tris, 8 clips), `model_scale` 3.8.
+  - Three phases: thorn volleys; thornlings plus spreading blight pools; nova plus a blight edge.
+  - Boss engine additions:
+    - the new `volley` pattern: a cone telegraph, then a fan of projectiles;
+    - `pool_interval` spreading blight pools;
+    - `edge_kind = "blight"`: hazard rings in place of burning decals.
+- **The Thornheart** area (level 10):
+  - Reached by a root tunnel from the Hollow Root's Gorging Hall.
+  - Approach with a waypoint, a shrine and two packs.
+  - A clearing ringed by 17 thorn walls. Its THORN gate asks for the Heartwood Ember **and** the Thornheart
+    Seed: `Door.required_item` now takes a comma-separated list.
+  - Meshy hero prop `prop:thornheart`, decimated to 4.8k tris, with a lub-dub pulsing light from the area
+    script.
+  - Defeat sets `thornheart_defeated` and opens the return to Thornwatch.
+- **Merged the ux agent's branch:**
+  - QA-04: tutorial with 10 steps and 13 hints, plus a Help page.
+  - QA-05: QoL – settings tabs, rebinding, ground labels and loot filter, sorting, area map, confirm dialogs,
+    resurrect at checkpoint.
+  - Report: `documentation/production/agents/ux_REPORT.md`.
+- Fixed the flaky `test_flame_rift_variants`: the eruption is now judged by its extra hit and a 15 % damage
+  margin.
+- New tests: `test_thornheart.gd` (3) and `test_thorn_mother_boss_data`.
+
+### DEVELOPMENT REPORT
+- Done: FP-09g, QA-04, QA-05. In progress: QA-02/03 (polish agent, resumed after the usage limit).
+  Next: FP-09h.
+- Tests: suite 338/338, smoke 0, input 0.
+- Perf: thornheart 2.52 / 1.96 ms (PASS).
+- Renders checked by eye: the gate, the heart, the Mother at scale.
+- EXE refreshed; pck probe OK.
+- Meshy: Mother 44, Thornheart reference 6, prop 20 – 70 credits this block, about 1 673 left.
+
+## v0.100013 – QA-02 launch sequence and QA-03 ground telegraphs merged (2026-12-18)
+- Merged the polish agent's branch. Report: `documentation/production/agents/polish_REPORT.md`; docs:
+  `LAUNCH.md`, `art/TELEGRAPHS.md`.
+- **QA-02, launch:**
+  - The boot card (`scenes/boot/boot.tscn`) is now the main scene: original crest, wordmark and engine credit,
+    skippable.
+  - Shaders warm up behind the card while the menu loads on a background thread.
+  - Area changes show a loading screen with region art, tips and a real progress bar, and music fades out and
+    in. Other scene changes cross-fade.
+  - The window has an icon, and the engine's boot splash now uses the game's dark colour instead of an image.
+- **QA-03, ground telegraphs:** one shader (`shaders/fx/telegraph.gdshader`) for circle, ring, cone and
+  line/rect.
+  - Soft edges, a pulsing rim and a fill that sweeps to impact.
+  - Damage-type colours and a short impact flash.
+  - FX-quality aware.
+  - The Telegraph API is unchanged.
+- **Lead:** resolved the `project.godot` conflict (version plus the boot main scene). Rendered loading art for
+  `rotmire`, `hollow_root` and `thornheart` (the heart).
+
+### DEVELOPMENT REPORT
+- Done: QA-02, QA-03; the whole quality pass (QA-01…05) is complete. Next: FP-09h.
+- Tests: suite 349/349, smoke 0, input 0.
+- A 20 s rendered launch showed no script errors.
+- EXE refreshed; pck probe OK.
+
+## v0.100014 – FP-09h part 1: the Bloodwood quest chain (2026-12-18)
+- Q5–Q9 and S2 are in data, with quest lines for Marr, Seren and Tamsin:
+  - Q5 runs from Marr after the Ash King to Seren at Thornwatch;
+  - Q6 is the Bloodbloom;
+  - Q7 (lanterns, Matron, Ember) and Q8 (sacs, Gnarlmaw, Seed) both open after Q6;
+  - Q9, the Mother, needs Q7 and Q8;
+  - S2 is Tamsin's 5 sporebloats.
+- Uniques: Thornmother's Embrace (Q9 reward) and Rootsplitter (drop level 9), with icons.
+- New test `test_bloodwood_quests.gd` (3): the whole chain, save round trip, S2, uniques.
+- Fixed the flaky `test_bone_explosion_on_remains`: both blasts now use the same seeded roll.
+
+### DEVELOPMENT REPORT
+- Done: FP-09h quests, NPC lines, uniques.
+- Open in FP-09h: the Region II loop driver (Thornwatch → Thornheart with the bot), its save round trip,
+  and the final region docs.
+- Tests: suite 352/352, smoke 0. Code push only; EXE not refreshed (small
+  batch).

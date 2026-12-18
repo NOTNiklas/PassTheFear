@@ -1,0 +1,1586 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/thornheart.gd" id="1_f0xyg"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_ofk7m"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="3_q1dpf"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="4_hyh4l"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="5_yfftb"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="6_7h2u0"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_door.gd" id="7_k4j2r"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_boss.gd" id="8_nwcgp"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="9_dic3v"]
+
+[node name="Thornheart" type="Node3D" unique_id=299752796]
+script = ExtResource("1_f0xyg")
+
+[node name="Layout" type="Node3D" parent="." unique_id=652297606]
+script = ExtResource("2_ofk7m")
+background_color = Color(0.03, 0.025, 0.025, 1)
+fog_color = Color(0.16, 0.05, 0.05, 1)
+fog_density = 0.026
+ambient_color = Color(0.42, 0.3, 0.3, 1)
+sun_color = Color(1, 0.72, 0.66, 1)
+sun_energy = 0.55
+sun_rotation = Vector3(-46, -50, 0)
+ground_size = Vector2(68, 100)
+ground_center = Vector3(1.4142135, 0, 1.4142135)
+ground_yaw = 45.0
+bounds = Rect2(-30.585787, -46.585785, 64, 96)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=781632390]
+
+[node name="Entry" type="Node3D" parent="Layout/Composed" unique_id=408055392]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1476405396]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 28.991379, 0, 28.991379)
+script = ExtResource("3_q1dpf")
+
+[node name="Spawn_from_hollow_root_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1945071853]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 28.991379, 0, 28.991379)
+script = ExtResource("3_q1dpf")
+spawn_name = "from_hollow_root"
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=945619236]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 33.58757, 0, 33.58757)
+script = ExtResource("3_q1dpf")
+kind = 1
+target_area = "hollow_root"
+target_spawn = "from_thornheart"
+label = "The Hollow Root"
+model = "none"
+
+[node name="Root_Arch_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1746604052]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 33.23402, 0, 33.23402)
+script = ExtResource("4_hyh4l")
+env_name = "Root_Arch"
+model_scale = 1.2
+collider = 3
+occluder = true
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=913090520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.23402, 2, 33.23402)
+script = ExtResource("5_yfftb")
+energy = 1.0
+light_range = 6.0
+color = Color(1, 0.2, 0.16, 1)
+flicker = false
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1154442571]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 33.941124, 0, 22.627417)
+script = ExtResource("3_q1dpf")
+kind = 7
+
+[node name="Ground_bloodsoil_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=121509486]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 31.819805, 0, 27.577164)
+script = ExtResource("6_7h2u0")
+ground = "bloodsoil"
+size = Vector2(18, 12)
+layer = 2
+edge = 3.0
+
+[node name="Clearing" type="Node3D" parent="Layout/Composed" unique_id=2021646135]
+
+[node name="Blood_Thorn_Wall_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1391523745]
+transform = Transform3D(-0.42261833, 0, -0.90630776, 0, 1, 0, 0.90630776, 0, -0.42261833, -0.1491168, 0, -8.371839)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0515518
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_2" type="Node3D" parent="Layout/Composed/Clearing" unique_id=658523835]
+transform = Transform3D(-0.08715577, 0, -0.9961947, 0, 1, 0, 0.9961947, 0, -0.08715577, 1.3789607, 0, -14.074701)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0911745
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_3" type="Node3D" parent="Layout/Composed/Clearing" unique_id=2060949601]
+transform = Transform3D(0.25881907, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, 0.25881907, 0.86438984, 0, -19.956272)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0393478
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_4" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1037072686]
+transform = Transform3D(0.57357645, 0, -0.81915206, 0, 1, 0, 0.81915206, 0, 0.57357645, -1.6307645, 0, -25.307148)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0647303
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_5" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1228330937]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, -5.8055496, 0, -29.481934)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.016891
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_6" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1565637659]
+transform = Transform3D(0.9659258, 0, -0.25881898, 0, 1, 0, 0.25881898, 0, 0.9659258, -11.156425, 0, -31.977089)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.1072211
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_7" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1354631441]
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, -17.037996, 0, -32.491657)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0784123
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_8" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1382706907]
+transform = Transform3D(0.90630776, 0, 0.4226183, 0, 1, 0, -0.4226183, 0, 0.90630776, -22.74086, 0, -30.963581)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0112371
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_9" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1439199084]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -27.577164, 0, -27.577164)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.1114318
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_10" type="Node3D" parent="Layout/Composed/Clearing" unique_id=361315085]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -30.963581, 0, -22.74086)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0357627
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_11" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1081127361]
+transform = Transform3D(0.087155804, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155804, -32.491657, 0, -17.037996)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.1155542
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_12" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1539655366]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, -31.977089, 0, -11.156425)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0416911
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_13" type="Node3D" parent="Layout/Composed/Clearing" unique_id=325276076]
+transform = Transform3D(-0.57357645, 0, 0.819152, 0, 1, 0, -0.819152, 0, -0.57357645, -29.481934, 0, -5.8055496)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0796795
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_14" type="Node3D" parent="Layout/Composed/Clearing" unique_id=348387191]
+transform = Transform3D(-0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, -0.81915206, -25.307148, 0, -1.6307645)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0270387
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_15" type="Node3D" parent="Layout/Composed/Clearing" unique_id=2021444035]
+transform = Transform3D(-0.9659258, 0, 0.25881913, 0, 1, 0, -0.25881913, 0, -0.9659258, -19.956272, 0, 0.86438984)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.1190524
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_16" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1442490779]
+transform = Transform3D(-0.9961947, 0, -0.08715564, 0, 1, 0, 0.08715564, 0, -0.9961947, -14.074701, 0, 1.3789607)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.0592701
+collider = 3
+occluder = true
+
+[node name="Blood_Thorn_Wall_17" type="Node3D" parent="Layout/Composed/Clearing" unique_id=679946395]
+transform = Transform3D(-0.90630776, 0, -0.42261833, 0, 1, 0, 0.42261833, 0, -0.90630776, -8.371839, 0, -0.1491168)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thorn_Wall"
+model_scale = 1.1058869
+collider = 3
+occluder = true
+
+[node name="Door_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1195217274]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -3.535534, 0, -3.535534)
+script = ExtResource("7_k4j2r")
+model = 3
+required_item = "heartwood_ember,thornheart_seed"
+locked_text = "A wall of living thorn, older than Thornwatch. It answers only to fire from the heart of the forest – and to its own seed."
+open_text = "The Heartwood Ember flares; the thorns know the seed and unknot, one by one."
+
+[node name="prop_thornheart_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=854324771]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -21.920311, 0, -21.920311)
+script = ExtResource("4_hyh4l")
+env_name = "prop:thornheart"
+model_scale = 1.3
+collider = 1
+radius = 2.2
+height = 5.0
+
+[node name="Blood_Roots_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=773594853]
+transform = Transform3D(0.22137076, 0, -0.97518975, 0, 1, 0, 0.97518975, 0, 0.22137076, -23.822092, 0, -17.841925)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.1566161
+
+[node name="Blood_Roots_2" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1836906326]
+transform = Transform3D(0.99801767, 0, -0.06293457, 0, 1, 0, 0.06293457, 0, 0.99801767, -21.6848, 0, -17.426477)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.2856047
+
+[node name="Blood_Roots_3" type="Node3D" parent="Layout/Composed/Clearing" unique_id=802361897]
+transform = Transform3D(0.22909626, 0, 0.97340375, 0, 1, 0, -0.97340375, 0, 0.22909626, -19.602638, 0, -18.063057)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.3316437
+
+[node name="Blood_Roots_4" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1710098349]
+transform = Transform3D(-0.9801136, 0, -0.19843696, 0, 1, 0, 0.19843696, 0, -0.9801136, -18.063057, 0, -19.602638)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.1115004
+
+[node name="Blood_Roots_5" type="Node3D" parent="Layout/Composed/Clearing" unique_id=2080508393]
+transform = Transform3D(0.99048734, 0, -0.1376038, 0, 1, 0, 0.1376038, 0, 0.99048734, -17.426477, 0, -21.6848)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.357121
+
+[node name="Blood_Roots_6" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1263991828]
+transform = Transform3D(0.20998056, 0, 0.97770554, 0, 1, 0, -0.97770554, 0, 0.20998056, -17.841925, 0, -23.822092)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.2764888
+
+[node name="Ground_sap_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1304384482]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -20.506096, 0, -20.506096)
+script = ExtResource("6_7h2u0")
+ground = "sap"
+size = Vector2(10, 6)
+layer = 3
+edge = 2.0
+
+[node name="Blood_Fungus_A_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=489394650]
+transform = Transform3D(0.40701222, 0, 0.9134227, 0, 1, 0, -0.9134227, 0, 0.40701222, -15.556349, 0, -29.556349)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 1.2
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1212043880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.556349, 0.8, -29.556349)
+script = ExtResource("5_yfftb")
+energy = 0.8
+light_range = 5.0
+color = Color(0.35, 1, 0.65, 1)
+flicker = false
+
+[node name="Blood_Fungus_B_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1149527859]
+transform = Transform3D(0.21388283, 0, -0.97685933, 0, 1, 0, 0.97685933, 0, 0.21388283, -29.556349, 0, -15.556349)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.2
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1901977472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.556349, 0.8, -15.556349)
+script = ExtResource("5_yfftb")
+energy = 0.8
+light_range = 5.0
+color = Color(0.35, 1, 0.65, 1)
+flicker = false
+
+[node name="Blood_Fungus_A_2" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1196275250]
+transform = Transform3D(0.48066753, 0, 0.87690294, 0, 1, 0, -0.87690294, 0, 0.48066753, -15.556349, 0, -1.5563492)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 1.2
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Clearing" unique_id=701002650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.556349, 0.8, -1.5563492)
+script = ExtResource("5_yfftb")
+energy = 0.8
+light_range = 5.0
+color = Color(0.35, 1, 0.65, 1)
+flicker = false
+
+[node name="Blood_Fungus_B_2" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1967313187]
+transform = Transform3D(0.94175154, 0, 0.33630943, 0, 1, 0, -0.33630943, 0, 0.94175154, -1.5563492, 0, -15.556349)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.2
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1889477901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5563492, 0.8, -15.556349)
+script = ExtResource("5_yfftb")
+energy = 0.8
+light_range = 5.0
+color = Color(0.35, 1, 0.65, 1)
+flicker = false
+
+[node name="Bones_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=557282413]
+transform = Transform3D(0.106072254, 0, 0.9943584, 0, 1, 0, -0.9943584, 0, 0.106072254, -26.16295, 0, -13.435029)
+script = ExtResource("4_hyh4l")
+env_name = "Bones"
+
+[node name="Bones_2" type="Node3D" parent="Layout/Composed/Clearing" unique_id=524576808]
+transform = Transform3D(0.7445822, 0, 0.6675308, 0, 1, 0, -0.6675308, 0, 0.7445822, -7.071068, 0, -18.384777)
+script = ExtResource("4_hyh4l")
+env_name = "Bones"
+
+[node name="Bones_3" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1116532146]
+transform = Transform3D(-0.99585193, 0, 0.09098865, 0, 1, 0, -0.09098865, 0, -0.99585193, -12.727922, 0, -5.656854)
+script = ExtResource("4_hyh4l")
+env_name = "Bones"
+
+[node name="Boss_ThornMother_1" type="Node3D" parent="Layout/Composed/Clearing" unique_id=1779708057]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -16.970562, 0, -16.970562)
+script = ExtResource("8_nwcgp")
+enemy_id = "thorn_mother"
+seal_point = Vector3(-3.535534, 0, -3.535534)
+seal_width = 9.0
+seal_yaw = 45.0
+return_target = "thornwatch"
+return_label = "Return to Thornwatch"
+return_point = Vector3(-14.142136, 0, -5.656854)
+defeat_flag = "thornheart_defeated"
+
+[node name="Approach" type="Node3D" parent="Layout/Composed" unique_id=1414406640]
+
+[node name="Ground_bloodsoil_2" type="Node3D" parent="Layout/Composed/Approach" unique_id=2130867314]
+transform = Transform3D(-0.21242967, 0, -0.97717637, 0, 1, 0, 0.97717637, 0, -0.21242967, 22.98097, 0, 29.34493)
+script = ExtResource("6_7h2u0")
+ground = "bloodsoil"
+size = Vector2(6, 19.643314)
+layer = 1
+edge = 1.5
+
+[node name="Ground_bloodsoil_3" type="Node3D" parent="Layout/Composed/Approach" unique_id=1045312197]
+transform = Transform3D(-0.99778515, 0, 0.066519134, 0, 1, 0, -0.066519134, 0, -0.99778515, 15.556349, 0, 16.970562)
+script = ExtResource("6_7h2u0")
+ground = "bloodsoil"
+size = Vector2(6, 24.260292)
+layer = 1
+edge = 1.5
+
+[node name="Ground_bloodsoil_4" type="Node3D" parent="Layout/Composed/Approach" unique_id=1486548990]
+transform = Transform3D(-0.44721353, 0, -0.89442724, 0, 1, 0, 0.89442724, 0, -0.44721353, 6.363961, 0, 1.4142137)
+script = ExtResource("6_7h2u0")
+ground = "bloodsoil"
+size = Vector2(6, 25.135944)
+layer = 1
+edge = 1.5
+
+[node name="Pack_approach_low_1" type="Node3D" parent="Layout/Composed/Approach" unique_id=695272582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.435029, 0, 24.748737)
+script = ExtResource("9_dic3v")
+mode = 1
+encounter_id = "approach_low"
+enemies = Array[String](["thornling", "blood_ravager", "briar_spitter"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.12
+min_magic = 1
+
+[node name="Pack_approach_high_1" type="Node3D" parent="Layout/Composed/Approach" unique_id=1801683372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.727922, 0, 4.2426405)
+script = ExtResource("9_dic3v")
+mode = 1
+encounter_id = "approach_high"
+enemies = Array[String](["rootbound_druid", "sporebloat", "thornling"])
+count = 6
+spread = Vector2(3, 3)
+rare_chance = 0.18
+min_magic = 1
+
+[node name="Shrine_1" type="Node3D" parent="Layout/Composed/Approach" unique_id=1378295646]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -0.70710677, 0, 14.849242)
+script = ExtResource("3_q1dpf")
+kind = 3
+
+[node name="Blood_Standing_Stone_1" type="Node3D" parent="Layout/Composed/Approach" unique_id=1092371064]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -0.42426407, 0, 11.737972)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Standing_Stone"
+model_scale = 0.9
+collider = 3
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/Approach" unique_id=481322453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.70710677, 1.6, 14.849242)
+script = ExtResource("5_yfftb")
+energy = 1.1
+light_range = 6.0
+color = Color(0.85, 0.9, 1, 1)
+flicker = false
+
+[node name="Borders" type="Node3D" parent="Layout/Composed" unique_id=1195362577]
+
+[node name="Blood_Thicket_1" type="Node3D" parent="Layout/Composed/Borders" unique_id=1332527212]
+transform = Transform3D(0.619692, 0, -0.78484505, 0, 1, 0, 0.78484505, 0, 0.619692, 11.758002, 0, 58.82025)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1696489
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_2" type="Node3D" parent="Layout/Composed/Borders" unique_id=751088910]
+transform = Transform3D(0.5470048, 0, -0.8371295, 0, 1, 0, 0.8371295, 0, 0.5470048, 8.007211, 0, 55.0541)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0979488
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_3" type="Node3D" parent="Layout/Composed/Borders" unique_id=1512616475]
+transform = Transform3D(-0.7396666, 0, 0.6729735, 0, 1, 0, -0.6729735, 0, -0.7396666, 0.9044727, 0, 51.488434)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.9538976
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_4" type="Node3D" parent="Layout/Composed/Borders" unique_id=2023908399]
+transform = Transform3D(-0.75940716, 0, 0.6506157, 0, 1, 0, -0.6506157, 0, -0.75940716, -1.5797124, 0, 45.59293)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.2176342
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_1" type="Node3D" parent="Layout/Composed/Borders" unique_id=778272339]
+transform = Transform3D(-0.566448, 0, 0.8240975, 0, 1, 0, -0.8240975, 0, -0.566448, -6.5612435, 0, 41.767536)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 0.99274635
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_2" type="Node3D" parent="Layout/Composed/Borders" unique_id=1386318005]
+transform = Transform3D(-0.8033116, 0, 0.59555894, 0, 1, 0, -0.59555894, 0, -0.8033116, -8.92023, 0, 38.7002)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1242977
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_5" type="Node3D" parent="Layout/Composed/Borders" unique_id=465441989]
+transform = Transform3D(-0.74802834, 0, 0.6636668, 0, 1, 0, -0.6636668, 0, -0.74802834, -14.779628, 0, 34.809353)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0368937
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_6" type="Node3D" parent="Layout/Composed/Borders" unique_id=1855885692]
+transform = Transform3D(-0.77935225, 0, 0.626586, 0, 1, 0, -0.626586, 0, -0.77935225, -19.17855, 0, 29.330608)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.010055
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_7" type="Node3D" parent="Layout/Composed/Borders" unique_id=2005951283]
+transform = Transform3D(0.6324074, 0, -0.7746359, 0, 1, 0, 0.7746359, 0, 0.6324074, -22.05101, 0, 23.97028)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1666769
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_8" type="Node3D" parent="Layout/Composed/Borders" unique_id=263513467]
+transform = Transform3D(-0.5630551, 0, 0.82641935, 0, 1, 0, -0.82641935, 0, -0.5630551, -28.660395, 0, 23.412115)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.9789915
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_9" type="Node3D" parent="Layout/Composed/Borders" unique_id=1913536993]
+transform = Transform3D(0.64275646, 0, -0.7660706, 0, 1, 0, 0.7660706, 0, 0.64275646, -32.269745, 0, 18.467573)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.9728553
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_10" type="Node3D" parent="Layout/Composed/Borders" unique_id=1039979820]
+transform = Transform3D(-0.6640576, 0, 0.74768144, 0, 1, 0, -0.74768144, 0, -0.6640576, -35.067272, 0, 13.115586)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1626779
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_11" type="Node3D" parent="Layout/Composed/Borders" unique_id=130097586]
+transform = Transform3D(-0.58431715, 0, 0.8115254, 0, 1, 0, -0.8115254, 0, -0.58431715, -42.130085, 0, 9.652969)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0544584
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_3" type="Node3D" parent="Layout/Composed/Borders" unique_id=850115706]
+transform = Transform3D(0.7293627, 0, -0.6841272, 0, 1, 0, 0.6841272, 0, 0.7293627, -44.05557, 0, 2.1298523)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1905657
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_12" type="Node3D" parent="Layout/Composed/Borders" unique_id=103827743]
+transform = Transform3D(-0.60895514, 0, 0.79320467, 0, 1, 0, -0.79320467, 0, -0.60895514, -48.04147, 0, -0.3116385)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0778866
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_13" type="Node3D" parent="Layout/Composed/Borders" unique_id=327677698]
+transform = Transform3D(0.7315729, 0, -0.6817632, 0, 1, 0, 0.6817632, 0, 0.7315729, -54.65225, 0, -4.4464316)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1609727
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_14" type="Node3D" parent="Layout/Composed/Borders" unique_id=937411838]
+transform = Transform3D(-0.79897684, 0, 0.6013618, 0, 1, 0, -0.6013618, 0, -0.79897684, -57.53685, 0, -5.87017)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.2031149
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_15" type="Node3D" parent="Layout/Composed/Borders" unique_id=640099721]
+transform = Transform3D(0.6694454, 0, 0.7428613, 0, 1, 0, -0.7428613, 0, 0.6694454, -57.50251, 0, -11.571248)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.063148
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_16" type="Node3D" parent="Layout/Composed/Borders" unique_id=149849790]
+transform = Transform3D(0.8032524, 0, 0.5956388, 0, 1, 0, -0.5956388, 0, 0.8032524, -53.987305, 0, -17.851635)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1344634
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_4" type="Node3D" parent="Layout/Composed/Borders" unique_id=378086646]
+transform = Transform3D(-0.6138333, 0, -0.7894356, 0, 1, 0, 0.7894356, 0, -0.6138333, -47.55123, 0, -18.464497)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0602138
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_17" type="Node3D" parent="Layout/Composed/Borders" unique_id=1216209703]
+transform = Transform3D(0.64214987, 0, 0.7665791, 0, 1, 0, -0.7665791, 0, 0.64214987, -45.083458, 0, -26.571115)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1166058
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_5" type="Node3D" parent="Layout/Composed/Borders" unique_id=199324943]
+transform = Transform3D(-0.66708386, 0, -0.7449826, 0, 1, 0, 0.7449826, 0, -0.66708386, -42.628506, 0, -29.167381)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.239247
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_18" type="Node3D" parent="Layout/Composed/Borders" unique_id=805301489]
+transform = Transform3D(-0.7612604, 0, -0.6484463, 0, 1, 0, 0.6484463, 0, -0.7612604, -36.579407, 0, -33.211533)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.95716435
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_19" type="Node3D" parent="Layout/Composed/Borders" unique_id=526670817]
+transform = Transform3D(-0.55518776, 0, -0.83172506, 0, 1, 0, 0.83172506, 0, -0.55518776, -31.217117, 0, -37.319317)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1436015
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_6" type="Node3D" parent="Layout/Composed/Borders" unique_id=1856369938]
+transform = Transform3D(-0.61822915, 0, -0.7859979, 0, 1, 0, 0.7859979, 0, -0.61822915, -26.871214, 0, -39.06474)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1306113
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_20" type="Node3D" parent="Layout/Composed/Borders" unique_id=934827320]
+transform = Transform3D(-0.7595578, 0, -0.6504398, 0, 1, 0, 0.6504398, 0, -0.7595578, -24.357517, 0, -44.26409)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0116585
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_7" type="Node3D" parent="Layout/Composed/Borders" unique_id=752657303]
+transform = Transform3D(0.8290656, 0, 0.55915135, 0, 1, 0, -0.55915135, 0, 0.8290656, -21.370745, 0, -48.688896)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0025522
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_8" type="Node3D" parent="Layout/Composed/Borders" unique_id=1469311113]
+transform = Transform3D(-0.81206745, 0, -0.5835636, 0, 1, 0, 0.5835636, 0, -0.81206745, -16.807291, 0, -52.357616)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1865914
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_21" type="Node3D" parent="Layout/Composed/Borders" unique_id=1495386110]
+transform = Transform3D(0.71285516, 0, 0.7013113, 0, 1, 0, -0.7013113, 0, 0.71285516, -13.399753, 0, -58.420235)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0725305
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_22" type="Node3D" parent="Layout/Composed/Borders" unique_id=673500500]
+transform = Transform3D(-0.8296995, 0, 0.55821025, 0, 1, 0, -0.55821025, 0, -0.8296995, -7.1930685, 0, -57.45065)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.2253268
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_23" type="Node3D" parent="Layout/Composed/Borders" unique_id=1176974938]
+transform = Transform3D(0.63048065, 0, -0.77620494, 0, 1, 0, 0.77620494, 0, 0.63048065, -2.8302991, 0, -55.071545)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1859654
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_24" type="Node3D" parent="Layout/Composed/Borders" unique_id=512896860]
+transform = Transform3D(0.6106373, 0, -0.7919104, 0, 1, 0, 0.7919104, 0, 0.6106373, 1.7572984, 0, -50.845093)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1915495
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_9" type="Node3D" parent="Layout/Composed/Borders" unique_id=905161827]
+transform = Transform3D(-0.6844715, 0, 0.7290396, 0, 1, 0, -0.7290396, 0, -0.6844715, 3.805503, 0, -42.202232)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 0.96955395
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_25" type="Node3D" parent="Layout/Composed/Borders" unique_id=1635428585]
+transform = Transform3D(-0.62692267, 0, 0.77908146, 0, 1, 0, -0.77908146, 0, -0.62692267, 9.305279, 0, -38.64486)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1412152
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_10" type="Node3D" parent="Layout/Composed/Borders" unique_id=916006728]
+transform = Transform3D(-0.70745903, 0, 0.7067543, 0, 1, 0, -0.7067543, 0, -0.70745903, 13.261306, 0, -37.019806)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1938833
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_26" type="Node3D" parent="Layout/Composed/Borders" unique_id=127966633]
+transform = Transform3D(-0.70927787, 0, 0.704929, 0, 1, 0, -0.704929, 0, -0.70927787, 17.125528, 0, -33.182648)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.233572
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_27" type="Node3D" parent="Layout/Composed/Borders" unique_id=872870064]
+transform = Transform3D(0.5748501, 0, -0.81825876, 0, 1, 0, 0.81825876, 0, 0.5748501, 21.2606, 0, -26.588873)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.2441945
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_11" type="Node3D" parent="Layout/Composed/Borders" unique_id=2084882926]
+transform = Transform3D(0.7328749, 0, -0.6803635, 0, 1, 0, 0.6803635, 0, 0.7328749, 27.419048, 0, -22.052343)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0408607
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_28" type="Node3D" parent="Layout/Composed/Borders" unique_id=1545165597]
+transform = Transform3D(0.5565898, 0, -0.8307875, 0, 1, 0, 0.8307875, 0, 0.5565898, 31.731203, 0, -20.229185)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1930114
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_29" type="Node3D" parent="Layout/Composed/Borders" unique_id=815277437]
+transform = Transform3D(0.6788272, 0, -0.73429805, 0, 1, 0, 0.73429805, 0, 0.6788272, 33.149635, 0, -15.244888)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1374698
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_30" type="Node3D" parent="Layout/Composed/Borders" unique_id=506389279]
+transform = Transform3D(0.80371684, 0, -0.595012, 0, 1, 0, 0.595012, 0, 0.80371684, 40.41185, 0, -9.861742)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.98861766
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_12" type="Node3D" parent="Layout/Composed/Borders" unique_id=1254638950]
+transform = Transform3D(-0.6412686, 0, 0.76731646, 0, 1, 0, -0.76731646, 0, -0.6412686, 42.275948, 0, -5.4469237)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0364072
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_31" type="Node3D" parent="Layout/Composed/Borders" unique_id=2133514703]
+transform = Transform3D(0.75263906, 0, -0.6584334, 0, 1, 0, 0.6584334, 0, 0.75263906, 47.754696, 0, -2.3015282)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.2283363
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_32" type="Node3D" parent="Layout/Composed/Borders" unique_id=1397007305]
+transform = Transform3D(-0.835999, 0, 0.54873097, 0, 1, 0, -0.54873097, 0, -0.835999, 51.445362, 0, 3.2498605)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0067625
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_13" type="Node3D" parent="Layout/Composed/Borders" unique_id=652089017]
+transform = Transform3D(0.5491636, 0, -0.8357149, 0, 1, 0, 0.8357149, 0, 0.5491636, 53.750137, 0, 7.143919)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1408324
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_14" type="Node3D" parent="Layout/Composed/Borders" unique_id=1472217392]
+transform = Transform3D(0.5825465, 0, -0.8127974, 0, 1, 0, 0.8127974, 0, 0.5825465, 59.33201, 0, 9.18862)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1371316
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_15" type="Node3D" parent="Layout/Composed/Borders" unique_id=616571622]
+transform = Transform3D(0.7315881, 0, 0.68174684, 0, 1, 0, -0.68174684, 0, 0.7315881, 60.41348, 0, 15.423429)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.057184
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_16" type="Node3D" parent="Layout/Composed/Borders" unique_id=1137863798]
+transform = Transform3D(-0.544827, 0, -0.8385485, 0, 1, 0, 0.8385485, 0, -0.544827, 55.229492, 0, 19.562004)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0502634
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_17" type="Node3D" parent="Layout/Composed/Borders" unique_id=2074159445]
+transform = Transform3D(0.7516912, 0, 0.6595152, 0, 1, 0, -0.6595152, 0, 0.7516912, 53.962364, 0, 23.869213)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0616755
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_18" type="Node3D" parent="Layout/Composed/Borders" unique_id=1327979514]
+transform = Transform3D(0.6164496, 0, 0.78739434, 0, 1, 0, -0.78739434, 0, 0.6164496, 48.408524, 0, 25.404718)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.026891
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_19" type="Node3D" parent="Layout/Composed/Borders" unique_id=1715801385]
+transform = Transform3D(-0.78147566, 0, -0.6239357, 0, 1, 0, 0.6239357, 0, -0.78147566, 44.436146, 0, 29.831764)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0698564
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_33" type="Node3D" parent="Layout/Composed/Borders" unique_id=1276053429]
+transform = Transform3D(-0.62630486, 0, -0.7795782, 0, 1, 0, 0.7795782, 0, -0.62630486, 41.540936, 0, 35.55705)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.2294731
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_34" type="Node3D" parent="Layout/Composed/Borders" unique_id=1437899055]
+transform = Transform3D(-0.57238764, 0, -0.8199831, 0, 1, 0, 0.8199831, 0, -0.57238764, 35.211067, 0, 41.557896)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.98161477
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_35" type="Node3D" parent="Layout/Composed/Borders" unique_id=1701132484]
+transform = Transform3D(0.5796299, 0, 0.8148799, 0, 1, 0, -0.8148799, 0, 0.5796299, 31.202375, 0, 45.134422)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.9708197
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_36" type="Node3D" parent="Layout/Composed/Borders" unique_id=1660679351]
+transform = Transform3D(-0.75676936, 0, -0.653682, 0, 1, 0, 0.653682, 0, -0.75676936, 27.898478, 0, 49.10999)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0593438
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_37" type="Node3D" parent="Layout/Composed/Borders" unique_id=1855743715]
+transform = Transform3D(-0.6786587, 0, -0.73445374, 0, 1, 0, 0.73445374, 0, -0.6786587, 20.615515, 0, 51.543198)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0465938
+collider = 3
+occluder = true
+
+[node name="Blood_Tree_Giant_20" type="Node3D" parent="Layout/Composed/Borders" unique_id=1717565762]
+transform = Transform3D(0.7096754, 0, 0.70452887, 0, 1, 0, -0.70452887, 0, 0.7096754, 18.783207, 0, 53.720814)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0334175
+collider = 3
+occluder = true
+
+[node name="Blood_Thicket_38" type="Node3D" parent="Layout/Composed/Borders" unique_id=831641391]
+transform = Transform3D(-0.664638, 0, -0.7471655, 0, 1, 0, 0.7471655, 0, -0.664638, 13.348755, 0, 60.594044)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.98783016
+collider = 3
+occluder = true
+
+[node name="Dressing" type="Node3D" parent="Layout/Composed" unique_id=1601554319]
+
+[node name="Blood_Tree_B_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1122209371]
+transform = Transform3D(0.59979033, 0, -0.8001572, 0, 1, 0, 0.8001572, 0, 0.59979033, 24.408663, 0, -11.142319)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_B"
+model_scale = 1.0926594
+collider = 3
+
+[node name="Blood_Tree_A_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=752116570]
+transform = Transform3D(-0.14886157, 0, -0.98885804, 0, 1, 0, 0.98885804, 0, -0.14886157, -5.974068, 0, 21.392414)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 1.0832202
+collider = 3
+
+[node name="Blood_Tree_Giant_21" type="Node3D" parent="Layout/Composed/Dressing" unique_id=299015127]
+transform = Transform3D(0.9972213, 0, 0.07449634, 0, 1, 0, -0.07449634, 0, 0.9972213, 9.055405, 0, 15.688159)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 0.9756688
+collider = 3
+
+[node name="Blood_Tree_B_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1233155971]
+transform = Transform3D(0.42910832, 0, 0.903253, 0, 1, 0, -0.903253, 0, 0.42910832, 8.05444, 0, 36.97232)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_B"
+model_scale = 1.0356578
+collider = 3
+
+[node name="Blood_Tree_Giant_22" type="Node3D" parent="Layout/Composed/Dressing" unique_id=991084154]
+transform = Transform3D(0.6384564, 0, -0.76965797, 0, 1, 0, 0.76965797, 0, 0.6384564, 2.1612797, 0, 24.270021)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.0969341
+collider = 3
+
+[node name="Blood_Tree_A_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=994675763]
+transform = Transform3D(0.75543815, 0, 0.6552199, 0, 1, 0, -0.6552199, 0, 0.75543815, 31.547998, 0, -8.19413)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 0.97675
+collider = 3
+
+[node name="Blood_Tree_A_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2044935220]
+transform = Transform3D(-0.2809216, 0, -0.9597307, 0, 1, 0, 0.9597307, 0, -0.2809216, 7.513905, 0, 29.623007)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 1.0875154
+collider = 3
+
+[node name="Blood_Tree_B_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1026740621]
+transform = Transform3D(-0.996907, 0, 0.07859048, 0, 1, 0, -0.07859048, 0, -0.996907, 43.06402, 0, 14.660759)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_B"
+model_scale = 0.98785645
+collider = 3
+
+[node name="Blood_Tree_A_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=561733377]
+transform = Transform3D(-0.635962, 0, 0.77172035, 0, 1, 0, -0.77172035, 0, -0.635962, 7.8797183, 0, -6.312961)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 0.89094174
+collider = 3
+
+[node name="Blood_Tree_B_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1177490277]
+transform = Transform3D(0.6619075, 0, 0.74958557, 0, 1, 0, -0.74958557, 0, 0.6619075, 9.283275, 0, -23.976618)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_B"
+model_scale = 1.08335
+collider = 3
+
+[node name="Blood_Tree_A_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=863837202]
+transform = Transform3D(0.84283507, 0, -0.53817195, 0, 1, 0, 0.53817195, 0, 0.84283507, 10.159565, 0, -15.566171)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 1.0649997
+collider = 3
+
+[node name="Blood_Tree_Giant_23" type="Node3D" parent="Layout/Composed/Dressing" unique_id=558937788]
+transform = Transform3D(0.93570256, 0, 0.3527899, 0, 1, 0, -0.3527899, 0, 0.93570256, -24.195747, 0, 13.640381)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 0.9174966
+collider = 3
+
+[node name="Blood_Tree_A_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=458344084]
+transform = Transform3D(-0.82674444, 0, -0.5625777, 0, 1, 0, 0.5625777, 0, -0.82674444, 29.849888, 0, 6.397708)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 0.8529204
+collider = 3
+
+[node name="Blood_Tree_B_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2144918806]
+transform = Transform3D(0.99898165, 0, 0.045118403, 0, 1, 0, -0.045118403, 0, 0.99898165, 14.866212, 0, 34.99766)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_B"
+model_scale = 1.1741049
+collider = 3
+
+[node name="Blood_Tree_B_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=37224063]
+transform = Transform3D(0.623326, 0, -0.7819621, 0, 1, 0, 0.7819621, 0, 0.623326, -5.5051446, 0, -45.724716)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_B"
+model_scale = 0.9180372
+collider = 3
+
+[node name="Blood_Tree_B_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2137635133]
+transform = Transform3D(-0.94863075, 0, 0.31638542, 0, 1, 0, -0.31638542, 0, -0.94863075, 17.200163, 0, -11.27147)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_B"
+model_scale = 0.8649967
+collider = 3
+
+[node name="Blood_Tree_Giant_24" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1266170406]
+transform = Transform3D(0.91020125, 0, -0.4141662, 0, 1, 0, 0.4141662, 0, 0.91020125, 0.21649858, 0, 7.362085)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 0.8601797
+collider = 3
+
+[node name="Blood_Tree_A_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=688885970]
+transform = Transform3D(0.15104909, 0, -0.9885263, 0, 1, 0, 0.9885263, 0, 0.15104909, 25.46615, 0, 13.463843)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 0.97665477
+collider = 3
+
+[node name="Blood_Tree_A_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1517394105]
+transform = Transform3D(0.4741923, 0, 0.8804213, 0, 1, 0, -0.8804213, 0, 0.4741923, -15.035729, 0, -40.274162)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_A"
+model_scale = 1.0278556
+collider = 3
+
+[node name="Blood_Tree_Giant_25" type="Node3D" parent="Layout/Composed/Dressing" unique_id=645031220]
+transform = Transform3D(-0.5601317, 0, 0.82840353, 0, 1, 0, -0.82840353, 0, -0.5601317, -32.92098, 0, 4.7529225)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Tree_Giant"
+model_scale = 1.1794336
+collider = 3
+
+[node name="Blood_Thicket_39" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1005001926]
+transform = Transform3D(-0.8420607, 0, 0.5393828, 0, 1, 0, -0.5393828, 0, -0.8420607, -2.104351, 0, -33.516422)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1281283
+collider = 3
+
+[node name="Blood_Thicket_40" type="Node3D" parent="Layout/Composed/Dressing" unique_id=314477305]
+transform = Transform3D(-0.37322608, 0, -0.9277404, 0, 1, 0, 0.9277404, 0, -0.37322608, -10.253409, 0, 6.4935064)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0542312
+collider = 3
+
+[node name="Blood_Thicket_41" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1667004286]
+transform = Transform3D(-0.87255806, 0, 0.48851046, 0, 1, 0, -0.48851046, 0, -0.87255806, -4.310553, 0, -38.46646)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0821857
+collider = 3
+
+[node name="Blood_Thicket_42" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2043960813]
+transform = Transform3D(-0.9582908, 0, -0.28579485, 0, 1, 0, 0.28579485, 0, -0.9582908, 36.318916, 0, 4.6868134)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.1372231
+collider = 3
+
+[node name="Blood_Thicket_43" type="Node3D" parent="Layout/Composed/Dressing" unique_id=211478128]
+transform = Transform3D(-0.976943, 0, 0.21350029, 0, 1, 0, -0.21350029, 0, -0.976943, -13.506972, 0, 18.623041)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.85673535
+collider = 3
+
+[node name="Blood_Thicket_44" type="Node3D" parent="Layout/Composed/Dressing" unique_id=358129868]
+transform = Transform3D(0.039495043, 0, 0.9992198, 0, 1, 0, -0.9992198, 0, 0.039495043, 32.737812, 0, 13.79942)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 0.9434188
+collider = 3
+
+[node name="Blood_Thicket_45" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1757622345]
+transform = Transform3D(-0.69421196, 0, -0.71977067, 0, 1, 0, 0.71977067, 0, -0.69421196, 18.008575, 0, -1.4112788)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0970067
+collider = 3
+
+[node name="Blood_Thicket_46" type="Node3D" parent="Layout/Composed/Dressing" unique_id=18019346]
+transform = Transform3D(0.7413114, 0, 0.67116123, 0, 1, 0, -0.67116123, 0, 0.7413114, -40.569073, 0, -12.988128)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Thicket"
+model_scale = 1.0376829
+collider = 3
+
+[node name="Blood_Log_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1943547104]
+transform = Transform3D(-0.37800148, 0, -0.925805, 0, 1, 0, 0.925805, 0, -0.37800148, 3.6734383, 0, -27.41569)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Log"
+model_scale = 0.92562914
+collider = 3
+
+[node name="Blood_Stump_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1234801487]
+transform = Transform3D(0.9901056, 0, -0.1403242, 0, 1, 0, 0.1403242, 0, 0.9901056, -24.371479, 0, 7.042254)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Stump"
+model_scale = 1.0127351
+collider = 3
+
+[node name="Blood_Log_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1299930300]
+transform = Transform3D(0.7647415, 0, 0.64433724, 0, 1, 0, -0.64433724, 0, 0.7647415, 29.184393, 0, 22.423117)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Log"
+model_scale = 1.1223092
+collider = 3
+
+[node name="Blood_Stump_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1586645949]
+transform = Transform3D(-0.13798822, 0, 0.9904339, 0, 1, 0, -0.9904339, 0, -0.13798822, 1.3277458, 0, 30.433739)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Stump"
+model_scale = 1.0087879
+collider = 3
+
+[node name="Blood_Log_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=908765581]
+transform = Transform3D(-0.4936328, 0, -0.86967045, 0, 1, 0, 0.86967045, 0, -0.4936328, 26.11814, 0, -2.7335515)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Log"
+model_scale = 0.9354613
+collider = 3
+
+[node name="Blood_Stump_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=445781877]
+transform = Transform3D(0.25966364, 0, -0.96569914, 0, 1, 0, 0.96569914, 0, 0.25966364, 24.145706, 0, 22.8648)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Stump"
+model_scale = 1.0005052
+collider = 3
+
+[node name="Blood_Stump_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=225778594]
+transform = Transform3D(-0.98859495, 0, 0.15059882, 0, 1, 0, -0.15059882, 0, -0.98859495, 24.437372, 0, 38.155052)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Stump"
+model_scale = 0.9708187
+collider = 3
+
+[node name="Blood_Log_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1055269602]
+transform = Transform3D(0.94071585, 0, 0.33919564, 0, 1, 0, -0.33919564, 0, 0.94071585, -4.042576, 0, 27.800634)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Log"
+model_scale = 0.8609273
+collider = 3
+
+[node name="Blood_Log_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1421897068]
+transform = Transform3D(-0.9460331, 0, -0.3240699, 0, 1, 0, 0.3240699, 0, -0.9460331, -17.37157, 0, 14.684972)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Log"
+model_scale = 0.99570894
+collider = 3
+
+[node name="Blood_Log_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=997204305]
+transform = Transform3D(-0.9027038, 0, 0.43026254, 0, 1, 0, -0.43026254, 0, -0.9027038, -15.483484, 0, 11.130213)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Log"
+model_scale = 1.1955441
+collider = 3
+
+[node name="Blood_Roots_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=282010741]
+transform = Transform3D(-0.9649581, 0, 0.26240417, 0, 1, 0, -0.26240417, 0, -0.9649581, 22.971012, 0, 3.3572628)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.98295295
+
+[node name="Blood_Roots_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1955816344]
+transform = Transform3D(-0.39757028, 0, -0.9175717, 0, 1, 0, 0.9175717, 0, -0.39757028, 5.246131, 0, 42.26406)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.87525326
+
+[node name="Blood_Roots_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=333697007]
+transform = Transform3D(-0.91449326, 0, 0.4046012, 0, 1, 0, -0.4046012, 0, -0.91449326, 19.17632, 0, -5.734008)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.855437
+
+[node name="Blood_Roots_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1892001293]
+transform = Transform3D(0.63495636, 0, -0.772548, 0, 1, 0, 0.772548, 0, 0.63495636, 35.588932, 0, 10.443401)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.1282713
+
+[node name="Blood_Roots_11" type="Node3D" parent="Layout/Composed/Dressing" unique_id=198761596]
+transform = Transform3D(-0.0005988319, 0, 0.9999998, 0, 1, 0, -0.9999998, 0, -0.0005988319, 4.34792, 0, -32.543167)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.0796547
+
+[node name="Blood_Roots_12" type="Node3D" parent="Layout/Composed/Dressing" unique_id=925072194]
+transform = Transform3D(0.7600903, 0, 0.64981747, 0, 1, 0, -0.64981747, 0, 0.7600903, -17.775265, 0, 22.703257)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.9005218
+
+[node name="Blood_Roots_13" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1543002913]
+transform = Transform3D(-0.054299504, 0, 0.99852467, 0, 1, 0, -0.99852467, 0, -0.054299504, -10.870556, 0, 28.118832)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.9159134
+
+[node name="Blood_Roots_14" type="Node3D" parent="Layout/Composed/Dressing" unique_id=794480440]
+transform = Transform3D(-0.63941413, 0, 0.76886255, 0, 1, 0, -0.76886255, 0, -0.63941413, 2.058773, 0, 41.03585)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.99503005
+
+[node name="Blood_Roots_15" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1400798011]
+transform = Transform3D(-0.98027575, 0, 0.1976345, 0, 1, 0, -0.1976345, 0, -0.98027575, 37.97707, 0, 18.085333)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.9547469
+
+[node name="Blood_Roots_16" type="Node3D" parent="Layout/Composed/Dressing" unique_id=974554948]
+transform = Transform3D(0.9545711, 0, 0.29798326, 0, 1, 0, -0.29798326, 0, 0.9545711, 8.504195, 0, -28.93046)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.92590374
+
+[node name="Blood_Roots_17" type="Node3D" parent="Layout/Composed/Dressing" unique_id=485195355]
+transform = Transform3D(-0.9799476, 0, 0.19925529, 0, 1, 0, -0.19925529, 0, -0.9799476, -13.142642, 0, 24.252665)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.96433794
+
+[node name="Blood_Roots_18" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1022902437]
+transform = Transform3D(-0.15950145, 0, 0.9871977, 0, 1, 0, -0.9871977, 0, -0.15950145, -3.5844755, 0, 2.0578883)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.0734762
+
+[node name="Blood_Roots_19" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1960780466]
+transform = Transform3D(0.16253342, 0, 0.98670304, 0, 1, 0, -0.98670304, 0, 0.16253342, 14.024909, 0, -0.49523965)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 0.93754923
+
+[node name="Blood_Roots_20" type="Node3D" parent="Layout/Composed/Dressing" unique_id=593275803]
+transform = Transform3D(-0.38133335, 0, -0.9244376, 0, 1, 0, 0.9244376, 0, -0.38133335, 23.465586, 0, 34.19912)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Roots"
+model_scale = 1.0219136
+
+[node name="Blood_Fungus_B_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2122834649]
+transform = Transform3D(0.9403887, 0, 0.3401017, 0, 1, 0, -0.3401017, 0, 0.9403887, -11.1285, 0, -45.478184)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.1796391
+
+[node name="Blood_Fungus_A_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=799653541]
+transform = Transform3D(0.82959086, 0, 0.5583718, 0, 1, 0, -0.5583718, 0, 0.82959086, -36.53236, 0, -14.849042)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 0.92577326
+
+[node name="Blood_Fungus_B_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=351981555]
+transform = Transform3D(0.5266104, 0, -0.8501068, 0, 1, 0, 0.8501068, 0, 0.5266104, 30.104944, 0, -2.9180076)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.0607631
+
+[node name="Blood_Fungus_A_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=967457075]
+transform = Transform3D(-0.74102646, 0, 0.6714758, 0, 1, 0, -0.6714758, 0, -0.74102646, -46.749554, 0, -10.060436)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 0.97780335
+
+[node name="Blood_Fungus_A_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=95364570]
+transform = Transform3D(0.23442501, 0, 0.97213423, 0, 1, 0, -0.97213423, 0, 0.23442501, -4.7204027, 0, 31.89697)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 1.1129196
+
+[node name="Blood_Fungus_A_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1297106663]
+transform = Transform3D(0.90389484, 0, 0.4277548, 0, 1, 0, -0.4277548, 0, 0.90389484, 20.840794, 0, 19.034286)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 1.0669844
+
+[node name="Blood_Fungus_B_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1434533421]
+transform = Transform3D(-0.76619464, 0, -0.6426086, 0, 1, 0, 0.6426086, 0, -0.76619464, -7.6378155, 0, -36.115246)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.0412844
+
+[node name="Blood_Fungus_A_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1478705347]
+transform = Transform3D(-0.23170814, 0, 0.97278535, 0, 1, 0, -0.97278535, 0, -0.23170814, 20.376352, 0, 12.137657)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 0.8878812
+
+[node name="Blood_Fungus_B_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1882117846]
+transform = Transform3D(0.24372786, 0, 0.9698437, 0, 1, 0, -0.9698437, 0, 0.24372786, 19.580336, 0, 42.897392)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.0398949
+
+[node name="Blood_Fungus_A_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=477225603]
+transform = Transform3D(0.48824444, 0, -0.8727069, 0, 1, 0, 0.8727069, 0, 0.48824444, 6.307928, 0, 10.883389)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 0.8604177
+
+[node name="Blood_Fungus_B_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1752459846]
+transform = Transform3D(0.7919433, 0, 0.61059463, 0, 1, 0, -0.61059463, 0, 0.7919433, 25.666801, 0, 2.1698236)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.0959036
+
+[node name="Blood_Fungus_B_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=263768717]
+transform = Transform3D(0.9748813, 0, 0.22272506, 0, 1, 0, -0.22272506, 0, 0.9748813, 22.705423, 0, -2.5402074)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.1859677
+
+[node name="Blood_Fungus_B_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1989064560]
+transform = Transform3D(0.38972718, 0, -0.9209304, 0, 1, 0, 0.9209304, 0, 0.38972718, 35.129913, 0, -3.1607654)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.0332695
+
+[node name="Blood_Fungus_B_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1265956394]
+transform = Transform3D(0.39350882, 0, 0.9193208, 0, 1, 0, -0.9193208, 0, 0.39350882, 1.3991702, 0, -30.246183)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 0.97316045
+
+[node name="Blood_Fungus_A_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=973444178]
+transform = Transform3D(-0.2806191, 0, -0.9598192, 0, 1, 0, 0.9598192, 0, -0.2806191, 31.812387, 0, 0.5525782)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 0.8798205
+
+[node name="Blood_Fungus_A_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=630006504]
+transform = Transform3D(0.72182, 0, -0.69208086, 0, 1, 0, 0.69208086, 0, 0.72182, -38.288593, 0, -21.705452)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_A"
+model_scale = 0.9251433
+
+[node name="Blood_Reeds_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2010989905]
+transform = Transform3D(-0.64495736, 0, 0.76421857, 0, 1, 0, -0.76421857, 0, -0.64495736, -38.69504, 0, -16.364489)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.8588273
+
+[node name="Blood_Reeds_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2085257979]
+transform = Transform3D(-0.8654252, 0, 0.5010381, 0, 1, 0, -0.5010381, 0, -0.8654252, 18.87283, 0, -18.250847)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.1994095
+
+[node name="Blood_Reeds_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1309706095]
+transform = Transform3D(-0.92917514, 0, 0.36963972, 0, 1, 0, -0.36963972, 0, -0.92917514, -36.61592, 0, -2.3367643)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.0851718
+
+[node name="Blood_Reeds_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=752850914]
+transform = Transform3D(0.8246584, 0, 0.56563115, 0, 1, 0, -0.56563115, 0, 0.8246584, 16.188328, 0, -24.74384)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.114475
+
+[node name="Blood_Reeds_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=386995986]
+transform = Transform3D(0.563846, 0, -0.82587993, 0, 1, 0, 0.82587993, 0, 0.563846, 15.992799, 0, -20.023127)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.111781
+
+[node name="Blood_Reeds_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=296374490]
+transform = Transform3D(0.2772324, 0, -0.9608029, 0, 1, 0, 0.9608029, 0, 0.2772324, -10.338793, 0, 15.907097)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.1841223
+
+[node name="Blood_Reeds_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2093413651]
+transform = Transform3D(0.78857714, 0, 0.6149358, 0, 1, 0, -0.6149358, 0, 0.78857714, -5.6421533, 0, 4.988763)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.9660456
+
+[node name="Blood_Reeds_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1984324714]
+transform = Transform3D(0.79328954, 0, -0.6088446, 0, 1, 0, 0.6088446, 0, 0.79328954, -27.174225, 0, 3.378575)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.139344
+
+[node name="Blood_Reeds_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1198243403]
+transform = Transform3D(-0.48821947, 0, -0.8727209, 0, 1, 0, 0.8727209, 0, -0.48821947, -19.118086, 0, 20.39066)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.926517
+
+[node name="Blood_Reeds_10" type="Node3D" parent="Layout/Composed/Dressing" unique_id=84512156]
+transform = Transform3D(-0.3581817, 0, -0.9336519, 0, 1, 0, 0.9336519, 0, -0.3581817, 22.150719, 0, 6.132117)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.0998824
+
+[node name="Blood_Reeds_11" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1615100057]
+transform = Transform3D(-0.2727356, 0, 0.962089, 0, 1, 0, -0.962089, 0, -0.2727356, -28.693148, 0, 0.48205206)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.9833505
+
+[node name="Blood_Reeds_12" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1495114400]
+transform = Transform3D(0.98203975, 0, -0.18867429, 0, 1, 0, 0.18867429, 0, 0.98203975, -32.127125, 0, -0.7555952)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.0171652
+
+[node name="Blood_Reeds_13" type="Node3D" parent="Layout/Composed/Dressing" unique_id=701287637]
+transform = Transform3D(-0.7309522, 0, -0.68242866, 0, 1, 0, 0.68242866, 0, -0.7309522, 20.95576, 0, -7.995768)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.869147
+
+[node name="Blood_Reeds_14" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1842757932]
+transform = Transform3D(0.35205117, 0, 0.93598074, 0, 1, 0, -0.93598074, 0, 0.35205117, 0.9251186, 0, 38.180424)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.89997673
+
+[node name="Blood_Reeds_15" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1550440507]
+transform = Transform3D(-0.8010506, 0, 0.5985967, 0, 1, 0, -0.5985967, 0, -0.8010506, 32.707596, 0, 10.019432)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.1772449
+
+[node name="Blood_Reeds_16" type="Node3D" parent="Layout/Composed/Dressing" unique_id=991279519]
+transform = Transform3D(0.089439005, 0, 0.9959923, 0, 1, 0, -0.9959923, 0, 0.089439005, 10.545143, 0, 10.319572)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.0152438
+
+[node name="Blood_Reeds_17" type="Node3D" parent="Layout/Composed/Dressing" unique_id=359690672]
+transform = Transform3D(-0.9622878, 0, 0.2720336, 0, 1, 0, -0.2720336, 0, -0.9622878, 28.082035, 0, 1.4315673)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.8992501
+
+[node name="Blood_Reeds_18" type="Node3D" parent="Layout/Composed/Dressing" unique_id=960310407]
+transform = Transform3D(-0.6642722, 0, 0.74749076, 0, 1, 0, -0.74749076, 0, -0.6642722, -9.509672, 0, -43.25256)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.0591414
+
+[node name="Blood_Reeds_19" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1217357019]
+transform = Transform3D(-0.81086206, 0, -0.5852373, 0, 1, 0, 0.5852373, 0, -0.81086206, 20.793846, 0, 45.340065)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 1.013845
+
+[node name="Blood_Reeds_20" type="Node3D" parent="Layout/Composed/Dressing" unique_id=395224799]
+transform = Transform3D(0.7972131, 0, -0.603698, 0, 1, 0, 0.603698, 0, 0.7972131, 12.57767, 0, 49.833344)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Reeds"
+model_scale = 0.8520015
+
+[node name="Blood_Fungus_B_11" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1519752370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.899495, 0, 41.01219)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.1
+
+[node name="Light_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=179078377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.899495, 0.8, 41.01219)
+script = ExtResource("5_yfftb")
+energy = 0.8
+light_range = 5.0
+color = Color(0.35, 1, 0.65, 1)
+flicker = false
+
+[node name="Blood_Fungus_B_12" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1229694785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.526913, 0, 1.4142135)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.1
+
+[node name="Light_8" type="Node3D" parent="Layout/Composed/Dressing" unique_id=967205774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.526913, 0.8, 1.4142135)
+script = ExtResource("5_yfftb")
+energy = 0.8
+light_range = 5.0
+color = Color(0.35, 1, 0.65, 1)
+flicker = false
+
+[node name="Blood_Fungus_B_13" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1510020126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.970562, 0, 16.970562)
+script = ExtResource("4_hyh4l")
+env_name = "Blood_Fungus_B"
+model_scale = 1.1
+
+[node name="Light_9" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1653769810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.970562, 0.8, 16.970562)
+script = ExtResource("5_yfftb")
+energy = 0.8
+light_range = 5.0
+color = Color(0.35, 1, 0.65, 1)
+flicker = false
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=1087296901]
+
+[node name="Ground_moss_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=606363973]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("6_7h2u0")
+ground = "moss"
+size = Vector2(100, 130)
+
+[node name="Ground_bloodsoil_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=1565722728]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -15.556349, 0, -15.556349)
+script = ExtResource("6_7h2u0")
+ground = "bloodsoil"
+size = Vector2(37.4, 37.4)
+layer = 2
+edge = 4.0
+
+[node name="Ground_earth_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1411402772]
+transform = Transform3D(0.21402042, 0, 0.9768292, 0, 1, 0, -0.9768292, 0, 0.21402042, 31.648767, 0, 2.6221125)
+script = ExtResource("6_7h2u0")
+ground = "earth"
+size = Vector2(8.7039175, 10.848399)
+layer = 1
+edge = 3.5
+
+[node name="Ground_bog_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=847243808]
+transform = Transform3D(0.5271391, 0, 0.849779, 0, 1, 0, -0.849779, 0, 0.5271391, 4.082944, 0, 24.048445)
+script = ExtResource("6_7h2u0")
+ground = "bog"
+size = Vector2(10.367176, 10.946432)
+layer = 1
+edge = 3.5
+
+[node name="Ground_bloodsoil_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=378260005]
+transform = Transform3D(0.1339527, 0, 0.9909877, 0, 1, 0, -0.9909877, 0, 0.1339527, 2.3253422, 0, 1.5068355)
+script = ExtResource("6_7h2u0")
+ground = "bloodsoil"
+size = Vector2(10.4562435, 10.386142)
+layer = 1
+edge = 3.5
+
+[node name="Ground_earth_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=625139513]
+transform = Transform3D(0.9928718, 0, 0.119187154, 0, 1, 0, -0.119187154, 0, 0.9928718, 14.085528, 0, 1.129131)
+script = ExtResource("6_7h2u0")
+ground = "earth"
+size = Vector2(11.363893, 11.992292)
+layer = 1
+edge = 3.5
+
+[node name="Ground_bog_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1542844206]
+transform = Transform3D(0.36433262, 0, 0.9312689, 0, 1, 0, -0.9312689, 0, 0.36433262, 1.8271353, 0, 32.69162)
+script = ExtResource("6_7h2u0")
+ground = "bog"
+size = Vector2(11.338686, 7.8404584)
+layer = 1
+edge = 3.5
+
+[node name="Ground_bloodsoil_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=441358566]
+transform = Transform3D(0.897216, 0, 0.44159192, 0, 1, 0, -0.44159192, 0, 0.897216, 8.709693, 0, 32.33344)
+script = ExtResource("6_7h2u0")
+ground = "bloodsoil"
+size = Vector2(8.015535, 8.245919)
+layer = 1
+edge = 3.5
+
+[node name="Ground_earth_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=620910491]
+transform = Transform3D(0.47530308, 0, 0.87982213, 0, 1, 0, -0.87982213, 0, 0.47530308, 26.820686, 0, 14.028395)
+script = ExtResource("6_7h2u0")
+ground = "earth"
+size = Vector2(13.010355, 9.415827)
+layer = 1
+edge = 3.5
+
+[node name="Ground_bog_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=364472386]
+transform = Transform3D(0.66491497, 0, 0.7469191, 0, 1, 0, -0.7469191, 0, 0.66491497, 1.6192077, 0, 7.4374633)
+script = ExtResource("6_7h2u0")
+ground = "bog"
+size = Vector2(9.549456, 10.5747795)
+layer = 1
+edge = 3.5

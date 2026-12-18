@@ -72,11 +72,33 @@ The Ashfall did not burn the second fragment's land. It made it grow.
 - The Bloodbloom: event `glade_bloodbloom` (starts within 13 m; three waves from four root clusters),
   then the beacon-style switch "Burn the Bloodbloom" (`requires_flag` `glade_bloodbloom`, sets
   `glade_bloodbloom_burned`). The event's reward chest drops when the waves are cleared.
-- The Rotmire and Hollow Root exits are dressed (boardwalk, hollow tree) and signed; their portals and the
-  spawn points `from_rotmire` / `from_hollow_root` are in place for FP-09f.
+- The Rotmire and Hollow Root exits (boardwalk, hollow tree) are portals since FP-09f; they land at
+  `from_glade` and come back to `from_rotmire` / `from_hollow_root`.
 - NPC `seren` (Grovekeeper Seren, `data/npcs/seren.tres`) with greeting and lore topics; her quests are
   FP-09h. Old Tamsin trades at Thornwatch as well as at the camp.
 - Tests: `tests/integration/test_bloodwood_areas.gd`. Perf: PERFORMANCE_BUDGETS.md "Region II areas".
+
+**FP-09f implementation (2026-12-17):**
+- `rotmire` (level 8) and `hollow_root` (level 9) in `SceneRouter.AREAS`, hub Thornwatch; area scripts
+  `scripts/world/rotmire.gd` / `hollow_root.gd`; layouts `tools/layout/areas/rotmire.gd` / `hollow_root.gd`
+  (scenes `scenes/world/rotmire.tscn`, 595 markers, and `hollow_root.tscn`, 276 markers). Ambience: canopy
+  and mine.
+- Rotmire: switches `rotmire_lantern_west/east/north` (LANTERN), three blight mires per lantern with its
+  flag as `off_flag`, five deep-bog mires that never wither. The area script thins the fog by 20 % of the
+  authored density per lit lantern and announces the count. The Matron's island is a ring of nine
+  `Blood_Thorn_Wall` pieces and a new THORN gate (`LayoutDoor.Model.THORN`) that needs all three lantern
+  flags. The Mire Matron is a named rare rootbound druid (encounter `mire_matron`, `defeat_flag`
+  `rotmire_matron_defeated`) whose group drops the **Heartwood Ember** through the new
+  `LayoutEncounter.drop_quest_item`. About 45 monsters in 10 packs, sporebloats in most.
+- Hollow Root: six `Root_Wall` chambers (Mines geometry), heart sacs `hollow_sac_a` / `hollow_sac_b` (SAC
+  switches), the Sphincter (SPHINCTER gate on both flags), the nursery ambush `hollow_nursery` (two waves,
+  reward chest), sap pools, and **Gnarlmaw** (`LayoutBoss`, seal, `defeat_flag` `gnarlmaw_defeated`, drops
+  the **Thornheart Seed**, opens a portal back to Thornwatch).
+- Gnarlmaw: Meshy model `ENM_Gnarlmaw_HQ.glb` (9 clips, played at ×3.1), `data/enemies/gnarlmaw.tres`,
+  `data/bosses/gnarlmaw.tres`, phases p1 (bite cleave, root slam with cracks) and p2 at 50 % (two blood
+  ravagers, leap, follow-up slam).
+- Quest items `heartwood_ember` and `thornheart_seed` (`data/quest_items/`).
+- Tests: `tests/integration/test_bloodwood_dungeons.gd`, `test_gnarlmaw_boss_data`.
 
 **Target time for a first play-through:** about 60–80 minutes.
 - Thornwatch: 5 minutes;
@@ -146,7 +168,7 @@ About 110 × 140 m. Blood-red trees with weeping sap, thorn thickets as walls, m
 - **Monsters:** about 50 in 10 packs (thornlings, briar spitters, blood ravagers, rootbound druids),
   plus the event waves.
 
-### 4.3 The Rotmire (poison bog, level 8)
+### 4.3 The Rotmire (poison bog, level 8) — built (FP-09f)
 About 90 × 120 m of black water, reeds, sunken trees and glowing fungus on raised islands linked by
 boardwalks.
 - Large blight mires cover the low ground.
@@ -156,7 +178,7 @@ boardwalks.
   closed by a thorn wall until all three lanterns burn. She drops the **Heartwood Ember** (quest item).
 - A waypoint at the boardwalk's start; a shrine; the exit back to the Glade.
 
-### 4.4 The Hollow Root (organic dungeon, level 9)
+### 4.4 The Hollow Root (organic dungeon, level 9) — built (FP-09f)
 The tunnels inside the giant hollow tree's roots: wood that has turned to something like flesh. About six
 chambers joined by corridors, like the Smoldering Mines.
 
@@ -175,7 +197,7 @@ chambers joined by corridors, like the Smoldering Mines.
 - The hall seals behind the player. Defeat drops the **Thornheart Seed** and opens a portal back to
   Thornwatch.
 
-### 4.5 The Thornheart (boss, level 10)
+### 4.5 The Thornheart (boss, level 10) — built (FP-09g)
 The heart of the forest. A short approach (two packs and a waypoint) climbs to a round clearing walled in
 thorns. The Thornheart beats in the middle: a giant hero prop with a pulsing light.
 - The entry is a thorn gate. It needs the Heartwood Ember (burns the thorns) **and** the Thornheart Seed
@@ -192,6 +214,27 @@ thorns. The Thornheart beats in the middle: a giant hero prop with a pulsing lig
 - Engaging seals the clearing.
 - Defeat sets `thornheart_defeated`, drops a guaranteed rare-or-better item and opens the portal home to
   Thornwatch.
+
+**As built (FP-09g):**
+- `scenes/world/thornheart.tscn`, composed by `tools/layout/areas/thornheart.gd`; area script
+  `scripts/world/thornheart.gd`.
+  - The way in is a root tunnel from the Hollow Root's Gorging Hall (portal behind the heart sac,
+    spawn `from_thornheart`).
+  - Approach: waypoint, a shrine at the last bend, two packs (magic-or-better, about 11 monsters).
+- **Thorn gate:** `Door.required_item` now takes a comma-separated list. The gate asks for
+  `heartwood_ember,thornheart_seed`; one item alone keeps it shut.
+- **The heart:** the Thornheart hero prop `prop:thornheart` (Meshy, 4.8k tris, 5 m × 1.3).
+  - The area script hangs an OmniLight on it that beats lub-dub (`beat_energy`, period 1.6 s).
+- **The Mother** (`thorn_mother`, Meshy model, `model_scale` 3.8, 3 phases):
+
+  | Phase | Pattern | What it does |
+  |---|---|---|
+  | 1 | `volley` (new) | a fan of 5 thorn bolts behind a cone telegraph, at 55 % damage each |
+  | 2 | `pool_interval` (new) | every 6 s a telegraphed blight pool (2.6 m, lasts 12 s) under the target, 4 thornlings, a 7-bolt volley |
+  | 3 | `edge_kind = "blight"` (new) | the burning edge becomes a ring of blight hazards; nova every 10 s, 9-bolt volley, pools every 7 s |
+
+- **Boss engine additions** (`BossPhaseData` group "Bloodwood"): `volley_count`, `volley_spread`,
+  `pool_interval`, `pool_radius`, `pool_time`, `edge_kind`.
 
 ## 5. Enemies
 
@@ -232,6 +275,22 @@ The bosses use the Day 12 boss data (phases, patterns, seal). New boss patterns:
 | Q8 The Hollow Root | Seren | enter the Hollow Root; burst both heart sacs; defeat Gnarlmaw; hold the Thornheart Seed | xp, crafting recipe |
 | Q9 Mother of the Thornheart | Seren | enter the Thornheart; defeat the Mother | xp, passive point, unique item |
 | S2 Sap for the Caravan (side) | Old Tamsin | collect 5 bloodsap clusters (dropped by sporebloats and plants in the Rotmire) | gold, a support gem |
+
+**As built (FP-09h, v0.100014):**
+- Quest data: `data/quests/q5_east_road … q9_thornheart.tres`, `s2_sap_caravan.tres`.
+- Quest lines are written for Marr (Q5), Seren (Q5 hand-in and Q6–Q9) and Tamsin (S2).
+- Q7 and Q8 both open after Q6; Q9 needs both.
+- Q7 counts the Matron through her defeat flag (`event`) and the Ember through the quest bag.
+- Rewards differ from the table above:
+  - Q8's "crafting recipe" became a Fortune shard plus a Renewal shard; there is no recipe item yet.
+  - S2 pays shards instead of gold and a support gem: quests have no gold reward.
+- S2 counts 5 sporebloat kills: the generic `collect` objective has no progress yet.
+- Uniques as built (simplified, no new mechanics):
+  - Thornmother's Embrace: armour, life, life regeneration and chaos resistance (stands in for poison). The
+    thorn-on-kill effect is not built.
+  - Rootsplitter: drop level 9, more physical and damage-over-time damage, leech. The bonus against rooted or
+    poisoned enemies is not built.
+  - Both have Blender-rendered icons.
 
 **New unique items:**
 - Q9 reward: **Thornmother's Embrace**, a body armour. It regenerates life and gives poison resistance;

@@ -43,6 +43,11 @@ func _ready() -> void:
 	var foot := UIKit.label(controls_line(InputDevice.pad), 14, UIKit.DIM)
 	UILayout.pin(foot, Vector2(86, 850), Vector2(0, 1))
 	add_child(foot)
+	var ver := UIKit.label("Ashen Covenant  " + GameVersion.label(), 14, UIKit.DIM)
+	ver.name = "VersionLabel"
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	UILayout.pin(ver, Vector2(1514, 850), Vector2(1, 1))
+	add_child(ver)
 	InputDevice.changed.connect(func(pad: bool):
 		if is_instance_valid(foot):
 			foot.text = controls_line(pad))

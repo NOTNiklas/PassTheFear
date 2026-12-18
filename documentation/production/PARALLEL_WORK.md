@@ -13,6 +13,9 @@ visible in [`DASHBOARD.md`](../../DASHBOARD.md).
 | `chars` | Region characters (Meshy) | `assets/enemies/meshy/`, `assets/characters/meshy/`, `assets/environment/meshy/`, `assets/asset_registry.json`, `scripts/assets/`, `blender/meshy/`, the NPC model hook (`AreaBase.npc`, `NpcDefinition`), ASSET_STANDARDS.md | layouts, enemy balance |
 | `classes` | VS-02 classes | `data/classes/`, `data/skills/`, `data/supports/`, `scripts/abilities/`, `scripts/progression/`, class models, `documentation/gameplay/classes/` | world, UI layout |
 
+| `polish` | QA-02 launch sequence, QA-03 ground telegraphs | `scripts/ui/boot/` (new), `scenes/ui/boot*` (new), loading screen and scene-transition code, `scripts/vfx/` telegraph code, telegraph shaders in `shaders/telegraph*`, `documentation/art/TELEGRAPHS.md` (new), `documentation/production/LAUNCH.md` (new) | region layouts, class data, enemy balance |
+| `ux` | QA-04 tutorial, QA-05 QoL | `scripts/ui/tutorial/` (new), `data/tutorial/` (new), HUD/inventory/stash/tooltip/map/settings UI, input map rebinding, `documentation/gameplay/TUTORIAL.md` and `QOL.md` (new) | region layouts, boot sequence, telegraphs |
+
 An agent that must touch another owner's file keeps the change small and names it in its report.
 
 ## 2. Rules for sub-agents
@@ -39,6 +42,11 @@ An agent that must touch another owner's file keeps the change small and names i
 - **Quality:** the project's standards apply: original names and designs only, English in game and repo,
   GDScript warnings are errors (explicit types), tests for every system, AAA-oriented visual quality checked
   on rendered stills (`tools/preview/`, Xvfb).
+
+- **Token economy (user rule, 2026-12-17):** the whole team stays within one to two five-hour usage limits per
+  day. Read only the parts of files you need, batch tool calls, avoid re-running the full suite more than
+  needed, keep reports short and factual.
+- **Versioning:** only the lead bumps the version (`tools/bump_version.sh`) once per pushed batch.
 
 ## 3. Dashboard CLI
 ```bash

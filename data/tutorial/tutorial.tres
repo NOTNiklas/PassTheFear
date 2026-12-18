@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="TutorialData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/tutorial/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+steps = Array[Dictionary]([{
+"id": "move",
+"title": "Find your feet",
+"text": "Use {move} to walk. The camera follows you through the camp.",
+"event": "move"
+}, {
+"id": "attack",
+"title": "Strike",
+"text": "Press {attack} to use your primary skill. Hold it to keep attacking.",
+"event": "skill_0"
+}, {
+"id": "skill",
+"title": "Use a skill",
+"text": "{skill_1}, {skill_2}, {skill_3} and {skill_4} use the skills on your bar. Skills cost mana, the blue orb.",
+"event": "skill_1",
+"events": ["skill_2", "skill_3", "skill_4"]
+}, {
+"id": "dodge",
+"title": "Dodge roll",
+"text": "Press {dodge} to roll. A roll carries you out of danger and cancels a skill that has not landed yet.",
+"event": "dodge"
+}, {
+"id": "leave_camp",
+"title": "Into the Cinder Fields",
+"text": "The quest tracker at the top right shows where to go. Take the road out of Ashfall Camp to the Cinder Fields.",
+"event": "area_wild",
+"area": "hub"
+}, {
+"id": "loot",
+"title": "Claim the spoils",
+"text": "Fallen foes drop items. Walk close and press {interact}, or {click} an item's name. Hold {show_loot} to show every label.",
+"event": "item_picked",
+"area": "wild"
+}, {
+"id": "flask",
+"title": "Drink a flask",
+"text": "You are wounded. {potion_life} drinks a life flask, {potion_mana} a mana flask. More flasks drop from foes.",
+"event": "flask_life",
+"events": ["flask_mana"],
+"area": "wild",
+"when": "wounded"
+}, {
+"id": "equip",
+"title": "Gear up",
+"text": "Open the inventory with {inventory}. Hover an item to compare it with what you wear, then {rclick} it to equip it.",
+"event": "equip",
+"when": "has_gear"
+}, {
+"id": "passive",
+"title": "Spend a passive point",
+"text": "You have an unspent passive point. Open the passive tree with {passives} and {click} a lit node beside your start.",
+"event": "passive",
+"when": "has_point"
+}, {
+"id": "waypoint",
+"title": "Waypoints",
+"text": "Touch a waypoint with {interact} to attune it. Attuned waypoints carry you between areas and back to camp.",
+"event": "waypoint",
+"area": "wild"
+}])
+hints = Array[Dictionary]([{
+"id": "rare",
+"title": "A rare find",
+"text": "Rare items roll several affixes. Hover one to compare it with your gear; green lines are gains, red lines losses.",
+"event": "item_rare"
+}, {
+"id": "legendary",
+"title": "Legendary",
+"text": "Legendary items carry a power no other item has. Read its orange line before you sell anything.",
+"event": "item_legendary"
+}, {
+"id": "currency",
+"title": "Shards",
+"text": "Shards are currency. {rclick} a shard in the inventory, then {click} an item to use it on that item.",
+"event": "item_currency"
+}, {
+"id": "level_up",
+"title": "Level up",
+"text": "Each level grants a passive point: spend it on the tree with {passives}. New skills unlock as you grow; {skills_menu} opens the skills panel.",
+"event": "level_up"
+}, {
+"id": "low_life",
+"title": "Low life",
+"text": "Your life is low. Drink a life flask with {potion_life}, or roll away with {dodge}.",
+"event": "low_life"
+}, {
+"id": "inventory_full",
+"title": "Inventory full",
+"text": "No room for that. Store items in the camp stash, sell them to the trader or salvage them at the smithy. The Sort button packs the grid.",
+"event": "inventory_full"
+}, {
+"id": "boss",
+"title": "A boss",
+"text": "Bosses telegraph heavy attacks with glowing marks on the ground. Roll with {dodge} before the mark fills.",
+"event": "boss"
+}, {
+"id": "death",
+"title": "Fallen",
+"text": "Death costs a little experience. Rise again at this area's checkpoint, or return to Ashfall Camp.",
+"event": "death"
+}, {
+"id": "stash",
+"title": "The stash",
+"text": "The stash keeps items safe between journeys. {rclick} an item in your inventory to store it; {rclick} a stashed item to take it back.",
+"event": "service_stash"
+}, {
+"id": "trader",
+"title": "The trader",
+"text": "{rclick} items in your inventory to sell them for shards. Rare and better items ask before they go.",
+"event": "service_trader"
+}, {
+"id": "smithy",
+"title": "The smithy",
+"text": "{rclick} an item to select it, then craft on it or salvage it into materials.",
+"event": "service_smithy"
+}, {
+"id": "supports",
+"title": "Support gems",
+"text": "Support gems change how a skill works. Choose \"+ Socket support\" under a skill to slot one from your inventory.",
+"event": "panel_skills_menu"
+}, {
+"id": "area_map",
+"title": "Area map",
+"text": "Press {area_map} for a larger map of the area: waypoints, exits, people and loot.",
+"event": "area_wild"
+}])

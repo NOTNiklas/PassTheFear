@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "gnarlmaw"
+display_name = "Gnarlmaw, the Root-Gorger"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 3.1
+archetype = "boss"
+base_life = 640.0
+life_per_level = 95.0
+base_damage = 12.0
+damage_per_level = 2.4
+move_speed = 3.4
+attack_range = 3.6
+attack_windup = 0.85
+attack_recover = 0.8
+attack_cooldown = 1.3
+attack_shape = "cone"
+attack_radius = 4.2
+xp = 340.0
+armor = 90.0
+resistances = {"fire": -20.0, "cold": 15.0, "lightning": 15.0, "chaos": 45.0}
+status_effect = "bleed"
+status_chance = 30.0
+body_radius = 1.0
+stagger_threshold = 0.5
+loot_chance = 1.0

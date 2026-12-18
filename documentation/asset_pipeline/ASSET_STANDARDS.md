@@ -85,7 +85,9 @@ One entry per generated asset, with the §46 metadata: `id`, `name`, `kind`, `re
 (gameplay keys such as `class:warden`, `enemy:skeleton`), `fallback` (the procedural asset),
 `textures`, `poly_budget`, `lod`, `rigging`, `animation`, `import_status`, `pipeline`, `prompt`,
 `clips`, `meshy_task_ids`, `credits_spent`, `validated` (the AssetCheck numbers) and optional
-`attachments` (`path`, `bone`, `position`, `rotation_degrees`, `scale`).
+`attachments` (`path`, `bone`, `position`, `rotation_degrees`, `scale`) and `model_scale` (the in-game
+scale from `EnemyDefinition.model_scale`; the height standard is checked after it, e.g. Gnarlmaw is
+generated ~0.9 m tall and played at ×3.1).
 
 `AssetRegistry.resolve(target, fallback)` returns the registered path only when the entry is
 `approved`, its GLB exists and generated assets are enabled; otherwise the procedural asset.

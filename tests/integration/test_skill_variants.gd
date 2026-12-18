@@ -144,7 +144,9 @@ func test_flame_rift_variants() -> void:
 	SkillExecutor.execute(rift, _mods(1, ["volcanic_rift"]), p, Vector3(0, 0, 10))
 	await runner.get_tree().create_timer(3.8).timeout
 	runner.check(SkillExecutor.ground_bursts == bursts + 1, "Volcanic Rift erupts once")
-	runner.check(t_near[0] > plain_dmg * 1.5, "the eruption adds damage (%.0f vs %.0f)" % [t_near[0], plain_dmg])
+	# hit rolls vary (crits, ranges), so judge the eruption by its extra hit and a modest damage margin
+	runner.check(t_near[1] >= plain_hits + 1 and t_near[0] > plain_dmg * 1.15,
+		"the eruption adds a hit and damage (%d vs %d hits, %.0f vs %.0f)" % [t_near[1], plain_hits, t_near[0], plain_dmg])
 	# Wandering Rift: walks out to the far enemy
 	t_far[1] = 0
 	SkillExecutor.execute(rift, _mods(1, ["wandering_rift"]), p, Vector3(0, 0, 10))

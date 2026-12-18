@@ -43,6 +43,13 @@ func _ready() -> void:
 	var close := UIKit.button("Discard held item", _discard, 14)
 	close.position = Vector2(330, 290)
 	add_child(close)
+	# QA-05: repack the grid
+	var sort_b := UIKit.button("Sort", sort_items, 14)
+	sort_b.name = "Sort"
+	sort_b.position = Vector2(GRID_POS.x + CELL * Inventory.WIDTH - 64, 290)
+	sort_b.custom_minimum_size = Vector2(64, 0)
+	UIKit.tip(sort_b, "Sort the inventory: gear by slot and rarity, then flasks, gems, shards and materials.")
+	add_child(sort_b)
 	inv.changed.connect(queue_redraw)
 	EventBus.inventory_changed.connect(queue_redraw)
 
@@ -159,6 +166,11 @@ func _right_click(p: Vector2) -> void:
 			EventBus.message.emit("Inventory full", Color(1, 0.4, 0.3))
 		return
 	if service_mode != "":
+		if service_mode == "trader" and under.rarity >= ItemInstance.Rarity.RARE:
+			# QA-05: a rare or better item asks before it is sold
+			ConfirmDialog.ask(get_tree(), "Sell %s?" % under.rarity_name().to_lower(),
+				"%s will be gone for good." % under.display_name(), "Sell", func(): service_action(under))
+			return
 		service_action(under)
 		return
 	var b := under.base()
@@ -191,6 +203,17 @@ func service_action(it: ItemInstance) -> bool:
 			return true
 		EventBus.message.emit("The trader does not want that.", UIKit.DIM)
 	return false
+
+
+func sort_items() -> bool:
+	held = null
+	currency_mode = null
+	var ok := inv.sort()
+	if ok:
+		Sfx.play("ui", null, -8.0)
+		EventBus.inventory_changed.emit()
+	queue_redraw()
+	return ok
 
 
 func _discard() -> void:

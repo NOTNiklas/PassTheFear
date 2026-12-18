@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "s2_sap_caravan"
+kind = "side"
+display_name = "Sap for the Caravan"
+description = "Old Tamsin's caravan runs on bloodsap: it seals casks and burns clean. The sporebloats of the Rotmire are swollen with it."
+prerequisites = PackedStringArray("q5_east_road")
+giver = "tamsin"
+turn_in = "tamsin"
+objectives = [{"id": "sap", "text": "Tap bloodsap from sporebloats", "type": "kill", "target": "sporebloat", "count": 5}]
+reward_xp = 1200.0
+reward_items = PackedStringArray("shard_renewal", "ash_shard")

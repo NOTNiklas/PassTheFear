@@ -87,7 +87,15 @@ func conditions_met() -> bool:
 	for f in flags:
 		if not GameState.has_flag(f):
 			return false
-	return required_item == "" or GameState.has_quest_item(required_item)
+	for item in required_items():
+		if not GameState.has_quest_item(item):
+			return false
+	return true
+
+
+## `required_item` may name several quest items, comma-separated ("heartwood_ember,thornheart_seed").
+func required_items() -> PackedStringArray:
+	return required_item.split(",", false) if required_item != "" else PackedStringArray()
 
 
 ## Opens the gate (no-op if open). `instant` skips the swing.

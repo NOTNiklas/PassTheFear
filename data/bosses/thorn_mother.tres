@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "thorn_mother"
+engage_range = 15.0
+immune_statuses = PackedStringArray("taunted", "blight")
+loot_rolls = 7
+guaranteed_rare = 1
+loot_rarity_bonus = 320.0
+defeat_message = "The Mother of the Thornheart sinks into her roots. The heart's beat falters, and stops."
+accent_color = Color(0.55, 0.95, 0.3, 1)

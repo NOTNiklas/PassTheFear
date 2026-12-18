@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "gnarlmaw_p1"
+boss_id = "gnarlmaw"
+phase_index = 1
+life_threshold = 1.0
+patterns = PackedStringArray("cleave", "slam", "cleave")
+ranged_pattern = "rifts"
+speed_mult = 1.0
+rift_count = 3
+cracks_on_slam = true

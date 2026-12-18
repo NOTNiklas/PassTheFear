@@ -1,0 +1,49 @@
+{
+  "id": "ux",
+  "name": "UX Designer",
+  "work": "QA-04 tutorial, QA-05 QoL",
+  "role": "Tutorial, hints, quality-of-life UI",
+  "branch": "worktree-agent-aee551724bf3f7c97",
+  "order": 50,
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew (v0.100012)",
+  "started": "2026-12-17 21:32 UTC",
+  "tasks": [
+    {
+      "id": "QA-04",
+      "title": "Tutorial",
+      "state": "done",
+      "note": "tutorial + hints + Help page, test_tutorial"
+    },
+    {
+      "id": "QA-05",
+      "title": "Quality of life",
+      "state": "done",
+      "note": "QoL set, test_qol"
+    }
+  ],
+  "next": [],
+  "log": [
+    {
+      "time": "2026-12-17 21:51 UTC",
+      "msg": "Tutorial, Help page, QoL features in; 15 new tests pass"
+    },
+    {
+      "time": "2026-12-17 22:03 UTC",
+      "msg": "Finished QA-04 Tutorial"
+    },
+    {
+      "time": "2026-12-17 22:03 UTC",
+      "msg": "Finished QA-05 Quality of life"
+    },
+    {
+      "time": "2026-12-17 22:03 UTC",
+      "msg": "QA-04/05 done: 327/0 tests, input test 0 failures"
+    }
+  ],
+  "credits": {
+    "budget": 0,
+    "spent": 0
+  },
+  "updated": "2026-12-17 22:03 UTC"
+}

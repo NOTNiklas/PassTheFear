@@ -15,7 +15,7 @@ const STATES := ["explore", "combat", "boss"]
 ## Ambience per area id (unknown areas use "wind"). VS acceptance: every Ashmark area has its own bed.
 const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucible": "embers",
 	"fields": "ashwind", "mines": "mine", "ramparts": "heights", "keep": "keep",
-	"thornwatch": "canopy", "glade": "canopy"}
+	"thornwatch": "canopy", "glade": "canopy", "rotmire": "canopy", "hollow_root": "mine", "thornheart": "canopy"}
 
 var state := "explore"
 var area := ""
@@ -29,6 +29,11 @@ var _music: Array[AudioStreamPlayer] = []
 var _active := 0
 var _amb: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
+## QA-02: scene-change fade of music and ambience (linear 0..1), applied through an Amplify effect on the
+## Music and Ambience buses so it never fights the crossfades or the volume settings.
+var duck := 1.0
+var _duck_fx: Array[AudioEffectAmplify] = []
+var _duck_tween: Tween
 
 
 func _ready() -> void:
@@ -48,6 +53,38 @@ func _ready() -> void:
 	CombatEvents.subscribe("boss_engaged", func(_c): _set_boss(true), -20)
 	CombatEvents.subscribe("boss_defeated", func(_c): _set_boss(false), -20)
 	EventBus.area_entered.connect(enter_area)
+	for bus in ["Music", "Ambience"]:
+		var idx := AudioServer.get_bus_index(bus)
+		if idx >= 0:
+			var fx := AudioEffectAmplify.new()
+			AudioServer.add_bus_effect(idx, fx)
+			_duck_fx.append(fx)
+
+
+## Fades music and ambience out over `time` seconds (scene changes).
+func fade_out(time: float) -> void:
+	_tween_duck(0.0, time)
+
+
+## Fades music and ambience back in over `time` seconds.
+func fade_in(time: float) -> void:
+	_tween_duck(1.0, time)
+
+
+func set_duck(v: float) -> void:
+	duck = clampf(v, 0.0, 1.0)
+	for fx in _duck_fx:
+		fx.volume_db = maxf(-80.0, linear_to_db(maxf(duck, 0.0001)))
+
+
+func _tween_duck(to: float, time: float) -> void:
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	if time <= 0.0:
+		set_duck(to)
+		return
+	_duck_tween = create_tween()
+	_duck_tween.tween_method(set_duck, duck, to, time)
 
 
 func _process(delta: float) -> void:

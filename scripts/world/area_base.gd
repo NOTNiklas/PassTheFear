@@ -141,6 +141,21 @@ func respawn_player() -> void:
 	SceneRouter.go_to_area(SceneRouter.hub_of(area_id))
 
 
+## QA-05 (death screen "Resurrect at checkpoint"): the area is entered again at its waypoint when it has
+## been attuned, otherwise where the player last came in. Areas reset on entry, like any return.
+func respawn_at_checkpoint() -> void:
+	player.revive()
+	var sp := checkpoint_spawn()
+	GameState.spawn_point = sp
+	SceneRouter.go_to_area(area_id, sp)
+
+
+func checkpoint_spawn() -> String:
+	if spawns.has("waypoint") and GameState.has_waypoint(area_id):
+		return "waypoint"
+	return GameState.spawn_point if spawns.has(GameState.spawn_point) else "default"
+
+
 # ----------------------------------------------------------------- building helpers
 ## The model file of a kit piece or a registry hero prop ("prop:<id>").
 static func env_path(env_name: String) -> String:
