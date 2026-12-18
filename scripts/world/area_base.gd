@@ -728,29 +728,48 @@ func quest_item_drop(item_id: String, pos: Vector3) -> Interactable:
 	var d := DB.quest_item(item_id)
 	if d == null or GameState.has_quest_item(item_id):
 		return null
-	var it := Interactable.new()
+	var it := _floating_pickup(d, pos, 1.0)
 	it.kind = "quest_item"
-	it.item_id = item_id
 	it.prompt_text = "Take the " + d.display_name
+	return it
+
+
+## FP-09h: a quest collectible dropped by an enemy for a `collect` objective (QuestManager.collect_drop).
+## It looks like a smaller quest item; picking it up counts it, it never enters the quest bag.
+func collectible_drop(item_id: String, pos: Vector3) -> Interactable:
+	var d := DB.quest_item(item_id)
+	if d == null:
+		return null
+	var it := _floating_pickup(d, pos, 0.6)
+	it.kind = "collectible"
+	it.prompt_text = "Gather the " + d.display_name
+	it.add_to_group("quest_collectible")
+	return it
+
+
+func _floating_pickup(d: QuestItemDefinition, pos: Vector3, scale_: float) -> Interactable:
+	var it := Interactable.new()
+	it.item_id = d.item_id
 	props.add_child(it)
 	it.position = pos
 	var holder := Node3D.new()
 	holder.name = "Float"
 	holder.position.y = 1.0
+	holder.scale = Vector3.ONE * scale_
 	it.add_child(holder)
 	if ResourceLoader.exists(ENV % d.model):
 		holder.add_child(model(d.model))
 	var light := OmniLight3D.new()
 	light.light_color = d.color
 	light.light_energy = 1.5
-	light.omni_range = 4.0
+	light.omni_range = 4.0 * scale_
 	holder.add_child(light)
 	var tw := holder.create_tween().set_loops()
 	tw.tween_property(holder, "position:y", 1.25, 1.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(holder, "position:y", 1.0, 1.2).set_trans(Tween.TRANS_SINE)
 	var spin := holder.create_tween().set_loops()
 	spin.tween_property(holder, "rotation:y", TAU, 4.0).from(0.0)
-	Vfx.pillar(it, it.global_position, 2.5, d.color, 1.0)
+	Vfx.pillar(it, it.global_position, 2.5 * scale_, d.color, 1.0)
 	return it
 
 

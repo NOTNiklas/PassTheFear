@@ -73,7 +73,7 @@ func _ready() -> void:
 	foot.add_child(UIKit.button("Back", close, 16))
 	_build_list()
 	UIKit.focusable(self)
-	InputDevice.changed.connect(func(_p: bool): show_entry(_shown))
+	InputDevice.changed.connect(_on_input_device_changed)
 	visibility_changed.connect(func():
 		if visible:
 			refresh()
@@ -208,3 +208,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
+
+
+## Bound method (not a lambda), so the connection dies with this node.
+func _on_input_device_changed(_pad: bool) -> void:
+	show_entry(_shown)

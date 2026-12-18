@@ -2,7 +2,9 @@ extends RefCounted
 ## FP-09h: the Bloodwood chain Q5–Q9 and the side quest S2.
 ## - Q5 from Captain Marr after the Ash King, handed in to Grovekeeper Seren at Thornwatch;
 ## - Q6–Q9 from Seren through every Region II objective (event, interact, item, kill_boss, enter);
-## - Q9 grants a passive point and Thornmother's Embrace; S2 (Old Tamsin) counts sporebloat kills;
+## - Q9 grants a passive point and Thornmother's Embrace; Q8 teaches the Rootgraft smithy recipe;
+## - S2 (Old Tamsin) is a `collect` objective: sporebloats and plants in the Rotmire drop bloodsap clusters
+##   while it needs them, picking one up counts it; it pays shards and a support gem (FP-09h systems pass);
 ## - the whole chain survives a save round trip; the region's uniques exist.
 
 const SLOT := 96
@@ -11,6 +13,33 @@ const FLAGS := ["glade_bloodbloom_burned", "rotmire_lantern_west", "rotmire_lant
 
 var runner
 var _prev_slot := 0
+var _stubs: Array = []
+
+
+class StubArea extends AreaBase:
+	func _ready() -> void:
+		pass
+
+
+func _stub(area_id: String) -> StubArea:
+	var a := StubArea.new()
+	a.area_id = area_id
+	a.area_level = SceneRouter.area_level(area_id)
+	runner.add_child(a)
+	_stubs.append(a)
+	a.props = Node3D.new()
+	a.add_child(a.props)
+	a.actors = Node3D.new()
+	a.add_child(a.actors)
+	return a
+
+
+func _collectibles(a: AreaBase) -> Array:
+	var out: Array = []
+	for c in a.props.get_children():
+		if c is Interactable and c.kind == "collectible" and not c.is_queued_for_deletion():
+			out.append(c)
+	return out
 
 
 func _begin() -> void:
@@ -29,6 +58,11 @@ func _cleanup() -> void:
 		GameState.set_flag(f, false)
 	for id in ["heartwood_ember", "thornheart_seed"]:
 		GameState.take_quest_item(id)
+	GameState.set_flag(CraftingService.unlock_flag("smith_rootgraft"), false)
+	for s in _stubs:
+		if is_instance_valid(s):
+			s.queue_free()
+	_stubs.clear()
 	QuestManager.reset()
 	GameState.save_slot = _prev_slot
 	for i in 2:
@@ -97,20 +131,130 @@ func test_bloodwood_chain_q5_to_q9() -> void:
 	await _cleanup()
 
 
-func test_s2_sap_for_the_caravan() -> void:
+func _accept_s2() -> void:
 	await _begin()
 	var done := QuestManager.to_dict()
 	done["q5_east_road"] = {"status": "done", "progress": {}}
 	QuestManager.load_dict(done)
+
+
+func test_s2_sap_for_the_caravan() -> void:
+	await _accept_s2()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	runner.check(QuestManager.collect_drop("sporebloat", "rotmire", rng) == "", "nothing drops before S2 is accepted")
 	runner.check(QuestManager.npc_topics("tamsin").has({"quest": "s2_sap_caravan", "role": "offer"}), "Tamsin offers S2")
+	var rewards := QuestManager.reward_lines("s2_sap_caravan")
+	runner.check(str(rewards).contains("Support gem: Festering") and str(rewards).contains("Shard"), "S2 lists shards and a support gem %s" % str(rewards))
 	QuestManager.accept("s2_sap_caravan")
 	for i in 4:
 		EventBus.enemy_killed.emit("sporebloat", Vector3.ZERO, 10.0, false)
-	EventBus.enemy_killed.emit("thornling", Vector3.ZERO, 10.0, false)
-	runner.check(QuestManager.status("s2_sap_caravan") == "active", "four sporebloats are not enough")
-	EventBus.enemy_killed.emit("sporebloat", Vector3.ZERO, 10.0, false)
-	runner.check(QuestManager.status("s2_sap_caravan") == "ready", "five sporebloats complete S2")
+	runner.check(QuestManager.status("s2_sap_caravan") == "active", "kills alone do not count")
+	for i in 4:
+		QuestManager.notify_collect("bloodsap_cluster")
+	runner.check(QuestManager.status("s2_sap_caravan") == "active", "four clusters are not enough")
+	runner.check(QuestManager.collect_progress("bloodsap_cluster") == Vector2i(4, 5), "progress 4/5")
+	QuestManager.notify_collect("bloodsap_cluster")
+	runner.check(QuestManager.status("s2_sap_caravan") == "ready", "five clusters complete S2")
+	runner.check(QuestManager.collect_drop("sporebloat", "rotmire", rng) == "", "nothing drops once S2 has enough")
+	var gems_before := GameState.inventory.count_of("support_festering")
 	runner.check(QuestManager.turn_in("s2_sap_caravan"), "S2 handed in to Tamsin")
+	runner.check(GameState.inventory.count_of("support_festering") == gems_before + 1, "S2 grants the Festering support gem")
+	runner.check(GameState.inventory.count_of("shard_ascension") >= 1, "S2 pays shards")
+	await _cleanup()
+
+
+## collect_drop rules: only listed enemies, only in the objective's area, `chance` per kill, and never
+## more than the objective still needs counting what already lies in the world.
+func test_collect_drop_rules() -> void:
+	await _accept_s2()
+	QuestManager.accept("s2_sap_caravan")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var hits := 0
+	for i in 200:
+		if QuestManager.collect_drop("sporebloat", "rotmire", rng) == "bloodsap_cluster":
+			hits += 1
+	runner.check(hits > 60 and hits < 140, "about half the sporebloats drop sap (%d/200)" % hits)
+	var plants := 0
+	for i in 40:
+		if QuestManager.collect_drop("thornling", "rotmire", rng) != "":
+			plants += 1
+	runner.check(plants > 0, "plants drop sap too")
+	var wrong := 0
+	for i in 40:
+		if QuestManager.collect_drop("blood_ravager", "rotmire", rng) != "" or QuestManager.collect_drop("sporebloat", "glade", rng) != "":
+			wrong += 1
+	runner.check(wrong == 0, "no sap from beasts or outside the Rotmire")
+	# four collected and one lying in the world: nothing more drops
+	for i in 4:
+		QuestManager.notify_collect("bloodsap_cluster")
+	var a := _stub("rotmire")
+	var lying := a.collectible_drop("bloodsap_cluster", Vector3(3, 0, 3))
+	runner.check(lying != null and lying.kind == "collectible" and QuestManager.collectibles_in_world("bloodsap_cluster") == 1,
+		"a dropped cluster lies in the world")
+	var extra := 0
+	for i in 40:
+		if QuestManager.collect_drop("sporebloat", "rotmire", rng) != "":
+			extra += 1
+	runner.check(extra == 0, "no surplus drops while the last cluster lies on the ground")
+	await _cleanup()
+
+
+## A sporebloat killed in the Rotmire drops a cluster pickup; using it counts the objective.
+func test_collect_pickup_from_a_kill() -> void:
+	await _accept_s2()
+	QuestManager.accept("s2_sap_caravan")
+	var a := _stub("rotmire")
+	var o: Dictionary = DB.quests["s2_sap_caravan"].objectives[0]
+	var old_chance = o["chance"]
+	o["chance"] = 1.0  # deterministic for the test
+	var e := Enemy.create(DB.enemy("sporebloat"), 8)
+	a.actors.add_child(e)
+	e.global_position = Vector3(10, 0, 0)
+	e.set_physics_process(false)
+	for i in 2:
+		await runner.get_tree().physics_frame
+	var h := HitData.new()
+	h.damage = {"fire": 100000.0}
+	h.can_be_evaded = false
+	e.combatant.take_hit(h)
+	o["chance"] = old_chance
+	var drops := _collectibles(a)
+	runner.check(drops.size() == 1, "the sporebloat dropped one bloodsap cluster (%d)" % drops.size())
+	if drops.size() == 1:
+		var c: Interactable = drops[0]
+		runner.check(c.item_id == "bloodsap_cluster" and c.get_node_or_null("Float") != null, "it floats like a quest item")
+		c.interact(null)
+		runner.check(QuestManager.collect_progress("bloodsap_cluster") == Vector2i(1, 5), "picking it up counts 1/5")
+		runner.check(not GameState.has_quest_item("bloodsap_cluster"), "a collectible never enters the quest bag")
+		runner.check(QuestManager.collectibles_in_world("bloodsap_cluster") == 0, "the pickup is gone")
+	await _cleanup()
+
+
+func test_q8_teaches_rootgraft() -> void:
+	await _begin()
+	var r := DB.recipe("smith_rootgraft")
+	runner.check(r != null and r.locked, "Rootgraft is a locked recipe")
+	runner.check(not CraftingService.recipes("smithy").has(r) and CraftingService.recipes("smithy", true).has(r),
+		"the smithy does not offer it yet")
+	var it := ItemInstance.create("iron_cap", 5, ItemInstance.Rarity.MAGIC)
+	runner.check(CraftingService.check(r, it, GameState.inventory) == "Recipe not learned yet", "a locked recipe cannot be used")
+	var done := QuestManager.to_dict()
+	for q in ["q5_east_road", "q6_bleeding_glade"]:
+		done[q] = {"status": "done", "progress": {}}
+	done["q8_hollow_root"] = {"status": "ready", "progress": {}}
+	QuestManager.load_dict(done)
+	runner.check(QuestManager.reward_lines("q8_hollow_root").has("Smithy recipe: Rootgraft"), "Q8 lists the recipe")
+	runner.check(QuestManager.turn_in("q8_hollow_root"), "Q8 handed in")
+	runner.check(CraftingService.recipes("smithy").has(r), "Q8 teaches Rootgraft")
+	var lvl := it.item_level
+	GameState.inventory.add(ItemInstance.create("primal_fragment", 1))
+	var se := ItemInstance.create("soul_essence", 1)
+	se.quantity = 2
+	GameState.inventory.add(se)
+	var rng := RandomNumberGenerator.new()
+	runner.check(CraftingService.craft(r, it, GameState.inventory, rng) and it.item_level == lvl + 6, "Rootgraft: +6 item level")
 	await _cleanup()
 
 

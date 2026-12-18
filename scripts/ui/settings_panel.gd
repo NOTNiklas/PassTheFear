@@ -69,7 +69,7 @@ func _ready() -> void:
 	v.add_child(h)
 	UIKit.focusable(self)
 	Settings.changed.connect(func(_k, _v): refresh())
-	InputDevice.changed.connect(func(_p: bool): refresh())
+	InputDevice.changed.connect(_on_input_device_changed)
 	visibility_changed.connect(func():
 		capturing = ""
 		if visible:
@@ -299,3 +299,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if jb == JOY_BUTTON_LEFT_SHOULDER or jb == JOY_BUTTON_RIGHT_SHOULDER:  # LB/RB switch tabs
 			show_tab((tab + (1 if jb == JOY_BUTTON_RIGHT_SHOULDER else -1) + pages.size()) % pages.size())
 			get_viewport().set_input_as_handled()
+
+
+## Bound method (not a lambda), so the connection dies with this node.
+func _on_input_device_changed(_pad: bool) -> void:
+	refresh()

@@ -15,6 +15,8 @@ var settings: SettingsPanel
 var _view := Vector2.ZERO
 
 
+var _foot: Label
+
 func _ready() -> void:
 	get_tree().paused = false
 	Settings.suspend_ui_scale(true)  # the title screen keeps its full-size layout
@@ -48,9 +50,8 @@ func _ready() -> void:
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	UILayout.pin(ver, Vector2(1514, 850), Vector2(1, 1))
 	add_child(ver)
-	InputDevice.changed.connect(func(pad: bool):
-		if is_instance_valid(foot):
-			foot.text = controls_line(pad))
+	_foot = foot
+	InputDevice.changed.connect(_on_input_device_changed)
 	_build_select()
 	settings = SettingsPanel.new()
 	settings.visible = false
@@ -437,3 +438,9 @@ static func random_name(rng: RandomNumberGenerator = null) -> String:
 		r.randomize()
 	var n := "%s %s" % [NAME_FIRST[r.randi() % NAME_FIRST.size()], NAME_LAST[r.randi() % NAME_LAST.size()]]
 	return n.substr(0, 20)
+
+
+## Bound method (not a lambda), so the connection dies with the menu.
+func _on_input_device_changed(pad: bool) -> void:
+	if is_instance_valid(_foot):
+		_foot.text = controls_line(pad)

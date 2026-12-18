@@ -67,6 +67,11 @@ All operations obey the Day 13 affix rules:
 
 Legendary and Mythic items cannot be crafted.
 
+**Locked recipes (FP-09h).** `CraftingRecipeData.locked = true` hides a recipe until a quest teaches it
+(`QuestDefinition.reward_recipes`, world flag `recipe_<id>`). `CraftingService.recipes()` lists known recipes
+only, `check()` answers "Recipe not learned yet". First one: **Rootgraft** (`smith_rootgraft`, Q8): +6 item
+level then reroll values, 1 Primal Fragment + 2 Soul Essence, Magic to Epic.
+
 ## 4. Not yet built (by design for this day)
 | §36/§38 item | Status |
 |---|---|

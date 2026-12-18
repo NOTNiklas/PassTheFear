@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_recipe_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+recipe_id = "smith_rootgraft"
+display_name = "Rootgraft"
+sort_order = 10
+operation = "improve"
+description = "Grafts living heartwood into the item: +6 item level, then rerolls values. Taught by Grovekeeper Seren."
+inputs = {"primal_fragment": 1, "soul_essence": 2}
+min_rarity = 1
+max_rarity = 3
+level_step = 6
+locked = true

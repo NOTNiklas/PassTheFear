@@ -5,36 +5,60 @@
   "role": "Region III production",
   "branch": "worktree-agent-aff583a9a1668153e",
   "order": 50,
-  "status": "running",
-  "current": "Reading docs",
+  "status": "review",
+  "current": "FP-10a/b committed (086295f), awaiting merge",
   "started": "2026-12-18 08:58 UTC",
   "tasks": [
     {
       "id": "FP-10-plan",
       "title": "Region plan",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "FP-10a",
       "title": "Enemies + Meshy",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "FP-10b",
       "title": "Drowned ruins kit",
-      "state": "todo"
+      "state": "done"
     },
     {
       "id": "FP-10-current",
       "title": "Current hazard",
-      "state": "todo"
+      "state": "done"
     }
   ],
-  "next": [],
-  "log": [],
+  "next": [
+    "FP-10c switches/door/ground",
+    "FP-10f/g boss models once Meshy text_to_image works"
+  ],
+  "log": [
+    {
+      "time": "2026-12-18 12:55 UTC",
+      "msg": "Finished FP-10-plan Region plan"
+    },
+    {
+      "time": "2026-12-18 12:55 UTC",
+      "msg": "Finished FP-10a Enemies + Meshy"
+    },
+    {
+      "time": "2026-12-18 12:55 UTC",
+      "msg": "Finished FP-10b Drowned ruins kit"
+    },
+    {
+      "time": "2026-12-18 12:55 UTC",
+      "msg": "Finished FP-10-current Current hazard"
+    },
+    {
+      "time": "2026-12-18 13:02 UTC",
+      "msg": "FP-10a/b done: plan, currents, 6 enemies (3 Meshy, 117 cr), 23-piece kit; 364 tests + smoke green"
+    }
+  ],
   "credits": {
     "budget": 250,
-    "spent": 0
+    "spent": 117
   },
-  "updated": "2026-12-18 08:58 UTC"
+  "updated": "2026-12-18 13:02 UTC"
 }

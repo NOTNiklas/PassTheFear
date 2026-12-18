@@ -14,6 +14,8 @@ var npc_id := ""
 var _name: Label
 var _title: Label
 var _text: Label
+## FP-09h: what the quest pays, under the NPC's line on the offer and hand-in pages.
+var _reward: Label
 var _options: VBoxContainer
 var _opened_at := Vector3.INF
 
@@ -35,6 +37,11 @@ func _init() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size = Vector2(490, 60)
 	v.add_child(_text)
+	_reward = UIKit.label("", 14, UIKit.GOLD)
+	_reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reward.custom_minimum_size = Vector2(490, 0)
+	_reward.visible = false
+	v.add_child(_reward)
 	v.add_child(HSeparator.new())
 	_options = VBoxContainer.new()
 	_options.add_theme_constant_override("separation", 5)
@@ -70,6 +77,7 @@ func _line(qid: String, key: String, fallback: String) -> String:
 
 
 func _clear() -> void:
+	_reward.visible = false
 	for c in _options.get_children():
 		_options.remove_child(c)
 		c.queue_free()
@@ -148,8 +156,21 @@ func show_offer(qid: String) -> void:
 	var q: QuestDefinition = DB.quests[qid]
 	_text.text = _line(qid, "offer", q.description)
 	_clear()
+	_show_reward(qid)
 	_options.add_child(UIKit.button("Accept: " + q.display_name, func(): accept(qid), 16))
 	_options.add_child(UIKit.button("Not now", show_home, 16))
+
+
+## The reward line ("Reward: …") of a quest, shown on its offer and hand-in pages.
+func _show_reward(qid: String) -> void:
+	var lines := QuestManager.reward_lines(qid)
+	_reward.text = "Reward: " + ", ".join(PackedStringArray(lines))
+	_reward.visible = not lines.is_empty()
+
+
+## The reward line currently shown ("" when hidden; for tests).
+func reward_text() -> String:
+	return _reward.text if _reward.visible else ""
 
 
 func accept(qid: String) -> void:
@@ -165,6 +186,7 @@ func show_turn_in(qid: String) -> void:
 	var q: QuestDefinition = DB.quests[qid]
 	_text.text = _line(qid, "turn_in", "It is done, then.")
 	_clear()
+	_show_reward(qid)
 	if q.choices.is_empty():
 		_options.add_child(UIKit.button("Complete: " + q.display_name, func(): complete(qid), 16))
 	else:
