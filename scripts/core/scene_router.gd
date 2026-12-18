@@ -1,5 +1,9 @@
 extends Node
-## Scene transitions with a fade. Areas are referenced by stable ids.
+## Scene transitions (QA-02). Areas are referenced by stable ids. Entering an area shows the loading
+## screen (LoadingScreen) over the outgoing scene, loads the area threaded with a real progress bar,
+## lets the new scene draw a few frames under the screen (shaders compile there, not in play), then
+## fades the screen away; any other change (main menu, boot) cross-fades from a still of the last frame.
+## Music and ambience fade out and back in around each change. No black or blank frame is ever shown.
 
 const AREAS := {
 	"hub": {"scene": "res://scenes/world/hub.tscn", "name": "Ashfall Camp", "level": 1},
@@ -16,9 +20,24 @@ const AREAS := {
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
+
+## Seconds: loading screen in/out, minimum time on screen (headless: none), cross-fade.
+const LOADING_IN := 0.35
+const LOADING_OUT := 0.55
+const MIN_LOADING := 1.2
+const CROSSFADE := 0.7
+## Frames the new scene renders under the cover before it is revealed.
+const SETTLE_FRAMES := 4
+
 var _layer: CanvasLayer
 var _fade: ColorRect
+var _snap: TextureRect
+var _loading: LoadingScreen
+var _cover_tween: Tween
 var busy := false
+## "loading" or "crossfade": how the last change was covered (tests, LAUNCH.md).
+var last_transition := ""
+var min_loading: float = 0.0 if DisplayServer.get_name() == "headless" else MIN_LOADING
 
 
 func _ready() -> void:
@@ -31,6 +50,13 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_layer.add_child(_fade)
+	_snap = TextureRect.new()
+	_snap.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_snap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_snap.stretch_mode = TextureRect.STRETCH_SCALE
+	_snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_snap.visible = false
+	_layer.add_child(_snap)
 
 
 func area_level(id: String) -> int:
@@ -65,17 +91,114 @@ func go_to_area(id: String, spawn: String = "default") -> void:
 	EventBus.area_entered.emit(id)
 
 
+## The area id whose scene is `path` ("" for menus and other scenes).
+func area_for_scene(path: String) -> String:
+	for id in AREAS:
+		if AREAS[id]["scene"] == path:
+			return id
+	return ""
+
+
 func go_to(path: String) -> void:
 	if busy:
 		return
 	busy = true
 	get_tree().paused = false
-	var t := create_tween()
-	t.tween_property(_fade, "color:a", 1.0, 0.25)
-	await t.finished
-	get_tree().change_scene_to_file(path)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var t2 := create_tween()
-	t2.tween_property(_fade, "color:a", 0.0, 0.35)
+	var id := area_for_scene(path)
+	if id != "":
+		await _via_loading_screen(path, id)
+	else:
+		await _via_crossfade(path)
 	busy = false
+
+
+## Loads `path` on a loader thread, reporting 0..1 to `on_progress` each frame.
+func load_scene(path: String, on_progress: Callable = Callable()) -> PackedScene:
+	if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+		var prog: Array = []
+		while true:
+			var st := ResourceLoader.load_threaded_get_status(path, prog)
+			if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				if on_progress.is_valid() and not prog.is_empty():
+					on_progress.call(float(prog[0]))
+				await get_tree().process_frame
+				continue
+			if st == ResourceLoader.THREAD_LOAD_LOADED:
+				var ps := ResourceLoader.load_threaded_get(path) as PackedScene
+				if ps != null:
+					return ps
+			break
+	return load(path) as PackedScene
+
+
+func _via_loading_screen(path: String, id: String) -> void:
+	last_transition = "loading"
+	var started := Time.get_ticks_msec()
+	Music.fade_out(LOADING_IN + 0.35)
+	if _loading == null:
+		_loading = LoadingScreen.new()
+		_loading.modulate.a = 0.0
+		_layer.add_child(_loading)
+	_loading.setup(id)
+	_loading.visible = true
+	_kill_cover_tween()
+	_cover_tween = create_tween()
+	_cover_tween.tween_property(_loading, "modulate:a", 1.0, LOADING_IN * (1.0 - _loading.modulate.a))
+	await _cover_tween.finished
+	_snap.visible = false
+	_fade.color.a = 0.0
+	var ls := _loading
+	var packed := await load_scene(path, func(p: float): ls.set_progress(p * 0.85))
+	get_tree().change_scene_to_packed(packed)
+	ls.set_progress(0.9)
+	for i in SETTLE_FRAMES:
+		await get_tree().process_frame
+	ls.set_progress(1.0)
+	while (Time.get_ticks_msec() - started) / 1000.0 < min_loading or (min_loading > 0.0 and not ls.bar_full()):
+		await get_tree().process_frame
+	Music.fade_in(1.4)
+	_cover_tween = create_tween()
+	_cover_tween.tween_property(ls, "modulate:a", 0.0, LOADING_OUT).set_ease(Tween.EASE_IN_OUT)
+	_cover_tween.tween_callback(func(): ls.visible = false)
+
+
+func _via_crossfade(path: String) -> void:
+	last_transition = "crossfade"
+	Music.fade_out(0.5)
+	_kill_cover_tween()
+	var tex := _snapshot()
+	if tex != null:
+		_snap.texture = tex
+		_snap.modulate.a = 1.0
+		_snap.visible = true
+		if _loading != null:
+			_loading.visible = false
+	else:
+		_cover_tween = create_tween()
+		_cover_tween.tween_property(_fade, "color:a", 1.0, 0.25)
+		await _cover_tween.finished
+	var packed := await load_scene(path)
+	get_tree().change_scene_to_packed(packed)
+	for i in SETTLE_FRAMES:
+		await get_tree().process_frame
+	Music.fade_in(1.2)
+	_cover_tween = create_tween().set_parallel(true)
+	_cover_tween.tween_property(_snap, "modulate:a", 0.0, CROSSFADE).set_ease(Tween.EASE_IN_OUT)
+	_cover_tween.tween_property(_fade, "color:a", 0.0, 0.35)
+	_cover_tween.chain().tween_callback(func(): _snap.visible = false)
+
+
+## A still of the last rendered frame (null when headless: there is no image to read back).
+func _snapshot() -> ImageTexture:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var img := get_viewport().get_texture().get_image()
+	if img == null or img.is_empty():
+		return null
+	return ImageTexture.create_from_image(img)
+
+
+func _kill_cover_tween() -> void:
+	if _cover_tween != null and _cover_tween.is_valid():
+		_cover_tween.kill()
+	_cover_tween = null
