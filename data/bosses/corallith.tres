@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "corallith"
+engage_range = 13.0
+immune_statuses = PackedStringArray("taunted")
+loot_rolls = 5
+guaranteed_rare = 1
+loot_rarity_bonus = 260.0
+defeat_message = "Corallith's coral shell splits, and the vault-light in its chest gutters out."
+accent_color = Color(1.0, 0.45, 0.38, 1)

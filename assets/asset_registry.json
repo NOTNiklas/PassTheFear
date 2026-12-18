@@ -735,7 +735,8 @@
       "path": "res://assets/enemies/meshy/BOS_SlagOverseer_HQ.glb",
       "targets": [
         "boss:slag_overseer",
-        "enemy:slag_overseer"
+        "enemy:slag_overseer",
+        "enemy:corallith"
       ],
       "fallback": "res://assets/enemies/BOS_HollowKing.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.6 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 2048 --keep-root Death --emissive 2.0; sledgehammer as attachment",
@@ -795,7 +796,8 @@
       "lod": "Godot generated",
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 7/7 boss clips + Walk",
-      "import_status": "imported, validated"
+      "import_status": "imported, validated",
+      "notes": "FP-10f: also stands in for Corallith, the Vault Warden (enemy:corallith: EnemyDefinition model_scale 1.2, coral model_tint) until its own Meshy model is made."
     },
     {
       "id": "bos_ash_king_hq",
