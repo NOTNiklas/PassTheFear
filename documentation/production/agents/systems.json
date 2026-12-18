@@ -1,0 +1,64 @@
+{
+  "id": "systems",
+  "name": "Systems",
+  "work": "FP-09h system gaps: quest gold/gem rewards, collect objective, unique effects",
+  "role": "",
+  "branch": "worktree-agent-a7f648844383e222e",
+  "order": 50,
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew (v0.100015)",
+  "started": "2026-12-18 08:58 UTC",
+  "tasks": [
+    {
+      "id": "SYS-1",
+      "title": "Quest gold/gem/recipe rewards",
+      "state": "done",
+      "note": "reward_gems, reward_recipes (Rootgraft), reward lines in log/dialogue; no gold by design"
+    },
+    {
+      "id": "SYS-2",
+      "title": "Collect objective",
+      "state": "done",
+      "note": "collect objective, S2 bloodsap"
+    },
+    {
+      "id": "SYS-3",
+      "title": "Unique effects (thorns, Rootsplitter)",
+      "state": "done",
+      "note": "thorn_bloom, root_splitter, res_poison"
+    },
+    {
+      "id": "SYS-4",
+      "title": "Docs",
+      "state": "done"
+    }
+  ],
+  "next": [],
+  "log": [
+    {
+      "time": "2026-12-18 12:37 UTC",
+      "msg": "Finished SYS-1 Quest gold/gem/recipe rewards"
+    },
+    {
+      "time": "2026-12-18 12:37 UTC",
+      "msg": "Finished SYS-2 Collect objective"
+    },
+    {
+      "time": "2026-12-18 12:37 UTC",
+      "msg": "Finished SYS-3 Unique effects (thorns, Rootsplitter)"
+    },
+    {
+      "time": "2026-12-18 12:37 UTC",
+      "msg": "Finished SYS-4 Docs"
+    },
+    {
+      "time": "2026-12-18 12:44 UTC",
+      "msg": "FP-09h system gaps done: rewards, collect, unique effects; suite 358/0, smoke green"
+    }
+  ],
+  "credits": {
+    "budget": 0,
+    "spent": 0
+  },
+  "updated": "2026-12-18 12:44 UTC"
+}

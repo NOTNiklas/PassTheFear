@@ -47,6 +47,9 @@ static func marker(n: Node) -> Dictionary:
 			return {"shape": "circle", "color": SHRINE, "size": 4.0, "name": "Shrine"}
 		"chest":
 			return {"shape": "square", "color": CHEST, "size": 3.0, "name": ""}
+		"collectible":  # FP-09h: a quest collectible an enemy dropped
+			var qd := DB.quest_item(it.item_id)
+			return {"shape": "diamond", "color": qd.color if qd != null else CHEST, "size": 3.0, "name": ""}
 	return {}
 
 

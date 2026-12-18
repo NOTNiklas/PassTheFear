@@ -281,15 +281,19 @@ The bosses use the Day 12 boss data (phases, patterns, seal). New boss patterns:
 - Quest lines are written for Marr (Q5), Seren (Q5 hand-in and Q6–Q9) and Tamsin (S2).
 - Q7 and Q8 both open after Q6; Q9 needs both.
 - Q7 counts the Matron through her defeat flag (`event`) and the Ember through the quest bag.
-- Rewards differ from the table above:
-  - Q8's "crafting recipe" became a Fortune shard plus a Renewal shard; there is no recipe item yet.
-  - S2 pays shards instead of gold and a support gem: quests have no gold reward.
-- S2 counts 5 sporebloat kills: the generic `collect` objective has no progress yet.
-- Uniques as built (simplified, no new mechanics):
-  - Thornmother's Embrace: armour, life, life regeneration and chaos resistance (stands in for poison). The
-    thorn-on-kill effect is not built.
-  - Rootsplitter: drop level 9, more physical and damage-over-time damage, leech. The bonus against rooted or
-    poisoned enemies is not built.
+- Systems pass (FP-09h systems agent) closed the earlier gaps:
+  - Q8 teaches the locked smithy recipe **Rootgraft** (`reward_recipes`).
+  - S2 is a real `collect` objective: 5 bloodsap clusters (`data/quest_items/bloodsap_cluster.tres`) dropped
+    at 50 % by sporebloats, thornlings, briar spitters and rootbound druids in the Rotmire while the quest
+    needs them. It pays a Shard of Ascension and two Shards of Renewal plus the **Festering** support gem
+    (`reward_gems`).
+  - Remaining deviation: "gold" is paid in shards — the game has no gold counter by design.
+- Uniques:
+  - Thornmother's Embrace: armour, life, life regeneration, 50 % poison resistance (new stat `res_poison`)
+    and 15 % chaos resistance; legendary effect `thorn_bloom` (a kill grants Thorns for 3 s: melee hits
+    taken return 40 % of their damage).
+  - Rootsplitter: drop level 9, more physical and damage-over-time damage, leech; legendary effect
+    `root_splitter` (40 % more damage to Rooted or Poisoned enemies).
   - Both have Blender-rendered icons.
 
 **New unique items:**

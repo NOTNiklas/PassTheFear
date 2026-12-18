@@ -3,6 +3,7 @@ extends Node3D
 ## Generic interactable. Behaviour is picked by `kind`:
 ##   portal, chest, shrine, stash, trader, smithy (Day 6–13)
 ##   waypoint, switch, npc, quest_item (VS-01s region systems)
+##   collectible (FP-09h: a quest collectible an enemy dropped; picking it up counts a collect objective)
 ## Any kind can carry a requirement (a world flag and/or a quest item); until it is met, using it only
 ## shows `locked_text`.
 
@@ -118,6 +119,21 @@ func interact(by: Node) -> void:
 				EventBus.message.emit("Obtained: " + (qi.display_name if qi != null else item_id), Color(1.0, 0.75, 0.3))
 				Sfx.play("loot_unique", global_position)
 				SaveManager.save_game()
+			queue_free()
+		"collectible":
+			if opened:
+				return
+			opened = true
+			remove_from_group("interactable")
+			remove_from_group("quest_collectible")
+			QuestManager.notify_collect(item_id)
+			var cd := DB.quest_item(item_id)
+			var prog := QuestManager.collect_progress(item_id)
+			var txt := "Gathered: " + (cd.display_name if cd != null else item_id)
+			if prog.y > 0:
+				txt += " (%d/%d)" % [prog.x, prog.y]
+			EventBus.message.emit(txt, Color(1.0, 0.75, 0.3))
+			Sfx.play("pickup", global_position)
 			queue_free()
 	used.emit(by)
 

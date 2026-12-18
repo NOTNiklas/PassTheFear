@@ -266,6 +266,7 @@ func _on_died(_killer: Combatant) -> void:
 			xp *= 4.0
 		EventBus.enemy_killed.emit(def.enemy_id, global_position, xp, combatant.is_boss)
 		_drop_loot()
+		_drop_collectible()
 	defeated.emit(self)
 	var tw := create_tween()
 	tw.tween_interval(4.0)
@@ -329,7 +330,7 @@ func _sprout_step(delta: float) -> void:
 	Sfx.play("chaos", global_position, -4.0)
 
 
-## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud).
+## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud; FP-10: a Brine Bloat's whirlpool).
 func _death_hazard() -> void:
 	var area: AreaBase = null
 	var n: Node = get_parent()
@@ -341,7 +342,8 @@ func _death_hazard() -> void:
 	var h := area.hazard(area.to_local(global_position), Vector2.ONE * def.death_hazard_radius * 2.0, true, "",
 		0.0, def.death_hazard)
 	h.lifetime = def.death_hazard_time
-	Vfx.flash(area, global_position + Vector3(0, 0.8, 0), def.death_hazard_radius, Color(0.45, 0.8, 0.25, 0.6), 0.4)
+	var col := Color(0.5, 0.85, 1.0, 0.6) if def.death_hazard in Hazard.WATER_KINDS else Color(0.45, 0.8, 0.25, 0.6)
+	Vfx.flash(area, global_position + Vector3(0, 0.8, 0), def.death_hazard_radius, col, 0.4)
 
 
 ## Volatile & co: a telegraphed circle that detonates `death_explosion_delay` s after death.
@@ -390,6 +392,19 @@ func _drop_loot() -> void:
 			var item := LootGenerator.roll_drop(area_level, rng, bonus + GameState.stats.get_stat("item_rarity"))
 			if item != null:
 				scene.drop_item(item, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
+
+
+## FP-09h: a quest collectible for an active `collect` objective (QuestManager.collect_drop).
+func _drop_collectible() -> void:
+	var scene: Node = get_parent()  # the area the enemy lives in (its actors node's parent)
+	while scene != null and not scene.has_method("collectible_drop"):
+		scene = scene.get_parent()
+	if scene == null:
+		return
+	var cid := QuestManager.collect_drop(def.enemy_id, str(scene.get("area_id")), GameState.rng)
+	if cid != "":
+		scene.collectible_drop(cid, global_position + Vector3(GameState.rng.randf_range(-0.8, 0.8), 0.0,
+			GameState.rng.randf_range(-0.8, 0.8)))
 
 
 # ----------------------------------------------------------------- AI

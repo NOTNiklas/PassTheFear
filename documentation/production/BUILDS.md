@@ -47,3 +47,4 @@ history table below name it.
 | 2026-12-18 | v0.100012: FP-09g Thornheart + Mother of the Thornheart, QA-04 tutorial, QA-05 QoL (ux agent) – EXE refreshed | suite 338/338, smoke 0, input 0, pck probe OK (Thornheart scenes, Meshy boss + hero prop, tutorial data, version 0.100012) |
 | 2026-12-18 | v0.100013: QA-02 boot card + loading screens + fades, QA-03 shader telegraphs (polish agent), loading art for Rotmire/Hollow Root/Thornheart – EXE refreshed | suite 349/349, smoke 0, input 0, pck probe OK (boot scene, telegraph shader, loading art, version 0.100013) |
 | 2026-12-18 | v0.100014: FP-09h quests Q5–Q9, S2, uniques (code push, EXE not refreshed) | suite green, smoke 0 |
+| 2026-12-18 | v0.100015: Region II complete (loop driver), systems gaps, Region III FP-10a/b – EXE refreshed | suite 370/370, smoke 0, input 0, REGION=2 loop 0, pck probe OK |

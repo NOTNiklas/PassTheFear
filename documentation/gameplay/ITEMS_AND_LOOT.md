@@ -68,6 +68,8 @@ behaviour through CombatEvents. An effect is active while the player has an item
 |---|---|---|---|
 | Heart of the Last King | amulet | +30 % spell, +20 % elemental, +20 % fire res | `ember_heart`: killing a Burning enemy spreads Burn (same magnitude) to enemies within 4 m and leaves burning ground (zone, 3 s, 4 fire per 0.5 s, applies Burn) |
 | The Bone Pact | offhand (focus) | +40 % minion damage, +25 % minion life, +30 mana | `bone_pact`: the player's minions' hits heal the player for 8 % of the damage dealt |
+| Thornmother's Embrace (FP-09h, Q9 reward) | body | 120 armour, +60 life, 6 life regen, 50 % poison res, 15 % chaos res | `thorn_bloom`: each kill by the player grants the buff **Thorns** (status `thorns`, 3 s, refreshed by the next kill); while it lasts, melee hits taken return 40 % of the damage dealt to the attacker as physical damage (cannot be evaded or blocked; projectiles and area blows are not answered) |
+| Rootsplitter (FP-09h, rare boss drop) | two-handed axe | +30 % damage, +25 % physical, 1.5 % leech | `root_splitter`: the player's hits deal 40 % more damage to enemies that are Rooted (`overgrown`) or Poisoned (`poison`, `blight`); applied in `DamageService.apply_hit` before mitigation through `LegendaryEffects.hit_more()` |
 | The Hollow Crown, Emberheart, Mistwalker Treads | – | stat-only legendaries (Day 3) | – |
 
 - Emberheart's unused stats `damage_fire` and `burn_chance` (nothing read them) became
@@ -76,6 +78,14 @@ behaviour through CombatEvents. An effect is active while the player has an item
 
 The plan's other examples (Blade of Remembrance, Crown of the Null Point) need echo and time skills
 that do not exist yet. They are listed for the Vertical Slice.
+
+**Poison resistance (FP-09h).** Poison is a status (chaos DoT), not a damage type. The stat `res_poison`
+reduces the DoT of every status tagged `poison` (Poison; Blight deals none itself) on top of the chaos
+resistance, capped at 75 % like the others (`StatusController.tick`). It shows in the character sheet's
+resistances only when gear grants it.
+
+**Melee tag on monster hits (FP-09h).** `DamageService.roll_enemy_hit` now tags cone attacks `melee` and
+projectile attacks `projectile` (circle attacks: none), so effects can tell how a blow landed.
 
 DoT kills now emit the CombatEvent `enemy_killed` with `{dot: true}` and the status source as
 `source` (`Combatant.tick`). Without this, burn kills could never trigger kill effects.
@@ -111,8 +121,10 @@ Schema version **2**:
 - `tests/unit/test_itemization.gd` (9): rarities and weights, affix counts per rarity, `min_rarity`
   gating, item-type and level gating, Legendary/Mythic, artifact slot, comparison, migration v2,
   trader values, status-duration stat.
-- `tests/integration/test_loot_services.gd` (4): Heart of the Last King spread and zone, DoT kill
-  event, Bone Pact heal, stash and trader through the panels.
+- `tests/integration/test_loot_services.gd` (7): Heart of the Last King spread and zone, DoT kill
+  event, Bone Pact heal, Thornmother's thorns (kill grows the buff, melee reflected, projectiles not,
+  expiry after 3 s), poison resistance on the Poison DoT, Rootsplitter's bonus (poisoned, rooted, the damage
+  actually dealt), stash and trader through the panels.
 - `test_data_integrity.gd::test_itemization_definitions`: the plan's affix list, artifact data,
   known legendary effect ids.
 - Smoke: the hub has a stash and a trader, and the stash panel opens.

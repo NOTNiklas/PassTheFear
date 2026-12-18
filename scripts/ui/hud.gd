@@ -50,7 +50,7 @@ func _ready() -> void:
 		_prompt_raw = t
 		prompt.text = InputDevice.prompt("interact", t) if t != "" else ""
 		prompt.visible = t != "")
-	InputDevice.changed.connect(func(_pad: bool): relabel())
+	InputDevice.changed.connect(_on_input_device_changed)
 	Settings.changed.connect(func(k: String, _v: Variant):
 		if k == "keys":
 			relabel())  # QA-05: rebound keys relabel the bar, flasks and help line
@@ -342,3 +342,8 @@ func show_message(text: String, col: Color = UIKit.TEXT) -> void:
 	tw.tween_interval(2.8)
 	tw.tween_property(l, "modulate:a", 0.0, 0.8)
 	tw.tween_callback(l.queue_free)
+
+
+## Bound method (not a lambda), so the connection dies with this node.
+func _on_input_device_changed(_pad: bool) -> void:
+	relabel()

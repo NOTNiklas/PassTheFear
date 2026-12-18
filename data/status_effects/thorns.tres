@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "thorns"
+display_name = "Thorns"
+description = "Thornmother's Embrace: a thorn grown from a kill. Melee hits taken return 40% of their damage to the attacker as physical damage."
+tags = PackedStringArray("aura", "thorns")
+stack_rule = "strongest"
+max_stacks = 1
+default_duration = 3.0
+magnitude_kind = "none"
+icon_glyph = "T"
+color = Color(0.55, 0.85, 0.35, 1.0)
+default_magnitude = 0.4
+is_debuff = false

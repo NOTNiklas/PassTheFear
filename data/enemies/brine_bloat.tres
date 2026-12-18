@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "brine_bloat"
+display_name = "Brine Bloat"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 1.1
+model_tint = Color(0.55, 0.8, 1.0, 1.0)
+archetype = "melee"
+base_life = 62.0
+life_per_level = 15.0
+base_damage = 7.0
+damage_per_level = 1.9
+damage_type = "cold"
+move_speed = 2.2
+attack_range = 1.9
+attack_windup = 0.8
+attack_recover = 0.8
+attack_cooldown = 1.6
+attack_shape = "circle"
+attack_radius = 2.4
+xp = 15.0
+armor = 15.0
+resistances = {"cold": 60.0, "lightning": -30.0, "chaos": 30.0}
+status_effect = "wet"
+status_chance = 60.0
+body_radius = 0.6
+stagger_threshold = 0.25
+loot_chance = 0.4
+death_hazard = "whirlpool"
+death_hazard_radius = 3.0
+death_hazard_time = 3.0

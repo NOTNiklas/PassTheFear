@@ -646,7 +646,8 @@
       "source": "meshy",
       "path": "res://assets/enemies/meshy/ENM_AshboundKnight_HQ.glb",
       "targets": [
-        "enemy:ashbound_knight"
+        "enemy:ashbound_knight",
+        "enemy:crownguard"
       ],
       "fallback": "res://assets/enemies/ENM_Skeleton.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; held weapons stripped) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.1 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 2.0; sword and shield as attachments",
@@ -1235,7 +1236,8 @@
       "source": "meshy",
       "path": "res://assets/enemies/meshy/ENM_Sporebloat_HQ.glb",
       "targets": [
-        "enemy:sporebloat"
+        "enemy:sporebloat",
+        "enemy:brine_bloat"
       ],
       "fallback": "res://assets/enemies/ENM_Ghoul.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 1.5",
@@ -1410,6 +1412,161 @@
       "rigging": "static",
       "animation": "none",
       "import_status": "imported, validated"
+    },
+    {
+      "id": "enm_drowned_courtier_hq",
+      "name": "Drowned Courtier (HQ)",
+      "kind": "enemy",
+      "region": "region_3_sunken_crown",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_DrownedCourtier_HQ.glb",
+      "targets": [
+        "enemy:drowned_courtier"
+      ],
+      "fallback": "res://assets/enemies/ENM_Ghoul.glb",
+      "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 1.95",
+      "prompt": "Drowned Courtier: a tall gaunt undead noble about 1.8 m tall, drowned centuries ago in a sunken palace. Waterlogged pale blue-grey skin, tattered layered court robes of faded teal and tarnished gold embroidery hanging in wet shreds, a high collar crusted with white barnacles and small pink coral growths, strands of dark green kelp tangled around arms and waist, a cracked verdigris bronze half-mask over the face with two cold sea-green glowing eyes, long claw-like fingers. T-pose, grey background, no weapon.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Left Slash (97)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Dying Backwards (189)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a28864-d7ce-7193-bc9f-51c3a0c85412",
+        "model": "01a28866-56f4-7725-ac2b-1ee6b0580ab4",
+        "rig": "01a28925-cdbd-74c9-9a10-de7d274df1ee",
+        "Idle": "01a28926-47e4-7326-b032-1a733d2e4954",
+        "Attack": "01a28926-4a19-777b-bacf-a1d02dec6e66",
+        "Hit": "01a28926-4b8b-7537-a224-b887930d8e7f",
+        "Death": "01a28926-4cf9-7642-93bd-dc12b937842c"
+      },
+      "credits_spent": 38,
+      "validated": {
+        "height_m": 0.95,
+        "model_scale": 1.95,
+        "tris": 9731,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 6,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 6/6 clips",
+      "import_status": "imported, validated",
+      "model_scale": 1.95
+    },
+    {
+      "id": "enm_tidecaller_hq",
+      "name": "Tidecaller (HQ)",
+      "kind": "enemy",
+      "region": "region_3_sunken_crown",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_Tidecaller_HQ.glb",
+      "targets": [
+        "enemy:tidecaller"
+      ],
+      "fallback": "res://assets/enemies/ENM_Cultist.glb",
+      "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 1.9",
+      "prompt": "Tidecaller: an undead drowned sea-mage about 1.75 m tall, robed in long dark navy and verdigris-green ceremonial robes with wave-shaped silver trim, a tall cracked shell-and-coral headdress like a crest, a gaunt grey face with sunken eyes glowing pale cyan, glowing cyan rune tattoos on the forearms, small floating water droplets around the hands, strands of kelp and tiny shells hanging from the belt, bare bony feet. T-pose, grey background, no staff.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Charged Spell Cast (125)",
+        "Hit": "Hit Reaction 1 (179)",
+        "Death": "Knock Down 1 (190)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a28865-48d2-73f5-b61c-6493bfa49a44",
+        "model": "01a28866-a442-72e3-9f81-6079bd2c68fc",
+        "rig": "01a28925-d16c-7716-a8b3-0ecd39377b03",
+        "Idle": "01a28926-4eb7-7318-b9ce-94509357e4f7",
+        "Attack": "01a28926-5725-74c5-ac81-bed5caaca2f0",
+        "Hit": "01a28926-58d7-7758-832f-25ed5387a5fe",
+        "Death": "01a28926-5a4d-7507-823a-8c0c2a26e63f"
+      },
+      "credits_spent": 38,
+      "validated": {
+        "height_m": 0.95,
+        "model_scale": 1.9,
+        "tris": 10678,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 6,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 6/6 clips",
+      "import_status": "imported, validated",
+      "model_scale": 1.9
+    },
+    {
+      "id": "enm_reef_stalker_hq",
+      "name": "Reef Stalker (HQ)",
+      "kind": "enemy",
+      "region": "region_3_sunken_crown",
+      "quality_tier": "production_candidate",
+      "status": "approved",
+      "source": "meshy",
+      "path": "res://assets/enemies/meshy/ENM_ReefStalker_HQ.glb",
+      "targets": [
+        "enemy:reef_stalker"
+      ],
+      "fallback": "res://assets/enemies/ENM_Ghoul.glb",
+      "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 2.0",
+      "prompt": "Reef Stalker: a lean hunched humanoid sea predator about 1.8 m tall, part eel and part crab, slick dark blue-black skin with mottled teal spots, a segmented crab-like carapace on chest, shoulders and shins, forearms ending in long serrated bone-white pincer claws, a narrow eel-like head with a wide jaw of needle teeth and small pale glowing eyes, short spiny fins along spine and calves, webbed clawed feet. T-pose, grey background.",
+      "clips": {
+        "Idle": "Combat Idle (89)",
+        "Run": "rig running",
+        "Walk": "rig walking",
+        "Attack": "Double Combo Attack (92)",
+        "Charge": "Basic Jump (86)",
+        "Hit": "Hit Reaction (178)",
+        "Death": "Fall Dead from Abdominal Injury (188)"
+      },
+      "meshy_task_ids": {
+        "reference": "01a28865-5d7d-772e-9719-ce444ae2542a",
+        "model": "01a28866-accc-7388-b7ef-e4a0c1200d6d",
+        "rig": "01a28925-d537-70d3-be85-e0995498ba4e",
+        "Idle": "01a28926-5bce-752e-8d3f-db4397668352",
+        "Attack": "01a28926-5d9a-730b-816d-005a9b39ef6c",
+        "Charge": "01a28926-5f1a-73ab-a60f-848423cf9e58",
+        "Hit": "01a28926-609c-72e4-9534-01be3b471439",
+        "Death": "01a28926-6253-7102-9a9a-e34c0524f0fb"
+      },
+      "credits_spent": 41,
+      "validated": {
+        "height_m": 0.91,
+        "model_scale": 2.0,
+        "tris": 12635,
+        "materials": 1,
+        "texture": 1024,
+        "bones": 28,
+        "clips": 7,
+        "lod": true
+      },
+      "textures": "1 base-colour 1024 px (meshy-n1)",
+      "poly_budget": 15000,
+      "lod": "Godot generated",
+      "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
+      "animation": "complete: 7/7 clips",
+      "import_status": "imported, validated",
+      "model_scale": 2.0
     }
   ]
 }

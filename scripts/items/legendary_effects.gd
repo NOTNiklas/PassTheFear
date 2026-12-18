@@ -7,17 +7,32 @@ extends Node
 ##   ember_heart – killing a burning enemy spreads Burn to enemies within SPREAD_RADIUS and leaves
 ##                 burning ground (a ReactionZone) for 3 s.
 ##   bone_pact   – the player's minions' hits heal the player for BONE_PACT_LEECH of the damage dealt.
+##   thorn_bloom – (FP-09h, Thornmother's Embrace) each kill by the player grants the "thorns" buff for
+##                 THORNS_TIME s: melee hits taken return THORNS_REFLECT of the damage dealt to the attacker
+##                 as physical damage (a hit that cannot be evaded or blocked).
+##   root_splitter – (FP-09h, Rootsplitter) the player's hits deal ROOTSPLITTER_MORE more damage to
+##                 enemies that are rooted (Overgrown) or poisoned (Poison, Blight). DamageService.apply_hit
+##                 asks hit_more() before mitigation.
 
 const EFFECTS := {
 	"ember_heart": "Killing a Burning enemy spreads Burn to enemies within 4 m and leaves burning ground for 3 seconds.",
 	"bone_pact": "Your minions' hits heal you for 8% of the damage they deal.",
+	"thorn_bloom": "Each kill grows a thorn: for 3 seconds, melee hits against you return 40% of their damage to the attacker.",
+	"root_splitter": "Deals 40% more damage to Rooted or Poisoned enemies.",
 }
 const SPREAD_RADIUS := 4.0
 const BONE_PACT_LEECH := 0.08
+const THORNS_STATUS := "thorns"
+const THORNS_TIME := 3.0
+const THORNS_REFLECT := 0.4
+const ROOTSPLITTER_MORE := 0.4
+## Statuses that count as rooted or poisoned for root_splitter.
+const ROOTSPLITTER_STATUSES := ["overgrown", "poison", "blight"]
 
 var spread_count := 0
 var zones_spawned := 0
 var pact_healed := 0.0
+var thorns_reflected := 0.0
 var _fire_ground: ReactionData
 
 
@@ -61,6 +76,8 @@ func _on_enemy_killed(ctx: Dictionary) -> void:
 		return
 	if target.has_status("burn") and active("ember_heart"):
 		_ember_heart(src, target)
+	if not src.is_minion and not src.dead and active("thorn_bloom"):
+		src.apply_status(THORNS_STATUS, THORNS_REFLECT, THORNS_TIME, src)
 
 
 func _ember_heart(src: Combatant, target: Combatant) -> void:
@@ -82,6 +99,7 @@ func _ember_heart(src: Combatant, target: Combatant) -> void:
 
 
 func _on_hit(ctx: Dictionary) -> void:
+	_thorns(ctx)
 	var src = ctx.get("source")
 	if src == null or not is_instance_valid(src) or not src.is_minion or src.team != "player":
 		return
@@ -96,3 +114,42 @@ func _on_hit(ctx: Dictionary) -> void:
 		if pc != null and not pc.dead:
 			pc.heal(total * BONE_PACT_LEECH)
 			pact_healed += total * BONE_PACT_LEECH
+
+
+## thorn_bloom: a melee hit on a player who carries the thorns buff returns part of its damage.
+func _thorns(ctx: Dictionary) -> void:
+	var target = ctx.get("target")
+	var src = ctx.get("source")
+	if target == null or not is_instance_valid(target) or target.team != "player" or target.is_minion:
+		return
+	if src == null or not is_instance_valid(src) or src.team == "player" or src.dead:
+		return
+	var hit: HitData = ctx.get("hit")
+	if hit == null or not hit.tags.has("melee") or not target.has_status(THORNS_STATUS):
+		return
+	var total := 0.0
+	for v in (ctx.get("dealt", {}) as Dictionary).values():
+		total += float(v)
+	var back: float = total * float(target.status.magnitude(THORNS_STATUS))
+	if back <= 0.0:
+		return
+	var h := HitData.new()
+	h.source = target
+	h.skill_id = "thorns"
+	h.tags = PackedStringArray(["thorns", "physical"])
+	h.damage = {"physical": back}
+	h.can_be_evaded = false
+	h.attacker_level = target.level
+	thorns_reflected += DamageService.apply_hit(h, src)
+
+
+## root_splitter: the damage multiplier of a hit from `src` on `target` (1.0 = no bonus).
+func hit_more(src: Combatant, target: Combatant) -> float:
+	if src == null or target == null or src.team != "player" or src.is_minion:
+		return 1.0
+	var afflicted := false
+	for sid in ROOTSPLITTER_STATUSES:
+		afflicted = afflicted or target.has_status(sid)
+	if afflicted and active("root_splitter"):
+		return 1.0 + ROOTSPLITTER_MORE
+	return 1.0

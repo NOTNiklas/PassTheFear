@@ -15,6 +15,9 @@ extends Node
 ## areas visited and kill_boss objectives the bosses defeated, so a lever pulled, a sigil found or a
 ## boss slain before the quest started still counts (_sync_world).
 ## VS-03: a quest with `choices` is handed in with one of them (turn_in(qid, choice_id)).
+## FP-09h: collect objectives drop their collectible from listed enemies (collect_drop, called by Enemy on
+## death) and count it when the player picks it up (notify_collect). Rewards: xp, items, support gems,
+## passive points, unlocked smithy recipes (reward_lines lists them for the log and the hand-in).
 
 const STATUSES := ["locked", "available", "active", "ready", "done"]
 ## Quests taken out of the game (VS acceptance: the spike's Hollow King quest). Old saves still carry
@@ -244,13 +247,114 @@ func _finish(qid: String, choice: Dictionary = {}) -> void:
 		EventBus.message.emit("+%d passive point%s" % [q.reward_passive_points, "s" if q.reward_passive_points > 1 else ""],
 			Color(1, 0.85, 0.4))
 	var items: Array = Array(q.reward_items) + Array(choice.get("reward_items", []))
+	for g in q.reward_gems:
+		items.append(gem_item_id(g))
 	for id in items:
 		var it := ItemInstance.create(id, GameState.level)
 		if not GameState.inventory.add(it):
-			EventBus.message.emit("Inventory full – reward lost: " + it.display_name(), Color(1, 0.3, 0.3))
+			# a full bag never loses a reward: it drops at the player's feet
+			var area := Engine.get_main_loop().current_scene as AreaBase if Engine.get_main_loop() is SceneTree else null
+			if area != null and area.player != null and area.has_method("drop_item"):
+				area.drop_item(it, area.player.global_position)
+				EventBus.message.emit("Inventory full – %s dropped at your feet" % it.display_name(), Color(1, 0.6, 0.3))
+			elif GameState.stash.add(it):
+				EventBus.message.emit("Inventory full – %s sent to your stash" % it.display_name(), Color(1, 0.6, 0.3))
+			else:
+				EventBus.message.emit("Inventory and stash full – reward lost: " + it.display_name(), Color(1, 0.3, 0.3))
+		elif str(id).begins_with("support_"):
+			EventBus.message.emit("Received: " + it.display_name(), Color(1, 0.85, 0.4))
+	for rid in q.reward_recipes:
+		if CraftingService.unlock(rid):
+			var r := DB.recipe(rid)
+			EventBus.message.emit("New smithy recipe: " + (r.display_name if r != null else rid), Color(1, 0.85, 0.4))
 	Sfx.play("levelup")
 	EventBus.quest_updated.emit(qid)
 	_unlock_available()
+
+
+## The item id of a reward gem ("festering" or "support_festering" → "support_festering").
+static func gem_item_id(gem: String) -> String:
+	return gem if gem.begins_with("support_") else "support_" + gem
+
+
+## What handing the quest in pays, one line per reward (quest log, offer and hand-in dialogue).
+func reward_lines(qid: String) -> Array:
+	var q: QuestDefinition = DB.quests.get(qid)
+	var out: Array = []
+	if q == null:
+		return out
+	if q.reward_xp > 0.0:
+		out.append("%d experience" % int(q.reward_xp))
+	if q.reward_passive_points > 0:
+		out.append("%d passive point%s" % [q.reward_passive_points, "s" if q.reward_passive_points > 1 else ""])
+	var counts := {}
+	var order: Array = []
+	for id in q.reward_items:
+		if not counts.has(id):
+			order.append(id)
+		counts[id] = int(counts.get(id, 0)) + 1
+	for id in order:
+		var b := DB.item(str(id))
+		var nm: String = b.display_name if b != null else str(id)
+		out.append(nm if int(counts[id]) == 1 else "%d× %s" % [counts[id], nm])
+	for g in q.reward_gems:
+		var gb := DB.item(gem_item_id(g))
+		out.append("Support gem: " + (gb.display_name.trim_suffix(" Support") if gb != null else str(g)))
+	for rid in q.reward_recipes:
+		var r := DB.recipe(rid)
+		out.append("Smithy recipe: " + (r.display_name if r != null else str(rid)))
+	return out
+
+
+# ----------------------------------------------------------------- FP-09h collect objectives
+## The collectible an enemy killed in `area_id` drops for an active collect objective ("" = none).
+## Rolls `chance` with `rng` only when an objective still needs more than is already lying in the world.
+func collect_drop(enemy_id: String, area_id: String, rng: RandomNumberGenerator) -> String:
+	for qid in active_quests():
+		var q: QuestDefinition = DB.quests[qid]
+		for o in q.objectives:
+			if str(o.get("type", "")) != "collect":
+				continue
+			var from: Array = Array(o.get("from", ["any"]))
+			if not (from.has(enemy_id) or from.has("any")):
+				continue
+			var area := str(o.get("area", ""))
+			if area != "" and area != area_id:
+				continue
+			var target := str(o["target"])
+			var have := int(states[qid]["progress"].get(o["id"], 0))
+			if have + collectibles_in_world(target) >= int(o["count"]):
+				continue
+			if rng.randf() < float(o.get("chance", 1.0)):
+				return target
+			return ""
+	return ""
+
+
+## Collectibles of `item_id` lying in the world, not yet picked up.
+func collectibles_in_world(item_id: String) -> int:
+	if not is_inside_tree():
+		return 0
+	var n := 0
+	for c in get_tree().get_nodes_in_group("quest_collectible"):
+		if str(c.get("item_id")) == item_id and not bool(c.get("opened")):
+			n += 1
+	return n
+
+
+## The player picked up a collectible: counts it for every active collect objective on it.
+func notify_collect(item_id: String) -> void:
+	_progress("collect", item_id)
+
+
+## Progress of the first active collect objective on `item_id`: Vector2i(have, need), or (0, 0).
+func collect_progress(item_id: String) -> Vector2i:
+	for qid in active_quests() + tracked_quests():
+		var q: QuestDefinition = DB.quests[qid]
+		for o in q.objectives:
+			if str(o.get("type", "")) == "collect" and str(o["target"]) == item_id:
+				return Vector2i(mini(int(states[qid]["progress"].get(o["id"], 0)), int(o["count"])), int(o["count"]))
+	return Vector2i.ZERO
 
 
 func notify_reach(target: String) -> void:

@@ -77,6 +77,9 @@ func tick(dt: float) -> Dictionary:
 				var amount := float(inst["mag"]) * int(inst["stacks"]) * dt * dot_mult
 				if def.dot_type != "physical":
 					amount *= DamageService.resist_mult(owner.stats.get_stat("res_" + def.dot_type))
+				if def.tags.has("poison"):
+					# FP-09h: poison resistance applies on top of the DoT type's own resistance
+					amount *= DamageService.resist_mult(owner.stats.get_stat("res_poison"))
 				dmg[def.dot_type] = float(dmg.get(def.dot_type, 0.0)) + amount
 			if float(inst["time"]) <= 0.0:
 				if def.decay_one_stack and int(inst["stacks"]) > 1:

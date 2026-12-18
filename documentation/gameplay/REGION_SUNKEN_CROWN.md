@@ -1,0 +1,379 @@
+# Region III – The Sunken Crown (FP-10)
+
+Master Plan §7 and §77 ("Region III produzieren"). *Theme: a sunken high civilisation. Drowned and
+underwater architecture, ancient mages, ruins, currents, hidden treasure vaults. Main boss: the Drowned
+Emperor.*
+
+This is the region's production plan, as §77 asks for every region:
+- area flow and layouts;
+- enemies and bosses;
+- dungeons, quests and NPCs;
+- the regional mechanics;
+- assets with sources and a credit budget;
+- the build order and acceptance checks.
+
+It follows the Bloodwood plan (REGION_BLOODWOOD.md) and reuses its systems: the layout composer, ground,
+packs, waypoints, switches, doors, events, hazards, NPCs, quest objectives, the region driver, regional
+hub respawn and the data-driven boss controller. Levels 11–15 (Region II ends at level 10).
+
+## 1. Story frame (original)
+
+The Ashfall did not burn the third fragment's land, nor make it grow. It made the sea *let go*.
+
+- Long before the Ashfall, the **Tidecrown Dominion** ruled the coast from **Vael Ithra**, a city of
+  tide-mages who bound the sea with runes. When their last sovereign tried to bind the tide forever, the
+  sea took the city in a single night. For a thousand years it lay under forty fathoms.
+- The third fragment fell into the bay. Its power, *the will to endure*, reached the drowned sovereign
+  in his sealed sanctum. The sea drew back from the ruins in a vast trough, held open by the fragment's
+  will: streets, palaces and vaults stand in the open air again, still dripping, still crowned with coral.
+- The drowned court woke with it. The **Drowned Emperor** sits again on a throne of coral and believes
+  his reign never ended. Every current in the trough flows at his command.
+- After the Mother of the Thornheart falls, Grovekeeper Seren tells the Ash-born that the wardens' old
+  coast road leads north to **Saltmere Landing**, a fishing village on the cliff above the bay, where
+  the sea "stopped breathing" the night the Ashfall came.
+- At Saltmere, the **Tide-Reader Oriel**, the last keeper of the Dominion's lore, says the Emperor's
+  bargain with the fragment was offered to him, not taken: someone knew where the fragments would fall
+  (the "planted" thread from Region II, continued for FP-15).
+
+## 2. Area flow
+
+```
+  Thornwatch (Region II hub) ── coast road (after the Mother) ──┐
+                                                                │
+                       ┌────────────────────────────────────────▼┐
+                       │        Saltmere Landing (hub III)       │  lvl 11  waypoint · trader · smith ·
+                       │   a cliff-top fishing village           │          shrine · stash · Oriel
+                       └──────────────────┬──────────────────────┘
+                                          │ the cliff stair
+                       ┌──────────────────▼──────────────────────┐
+                       │  The Drowned Causeway (outdoor)          │  lvl 11–12  currents, tide pools,
+                       │  waypoint · event "The Turning Tide"     │             wrecks, the Turning Tide
+                       └───────┬───────────────────────┬─────────┘
+                               │                       │
+            ┌──────────────────▼─────────┐   ┌─────────▼──────────────────────┐
+            │ The Coral Quarter (ruins)  │   │ The Tide Archive (dungeon)      │  lvl 13
+            │ lvl 12–13, three sluices,  │   │ flooded library, rune locks,    │
+            │ named Archivist Thessane   │   │ mini-boss Corallith →           │
+            │ → the Tide Sigil           │   │ the Pearl Vaults (treasure)     │
+            └──────────────────┬─────────┘   │ → the Pearl Seal                │
+                               │             └─────────┬──────────────────────┘
+                               │  needs the Tide Sigil + the Pearl Seal
+                       ┌───────▼───────────────────────▼─────────┐
+                       │ The Crown Sanctum (boss)                 │  lvl 15
+                       │ the Drowned Emperor                      │
+                       └──────────────────────────────────────────┘
+```
+
+**Area ids:** `saltmere`, `causeway`, `coral_quarter`, `tide_archive`, `pearl_vaults`, `crown_sanctum`.
+`SceneRouter.AREAS` entries carry `"hub": "saltmere"` (regional respawn, as in Region II).
+
+**Way in:** Thornwatch gets a coast road, a portal marked "Saltmere Landing". It needs the world flag
+`thornheart_defeated` and shows "The coast road is choked with thorns while the Mother lives." until then.
+It is composed last in `thornwatch.gd` so the outpost's other placements do not move (the FP-09e rule;
+the Region II area files are otherwise untouched).
+
+**Target time for a first play-through:** about 70–90 minutes.
+- Saltmere Landing: 5 minutes;
+- the Causeway: 20;
+- the Coral Quarter: 20;
+- the Tide Archive and the Pearl Vaults: 20;
+- the Crown Sanctum: 10.
+
+## 3. Regional mechanics
+
+### 3.1 Currents (moving water) — built (FP-10a)
+The trough is drained, but the water that is left still moves at the Emperor's will.
+- **Current** (`Hazard.kind = "current"`, `LayoutHazard.kind = "current"`): a channel, round pool or
+  rectangle of flowing water. It does no damage. Every physics frame it carries the player and every
+  ordinary enemy standing in it along its forward axis (the node's −Z, so the marker's Y rotation aims it)
+  at `flow` m/s. Default 3 m/s; a slow tidal flat 1.5, a mill-race 5.
+- **Whirlpool** (`kind = "whirlpool"`): drags bodies towards its centre at `flow` m/s; the eye (0.35 m) is
+  calm so bodies settle instead of jittering. A negative flow throws bodies out (a spring).
+- Bodies move with `move_and_collide`: walls, columns and closed doors stop them. **Bosses stand fast.**
+- **Wet:** standing in moving water soaks (status `wet`, refreshed every 0.5 s for 2 s). The existing
+  reactions do the rest: lightning on a wet target makes **electrified ground**, fire on it a
+  **steam burst**. Enemies in the water are soaked too, so a current that sweeps a pack together is a
+  lightning build's best friend.
+- **Sluices:** a current with an `off_flag` stills when the flag is set (a lever now, the **sluice wheel**
+  switch style from FP-10c later). Lowering three sluices in the Coral Quarter drains the way to Archivist
+  Thessane's reading hall.
+- **Design use:** currents are terrain, not traps. They speed the player down the causeway, push packs into
+  chokepoints, cut a straight route into a longer dry one, and in the boss fight sweep the player round
+  the arena. They never push the player off the map: every water hazard sits on walkable ground bounded by
+  colliders.
+- **Brine Bloats** burst into a 3 s whirlpool on death (`death_hazard = "whirlpool"`): a short pull towards
+  the corpse.
+
+**Implementation:** `scripts/world/hazard.gd` (`WATER_KINDS`, `DEFAULT_FLOW`, `flow`, `flow_at()`,
+`carry_all()`, `carry()`), `AreaBase.hazard(..., kind, flow)` (flow `NAN` = the kind's default),
+`LayoutHazard.kind` enum + `flow` export with an arrow preview, death-burst colour in `Enemy`. Tests:
+`tests/integration/test_sunken_systems.gd` (7 tests).
+
+### 3.2 The tide-mages' locks (dungeon puzzle)
+Doors in the Archive and the Vaults are sealed by rune locks: a door with two or three flags, each set by
+a **rune obelisk** switch (the existing beacon switch on the `Sunk_Obelisk` model). The sluice wheel
+(`Sunk_Sluice`) and the rune obelisk are the region's two switch models. No new door logic: `LayoutDoor`
+with flags, plus a new model `VAULT` (the round door rolls aside, FP-10c).
+
+### 3.3 Hidden treasure vaults
+The Dominion hid its wealth in sealed vaults. Each outdoor area hides one **vault alcove** behind a
+breakable or switch-opened wall, guarded by a rare pack, with a `Sunk_Treasure` heap and a chest that rolls
+at +100 % rarity. The Pearl Vaults are the big one (§4.5). The area map shows a vault only once found.
+
+### 3.4 The Turning Tide (event)
+The Causeway's central plaza is a dry basin. Event `causeway_turning_tide` (like the Bloodbloom): the sea
+pours back in through three culverts as whirlpools open, three waves of drowned rise from the water, then
+the switch "Seal the culverts" (a sluice wheel) stills the water and opens the reward chest.
+
+## 4. Areas
+
+### 4.1 Saltmere Landing (hub III, level 11)
+A cliff-top fishing village, about 50 × 50 m, reusing the village kit (houses, carts, fences, palisade)
+with nets, boats on blocks and the Sunken dressing (shells, kelp drying on racks). The cliff edge looks
+down into the drained bay: the ruins of Vael Ithra in mist below.
+
+| Point | Content |
+|---|---|
+| Lighthouse (north) | the save shrine: a cold brazier (`Sunk_Brazier`) in a ruined lighthouse base; **Tide-Reader Oriel** beside it (quest giver) |
+| Net sheds (east) | the smithy (service) |
+| Harbour wall (west) | **Old Tamsin** (trader; the caravan came north) |
+| Fish market (south) | stash; campfire; refugees |
+| Waypoint (centre) | |
+| South gate | the coast road back to Thornwatch |
+| Cliff stair (north-east) | down into the Drowned Causeway |
+
+### 4.2 The Drowned Causeway (outdoor, levels 11–12)
+About 110 × 150 m. A processional causeway across the exposed sea floor from the cliff foot to the city
+gate: wet flagstones, tide pools, wrecked barges, kelp beds, toppled colossi.
+- **The cliff foot:** the waypoint, a wreck with a chest.
+- **The tidal flats:** a wide slow current (1.5 m/s) across the causeway, two packs.
+- **The broken colossus:** the fallen head of a mage-king (`Sunk_Statue_Fallen`) beside the road (lore
+  sign, a vault alcove behind its crown).
+- **The Plaza of Tides** (centre): the Turning Tide event (§3.4), the second waypoint.
+- **Exits:** south to Saltmere (the cliff stair), north-west to the Coral Quarter through a broken arch,
+  north-east to the Tide Archive (a stair down into a half-flooded portico).
+- **Monsters:** about 50 in 10 packs (courtiers, reef stalkers, tidecallers, brine bloats), plus the event.
+
+### 4.3 The Coral Quarter (ruined city, levels 12–13)
+About 100 × 120 m of palace streets overgrown with coral, with mill-races (5 m/s currents) running down
+the old canals.
+- **Three sluice wheels**, each at a canal head guarded by a pack. Each stills one canal; all three still
+  the moat round the reading hall.
+- **Pearl Archivists** heal and ward the packs here (kill them first).
+- **Archivist Thessane:** a named rare Tidecaller with her guard of Crownguards in the reading hall. She
+  drops the **Tide Sigil** (quest item).
+- A waypoint at the arch; a shrine; a vault alcove behind a ruined wall.
+
+### 4.4 The Tide Archive (dungeon, level 13)
+The flooded library of the tide-mages under the Causeway: about six chambers joined by corridors.
+
+| Chamber | Content |
+|---|---|
+| Portico | the waypoint; the first pack |
+| Stacks | two packs among shelves; **rune obelisk A** |
+| The Reading Pool | a whirlpool room: three whirlpools between islands of floor; an ambush event (brine bloats, reef stalkers) |
+| Scriptorium | **rune obelisk B**; a chest; currents along the aisles |
+| The Sealed Stair | a rune-locked door (both obelisks) down to the Pearl Vaults |
+| — | the Pearl Vaults (§4.5) |
+
+### 4.5 The Pearl Vaults (treasure dungeon, level 14)
+Three vault halls behind the Sealed Stair, heaped with the Dominion's treasure.
+- **Vault halls:** treasure heaps (`Sunk_Treasure`), two packs of Crownguards, two bonus chests.
+- **The Warden's Hall:** the mini-boss **Corallith, the Vault Warden**, a coral-grown guardian construct
+  of the tide-mages. Behind it the great vault door (`Sunk_Vault_Door`).
+- Defeat drops the **Pearl Seal** (quest item) and opens the vault door: the reward room (a guaranteed
+  rare chest) and a portal back to Saltmere.
+
+**Corallith** (`corallith`, mini-boss, own model):
+
+| Phase | Life | Behaviour |
+|---|---|---|
+| 1 | 100–50 % | `cleave`, `slam` with `cracks_on_slam` (coral shards); `rifts` (3) at range |
+| 2 | < 50 % | `leap` at range; summons 2 Crownguards (`summon_enemy_id`); `nova_interval` 10 s (r 6, "the vault-lock pulses"); faster (`speed_mult` 0.85) |
+
+### 4.6 The Crown Sanctum (boss, level 15)
+The Emperor's throne hall at the bottom of the trough: a round hall of drowned columns open to the sky,
+water streaming down its walls. The approach: two packs, a waypoint, the statues of the mage-kings.
+- The entry is the **Crown Gate** (`LayoutDoor` VAULT model): it needs the **Tide Sigil** (flag) **and**
+  the **Pearl Seal** (item).
+
+**The Drowned Emperor** (`drowned_emperor`, boss, own model, accent colour turquoise):
+
+| Phase | Life | Patterns (existing) | Arena |
+|---|---|---|---|
+| 1 | 100–66 % | `cleave`, `cleave`, `slam`; `volley` (7 tide bolts, 60°) at range | – |
+| 2 | 66–33 % | `cleave`, `slam`, `volley`, `rifts` (4); `leap` at range | summons 2 Drowned Courtiers at r 5; `pool_interval` 8 s: telegraphed **whirlpools** under the player (`pool_kind`, new, see below) |
+| 3 | < 33 % | `cleave`, `slam`, `volley` (11, 100°), `rifts` (6); `leap` at range; `speed_mult` 0.75 | `nova_interval` 11 s (r 7, "the tide breaks"); `edge_kind = "current"`, `edge_radius` 12: **the maelstrom**, a ring of current that sweeps the player round the arena edge while its edge damage (×0.15) punishes staying out there |
+
+- Engaging seals the hall. Defeat sets `drowned_emperor_defeated`, drops a guaranteed rare-or-better
+  item, the unique of Q14 and opens the portal home to Saltmere.
+- **The maelstrom is built** (FP-10a): `BossPhaseData.edge_kind = "current"` → `Boss.build_edge()` puts 18
+  current pieces round the ring, each turned so it flows along the tangent. Tested.
+
+**New mechanics (at most two):**
+1. **Water hazards** (current, whirlpool, the maelstrom edge) — built in FP-10a (§3.1).
+2. **`BossPhaseData.pool_kind`** (proposed for FP-10g): the pools `pool_interval` spawns are blight today;
+   `pool_kind = "whirlpool"` would spawn a whirlpool (pull 2.6 m/s, 8 s) instead of blight mire. A
+   five-line change in `Boss._spawn_pool` plus a test.
+
+## 5. Enemies
+
+| id | Name | Archetype | Notes | Model |
+|---|---|---|---|---|
+| `drowned_courtier` | Drowned Courtier | melee | the drowned court; soaks (Wet 40 %) | `ENM_DrownedCourtier_HQ` (Meshy) — done |
+| `tidecaller` | Tidecaller | ranged | drowned sea-mage; cold bolts that chill | `ENM_Tidecaller_HQ` (Meshy, `Attack` = charged spell cast) — done |
+| `reef_stalker` | Reef Stalker | ravager (`RavagerBrain`) | eel-and-crab predator; leap at 6–10 m, bleed; armoured | `ENM_ReefStalker_HQ` (Meshy, `Charge` = jump) — done |
+| `crownguard` | Sunken Crownguard | knight (`KnightBrain`) | the Emperor's guard; shield and charge; soaks | Ashbound Knight model, `model_tint` sea-green — done |
+| `brine_bloat` | Brine Bloat | melee (slow) | bloated drowned; bursts into a 3 s whirlpool on death | Sporebloat model, `model_tint` sea-blue — done |
+| `pearl_archivist` | Pearl Archivist | support | heals and wards allies, chill bolts | Cultist model, `model_tint` pale blue — done |
+| `corallith` | Corallith, the Vault Warden | boss (mini) | §4.5 | new (Meshy) |
+| `drowned_emperor` | The Drowned Emperor | boss | §4.6 | new (Meshy) |
+
+**FP-10a implementation:** data in `data/enemies/<id>.tres`. The three new Meshy models are about 0.95 m
+tall as generated and are played at `model_scale` 1.9–2.0 (the same value is in the registry entry, which
+the asset test multiplies in). Reused models carry `model_tint`; their registry entries list the new ids
+as extra targets (`enm_ashbound_knight_hq` → `enemy:crownguard`, `enm_sporebloat_hq` →
+`enemy:brine_bloat`). Tests: `tests/integration/test_sunken_enemies.gd`.
+
+**Resistances** (the drowned resist cold and conduct lightning):
+- the drowned (courtier, tidecaller, archivist): cold 40–50, lightning −20, chaos 20;
+- reef stalkers: armour 70, cold 30, lightning −20;
+- crownguards: armour 140, cold 40, fire 20, lightning −20;
+- brine bloats: cold 60, chaos 30, lightning −30.
+
+Stats are a step above their Bloodwood counterparts (life ×1.15–1.25 base; damage +0.5–1 base) on top of
+the per-level growth.
+
+## 6. Quests
+
+| Quest | Giver | Objectives | Reward |
+|---|---|---|---|
+| Q10 The Coast Road | Seren (after the Mother) | enter Saltmere Landing; talk to Tide-Reader Oriel | xp, flask |
+| Q11 The Turning Tide | Oriel | enter the Causeway; survive the Turning Tide and seal the culverts (event) | xp, ash shards |
+| Q12 Sluice and Sigil | Oriel | lower the three sluices; defeat Archivist Thessane; hold the Tide Sigil | xp, passive point |
+| Q13 The Pearl Vaults | Oriel | enter the Tide Archive; wake both rune obelisks; defeat Corallith; hold the Pearl Seal | xp, crafting recipe |
+| Q14 The Drowned Emperor | Oriel | enter the Crown Sanctum; defeat the Drowned Emperor | xp, passive point, unique item |
+| S3 What the Sea Kept (side) | Old Tamsin | find the three hidden vault alcoves (Causeway, Coral Quarter, Archive) | gold, a support gem, a rare ring |
+
+**NPCs:**
+- **Tide-Reader Oriel** (`oriel`, new `NpcDefinition`): the last keeper of the Dominion's lore, blind,
+  reads the tide by sound. Greeting, lore topics (the Dominion, the night of the drowning, the fragment's
+  bargain), quest lines Q10–Q14. Model: the villager NPC set with a sea-blue tint, or a Meshy NPC if the
+  budget allows (§8.2).
+- **Old Tamsin** trades at Saltmere as well (her caravan came north) and gives S3.
+- **Seren** gets a farewell line pointing north (Q10 giver).
+
+**New unique items:**
+- Q14 reward: **The Tidebound Diadem**, a helmet. Adds cold resistance and maximum mana; while you stand
+  in water (any current) your skills cost no mana for 2 s after a kill, and you are immune to being
+  carried.
+- Rare Emperor drop: **Undertow**, a staff. Lightning damage; hits on Wet enemies chain to a second Wet
+  enemy within 6 m.
+- Rare Corallith drop: **Vaultwarden's Bulwark**, a shield with high armour; blocking a hit grows a coral
+  ward (+armour) for 3 s.
+
+## 7. New systems and changes
+
+| System | Purpose | Where | Status |
+|---|---|---|---|
+| Water hazards | current (carry along −Z) and whirlpool (pull to centre); soak (Wet); walls stop; bosses stand fast; sluice `off_flag` | `Hazard.kind` "current"/"whirlpool", `flow`, `flow_at`, `carry`; `AreaBase.hazard(..., flow)`; `LayoutHazard.kind`/`flow` | done (FP-10a) |
+| Whirlpool death burst | Brine Bloats leave a 3 s whirlpool | `EnemyDefinition.death_hazard = "whirlpool"` (existing field) | done (FP-10a) |
+| Maelstrom edge | the boss arena edge becomes a ring of current | `BossPhaseData.edge_kind = "current"`, `Boss.build_edge()` | done (FP-10a) |
+| Whirlpool pools | the boss's timed pools as whirlpools | `BossPhaseData.pool_kind` | proposed (FP-10g) |
+| Sluice wheel switch | a switch style that turns its wheel and stills a current | `LayoutPoint.SwitchStyle.SLUICE` on `Sunk_Sluice` | FP-10c |
+| Rune obelisk switch | the beacon style on the obelisk model, runes light up | `SwitchStyle.RUNE` on `Sunk_Obelisk` | FP-10c |
+| Vault door | the round door rolls aside into the frame | `LayoutDoor.Model.VAULT` on `Sunk_Vault_Door` | FP-10c |
+| Region lighting preset | pale cold sun, teal ambient, sea-mist | `RegionComposition.SUNKEN` (+ `TIDE` light colour), `kit_gallery.gd` `LIGHT=sunken` | done (FP-10b) |
+| Ground materials | wet flagstone, tidal sand, kelp mat, shallow water (glossy) | `GroundKit` ids | FP-10c |
+| Ambience and music | "tide", "archive", "vault" and "sanctum" beds | `MusicDirector.AMBIENCE` | FP-10e |
+
+## 8. Assets
+
+### 8.1 Procedural (Blender scripts, free): `blender/environment/build_sunken_kit.py` — built (FP-10b)
+
+23 pieces, all within the 3k-triangle prop budget (KIT_REFERENCE.md §2b):
+
+| Piece | Description |
+|---|---|
+| `Sunk_Column`, `Sunk_Column_Broken`, `Sunk_Column_Fallen` | drowned fluted columns of stacked drums, wave-crest capitals, coral and barnacle crust; standing (6.4 m), snapped with a fallen drum, lying in four drums |
+| `Sunk_Arch` | a broken processional arch, 6 m clear span; the east third of its voussoirs lies at the foot |
+| `Sunk_Wall`, `Sunk_Wall_Ruin` | palace wall with a glowing rune frieze; a ruined wall with a 1.8 m walkable gap |
+| `Sunk_Floor_Slab`, `Sunk_Stairs` | water-stained floor slabs with a verdigris inlay (walkable); five broad steps |
+| `Sunk_Statue_King` | a mage-king of the Dominion on a plinth, arms raised, wave crown, rune-lit eyes |
+| `Sunk_Statue_Fallen` | the toppled colossal head of a mage-king |
+| `Sunk_Obelisk` | a rune obelisk (switch model, §3.2) |
+| `Sunk_Brazier` | a verdigris tripod brazier with a cold turquoise flame (the hub shrine) |
+| `Sunk_Pearl_Altar` | a shell basin holding a great glowing pearl |
+| `Sunk_Sluice` | the sluice wheel (switch model for currents) |
+| `Sunk_Vault_Door` | the round treasure-vault door in its stone frame (door model; the frame blocks, the door is the Door's own block) |
+| `Sunk_Treasure` | a spilled heap of gold, pearls, a tipped chest and a goblet |
+| `Sunk_Boat_Wreck` | half a wrecked mage-barge: ribs, planks, a broken mast |
+| `Sunk_Kelp_A`, `Sunk_Kelp_B` | kelp beds (walk-through) |
+| `Sunk_Coral_A`, `Sunk_Coral_Fan` | branching coral; fan corals on a rock |
+| `Sunk_Shells` | a giant clam and a scatter of shells (walk-through) |
+| `Sunk_Rock_Barnacle` | a barnacled sea-floor boulder |
+
+- **Materials** (13 new library materials): SunkStone, SunkSlab, SunkRock, SunkMarble, CoralRed,
+  CoralBone, Kelp, Barnacle, Verdigris, Shell, SunkWood; emissive Pearl and RuneTide.
+- **Saltmere** reuses the village kit with the Sunken dressing.
+- **Tests:** `tests/integration/test_sunken_kit.gd` (the set, its materials, passages through the arch,
+  ruined wall and vault frame); the generic kit checks in `test_ashmark_kit.gd` now include `Sunk_`.
+- Contact sheet under the Sunken light: `documentation/asset_pipeline/img/sunken_kit.jpg`.
+
+### 8.2 Generated (Meshy)
+
+| Asset | Kind | Pipeline | Credits |
+|---|---|---|---|
+| Drowned Courtier | enemy | text-to-image reference → image_to_3d t2.5 (t-pose, 12k) → texture n1 → rig → 4 clips (+ rig walk/run) | 38 (done) |
+| Tidecaller | enemy | same | 38 (done) |
+| Reef Stalker | enemy | same, +Charge clip | 41 (done) |
+| Corallith | mini-boss | same, 6 clips (Attack, Attack2, Cast, Charge, Hit, Death) | ~44 |
+| The Drowned Emperor | boss | same, 6 clips | ~44 |
+| Tide-Reader Oriel | NPC (idle, talk) | same, 2 clips | ~27 (optional) |
+| The Emperor's throne | hero prop | text-to-3D → PBR texture | ~30 (optional) |
+| Ability, status and item icons | 2D | image-to-image | ~15 |
+| **Region total** | | | **~250–280** |
+
+Balance before FP-10: 1,678. After FP-10a: 1,561 (117 spent). The region total keeps the balance well
+above the 900 floor and leaves room for the regions still to come.
+
+## 9. Build order (FP-10 sub-blocks)
+
+1. **FP-10a:** this plan; the water hazards (current, whirlpool, maelstrom edge); the six regular
+   enemies (three Meshy models, three reuses). Tests. — done
+2. **FP-10b:** the Sunken Crown kit (Blender, 23 pieces), the library materials, the Sunken light preset,
+   catalog colliders, bake, gallery, tests. — done
+3. **FP-10c:** the switches and door: sluice wheel and rune obelisk switch styles, the VAULT door model;
+   the ground materials; the hub shrine on the brazier.
+4. **FP-10d:** the hub Saltmere Landing and the coast road from Thornwatch; Oriel.
+5. **FP-10e:** the Drowned Causeway (currents, the Turning Tide event) and the Coral Quarter (three sluices,
+   Archivist Thessane → Tide Sigil); ambience beds.
+6. **FP-10f:** the Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (Meshy,
+   2 phases → Pearl Seal).
+7. **FP-10g:** the Crown Sanctum and the Drowned Emperor (Meshy, 3 phases: volley, whirlpool pools via
+   `pool_kind`, the maelstrom edge).
+8. **FP-10h:** quests Q10–Q14 and S3, NPC lines, the uniques. The region driver goes from Thornwatch
+   through the Crown Sanctum for every class. Perf, save round trip, renders, docs.
+
+## 10. Performance budget per area
+The Ashmark budget applies (REGION_ASHMARK.md §7):
+- at most 60 enemies at once;
+- at most 2,000 rendered draw calls and 5,000 nodes;
+- AI at most 2 ms per physics frame;
+- an area loads in at most 2 s headless.
+
+Water hazards cost one `move_and_collide` per body inside them per frame and a group scan per hazard per
+frame: keep at most 12 water hazards per area (the maelstrom's 18 pieces exist only during phase 3 of the
+boss fight, in an area with few enemies). Runes and braziers are capped at 12 dynamic lights per area; the
+rest use the emissive material without a light.
+
+## 11. Acceptance
+- [ ] All six areas authored as layouts; the marker tests pass; every area passes the perf driver.
+- [ ] The main line Q10–Q14 can be completed by the region driver from a character who has beaten the
+  Mother of the Thornheart, for every class.
+- [x] Currents, whirlpools, sluices (`off_flag`), the whirlpool death burst and the maelstrom edge work and
+  are tested.
+- [ ] The dungeon plays through: rune obelisks, the Sealed Stair, Corallith, the Pearl Seal, the vault.
+- [ ] The boss fight works: three phases, seal, reward, return.
+- [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
+- [ ] Every area has been rendered and checked by eye; no critical bugs are open.

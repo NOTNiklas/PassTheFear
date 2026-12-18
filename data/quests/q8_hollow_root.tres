@@ -13,4 +13,4 @@ giver = "seren"
 turn_in = "seren"
 objectives = [{"id": "enter", "text": "Enter the Hollow Root", "type": "enter", "target": "hollow_root", "count": 1}, {"id": "sac_a", "text": "Burst the first heart sac", "type": "interact", "target": "hollow_sac_a", "count": 1}, {"id": "sac_b", "text": "Burst the second heart sac", "type": "interact", "target": "hollow_sac_b", "count": 1}, {"id": "boss", "text": "Defeat Gnarlmaw, the Root-Gorger", "type": "kill_boss", "target": "gnarlmaw", "count": 1}, {"id": "seed", "text": "Take the Thornheart Seed", "type": "item", "target": "thornheart_seed", "count": 1}]
 reward_xp = 3000.0
-reward_items = PackedStringArray("shard_renewal", "shard_fortune")
+reward_recipes = PackedStringArray("smith_rootgraft")

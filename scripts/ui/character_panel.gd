@@ -92,6 +92,10 @@ func refresh() -> void:
 		var v := s.get_stat("res_" + r2)
 		_stat_row(r2.capitalize(), "res_" + r2, "%d%%%s" % [int(min(v, 75.0)), " (capped)" if v >= 75.0 else ""],
 			Color(1, 0.5, 0.5) if v < 0 else UIKit.TEXT)
+	var pv := s.get_stat("res_poison")  # FP-09h: shown only when gear grants it
+	if pv != 0.0:
+		_stat_row("Poison", "res_poison", "%d%%%s" % [int(min(pv, 75.0)), " (capped)" if pv >= 75.0 else ""],
+			Color(1, 0.5, 0.5) if pv < 0 else UIKit.TEXT)
 	_head("Offence")
 	var w := GameState.weapon_profile()
 	_row("Weapon damage", "%d - %d" % [int(w["phys_min"]), int(w["phys_max"])], UIKit.TEXT,

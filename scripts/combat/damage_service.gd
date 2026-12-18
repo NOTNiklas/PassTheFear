@@ -197,6 +197,11 @@ static func roll_enemy_hit(src: Combatant, def: EnemyDefinition, mult: float,
 	var dmg := (def.base_damage + def.damage_per_level * (src.level - 1)) * mult
 	dmg *= rng.randf_range(0.85, 1.15) * (1.0 + src.stats.get_stat("damage") / 100.0)
 	hit.damage[def.damage_type] = dmg
+	# FP-09h: how the blow lands (thorns answer melee hits only)
+	if def.attack_shape == "projectile":
+		hit.tags = PackedStringArray(["projectile"])
+	elif def.attack_shape != "circle":
+		hit.tags = PackedStringArray(["melee"])
 	hit.status_effect = def.status_effect
 	hit.status_chance = def.status_chance
 	hit.can_be_evaded = hit.is_attack
@@ -219,8 +224,10 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 		return 0.0
 	var dealt := {}
 	var total := 0.0
+	# FP-09h legendary effects that scale a hit by the target's state (Rootsplitter)
+	var vs_more := LegendaryEffects.hit_more(hit.source, target) if is_instance_valid(hit.source) else 1.0
 	for dtype in hit.damage:
-		var amount: float = hit.damage[dtype]
+		var amount: float = hit.damage[dtype] * vs_more
 		if dtype == "physical":
 			amount *= 1.0 - armor_reduction(ts.get_stat("armor"), amount)
 		else:

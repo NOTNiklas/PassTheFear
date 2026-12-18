@@ -52,7 +52,7 @@ func _ready() -> void:
 	col.add_child(toast)
 	card.visible = false
 	toast.visible = false
-	InputDevice.changed.connect(func(_p: bool): _relabel())
+	InputDevice.changed.connect(_on_input_device_changed)
 	Settings.changed.connect(func(k: String, _v: Variant):
 		if k == "tutorial_hints" or k == "keys":
 			_relabel()
@@ -260,3 +260,8 @@ class _Pips extends Control:
 				draw_arc(c, 6.0, 0.0, TAU, 20, Color(UIPalette.EMBER_300, 0.5), 1.0, true)
 			else:
 				draw_arc(c, 3.5, 0.0, TAU, 16, UIPalette.ASH_400, 1.2, true)
+
+
+## Bound method (not a lambda), so the connection dies with this node.
+func _on_input_device_changed(_pad: bool) -> void:
+	_relabel()

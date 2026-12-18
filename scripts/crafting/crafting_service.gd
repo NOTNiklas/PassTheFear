@@ -18,21 +18,41 @@ const SALVAGE := [
 static var last_result: String = ""
 
 
-## Recipes of one workshop, sorted for display.
-static func recipes(workshop: String = "smithy") -> Array:
+## Recipes of one workshop the player knows, sorted for display (`include_locked` adds the rest).
+static func recipes(workshop: String = "smithy", include_locked := false) -> Array:
 	var out: Array = []
 	for id in DB.recipes:
 		var r: CraftingRecipeData = DB.recipes[id]
-		if r.workshop == workshop:
+		if r.workshop == workshop and (include_locked or is_known(r)):
 			out.append(r)
 	out.sort_custom(func(a, b): return a.sort_order < b.sort_order)
 	return out
+
+
+## FP-09h: the world flag that marks a locked recipe as learned.
+static func unlock_flag(recipe_id: String) -> String:
+	return "recipe_" + recipe_id
+
+
+static func is_known(r: CraftingRecipeData) -> bool:
+	return r != null and (not r.locked or GameState.has_flag(unlock_flag(r.recipe_id)))
+
+
+## Teaches a locked recipe. Returns true when it was newly learned.
+static func unlock(recipe_id: String) -> bool:
+	var r := DB.recipe(recipe_id)
+	if r == null or is_known(r):
+		return false
+	GameState.set_flag(unlock_flag(recipe_id))
+	return true
 
 
 ## Empty string when the recipe can be applied, otherwise the reason (shown in the smithy menu).
 static func check(r: CraftingRecipeData, it: ItemInstance, inv: Inventory) -> String:
 	if r == null:
 		return "Unknown recipe"
+	if not is_known(r):
+		return "Recipe not learned yet"
 	if it == null or not it.is_equippable():
 		return "Select an equippable item"
 	if it.is_legendary():

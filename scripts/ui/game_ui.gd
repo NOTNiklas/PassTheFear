@@ -508,6 +508,12 @@ func _refresh_quests() -> void:
 			b.add_child(d)
 			for line in QuestManager.objective_text(qid):
 				b.add_child(UIKit.label("  " + str(line), 14, UIKit.DIM))
+			var rewards := QuestManager.reward_lines(qid)  # FP-09h
+			if not rewards.is_empty():
+				var rl := UIKit.label("  Reward: " + ", ".join(PackedStringArray(rewards)), 13, UIKit.GOLD)
+				rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				rl.custom_minimum_size = Vector2(340, 0)
+				b.add_child(rl)
 	if not groups["offered"].is_empty():
 		b.add_child(UIKit.label("Offered", 15, UIKit.DIM))
 		for qid in groups["offered"]:

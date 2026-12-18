@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "bloodsap_cluster"
+display_name = "Bloodsap Cluster"
+description = "A clot of red sap, hardened to amber on the outside and still warm within. Old Tamsin seals her casks with it."
+color = Color(0.85, 0.15, 0.12, 1)
+model = "Mine_Crystal"
+collectible = true
