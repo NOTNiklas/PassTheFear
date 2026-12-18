@@ -3449,3 +3449,26 @@ with the EXE in the repository root.
 - Suite 378/378, smoke 0, input 0, REGION=2 loop 0 failures (arcanist + warden after the fix; ranger, summoner, bloodbinder passed before it).
 - Known issue: headless runs log "Parameter material is null" (dummy renderer) when tinted enemies are freed. It does not happen in rendered runs.
 - Next: FP-10f (vaults agent), FP-10g/h (tides agent: Crown Sanctum, the Drowned Emperor, Q10–Q14, S3, uniques; no Meshy because of permission prompts, placeholder models).
+
+
+## v0.100017 – Region III content complete (FP-10f/g, FP-10h quests), polish fixes (2026-12-18)
+
+- **FP-10f (vaults agent, merged):**
+  - The Tide Archive (level 13) has two rune obelisks, the Reading Pool ambush with whirlpools, the Scriptorium, the Sealed Stair and a hidden rune vault.
+  - The Pearl Vaults (level 14) have three treasure halls and Corallith, the Vault Warden (two phases), who drops the Pearl Seal. The great vault door opens on its defeat, revealing a reward chest with a guaranteed rare (new `Interactable.guaranteed_rare`).
+  - Shared helper `tools/layout/sunken_dungeon.gd`.
+- **FP-10g/h (tides agent, merged):**
+  - The Crown Sanctum (level 15). Its Crown Gate needs the Tide Sigil and the Pearl Seal.
+  - The Drowned Emperor: three phases, `BossPhaseData.pool_kind = "whirlpool"`, and the maelstrom edge.
+  - Quests Q10–Q14 and S3, with NPC lines for Oriel, Seren and Tamsin. Recipe `smith_pearlforge`, new `reward_rare_items`.
+  - Uniques: Tidebound Diadem, Undertow, Vaultwarden's Bulwark (`ItemBase.boss_drop`).
+- **Model placeholders:** Meshy calls are blocked by permission prompts in this session, so Corallith uses the tinted Slag Overseer and the Emperor the tinted Ash King. Their own models are pending.
+- **Polish:**
+  - Enemy life bars sit on the model's head (mesh bounds instead of a size formula; the 2× Meshy models had bars 2 m too high).
+  - Tinted enemy materials are shared per kind (no per-spawn duplicates; the headless "material is null" errors went from 44 to 0).
+  - The Reef Stalker's 5.9 s jump clip is stretched over the leap.
+
+### DEVELOPMENT REPORT
+- Suite 401/401, smoke 0, input 0, pck probe OK (all six Region III scenes, Emperor, Q14, loading art), version 0.100017.
+- EXE refreshed.
+- Open: FP-10h region driver (region3loop agent running), FP-11a/b Region IV groundwork (ember agent running).

@@ -266,11 +266,15 @@
     {
       "time": "2026-12-18 21:26 UTC",
       "msg": "Merged vaults FP-10f (Tide Archive, Pearl Vaults, Corallith); suite 384/384"
+    },
+    {
+      "time": "2026-12-18 21:42 UTC",
+      "msg": "v0.100017: Region III content complete, EXE refreshed; region3loop + ember agents running"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-18 21:26 UTC"
+  "updated": "2026-12-18 21:42 UTC"
 }
