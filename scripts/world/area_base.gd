@@ -792,11 +792,14 @@ func door(model_name: String, pos: Vector3, rot_y: float, flags: Array[String], 
 
 
 ## Burning ground (Hazard), round (`size.x` = diameter) or rectangular; `off_flag` puts it out.
+## FP-10: water kinds ("current", "whirlpool") take `flow` m/s (NAN = the kind's default speed; a negative
+## whirlpool flow throws bodies out).
 func hazard(pos: Vector3, size: Vector2, circle: bool = true, off_flag: String = "", rot_y: float = 0.0,
-		kind: String = "burn") -> Hazard:
+		kind: String = "burn", flow: float = NAN) -> Hazard:
 	var h := Hazard.new()
 	h.name = "Hazard"
 	h.kind = kind
+	h.flow = float(Hazard.DEFAULT_FLOW.get(kind, 3.0)) if is_nan(flow) else flow
 	h.size = size
 	h.circle = circle
 	h.off_flag = off_flag

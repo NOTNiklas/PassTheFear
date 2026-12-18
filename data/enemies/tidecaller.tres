@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "tidecaller"
+display_name = "Tidecaller"
+model_path = "res://assets/enemies/ENM_Cultist.glb"
+model_scale = 1.9
+archetype = "ranged"
+base_life = 28.0
+life_per_level = 8.5
+base_damage = 8.0
+damage_per_level = 2.0
+damage_type = "cold"
+move_speed = 3.1
+attack_range = 11.0
+attack_windup = 0.75
+attack_recover = 0.6
+attack_cooldown = 1.9
+attack_shape = "projectile"
+projectile_speed = 13.0
+projectile_color = Color(0.45, 0.9, 1.0, 1.0)
+xp = 14.0
+armor = 5.0
+resistances = {"cold": 50.0, "lightning": -20.0, "chaos": 20.0}
+status_effect = "chill"
+status_chance = 45.0
+body_radius = 0.48
+loot_chance = 0.4

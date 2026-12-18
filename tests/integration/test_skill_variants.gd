@@ -48,8 +48,8 @@ func _enemy(pos: Vector3, life := 20000.0) -> Enemy:
 
 ## Damage taken by `e` from now on (array so lambdas can write it).
 func _taken(e: Enemy) -> Array:
-	var t := [0.0, 0]
-	e.combatant.damaged.connect(func(a, _ty, _c): t[0] += a; t[1] += 1)
+	var t := [0.0, 0, 0.0]  # total damage, hits, biggest single hit
+	e.combatant.damaged.connect(func(a, _ty, _c): t[0] += a; t[1] += 1; t[2] = maxf(t[2], a))
 	return t
 
 
@@ -129,6 +129,7 @@ func test_flame_rift_variants() -> void:
 	await runner.get_tree().create_timer(3.6).timeout
 	var plain_hits: int = t_near[1]
 	var plain_dmg: float = t_near[0]
+	var plain_peak: float = t_near[2]
 	runner.check(plain_hits >= 5, "plain rift ticks (%d)" % plain_hits)
 	runner.check(t_far[1] == 0, "plain rift never reaches 12.5 m")
 	# Burning Ground: 80 % longer → more ticks
@@ -140,13 +141,14 @@ func test_flame_rift_variants() -> void:
 	# Volcanic Rift: the closing eruption
 	t_near[0] = 0.0
 	t_near[1] = 0
+	t_near[2] = 0.0
 	var bursts := SkillExecutor.ground_bursts
 	SkillExecutor.execute(rift, _mods(1, ["volcanic_rift"]), p, Vector3(0, 0, 10))
 	await runner.get_tree().create_timer(3.8).timeout
 	runner.check(SkillExecutor.ground_bursts == bursts + 1, "Volcanic Rift erupts once")
-	# hit rolls vary (crits, ranges), so judge the eruption by its extra hit and a modest damage margin
-	runner.check(t_near[1] >= plain_hits + 1 and t_near[0] > plain_dmg * 1.15,
-		"the eruption adds a hit and damage (%d vs %d hits, %.0f vs %.0f)" % [t_near[1], plain_hits, t_near[0], plain_dmg])
+	# tick counts follow frame timing and hit rolls vary, so judge the eruption by its own hit: one blow far
+	# bigger than any burn tick
+	runner.check(t_near[2] > plain_peak * 2.0, "the eruption lands one big hit (%.0f vs ticks of %.0f)" % [t_near[2], plain_peak])
 	# Wandering Rift: walks out to the far enemy
 	t_far[1] = 0
 	SkillExecutor.execute(rift, _mods(1, ["wandering_rift"]), p, Vector3(0, 0, 10))

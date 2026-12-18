@@ -36,6 +36,20 @@ const BLOODWOOD := {
 }
 ## Glowing fungus light colour.
 const FUNGUS := Color(0.35, 1.0, 0.65)
+## FP-10b, the Sunken Crown look (REGION_SUNKEN_CROWN.md §7): a raised sea floor under a grey sky; pale
+## cold sun from the same side as the other regions, teal ambient from the wet stone, thin sea-mist.
+const SUNKEN := {
+	"background_color": Color(0.025, 0.04, 0.05),
+	"fog_color": Color(0.08, 0.13, 0.15),
+	"fog_density": 0.016,
+	"ambient_color": Color(0.3, 0.4, 0.45),
+	"ambient_energy": 0.55,
+	"sun_color": Color(0.78, 0.9, 1.0),
+	"sun_energy": 0.95,
+	"sun_rotation": Vector3(-48, -50, 0),
+}
+## Rune and brazier light colour (the tide-mages' turquoise).
+const TIDE := Color(0.3, 0.95, 0.9)
 
 var c: LayoutComposer
 

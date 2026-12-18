@@ -3396,3 +3396,35 @@ with the EXE in the repository root.
   and the final region docs.
 - Tests: suite 352/352, smoke 0. Code push only; EXE not refreshed (small
   batch).
+
+## v0.100015 – FP-09h done (Region II complete), Region III FP-10a/b (2026-12-18)
+- **Region II loop driver** (`tests/integration/region2_driver.gd`, `REGION=2` in the smoke scene), per class:
+  - Marr (Q5) → Thornwatch → Bloodbloom → Rotmire (three lanterns, thorn gate, Matron, Ember);
+  - Hollow Root (sacs, Sphincter, Gnarlmaw, Seed) → Thornwatch (Q7 + Q8 in, Q9);
+  - Gorging Hall → Thornheart (gate, Mother) → Q9 in → save/load round trip (flags and quests).
+  - Warden run: 0 failures, 180 kills, 1 death, level 15, 1 783 game-seconds.
+- **Fixes the driver found:**
+  - `StaticBatcher` merged door models, so the thorn and flesh petals were freed under the opening tween.
+    Doors are now skipped.
+  - A full bag lost quest rewards. A reward now drops at the player's feet, or goes to the stash.
+- **Merged the systems agent** (report: `documentation/production/agents/systems_REPORT.md`):
+  - quest `reward_gems` and `reward_recipes` (Q8 teaches Rootgraft);
+  - the real `collect` objective (S2: 5 bloodsap clusters in the Rotmire);
+  - Thorns status, melee/projectile hit tags and a `res_poison` stat;
+  - Thornmother's Embrace (`thorn_bloom`) and Rootsplitter (`root_splitter`);
+  - reward lines in the quest log and dialogue.
+- **Merged the drowned agent** (report: `documentation/production/agents/drowned_REPORT.md`):
+  - FP-10a: `REGION_SUNKEN_CROWN.md`; water hazards (current, whirlpool, Wet, sluice off-flag, maelstrom
+    boss edge); six enemies (three new Meshy models, three reuses).
+  - FP-10b: a Sunken kit of 23 pieces.
+- **Lead fixes:**
+  - InputDevice lambdas that outlived their UI nodes (the "Lambda capture was freed" error) are now bound
+    methods.
+  - The flaky flame-rift eruption check now looks for the eruption's own big hit.
+
+### DEVELOPMENT REPORT
+- Done: FP-09 (Region II) complete; FP-10a, FP-10b. Next: FP-10c–h (agents), boss models once Meshy
+  text_to_image works again.
+- Tests: suite 370/370, smoke 0, input 0, Region II loop 0 failures.
+- EXE refreshed; pck probe OK.
+- Meshy: 117 credits (drowned agent), balance about 1 561.

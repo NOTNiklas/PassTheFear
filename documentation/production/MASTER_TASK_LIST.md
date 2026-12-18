@@ -227,7 +227,7 @@ production plan.
 | FP-06 | Bloodbinder (core roster class 7, new per ADR-0002): Crimson Pact (blood exchange – missing mana paid with life, `ClassMechanic.pay_shortfall`; Vitae from spent and overflowing life; pact kills give life back), skills Life Theft (chain, heals, overflow → Vitae) / Plague Wave (poison line, Vitae spender) / Blood Rite (paid with 8 % life via new `SkillDefinition.life_cost_pct`, mana back) / Sacrificial Pact (curse `pact_bound`, new status kind `dot_taken`, Vitae spender), masteries Blood Mage / Plaguelord (contagion) / Pactbreaker (bursts, spend heals) with capstones, tree start at 96°, class screen for 12 classes, icons, HQ Meshy character, loop driver affordability, tests, BLOODBINDER.md | COMPLETED |
 | FP-07 | Passive tree expansion (Master Plan §77 "Talentbaum erweitern", §25–§28): 159 → 202 nodes. Warden masteries Warmaster (War Rhythm, Counter readies the shout) / Earthbreaker (aftershock + Brittle) and the Bastion capstone. Covenant Ring: six sectors with the §26 notables (Elemental Dominance, Red Communion, Arcane Circulation, Glowing Soul, Flame Mastery, Volcanic Heart). §27 keystones Cold Perfection / Undying Pact / Lord of Shadows. Engine: per-type more damage, healing received, % life regen, reaction damage, per-status duration, fire spell area/cost, elemental mana leech. Dead `area_inc` stat fixed on 8 nodes, dead-stat audit test, full respec, label culling, adjacency cache. Tests, PASSIVE_TREE.md | COMPLETED |
 | FP-08 | Skill variants for every class skill (Master Plan §77 "Alle Skillvarianten erweitern"): 17 → 53 modifiers. 17 new generic variants (melee/slam/close morphs, frost and umbral infusions, Riposte / Bloodlust / Last Stand / Grave Call triggers, duration, movement, minion, trap, dash-echo and life-cost variants) and 19 signature variants with `required_skills` (five for the Flame Rift, at least two per class). Engine: ground linger/travel/eruption, dash bursts, minion cap and damage, trap rings, duration scaling, defensive trigger events `hit_blocked` / `low_life`. 36 Meshy ability icons, 36 Blender rune-stone item icons, SKILL_MODIFIERS.md, tests | COMPLETED |
-| FP-09 | Region II – The Bloodwood (production plan: gameplay/REGION_BLOODWOOD.md) | IN PROGRESS |
+| FP-09 | Region II – The Bloodwood (production plan: gameplay/REGION_BLOODWOOD.md) | COMPLETED |
 | FP-09a | Region II production plan: areas, enemies, bosses, dungeon, quests, regional mechanics (Blight, Regrowth, Bloodblooms), assets and credit budget, build order | COMPLETED |
 | FP-09b | Bloodwood kit (Blender): 22 pieces (trees, giant and hollow tree, thorns, bloom, fungi, bog dressing, boardwalk, lantern, standing stone, Root dungeon set), 14 library materials, 6 ground ids, Bloodwood light preset, catalog colliders, bake, gallery light option | COMPLETED |
 | FP-09c | Regional systems: Blight status/hazard, cleansing lantern, heart sac, regrowth, death burst | COMPLETED |
@@ -235,8 +235,16 @@ production plan.
 | FP-09e | Areas: Thornwatch, the Bleeding Glade, east road from Ashfall Camp | COMPLETED |
 | FP-09f | Areas: the Rotmire (three cleansing lanterns, thorn-walled Mire Matron → Heartwood Ember), the Hollow Root (six chambers, heart sacs, Sphincter, nursery ambush) + Gnarlmaw (Meshy, 2 phases → Thornheart Seed), Glade portals | COMPLETED |
 | FP-09g | The Thornheart (thorn gate needs Ember + Seed, beating hero heart, way in from the Hollow Root) + the Mother of the Thornheart (Meshy, 3 phases: volley, blight pools, blight edge) | COMPLETED |
-| FP-09h | Quests Q5–Q9, S2, NPC quest lines, uniques (done, v0.100014); region driver, save round trip, docs (open) | IN PROGRESS |
-| FP-10 | Region III | NOT STARTED |
+| FP-09h | Quests Q5–Q9, S2, NPC quest lines, uniques; quest gem/recipe rewards, collect objective, unique effects (systems agent); Region II loop driver `REGION=2` with save round trip | COMPLETED |
+| FP-10 | Region III – The Sunken Crown (production plan: gameplay/REGION_SUNKEN_CROWN.md) | IN PROGRESS |
+| FP-10a | Region III plan; water hazards (current, whirlpool, Wet, sluice off-flag, maelstrom boss edge); enemies Drowned Courtier, Tidecaller, Reef Stalker (Meshy) + Sunken Crownguard, Brine Bloat, Pearl Archivist (reuses) | COMPLETED |
+| FP-10b | Sunken Crown kit (Blender): 23 pieces (columns, arch, walls, slab, stairs, mage-king statues, obelisk, brazier, pearl altar, sluice, vault door, treasure, wreck, kelp, coral, shells, barnacle rock), 13 library materials, Sunken light preset, catalog colliders, bake, gallery | COMPLETED |
+| FP-10c | Sluice wheel and rune obelisk switch styles, VAULT door model, ground materials, hub shrine on the brazier | NOT STARTED |
+| FP-10d | Hub Saltmere Landing, coast road from Thornwatch, Tide-Reader Oriel | NOT STARTED |
+| FP-10e | Areas: the Drowned Causeway (currents, the Turning Tide event), the Coral Quarter (three sluices, Archivist Thessane → Tide Sigil); ambience | NOT STARTED |
+| FP-10f | The Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (Meshy, 2 phases → Pearl Seal) | NOT STARTED |
+| FP-10g | The Crown Sanctum + the Drowned Emperor (Meshy, 3 phases: volley, whirlpool pools via pool_kind, maelstrom edge) | NOT STARTED |
+| FP-10h | Quests Q10–Q14, S3, NPC lines, uniques; region driver, save round trip, perf, docs | NOT STARTED |
 | FP-11 | Region IV | NOT STARTED |
 | FP-12 | Region V | NOT STARTED |
 | FP-13 | Region VI | NOT STARTED |

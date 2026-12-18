@@ -341,18 +341,7 @@ func _burning_edge(ph: BossPhaseData) -> void:
 	if arena_center == Vector3.INF:
 		arena_center = global_position
 	if is_inside_tree():
-		var n := 18
-		var scene := get_tree().current_scene
-		for i in n:
-			var a := TAU * float(i) / float(n)
-			var p := arena_center + Vector3(cos(a), 0, sin(a)) * (ph.edge_radius + 1.6)
-			if ph.edge_kind == "blight" and scene.has_method("hazard"):
-				# FP-09g: the arena's edge turns to blight mire (the ring damages through the edge check below)
-				var h: Hazard = scene.hazard(scene.to_local(p), Vector2(4.4, 4.4), true, "", 0.0, "blight")
-				h.dps = 0.0
-				_edge_decals.append(h)
-			else:
-				_edge_decals.append(Vfx.ground_decal(self, p, 2.0, Color(accent(), 0.4), 900.0))
+		build_edge(get_tree().current_scene, ph)
 	while is_instance_valid(self) and state != "dead" and is_inside_tree():
 		await get_tree().create_timer(0.5).timeout
 		if not is_instance_valid(self) or state == "dead":
@@ -361,6 +350,29 @@ func _burning_edge(ph: BossPhaseData) -> void:
 			if in_burning_edge((t as Node3D).global_position):
 				_deal(t, ph.edge_damage)
 	_clear_edge()
+
+
+## Marks the arena edge of `ph` in `scene`: ember decals, or (when the scene builds hazards) a ring of
+## blight mire (FP-09g) or of current (FP-10, the maelstrom: each piece flows along the ring).
+func build_edge(scene: Node, ph: BossPhaseData) -> void:
+	if arena_center == Vector3.INF:
+		arena_center = global_position
+	var n := 18
+	for i in n:
+		var a := TAU * float(i) / float(n)
+		var p := arena_center + Vector3(cos(a), 0, sin(a)) * (ph.edge_radius + 1.6)
+		if ph.edge_kind == "blight" and scene.has_method("hazard"):
+			# FP-09g: the arena's edge turns to blight mire (the ring damages through the edge check below)
+			var h: Hazard = scene.hazard(scene.to_local(p), Vector2(4.4, 4.4), true, "", 0.0, "blight")
+			h.dps = 0.0
+			_edge_decals.append(h)
+		elif ph.edge_kind == "current" and scene.has_method("hazard"):
+			# FP-10: the Drowned Emperor's maelstrom – a ring of current that sweeps the player round the
+			# arena; Y rotation π − a turns the piece's forward (−Z) onto the tangent (−sin a, 0, cos a)
+			var w: Hazard = scene.hazard(scene.to_local(p), Vector2(4.6, 4.6), true, "", PI - a, "current", 3.2)
+			_edge_decals.append(w)
+		else:
+			_edge_decals.append(Vfx.ground_decal(self, p, 2.0, Color(accent(), 0.4), 900.0))
 
 
 func _clear_edge() -> void:

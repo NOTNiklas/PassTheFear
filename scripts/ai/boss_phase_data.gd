@@ -43,4 +43,5 @@ extends Resource
 @export var pool_radius: float = 2.6
 @export var pool_time: float = 12.0
 ## "" = the arena edge burns (decals); "blight" = the edge becomes a ring of blight mire.
+## FP-10: "current" = the edge becomes a maelstrom, a ring of current that sweeps the player round.
 @export var edge_kind: String = ""

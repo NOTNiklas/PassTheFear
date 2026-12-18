@@ -5,8 +5,8 @@
   "role": "",
   "branch": "worktree-agent-a7f648844383e222e",
   "order": 50,
-  "status": "review",
-  "current": "Committed, ready for merge",
+  "status": "merged",
+  "current": "Merged into claude/bold-knuth-ehkjew (v0.100015)",
   "started": "2026-12-18 08:58 UTC",
   "tasks": [
     {

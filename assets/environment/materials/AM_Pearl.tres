@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "AM_Pearl"
+albedo_color = Color(0.4221, 0.4322, 0.4388, 1)
+metallic = 0.000
+roughness = 0.150
+emission_enabled = true
+emission = Color(0.3500, 0.5500, 0.6000, 1)
+emission_energy_multiplier = 0.80
