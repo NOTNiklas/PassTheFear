@@ -6,7 +6,7 @@
   "branch": "worktree-agent-aff583a9a1668153e",
   "order": 50,
   "status": "merged",
-  "current": "Merged into claude/bold-knuth-ehkjew (v0.100015)",
+  "current": "FP-10c/d/e done, awaiting merge",
   "started": "2026-12-18 08:58 UTC",
   "tasks": [
     {
@@ -28,11 +28,29 @@
       "id": "FP-10-current",
       "title": "Current hazard",
       "state": "done"
+    },
+    {
+      "id": "FP-10c",
+      "title": "FP-10c",
+      "state": "done",
+      "note": "sluice/rune switches, VAULT door, 6 ground ids, brazier shrine"
+    },
+    {
+      "id": "FP-10d",
+      "title": "FP-10d",
+      "state": "done",
+      "note": "Saltmere Landing hub, coast road, Oriel"
+    },
+    {
+      "id": "FP-10e",
+      "title": "FP-10e",
+      "state": "done",
+      "note": "Drowned Causeway + Coral Quarter, ambience, loading art"
     }
   ],
   "next": [
-    "FP-10c switches/door/ground",
-    "FP-10f/g boss models once Meshy text_to_image works"
+    "FP-10f Tide Archive",
+    "FP-10h Pearl Vaults / Crown Sanctum areas"
   ],
   "log": [
     {
@@ -54,11 +72,27 @@
     {
       "time": "2026-12-18 13:02 UTC",
       "msg": "FP-10a/b done: plan, currents, 6 enemies (3 Meshy, 117 cr), 23-piece kit; 364 tests + smoke green"
+    },
+    {
+      "time": "2026-12-18 20:49 UTC",
+      "msg": "Finished FP-10c FP-10c"
+    },
+    {
+      "time": "2026-12-18 20:49 UTC",
+      "msg": "Finished FP-10d FP-10d"
+    },
+    {
+      "time": "2026-12-18 20:49 UTC",
+      "msg": "Finished FP-10e FP-10e"
+    },
+    {
+      "time": "2026-12-18 20:49 UTC",
+      "msg": "FP-10c/d/e built: saltmere, causeway, coral_quarter; tests 8 new, perf PASS"
     }
   ],
   "credits": {
     "budget": 250,
     "spent": 117
   },
-  "updated": "2026-12-18 13:02 UTC"
+  "updated": "2026-12-18 20:49 UTC"
 }
