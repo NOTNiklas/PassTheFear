@@ -262,11 +262,15 @@
     {
       "time": "2026-12-18 21:09 UTC",
       "msg": "v0.100016 pushed: FP-10c/d/e merged, Region II loop green for 5 classes; vaults + tides agents running"
+    },
+    {
+      "time": "2026-12-18 21:26 UTC",
+      "msg": "Merged vaults FP-10f (Tide Archive, Pearl Vaults, Corallith); suite 384/384"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-18 21:09 UTC"
+  "updated": "2026-12-18 21:26 UTC"
 }
