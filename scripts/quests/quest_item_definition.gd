@@ -10,3 +10,6 @@ extends Resource
 @export var color: Color = Color(1.0, 0.75, 0.3)
 ## ENV model shown where it lies in the world (blender/environment/build_interactives.py).
 @export var model: String = "Sigil"
+## FP-09h: a collectible is counted by `collect` objectives when picked up (QuestManager.notify_collect)
+## and never kept in the quest bag. Enemies drop it while a collect objective needs it.
+@export var collectible: bool = false

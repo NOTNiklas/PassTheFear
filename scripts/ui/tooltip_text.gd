@@ -24,6 +24,7 @@ const STAT_HELP := {
 	"res_cold": "Reduces cold damage taken. Capped at 75 %.",
 	"res_lightning": "Reduces lightning damage taken. Capped at 75 %.",
 	"res_chaos": "Reduces chaos damage taken. Capped at 75 %.",
+	"res_poison": "Reduces the damage of Poison and other poison effects, after chaos resistance. Capped at 75 %.",
 	"crit_chance": "Increases the critical strike chance of weapons (attacks) and skills (spells).",
 	"crit_multi": "Critical strikes deal 150 % damage plus this.",
 	"cast_speed": "Spells are cast faster.",

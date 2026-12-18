@@ -19,4 +19,5 @@ phys_max = 40.0
 attack_speed = 1.05
 crit_chance = 5.0
 base_stats = {"damage": 30.0, "damage_physical": 25.0, "life_leech": 1.5}
+legendary_effects = PackedStringArray("root_splitter")
 flavor = "Every root has a heart. Find it."

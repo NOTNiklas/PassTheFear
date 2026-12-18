@@ -266,6 +266,7 @@ func _on_died(_killer: Combatant) -> void:
 			xp *= 4.0
 		EventBus.enemy_killed.emit(def.enemy_id, global_position, xp, combatant.is_boss)
 		_drop_loot()
+		_drop_collectible()
 	defeated.emit(self)
 	var tw := create_tween()
 	tw.tween_interval(4.0)
@@ -390,6 +391,19 @@ func _drop_loot() -> void:
 			var item := LootGenerator.roll_drop(area_level, rng, bonus + GameState.stats.get_stat("item_rarity"))
 			if item != null:
 				scene.drop_item(item, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
+
+
+## FP-09h: a quest collectible for an active `collect` objective (QuestManager.collect_drop).
+func _drop_collectible() -> void:
+	var scene: Node = get_parent()  # the area the enemy lives in (its actors node's parent)
+	while scene != null and not scene.has_method("collectible_drop"):
+		scene = scene.get_parent()
+	if scene == null:
+		return
+	var cid := QuestManager.collect_drop(def.enemy_id, str(scene.get("area_id")), GameState.rng)
+	if cid != "":
+		scene.collectible_drop(cid, global_position + Vector3(GameState.rng.randf_range(-0.8, 0.8), 0.0,
+			GameState.rng.randf_range(-0.8, 0.8)))
 
 
 # ----------------------------------------------------------------- AI

@@ -24,3 +24,6 @@ const WORKSHOPS := ["smithy", "rune_master", "soul_binder", "alchemist", "artifa
 ## "improve": item levels added (capped at CraftingService.MAX_ITEM_LEVEL)
 @export var level_step: int = 3
 @export var sort_order: int = 0
+## FP-09h: a locked recipe is not offered until it is unlocked (a quest's `reward_recipes`); the unlock
+## is the world flag CraftingService.unlock_flag(recipe_id), so it is saved with the world.
+@export var locked: bool = false

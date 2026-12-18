@@ -34,6 +34,32 @@ Every objective that reads the world counts what the player has already done whe
 A player who runs ahead of the story (clears the mines before talking to Hesk) gets the quest straight to
 "ready" when accepting it. Only `kill` counts, `reach` triggers and `talk` need the quest to be running.
 
+### Collect objectives (FP-09h)
+`{type: "collect", target: <collectible id>, count, from: [enemy ids or "any"], chance, area}`. The target is a
+`QuestItemDefinition` with `collectible = true` (it is counted, never kept in the quest bag). While a quest
+with the objective is **active** and still short, an enemy from `from` killed in `area` ("" = anywhere)
+rolls `chance` (default 1) and drops the collectible as a world pickup (`Enemy._drop_collectible` →
+`QuestManager.collect_drop` → `AreaBase.collectible_drop`). The pickup uses the quest-item look (floating
+model, light, pillar) at 60 % size and a diamond on the minimap; using it calls
+`QuestManager.notify_collect` and shows "Gathered: … (n/N)". Clusters already lying in the world count
+against what is still needed, so nothing drops in surplus, and nothing drops for an inactive or finished
+objective. Example: S2 (`s2_sap_caravan`) — 5 bloodsap clusters, 50 % from sporebloats, thornlings, briar
+spitters and rootbound druids in the Rotmire.
+
+### Rewards
+`reward_xp`, `reward_items`, `reward_passive_points`, and since FP-09h:
+- `reward_gems`: support ids ("festering" or "support_festering"), granted as support-gem items. The game
+  has no skill-gem items (skills come with the class), so gems are supports.
+- `reward_recipes`: smithy recipes with `locked = true` that the hand-in teaches. The unlock is the world
+  flag `recipe_<id>` (saved with the world, no schema change); `CraftingService.recipes()` lists only known
+  recipes and `check()` refuses a locked one. Q8 teaches **Rootgraft** (`smith_rootgraft`: +6 item level
+  and reroll values, 1 Primal Fragment + 2 Soul Essence, Magic to Epic).
+- **No gold:** the game has no gold counter by design (shards are the currency, SAVE_SYSTEM.md, QOL.md).
+  Where a design table says "gold" (S2), the quest pays shards.
+
+`QuestManager.reward_lines(qid)` lists the rewards; the quest log shows them under each running quest and
+the dialogue shows "Reward: …" under the NPC's line on the offer and hand-in pages.
+
 ## 2. Decisions and NPC fates
 A quest can end in a choice (`QuestDefinition.choices`). The hand-in page then shows one button per
 choice instead of "Complete". Each choice:

@@ -20,6 +20,7 @@ const STAT_NAMES := {
 	"evasion_inc": "% increased Evasion", "heal": "Recovers % of Life",
 	"mana_restore": "Recovers % of Mana", "block": "% Chance to Block", "res_fire": "% Fire Resistance",
 	"res_cold": "% Cold Resistance", "res_lightning": "% Lightning Resistance", "res_chaos": "% Chaos Resistance",
+	"res_poison": "% Poison Resistance",
 	"move_speed": "% increased Movement Speed", "crit_chance": "% increased Critical Strike Chance",
 	"crit_multi": "% Critical Strike Multiplier", "attack_speed": "% increased Attack Speed",
 	"cast_speed": "% increased Cast Speed", "damage": "% increased Damage",
