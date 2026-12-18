@@ -254,6 +254,39 @@ the post-import swap, the bake and `test_ashmark_kit` treat them like the Ashmar
 
 ![Bloodwood kit under the Bloodwood light](img/bloodwood_kit.jpg)
 
+## 2b. The Sunken Crown kit (FP-10b)
+
+`blender/environment/build_sunken_kit.py` builds Region III's pieces (REGION_SUNKEN_CROWN.md §8.1) the same
+way: Ashmark helpers and conventions, `AM_*` library materials, post-import swap, bake. `test_ashmark_kit`
+lists the `ENV_Sunk_*` files with the others; `test_sunken_kit` checks the set and its passages.
+
+```bash
+.tools/bvenv/bin/python blender/environment/build_sunken_kit.py [prefix ...]   # 23 pieces, about 8 s
+```
+
+| Piece | Triangles | Collider (KitCatalog) | Notes |
+|---|---|---|---|
+| Sunk_Column / _Broken / _Fallen | 1.3k / 2.3k / 0.9k | cylinder r 0.9 (fades) / cylinder + fallen drum box / box 6 × 1.25 × 1.3 | drum columns with wave-crest capitals, coral and barnacle crust |
+| Sunk_Arch | 0.9k | two pier boxes, passage open | 6 m clear span; east third fallen |
+| Sunk_Wall, Sunk_Wall_Ruin | 1.2k / 1.3k | box 6 × 4.5 × 1.2 (fades) / two stub boxes, 1.8 m gap | rune frieze glows (RuneTide) |
+| Sunk_Floor_Slab, Sunk_Stairs | 0.3k / 0.4k | none (walkable) / box 4.3 × 1.6 × 3 | stairs rise towards −Z |
+| Sunk_Statue_King, Sunk_Statue_Fallen | 2.0k / 1.0k | box 2.4 × 6 × 2.4 (fades) / cylinder r 1.4 | mage-king; colossal toppled head |
+| Sunk_Obelisk, Sunk_Brazier, Sunk_Pearl_Altar | 0.4k / 0.2k / 0.8k | box / cylinder / box | rune obelisk switch model; cold brazier (put a TIDE light near it); shrine |
+| Sunk_Sluice | 0.6k | box 1.2 × 2.4 × 1 | sluice wheel switch model (stills a current) |
+| Sunk_Vault_Door | 1.8k | two pier boxes (fades) | door model: the Door adds its own block across the 3.6 m opening |
+| Sunk_Treasure, Sunk_Boat_Wreck | 0.6k / 0.9k | cylinder r 1.1 / box 7 × 2.4 × 1.6 | vault dressing; wreck on its side |
+| Sunk_Kelp_A / _B, Sunk_Shells | 0.7k / 0.6k / 0.4k | none | walk-through dressing |
+| Sunk_Coral_A, Sunk_Coral_Fan, Sunk_Rock_Barnacle | 1.4k / 0.5k / 1.3k | cylinders | sea-floor dressing |
+
+**New library materials:** SunkStone, SunkSlab, SunkRock (512 px); SunkMarble, CoralRed, CoralBone, Kelp,
+Barnacle, Verdigris, Shell, SunkWood (256 px); emissive Pearl and RuneTide (turquoise).
+
+**The Sunken light** (`RegionComposition.SUNKEN`): a pale cold sun from the usual side, teal ambient,
+thin sea-mist; `TIDE` is the rune and brazier light colour. `kit_gallery.gd` renders with it under
+`LIGHT=sunken`, on stone.
+
+![Sunken Crown kit under the Sunken light](img/sunken_kit.jpg)
+
 ## 3. Lighting: the Ashmark look
 
 The default AreaBase sun (rotation −52°, 35°, 0) shines from almost the camera direction (camera pitch −55°,

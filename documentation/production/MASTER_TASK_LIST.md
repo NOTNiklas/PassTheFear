@@ -236,7 +236,15 @@ production plan.
 | FP-09f | Areas: the Rotmire (three cleansing lanterns, thorn-walled Mire Matron → Heartwood Ember), the Hollow Root (six chambers, heart sacs, Sphincter, nursery ambush) + Gnarlmaw (Meshy, 2 phases → Thornheart Seed), Glade portals | COMPLETED |
 | FP-09g | The Thornheart (thorn gate needs Ember + Seed, beating hero heart, way in from the Hollow Root) + the Mother of the Thornheart (Meshy, 3 phases: volley, blight pools, blight edge) | COMPLETED |
 | FP-09h | Quests Q5–Q9, S2, NPC quest lines, uniques (done, v0.100014); region driver, save round trip, docs (open) | IN PROGRESS |
-| FP-10 | Region III | NOT STARTED |
+| FP-10 | Region III – The Sunken Crown (production plan: gameplay/REGION_SUNKEN_CROWN.md) | IN PROGRESS |
+| FP-10a | Region III plan; water hazards (current, whirlpool, Wet, sluice off-flag, maelstrom boss edge); enemies Drowned Courtier, Tidecaller, Reef Stalker (Meshy) + Sunken Crownguard, Brine Bloat, Pearl Archivist (reuses) | COMPLETED |
+| FP-10b | Sunken Crown kit (Blender): 23 pieces (columns, arch, walls, slab, stairs, mage-king statues, obelisk, brazier, pearl altar, sluice, vault door, treasure, wreck, kelp, coral, shells, barnacle rock), 13 library materials, Sunken light preset, catalog colliders, bake, gallery | COMPLETED |
+| FP-10c | Sluice wheel and rune obelisk switch styles, VAULT door model, ground materials, hub shrine on the brazier | NOT STARTED |
+| FP-10d | Hub Saltmere Landing, coast road from Thornwatch, Tide-Reader Oriel | NOT STARTED |
+| FP-10e | Areas: the Drowned Causeway (currents, the Turning Tide event), the Coral Quarter (three sluices, Archivist Thessane → Tide Sigil); ambience | NOT STARTED |
+| FP-10f | The Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (Meshy, 2 phases → Pearl Seal) | NOT STARTED |
+| FP-10g | The Crown Sanctum + the Drowned Emperor (Meshy, 3 phases: volley, whirlpool pools via pool_kind, maelstrom edge) | NOT STARTED |
+| FP-10h | Quests Q10–Q14, S3, NPC lines, uniques; region driver, save round trip, perf, docs | NOT STARTED |
 | FP-11 | Region IV | NOT STARTED |
 | FP-12 | Region V | NOT STARTED |
 | FP-13 | Region VI | NOT STARTED |

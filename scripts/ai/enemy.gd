@@ -329,7 +329,7 @@ func _sprout_step(delta: float) -> void:
 	Sfx.play("chaos", global_position, -4.0)
 
 
-## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud).
+## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud; FP-10: a Brine Bloat's whirlpool).
 func _death_hazard() -> void:
 	var area: AreaBase = null
 	var n: Node = get_parent()
@@ -341,7 +341,8 @@ func _death_hazard() -> void:
 	var h := area.hazard(area.to_local(global_position), Vector2.ONE * def.death_hazard_radius * 2.0, true, "",
 		0.0, def.death_hazard)
 	h.lifetime = def.death_hazard_time
-	Vfx.flash(area, global_position + Vector3(0, 0.8, 0), def.death_hazard_radius, Color(0.45, 0.8, 0.25, 0.6), 0.4)
+	var col := Color(0.5, 0.85, 1.0, 0.6) if def.death_hazard in Hazard.WATER_KINDS else Color(0.45, 0.8, 0.25, 0.6)
+	Vfx.flash(area, global_position + Vector3(0, 0.8, 0), def.death_hazard_radius, col, 0.4)
 
 
 ## Volatile & co: a telegraphed circle that detonates `death_explosion_delay` s after death.

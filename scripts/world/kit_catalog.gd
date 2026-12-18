@@ -155,6 +155,38 @@ const PIECES := {
 	"Root_Sphincter": {"col": {"shapes": [
 		{"box": Vector3(1.6, 5.5, 1.2), "at": Vector3(-3.3, 2.75, 0)},
 		{"box": Vector3(1.6, 5.5, 1.2), "at": Vector3(3.3, 2.75, 0)}]}, "occluder": true},
+	# ---------------------------------------------------------------- Sunken Crown (FP-10b, build_sunken_kit.py)
+	"Sunk_Column": {"col": {"r": 0.9, "h": 6.4}, "occluder": true},
+	"Sunk_Column_Broken": {"col": {"shapes": [
+		{"r": 0.9, "h": 2.8, "at": Vector3(0, 1.4, 0)},
+		{"box": Vector3(1.2, 1.25, 1.25), "at": Vector3(1.6, 0.62, 0.4)}]}, "occluder": false},
+	"Sunk_Column_Fallen": {"col": {"box": Vector3(6.0, 1.25, 1.3)}, "occluder": false},
+	"Sunk_Arch": {"col": {"shapes": [
+		{"box": Vector3(1.9, 4.6, 1.7), "at": Vector3(-3.9, 2.3, 0)},
+		{"box": Vector3(1.9, 4.6, 1.7), "at": Vector3(3.9, 2.3, 0)}]}, "occluder": false},
+	"Sunk_Wall": {"col": {"box": Vector3(6.0, 4.5, 1.2)}, "occluder": true},
+	"Sunk_Wall_Ruin": {"col": {"shapes": [
+		{"box": Vector3(2.4, 3.4, 1.2), "at": Vector3(-1.8, 1.7, 0)},
+		{"box": Vector3(1.8, 1.6, 1.2), "at": Vector3(2.1, 0.8, 0)}]}, "occluder": true},
+	"Sunk_Floor_Slab": {"col": {}, "occluder": false},
+	"Sunk_Stairs": {"col": {"box": Vector3(4.3, 1.6, 3.0)}, "occluder": false},
+	"Sunk_Statue_King": {"col": {"box": Vector3(2.4, 6.0, 2.4)}, "occluder": true},
+	"Sunk_Statue_Fallen": {"col": {"r": 1.4, "h": 2.6}, "occluder": false},
+	"Sunk_Obelisk": {"col": {"box": Vector3(1.5, 4.6, 1.5)}, "occluder": false},
+	"Sunk_Brazier": {"col": {"r": 0.55, "h": 1.6}, "occluder": false},
+	"Sunk_Pearl_Altar": {"col": {"box": Vector3(2.6, 1.8, 2.0)}, "occluder": false},
+	"Sunk_Sluice": {"col": {"box": Vector3(1.2, 2.4, 1.0), "at": Vector3(0, 1.2, -0.1)}, "occluder": false},
+	"Sunk_Vault_Door": {"col": {"shapes": [
+		{"box": Vector3(1.8, 5.4, 1.6), "at": Vector3(-2.7, 2.7, 0)},
+		{"box": Vector3(1.8, 5.4, 1.6), "at": Vector3(2.7, 2.7, 0)}]}, "occluder": true},
+	"Sunk_Treasure": {"col": {"r": 1.1, "h": 0.8}, "occluder": false},
+	"Sunk_Boat_Wreck": {"col": {"box": Vector3(7.0, 2.4, 1.6), "at": Vector3(0, 1.2, -1.0)}, "occluder": false},
+	"Sunk_Kelp_A": {"col": {}, "occluder": false},
+	"Sunk_Kelp_B": {"col": {}, "occluder": false},
+	"Sunk_Coral_A": {"col": {"r": 0.6, "h": 1.4}, "occluder": false},
+	"Sunk_Coral_Fan": {"col": {"r": 0.5, "h": 1.0}, "occluder": false},
+	"Sunk_Shells": {"col": {}, "occluder": false},
+	"Sunk_Rock_Barnacle": {"col": {"r": 1.1, "h": 1.4}, "occluder": false},
 }
 
 

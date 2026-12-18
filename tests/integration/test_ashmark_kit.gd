@@ -45,7 +45,7 @@ func _kit_files() -> Array:
 	for f in DirAccess.get_files_at(ENV):
 		if f.ends_with(".glb") and (f.begins_with("ENV_Village_") or f.begins_with("ENV_Fort_")
 				or f.begins_with("ENV_Mine_") or f.begins_with("ENV_Nature_")
-				or f.begins_with("ENV_Blood_") or f.begins_with("ENV_Root_")):
+				or f.begins_with("ENV_Blood_") or f.begins_with("ENV_Root_") or f.begins_with("ENV_Sunk_")):
 			out.append(f.trim_prefix("ENV_").trim_suffix(".glb"))
 	return out
 
