@@ -100,7 +100,9 @@ func interact(by: Node) -> void:
 			var line: String = use_text if use_text != "" else {"bell": "The bell tolls across the fields.",
 				"beacon": "The beacon blazes up.", "lever": "Somewhere, chains rattle.",
 				"lantern": "The lantern's pale flame drives the spores back.",
-				"sac": "The heart sac bursts. Somewhere deeper, the root shudders."}.get(style, "Done.")
+				"sac": "The heart sac bursts. Somewhere deeper, the root shudders.",
+				"sluice": "The wheel grinds round. Somewhere a sluice gate slams shut, and the water stills.",
+				"rune": "The runes wake one by one in the tide-mages' cold light."}.get(style, "Done.")
 			EventBus.message.emit(line, Color(1.0, 0.8, 0.45))
 			SaveManager.save_game()
 		"sign":  # a gate that explains what it needs, a lore plaque
@@ -200,6 +202,10 @@ func show_switched(instant: bool) -> void:
 			_light_lantern(instant)
 		"sac":
 			_burst_sac(instant)
+		"sluice":
+			_turn_sluice(instant)
+		"rune":
+			_wake_runes(instant)
 
 
 ## FP-09c: a cleansing lantern – a pale, cold flame behind the glass and a steady light.
@@ -244,6 +250,123 @@ func _burst_sac(instant: bool) -> void:
 		Sfx.play("death", global_position, 0.0)
 		Vfx.sparks(self, global_position + Vector3(0, 1.2, 0), Color(0.6, 0.03, 0.05), 50, 5.0, 1.0)
 		Vfx.flash(self, global_position + Vector3(0, 1.0, 0), 2.5, Color(0.8, 0.05, 0.08, 0.7), 0.35)
+
+
+# ----------------------------------------------------------------- FP-10c the Sunken Crown's switches
+## The rune glyphs of the obelisk and the sluice housing are hidden (plain stone) until the switch is used;
+## then they appear in their own glowing material.
+const TIDE_LIGHT := Color(0.3, 0.95, 0.9)
+
+
+static func _light_glyph(g: MeshInstance3D) -> void:
+	g.visible = true
+
+
+static func glyph_lit(g: MeshInstance3D) -> bool:
+	return g.visible
+
+
+## The glyph meshes of the switch model whose names start with `prefix`.
+func _glyphs(prefix: String) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	var m := get_node_or_null("Model")
+	if m == null:
+		return out
+	for n in m.find_children(prefix + "*", "MeshInstance3D", true, false):
+		out.append(n as MeshInstance3D)
+	out.sort_custom(func(x: MeshInstance3D, y: MeshInstance3D) -> bool: return String(x.name) < String(y.name))  # built bottom-up
+	return out
+
+
+## Sluice wheel (ENV_Sunk_Sluice): gathers the wheel's rim, teeth, spokes and axle of model `m` under a
+## pivot "Wheel" on the axle (1.7 m up, 0.42 m in front) so the wheel can turn. Call before `m` enters the
+## tree (reparenting meshes inside the tree costs a material refresh per mesh).
+static func rig_sluice(m: Node3D) -> void:
+	if m == null or m.get_node_or_null("Wheel") != null:
+		return
+	var pivot := Node3D.new()
+	pivot.name = "Wheel"
+	pivot.position = Vector3(0, 1.7, 0.42)
+	var parts: Array[Node] = []
+	for pre in ["SSluiceWheel", "SSluiceTooth", "SSluiceSpoke", "SSluiceAxle"]:
+		parts.append_array(m.find_children(pre + "*", "MeshInstance3D", true, false))
+	m.add_child(pivot)
+	for n in parts:
+		var mi := n as Node3D
+		var xf := _model_xf(m, mi)
+		mi.get_parent().remove_child(mi)
+		pivot.add_child(mi)
+		mi.transform = pivot.transform.affine_inverse() * xf
+
+
+## The sluice's housing rune stays dark (hidden) until the wheel is turned.
+func prepare_sluice() -> void:
+	for g in _glyphs("SSluiceRune"):
+		g.visible = false
+
+
+## The transform of `n` relative to its ancestor `root` (out of the tree).
+static func _model_xf(root: Node3D, n: Node3D) -> Transform3D:
+	var xf := n.transform
+	var p := n.get_parent() as Node3D
+	while p != null and p != root:
+		xf = p.transform * xf
+		p = p.get_parent() as Node3D
+	return xf
+
+
+## The wheel turns two full turns, the rune lights, spray at the gate.
+func _turn_sluice(instant: bool) -> void:
+	var w := find_child("Wheel", true, false) as Node3D
+	for g in _glyphs("SSluiceRune"):
+		_light_glyph(g)
+	var l := OmniLight3D.new()
+	l.name = "SluiceLight"
+	l.light_color = TIDE_LIGHT
+	l.light_energy = 0.9
+	l.omni_range = 4.5
+	l.position = Vector3(0, 1.2, 0.8)
+	add_child(l)
+	if instant:
+		if w != null:
+			w.rotation.z = -TAU * 2.0
+		return
+	if w != null:
+		create_tween().tween_property(w, "rotation:z", -TAU * 2.0, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	Sfx.play("lever", global_position, 0.0, 0.0)
+	Sfx.play("gate", global_position, -6.0)
+	Vfx.sparks(self, global_position + Vector3(0, 0.4, 1.0), Color(0.7, 0.95, 1.0), 40, 4.0, 1.0)
+	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 5.0, Color(0.4, 0.9, 1.0), 0.8)
+
+
+## Rune obelisk (ENV_Sunk_Obelisk): the glyph columns start dark (hidden: plain stone).
+func prepare_runes() -> void:
+	for g in _glyphs("SObRune"):
+		g.visible = false
+
+
+## The glyphs wake from the bottom up and a cold light rises round the obelisk.
+func _wake_runes(instant: bool) -> void:
+	var glyphs := _glyphs("SObRune")
+	var l := OmniLight3D.new()
+	l.name = "RuneLight"
+	l.light_color = TIDE_LIGHT
+	l.light_energy = 1.6 if instant else 0.0
+	l.omni_range = 7.0
+	l.position = Vector3(0, 2.6, 0.6)
+	add_child(l)
+	if instant:
+		for g in glyphs:
+			_light_glyph(g)
+		return
+	var tw := create_tween()
+	for g in glyphs:
+		tw.tween_callback(_light_glyph.bind(g))
+		tw.tween_interval(0.18)
+	create_tween().tween_property(l, "light_energy", 1.6, 1.2).set_trans(Tween.TRANS_SINE)
+	Sfx.play("waypoint", global_position, 0.0)
+	Vfx.pillar(self, global_position, 4.6, Color(0.3, 0.95, 0.9), 0.9)
+	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 4.0, Color(0.3, 0.95, 0.9), 0.8)
 
 
 func _light_beacon(instant: bool) -> void:

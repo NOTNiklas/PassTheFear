@@ -15,7 +15,10 @@ const STATES := ["explore", "combat", "boss"]
 ## Ambience per area id (unknown areas use "wind"). VS acceptance: every Ashmark area has its own bed.
 const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucible": "embers",
 	"fields": "ashwind", "mines": "mine", "ramparts": "heights", "keep": "keep",
-	"thornwatch": "canopy", "glade": "canopy", "rotmire": "canopy", "hollow_root": "mine", "thornheart": "canopy"}
+	"thornwatch": "canopy", "glade": "canopy", "rotmire": "canopy", "hollow_root": "mine", "thornheart": "canopy",
+	# Region III, the Sunken Crown (FP-10e): surf and gulls above, dripping stone below
+	"saltmere": "tide", "causeway": "tide", "coral_quarter": "tide", "tide_archive": "archive", "pearl_vaults": "vault",
+	"crown_sanctum": "sanctum"}
 
 var state := "explore"
 var area := ""
@@ -239,6 +242,39 @@ func _make(id: String) -> AudioStreamWAV:
 				var bugs := sin(TAU * 4200.0 * t) * (0.5 + 0.5 * sin(TAU * 32.0 * k)) * 0.012
 				var drip3 := sin(TAU * 950.0 * t) * pow(1.0 - fmod(t * 0.625 + 0.4, 1.0), 50.0) * 0.18
 				v = lp * (1.2 + 1.4 * sway) + lp2 * 0.04 * sway + creak + bugs + drip3
+			"amb_tide":  # the Sunken Crown (FP-10e): far surf breathing twice per loop, sea wind, gulls, drips off wet stone
+				var swell := pow(0.5 - 0.5 * cos(TAU * 2.0 * k), 2.0)
+				lp += lerpf(0.006, 0.05, swell) * (noise - lp)
+				lp2 += 0.012 * (noise - lp2)
+				var gt := fmod(k * 2.0 + 0.62, 1.0) * LOOP_SECONDS * 0.5  # a gull every 4 s
+				var gull := 0.0
+				for n in 2:  # two falling cries
+					var g := gt - 0.45 * n
+					if g > 0.0 and g < 0.32:
+						gull += sin(TAU * (1500.0 - 900.0 * g) * g) * sin(PI * g / 0.32) * 0.05
+				var drip4 := sin(TAU * 1250.0 * t) * pow(1.0 - fmod(t * 0.75 + 0.1, 1.0), 45.0) * 0.12
+				v = lp * (0.8 + 2.6 * swell) + lp2 * 1.4 + gull + drip4
+			"amb_archive":  # the Tide Archive: water-filled hush, a slow two-voice hum through stone, drips and bubbles
+				lp2 += 0.004 * (noise - lp2)
+				lp += 0.02 * (noise - lp)
+				var hum := (sin(TAU * 55.0 * t) + sin(TAU * 55.5 * t) * 0.8 + sin(TAU * 82.5 * t) * 0.3) * 0.11
+				var drip5 := sin(TAU * 1600.0 * t) * pow(1.0 - fmod(t * 0.625 + 0.3, 1.0), 55.0) * 0.2
+				var bb := fmod(t * 1.5, 1.0)
+				var bubble2 := sin(TAU * lerpf(220.0, 420.0, bb) * bb) * pow(1.0 - bb, 10.0) * (0.08 if int(t * 1.5) % 4 == 2 else 0.0)
+				v = hum + lp2 * 2.6 + lp * 0.4 + drip5 + bubble2
+			"amb_vault":  # the Pearl Vaults: a resonant metal hum, settling coins, a far chime
+				lp2 += 0.005 * (noise - lp2)
+				var ring := (sin(TAU * 98.0 * t) + sin(TAU * 147.0 * t) * 0.5 + sin(TAU * 196.5 * t) * 0.25) * 0.08
+				var ch := fmod(k * 2.0 + 0.25, 1.0) * LOOP_SECONDS * 0.5
+				var chime := (sin(TAU * 1318.5 * t) + sin(TAU * 1975.5 * t) * 0.5) * exp(-ch * 2.5) * 0.06
+				var coin := noise * 0.4 if _rng.randf() < 0.0008 else 0.0
+				v = ring * (0.8 + 0.2 * sin(TAU * k)) + lp2 * 2.2 + chime + coin
+			"amb_sanctum":  # the Crown Sanctum: water streaming down the walls over a deep, slow tidal drone
+				lp += 0.08 * (noise - lp)
+				lp2 += 0.003 * (noise - lp2)
+				var tide2 := 0.5 - 0.5 * cos(TAU * k)
+				var drone := (sin(TAU * 36.75 * t) + sin(TAU * 55.125 * t) * 0.6 + sin(TAU * 37.0 * t) * 0.8) * (0.12 + 0.06 * tide2)
+				v = drone + lp * (0.35 + 0.25 * tide2) + lp2 * 2.4
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS

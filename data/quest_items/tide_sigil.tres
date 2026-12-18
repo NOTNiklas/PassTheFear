@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "tide_sigil"
+display_name = "Tide Sigil"
+description = "A disc of verdigris bronze, cold and always faintly wet, cut with the tide-mages' runes. Archivist Thessane wore it as the key of her reading hall. Half of what the Crown Gate asks for."
+color = Color(0.35, 0.95, 0.9, 1)
+model = "Sigil"

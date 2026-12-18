@@ -131,7 +131,7 @@ func test_thornwatch_is_hub_two() -> void:
 	runner.check(npcs.has("seren") and npcs.has("tamsin"), "Grovekeeper Seren and Old Tamsin %s" % str(npcs))
 	runner.check(res["encounters"].is_empty(), "no monsters in the outpost")
 	var doors: Array = res.get("doors", [])
-	runner.check(doors.size() == 2, "two palisade gates (%d)" % doors.size())
+	runner.check(doors.size() == 3, "three palisade gates, the coast road's among them (FP-10d) (%d)" % doors.size())
 	runner.check(SceneRouter.is_hub("thornwatch") and SceneRouter.hub_of("glade") == "thornwatch"
 		and SceneRouter.hub_of("fields") == "hub", "Region II wakes the dead at Thornwatch")
 	runner.check(Music.AMBIENCE.get("thornwatch") == "canopy" and Music.AMBIENCE.get("glade") == "canopy",

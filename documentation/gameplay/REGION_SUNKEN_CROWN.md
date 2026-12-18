@@ -164,6 +164,38 @@ the old canals.
   drops the **Tide Sigil** (quest item).
 - A waypoint at the arch; a shrine; a vault alcove behind a ruined wall.
 
+### 4.1–4.3 As built (FP-10c/d/e, 2026-12-18)
+Compositions `tools/layout/areas/{saltmere,causeway,coral_quarter}.gd`, scripts
+`scripts/world/{saltmere,causeway,coral_quarter}.gd`, tests `tests/integration/test_sunken_areas.gd`.
+
+- **Levels (SceneRouter):** saltmere 11, causeway 11, coral_quarter 12, all with hub `saltmere`. Music
+  ambience: the three areas use `tide`; `tide_archive` → `archive`, `pearl_vaults` → `vault`,
+  `crown_sanctum` → `sanctum` (loops already in `MusicDirector`).
+- **Coast road (Thornwatch):** a third palisade gate at screen angle 118° (up-left, `_coast_road()` clears the palisade
+  and towers along the road) with a portal to `saltmere` / `from_thornwatch`, locked until
+  `thornheart_defeated`. Saltmere's coast road portal leads back to Thornwatch's `from_saltmere`.
+- **Saltmere:** as planned (§4.1). The shrine is a `Sunk_Brazier` with a breathing turquoise light; the cliff
+  stair is a `Sunk_Arch` portal (`causeway` / `from_saltmere`). Oriel: `data/npcs/oriel.tres`, `quest_lines`
+  empty (Q10 is the tides block's); her greetings change on `causeway_turning_tide` and
+  `coral_thessane_defeated`.
+- **Causeway:** about 100 × 140 m. One waypoint, at the Plaza of Tides (not at the cliff foot: the cliff
+  stair portal is 25 m away). The Turning Tide (`causeway_turning_tide`, radius 12, 3 waves) spawns each
+  wave from three culverts; when it starts, the culverts open into whirlpools (flow 2.6). The sluice
+  switch beside the plaza ("Seal the culverts", needs the event) sets `causeway_culverts_sealed`, stills
+  them and leaves a chest. The colossus has its lore sign; the vault alcove behind it is a VAULT door
+  opened by a rune obelisk (`causeway_vault`), with a guard pack and two chests. The north-east portico
+  to the Tide Archive is a sign ("too deep to pass") and the spawn `from_archive` until FP-10f.
+- **Coral Quarter:** about 100 × 120 m. Three canals (5 m/s), each with a sluice switch and a guard pack
+  at its head: flags `coral_sluice_west`, `coral_sluice_north`, `coral_sluice_east`. Each stills its canal
+  and one side of the moat (4 m/s). The reading hall's IRON gate needs all three flags; a counter
+  message shows "Sluices closed: n / 3". **Archivist Thessane** is a FIXED encounter (tidecaller, rare,
+  +1 modifier) with a guard pack: `defeat_flag` `coral_thessane_defeated`, drops the quest item
+  `tide_sigil` (`data/quest_items/tide_sigil.tres`). Waypoint and the pearl-altar shrine at the entry
+  arch; a VAULT alcove with a rune obelisk (`coral_vault`) in the south-east.
+- **Quest hooks for FP-10g:** Q10 enter `saltmere` + talk `oriel`; Q11 event `causeway_turning_tide` +
+  interact `causeway_culverts_sealed`; Q12 interact the three `coral_sluice_*` flags, kill flag
+  `coral_thessane_defeated`, item `tide_sigil`; S3 the vault flags `causeway_vault` / `coral_vault`.
+
 ### 4.4 The Tide Archive (dungeon, level 13)
 The flooded library of the tide-mages under the Causeway: about six chambers joined by corridors.
 

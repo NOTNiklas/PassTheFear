@@ -11,6 +11,7 @@ extends RegionComposition
 ##   centre     the waypoint
 ##   south-west the gate back down the east road to Ashfall Camp
 ##   north-east the gate into the Bleeding Glade
+##   north-west the coast road gate (FP-10d): to Saltmere Landing, Region III, once the Mother has fallen
 ## Outside: the Bloodwood presses against the palisade – blood trees, thickets, giant trees, roots.
 
 const SCENE := "res://scenes/world/thornwatch.tscn"
@@ -24,6 +25,8 @@ const GATE_WING := 6.1
 ## Screen angles of the two gates.
 const GATE_NE := 45.0
 const GATE_SW := 225.0
+## FP-10d: the coast road gate (north-north-west), cut into the composed ring last.
+const GATE_COAST := 118.0
 
 
 ## Screen angle → the composer's ring angle (world, 0 = +X).
@@ -52,6 +55,7 @@ func compose(comp: LayoutComposer) -> void:
 	_spawns()
 	_outside()
 	_ground()
+	_coast_road()
 
 
 # ----------------------------------------------------------------- the ring and its two gates
@@ -202,3 +206,41 @@ func _ground() -> void:
 	c.path("road", sq, S(-9.5, -1.5), 3.0, 2, 1.2)
 	c.path("road", sq, S(1.0, -8.0), 3.0, 2, 1.2)
 	c.path("road", sq, S(-1.0, 8.0), 3.0, 2, 1.2)
+
+
+# ----------------------------------------------------------------- FP-10d: the coast road to Saltmere Landing
+## Composed last so every other placement (and the seeded RNG) stays as it was: the palisade modules and the
+## outside props in the gate's way are taken out again, then the gate, its road and the portal are added.
+func _coast_road() -> void:
+	var gate := P(GATE_COAST, sqrt(R * R - GATE_WING * GATE_WING))
+	var road_end := P(GATE_COAST, R + 18.0)
+	for gname in ["Palisade", "Towers", "Outside"]:
+		var g := c.composed.get_node_or_null(gname)
+		if g == null:
+			continue
+		for n in g.get_children():
+			var p := (n as Node3D).position
+			var clear := 4.3 if gname == "Palisade" else 5.0  # a module centred within 4.3 m lies in the gate span
+			if n is LayoutProp and _dist_to_segment(p, gate, road_end) < clear:
+				g.remove_child(n)
+				n.free()
+	c.begin("CoastRoad")
+	var gyaw := LayoutComposer.face(gate, Vector3.ZERO)
+	c.prop("Village_Palisade_Gate", gate, gyaw)
+	c.door(LayoutDoor.Model.WOOD, gate, gyaw, [], "The gate is barred.", "")
+	for s in [-1.0, 1.0]:
+		c.light(LayoutComposer.at(gate, gyaw, Vector3(s * 2.95, 3.1, 0.95)), 1.5, 6.0)
+	c.point(LayoutPoint.Kind.PORTAL, P(GATE_COAST, R + 2.6), LayoutComposer.face(P(GATE_COAST, R), Vector3.ZERO),
+		{"target_area": "saltmere", "target_spawn": "from_thornwatch", "label": "Saltmere Landing (the coast road)",
+		"model": "none", "requires_flag": "thornheart_defeated",
+		"locked_text": "The coast road is choked with thorns while the Mother lives."})
+	c.spawn("from_saltmere", P(GATE_COAST, 16.0), 0.0)
+	c.prop("Village_Signpost", P(GATE_COAST - 14.0, R + 1.8), LEFT + 30.0, 0.9, {"none": true})
+	c.path("leaf_path", P(GATE_COAST, R - 1.0), road_end, 3.8, 2, 1.4)
+
+
+static func _dist_to_segment(p: Vector3, a: Vector3, b: Vector3) -> float:
+	var ab := Vector2(b.x - a.x, b.z - a.z)
+	var ap := Vector2(p.x - a.x, p.z - a.z)
+	var t := clampf(ap.dot(ab) / ab.length_squared(), 0.0, 1.0)
+	return (ap - ab * t).length()

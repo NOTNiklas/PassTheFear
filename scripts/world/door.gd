@@ -24,18 +24,27 @@ var _leaves: Array[Node3D] = []
 ## FP-09c: an organic gate (ENV_Root_Sphincter) has no leaves; its flesh petals shrink back into the
 ## root ring instead, each towards its own point on the rim. {"node", "pivot"}
 var _petals: Array[Dictionary] = []
+## FP-10c: a vault door (ENV_Sunk_Vault_Door) has a round disc instead of leaves: its pieces sit under
+## this pivot on the disc's centre, which rolls VAULT_ROLL metres aside into the frame.
+var _disc: Node3D
+const VAULT_PARTS := ["SVaultDoor", "SVaultBolt", "SVaultSpoke", "SVaultLock", "SVaultPearl"]
+const VAULT_CENTRE := Vector3(0, 2.2, 0.2)
+const VAULT_RADIUS := 1.8
+const VAULT_ROLL := 3.5
 
 
 ## Builds the gate from `model_name` (an ENV model with DoorL/DoorR). Call while the area is built
 ## (before the navigation bake); `area` places it under area.props.
 func setup(area: AreaBase, model_name: String) -> void:
 	var m := area.model(model_name)
+	if model_name == "Sunk_Vault_Door":
+		_collect_disc(m)  # before the model enters the tree
 	add_child(m)
 	for n in ["DoorL", "DoorR"]:
 		var leaf := m.find_child(n, true, false) as Node3D
 		if leaf != null:
 			_leaves.append(leaf)
-	if _leaves.is_empty():
+	if _leaves.is_empty() and _disc == null:
 		_collect_petals(m)
 	# the stone frame always blocks (two jambs)
 	var frame := StaticBody3D.new()
@@ -116,13 +125,18 @@ func open(instant: bool = false) -> void:
 	if not _petals.is_empty():
 		Sfx.play("death", global_position, 2.0, 0.0)
 		Vfx.sparks(self, global_position + Vector3(0, 2.4, 0), Color(0.55, 0.03, 0.05), 40, 4.0, 1.0)
+	elif _disc != null:
+		Sfx.play("gate", global_position, 2.0, 0.0)
+		Sfx.play("waypoint", global_position, -2.0)
+		Vfx.ring(self, global_position + Vector3(0, 0.2, 0.8), 4.0, Color(0.3, 0.95, 0.9), 0.9)
+		Vfx.sparks(self, global_position + VAULT_CENTRE + Vector3(0, 0, 0.4), Color(0.4, 1.0, 0.95), 30, 3.0, 1.0)
 	else:
 		Sfx.play("gate", global_position)
 	if open_text != "":
 		EventBus.message.emit(open_text, Color(1.0, 0.8, 0.45))
 	var tw := create_tween().set_parallel(true)
-	if not _petals.is_empty():
-		tw.tween_method(_set_leaves, 0.0, 1.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if not _petals.is_empty() or _disc != null:
+		tw.tween_method(_set_leaves, 0.0, 1.0, 1.6 if _disc == null else 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for leaf in _leaves:
 		var target := OPEN_ANGLE * (1.0 if leaf.name == "DoorL" else -1.0)
 		tw.tween_property(leaf, "rotation:y", target, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -137,6 +151,26 @@ func _set_leaves(t: float) -> void:
 		n.scale = Vector3.ONE * s
 		n.position = (p["pivot"] as Vector3) * (1.0 - s)
 		n.visible = t < 0.98
+	if _disc != null:  # rolls to its right (+X) without slipping: turn = distance / radius
+		_disc.position = VAULT_CENTRE + Vector3(VAULT_ROLL * t, 0, 0)
+		_disc.rotation.z = -VAULT_ROLL * t / VAULT_RADIUS
+
+
+## The vault door's disc: every piece of the round door gathered under one pivot on its centre.
+func _collect_disc(m: Node3D) -> void:
+	_disc = Node3D.new()
+	_disc.name = "Disc"
+	_disc.position = VAULT_CENTRE
+	var parts: Array[Node] = []
+	for pre in VAULT_PARTS:
+		parts.append_array(m.find_children(pre + "*", "MeshInstance3D", true, false))
+	m.add_child(_disc)
+	for n in parts:
+		var mi := n as Node3D
+		var xf := Interactable._model_xf(m, mi)
+		mi.get_parent().remove_child(mi)
+		_disc.add_child(mi)
+		mi.transform = _disc.transform.affine_inverse() * xf
 
 
 ## The sphincter's flesh: every mesh but the root ring. Pivot = a point beyond the petal's centre,

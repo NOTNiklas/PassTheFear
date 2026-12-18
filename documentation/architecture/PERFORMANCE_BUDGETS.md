@@ -87,6 +87,19 @@ of a session is slower (cold load: 8.1 ms process in the Glade once) and physics
 | hollow_root (FP-09f) | 24 + 11 in the ambush | 0.56 | 3.25 | 6.35 | 1 992 | 13 ms | PASS |
 | thornheart (FP-09g) | 12 + the Mother | 0.18 | 2.52 | 1.96 | 1 534 | 10 ms | PASS |
 
+### Region III areas (FP-10d/e, 2026-12-18)
+`PERF=1 PERF_AREAS=saltmere,causeway,coral_quarter,thornwatch` headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| saltmere (hub) | 0 | 0.00 | 2.42 | 1.66 | 1 024 | 10 ms | PASS |
+| causeway | 47 | 0.88 | 4.41 | 5.00 | 2 704 | 15 ms | PASS |
+| coral_quarter | 50 | 1.08 | 4.05 | 4.75 | 3 022 | 14 ms | PASS |
+| thornwatch (with the coast road) | 0 | 0.00 | 3.14 | 1.55 | 1 185 | 10 ms | PASS |
+
+The Turning Tide's three waves (3 × 3 culvert spawns) and the Coral Quarter's Thessane encounter are not
+counted in the start-of-area figures; both stay under the 60-enemy cap with every pack alive.
+
 The Glade's lights stay within the 12-per-area cap (5 fungus lights, the bloom, the wardens, the camp
 fire). Headless only: after a Glade run, Godot's dummy renderer prints seven
 `material_get_instance_shader_parameters: Parameter "material" is null` errors at exit. A rendered
