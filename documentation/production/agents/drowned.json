@@ -1,0 +1,40 @@
+{
+  "id": "drowned",
+  "name": "Sunken Crown",
+  "work": "FP-10a/b Region III plan, enemies, ruins kit",
+  "role": "Region III production",
+  "branch": "worktree-agent-aff583a9a1668153e",
+  "order": 50,
+  "status": "running",
+  "current": "Reading docs",
+  "started": "2026-12-18 08:58 UTC",
+  "tasks": [
+    {
+      "id": "FP-10-plan",
+      "title": "Region plan",
+      "state": "todo"
+    },
+    {
+      "id": "FP-10a",
+      "title": "Enemies + Meshy",
+      "state": "todo"
+    },
+    {
+      "id": "FP-10b",
+      "title": "Drowned ruins kit",
+      "state": "todo"
+    },
+    {
+      "id": "FP-10-current",
+      "title": "Current hazard",
+      "state": "todo"
+    }
+  ],
+  "next": [],
+  "log": [],
+  "credits": {
+    "budget": 250,
+    "spent": 0
+  },
+  "updated": "2026-12-18 08:58 UTC"
+}

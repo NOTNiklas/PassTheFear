@@ -247,7 +247,15 @@ func _finish(qid: String, choice: Dictionary = {}) -> void:
 	for id in items:
 		var it := ItemInstance.create(id, GameState.level)
 		if not GameState.inventory.add(it):
-			EventBus.message.emit("Inventory full – reward lost: " + it.display_name(), Color(1, 0.3, 0.3))
+			# a full bag never loses a reward: it drops at the player's feet
+			var area := Engine.get_main_loop().current_scene as AreaBase if Engine.get_main_loop() is SceneTree else null
+			if area != null and area.player != null and area.has_method("drop_item"):
+				area.drop_item(it, area.player.global_position)
+				EventBus.message.emit("Inventory full – %s dropped at your feet" % it.display_name(), Color(1, 0.6, 0.3))
+			elif GameState.stash.add(it):
+				EventBus.message.emit("Inventory full – %s sent to your stash" % it.display_name(), Color(1, 0.6, 0.3))
+			else:
+				EventBus.message.emit("Inventory and stash full – reward lost: " + it.display_name(), Color(1, 0.3, 0.3))
 	Sfx.play("levelup")
 	EventBus.quest_updated.emit(qid)
 	_unlock_available()

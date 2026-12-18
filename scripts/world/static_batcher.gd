@@ -102,8 +102,8 @@ static func batch(area: AreaBase) -> Dictionary:
 	for c in area.props.get_children():
 		var model: Node3D = null
 		var holder: Node3D = null
-		if c is Interactable:
-			continue
+		if c is Interactable or c is Door:
+			continue  # doors animate their model (leaves swing, thorn and flesh petals wither)
 		if c is Node3D and String(c.scene_file_path).begins_with(ENV_PREFIX):
 			model = c  # floor tile: the model itself is the child
 		elif c.get_class() == "Node3D" and c.get_child_count() > 0 and String(c.get_child(0).scene_file_path).begins_with(ENV_PREFIX):
