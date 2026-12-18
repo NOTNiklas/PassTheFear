@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q11_turning_tide"
+kind = "main"
+display_name = "The Turning Tide"
+description = "The Drowned Causeway runs from the cliff foot to the gate of Vael Ithra across the bared sea floor. At its heart lies the Plaza of Tides, a dry basin – and Oriel hears the tide gathering behind its culverts."
+prerequisites = PackedStringArray("q10_coast_road")
+giver = "oriel"
+turn_in = "oriel"
+objectives = [{"id": "enter", "text": "Descend to the Drowned Causeway", "type": "enter", "target": "causeway", "count": 1}, {"id": "tide", "text": "Survive the Turning Tide on the Plaza of Tides", "type": "event", "target": "causeway_turning_tide", "count": 1}, {"id": "seal", "text": "Seal the culverts", "type": "interact", "target": "causeway_culverts_sealed", "count": 1}]
+reward_xp = 4900.0
+reward_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard")

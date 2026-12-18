@@ -291,9 +291,40 @@ water streaming down its walls. The approach: two packs, a waypoint, the statues
 
 **New mechanics (at most two):**
 1. **Water hazards** (current, whirlpool, the maelstrom edge) — built in FP-10a (§3.1).
-2. **`BossPhaseData.pool_kind`** (proposed for FP-10g): the pools `pool_interval` spawns are blight today;
+2. **`BossPhaseData.pool_kind`** (built in FP-10g, see 4.6.1): the pools `pool_interval` spawns are blight today;
    `pool_kind = "whirlpool"` would spawn a whirlpool (pull 2.6 m/s, 8 s) instead of blight mire. A
    five-line change in `Boss._spawn_pool` plus a test.
+
+### 4.6.1 As built (FP-10g, 2026-12-18)
+Composition `tools/layout/areas/crown_sanctum.gd`, script `scripts/world/crown_sanctum.gd`, tests
+`tests/integration/test_crown_sanctum.gd`, loading art `assets/ui/loading/crown_sanctum.jpg`.
+
+- **Routing:** `crown_sanctum`, level 15, hub `saltmere`, ambience `sanctum`. About 60 × 96 m.
+- **Way in:** Saltmere's **drowned stair** (north-west, a `Sunk_Arch` against the cliff, composed last in
+  `saltmere.gd` so the village keeps its placements): portal `crown_sanctum` / `from_saltmere`, locked until
+  `corallith_defeated`, the Thornwatch coast-road pattern. Saltmere has the spawn `from_sanctum`; the
+  Sanctum's entry arch leads back to it.
+- **Approach:** a waypoint by the entry arch; the **Way of the Mage-Kings**, three pairs of `Sunk_Statue_King`
+  facing each other across a flagstone road, with a lore sign; two packs (`approach_low` ×5,
+  `approach_high` ×6); a pearl-altar shrine before the gate.
+- **The throne hall:** a ring of 17 `Sunk_Wall` (radius 18.5 m) with drowned columns, shallows on the rim,
+  the dais (`Sunk_Stairs`) under a great mage-king statue, two braziers with **warm** lights, and treasure.
+  The **Crown Gate** is the gap in the ring: a `LayoutDoor` VAULT with `flags` `coral_thessane_defeated` (the
+  Tide Sigil) and `required_item` `pearl_seal`, and warm lamps either side. `gate_ready()` in
+  `scripts/world/crown_sanctum.gd` reports both.
+- **The Emperor:** `LayoutBoss` `drowned_emperor` (level 16) before the throne, a seal across the gate,
+  `defeat_flag` `drowned_emperor_defeated`, and a return portal `saltmere` / `from_sanctum` 3 s after the defeat.
+- **Data:** `data/enemies/drowned_emperor.tres`, `data/bosses/drowned_emperor.tres`,
+  `data/boss_phases/drowned_emperor_p1..p3.tres`, all as in the table above.
+- **Whirlpool pools:** `BossPhaseData.pool_kind` ("" = blight, "whirlpool"). `Boss.spread_pool` telegraphs
+  in turquoise, and `Boss.spawn_pool` leaves a `Hazard` of kind "whirlpool" with pull `Boss.WHIRLPOOL_PULL`
+  (2.6 m/s) for `pool_time` (8 s). The live pools are kept in `Boss.pools`.
+- **Model (placeholder):** the Ash King's rigged HQ model, through the registry target `enemy:drowned_emperor`
+  (in entry `bos_ash_king_hq`, with `target_notes` "placeholder, own Meshy model pending"). It plays at
+  `model_scale` 1.3 with a turquoise `model_tint` and keeps the Ash King's greatsword. The Emperor's own
+  model (§8.2) is still to do.
+- **Perf:** 11 enemies plus the Emperor at start; 0.32 ms AI, 1 672 nodes, 482 draw calls
+  (PERFORMANCE_BUDGETS.md).
 
 ## 5. Enemies
 
@@ -351,6 +382,37 @@ the per-level growth.
 - Rare Corallith drop: **Vaultwarden's Bulwark**, a shield with high armour; blocking a hit grows a coral
   ward (+armour) for 3 s.
 
+### 6.1 As built (FP-10h quests, NPCs and uniques, 2026-12-18)
+Tests: `tests/integration/test_sunken_quests.gd`.
+
+| Quest id | Giver → turn-in | Objectives (type:target) | Reward |
+|---|---|---|---|
+| `q10_coast_road` | seren (after `q9_thornheart`) → oriel | enter:saltmere, talk:oriel | 4 600 xp, a life and a mana flask |
+| `q11_turning_tide` | oriel | enter:causeway, event:causeway_turning_tide, interact:causeway_culverts_sealed | 4 900 xp, 3 ash shards |
+| `q12_sluice_and_sigil` | oriel (after Q11) | interact:coral_sluice_west/north/east, event:coral_thessane_defeated, item:tide_sigil | 5 200 xp, 1 passive point |
+| `q13_pearl_vaults` | oriel (after Q11) | enter:tide_archive, interact:archive_obelisk_a/b, event:corallith_defeated, item:pearl_seal | 5 500 xp, recipe `smith_pearlforge` |
+| `q14_drowned_emperor` | oriel (after Q12 and Q13) | enter:crown_sanctum, kill_boss:drowned_emperor | 7 000 xp, 1 passive point, `unique_tidebound_diadem` |
+| `s3_what_the_sea_kept` (side) | tamsin (after Q10) | interact:causeway_vault, coral_vault, archive_vault | 3 000 xp; 2 Shards of Fortune and 1 of Ascension in place of "gold" (the game has no gold); the Tidal Infusion gem; a **rare** Gold Ring |
+
+- **New quest field:** `QuestDefinition.reward_rare_items`. These bases are rolled at Rare on hand-in and
+  listed as "Rare <name>".
+- **New recipe:** `smith_pearlforge` (locked, unlocked by Q13): +9 item levels, then a reroll at Rare–Epic.
+  It costs a Primal Fragment and two Elemental Cores.
+- **NPC lines:** Seren offers Q10, has a farewell line, and after `thornheart_defeated` greets with "the road
+  north is open". Oriel has lines for Q10–Q14 and greetings after `corallith_defeated` and
+  `drowned_emperor_defeated`. Tamsin gives S3.
+- **Uniques.** Icons are rendered with `blender/icons/`, using bespoke models in `item_models.py`.
+
+| Id | Item | Effect (`LegendaryEffects`) | Source |
+|---|---|---|---|
+| `unique_tidebound_diadem` | helmet | `tidebound`: a kill while Wet grants `tide_surge` for 2 s, during which skills cost no mana (`AbilityRunner.cost_of`). Water cannot carry the wearer (`Hazard.carry_all` asks `stands_fast`), but it still soaks them | Q14 |
+| `unique_undertow` | staff | `undertow`: a hit on a Wet enemy chains 60 % of its damage as lightning to the nearest other Wet enemy within 6 m. The chained hit does not chain again | Emperor, 20 % |
+| `unique_vaultwarden_bulwark` | shield | `coral_ward`: a blocked hit grants the `coral_ward` status, +300 armour for 3 s (`DamageService` adds `extra_armor`) | Corallith, 20 % |
+
+- **Rare boss uniques:** `ItemBase.boss_drop` and `boss_drop_chance` are rolled by `LootGenerator.boss_uniques`
+  in the boss loot (`Enemy`). Because the item names its boss, Corallith's data did not need to change.
+- New statuses: `tide_surge` and `coral_ward`.
+
 ## 7. New systems and changes
 
 | System | Purpose | Where | Status |
@@ -358,7 +420,9 @@ the per-level growth.
 | Water hazards | current (carry along −Z) and whirlpool (pull to centre); soak (Wet); walls stop; bosses stand fast; sluice `off_flag` | `Hazard.kind` "current"/"whirlpool", `flow`, `flow_at`, `carry`; `AreaBase.hazard(..., flow)`; `LayoutHazard.kind`/`flow` | done (FP-10a) |
 | Whirlpool death burst | Brine Bloats leave a 3 s whirlpool | `EnemyDefinition.death_hazard = "whirlpool"` (existing field) | done (FP-10a) |
 | Maelstrom edge | the boss arena edge becomes a ring of current | `BossPhaseData.edge_kind = "current"`, `Boss.build_edge()` | done (FP-10a) |
-| Whirlpool pools | the boss's timed pools as whirlpools | `BossPhaseData.pool_kind` | proposed (FP-10g) |
+| Whirlpool pools | the boss's timed pools as whirlpools | `BossPhaseData.pool_kind`, `Boss.spawn_pool` | done (FP-10g) |
+| Rare boss uniques | a unique a boss drops at a chance | `ItemBase.boss_drop`, `LootGenerator.boss_uniques` | done (FP-10h) |
+| Rare quest rewards | equipment rewards rolled at Rare | `QuestDefinition.reward_rare_items` | done (FP-10h) |
 | Sluice wheel switch | a switch style that turns its wheel and stills a current | `LayoutPoint.SwitchStyle.SLUICE` on `Sunk_Sluice` | FP-10c |
 | Rune obelisk switch | the beacon style on the obelisk model, runes light up | `SwitchStyle.RUNE` on `Sunk_Obelisk` | FP-10c |
 | Vault door | the round door rolls aside into the frame | `LayoutDoor.Model.VAULT` on `Sunk_Vault_Door` | FP-10c |
@@ -453,6 +517,6 @@ rest use the emissive material without a light.
 - [x] Currents, whirlpools, sluices (`off_flag`), the whirlpool death burst and the maelstrom edge work and
   are tested.
 - [ ] The dungeon plays through: rune obelisks, the Sealed Stair, Corallith, the Pearl Seal, the vault.
-- [ ] The boss fight works: three phases, seal, reward, return.
+- [x] The boss fight works: three phases, seal, reward, return (FP-10g).
 - [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
 - [ ] Every area has been rendered and checked by eye; no critical bugs are open.

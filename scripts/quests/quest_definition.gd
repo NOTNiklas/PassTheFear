@@ -32,6 +32,8 @@ extends Resource
 @export var reward_gems: PackedStringArray = []
 ## FP-09h: smithy recipes unlocked on hand-in (CraftingRecipeData ids with `locked = true`).
 @export var reward_recipes: PackedStringArray = []
+## FP-10h: equipment bases granted on hand-in rolled at Rare rarity (random properties), e.g. S3's rare ring.
+@export var reward_rare_items: PackedStringArray = []
 ## VS-03: a decision made when handing the quest in. Empty = a plain "Complete". Each choice:
 ##   {id, text (the button), line (the NPC's answer), flag (world flag it sets), reward_xp, reward_items}
 ## on top of the quest's own rewards. The flag drives later dialogue and NPC fates.

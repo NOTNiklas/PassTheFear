@@ -11,6 +11,8 @@ extends RegionComposition
 ##   centre     the waypoint on a cobbled square
 ##   south      the coast road back to Thornwatch
 ##   north-east the cliff stair (a drowned arch at its head) down into the Drowned Causeway
+##   north-west FP-10g: the drowned stair down to the Crown Sanctum, sealed until Corallith falls (composed
+##              last, so the rest of the village keeps its placements)
 ## North and east the village ends at the cliff edge; below, the ruins of Vael Ithra stand in the mist.
 
 const SCENE := "res://scenes/world/saltmere.tscn"
@@ -22,6 +24,7 @@ const AREA := Rect2(-26, -28, 52, 52)
 const SHRINE := Vector2(-3, 14)
 const STAIR := Vector2(18.5, 17.5)
 const GATE := Vector2(0, -25)
+const SANCTUM := Vector2(-13.5, 18.8)
 
 
 func compose(comp: LayoutComposer) -> void:
@@ -42,6 +45,7 @@ func compose(comp: LayoutComposer) -> void:
 	_edges()
 	_dressing()
 	_ground()
+	_sanctum_stair()
 
 
 # ----------------------------------------------------------------- north: the lighthouse and the shrine
@@ -217,3 +221,18 @@ func _ground() -> void:
 	c.path("salt_lane", sq, S(10.0, 0.0), 3.0, 2, 1.2)
 	c.path("salt_lane", sq, S(-10.5, -1.0), 3.0, 2, 1.2)
 	c.ground("tidal_sand", S(-2.0, -12.0), Vector2(14.0, 9.0), DOWN + 8.0, 2, 3.0)
+
+
+# ----------------------------------------------------------------- north-west: the drowned stair to the Crown Sanctum (FP-10g)
+func _sanctum_stair() -> void:
+	c.begin("SanctumStair")
+	var head := S(SANCTUM.x, SANCTUM.y + 1.0)
+	var yaw := LayoutComposer.face(head, S(SANCTUM.x + 4.0, SANCTUM.y - 6.0))
+	c.prop("Sunk_Arch", head, yaw, 0.8)
+	c.point(LayoutPoint.Kind.PORTAL, S(SANCTUM.x, SANCTUM.y), yaw, {"target_area": "crown_sanctum",
+		"target_spawn": "from_saltmere", "label": "The Crown Sanctum (the drowned stair)", "model": "none",
+		"requires_flag": "corallith_defeated",
+		"locked_text": "The drowned stair is sealed by the Pearl Vaults' warden. While Corallith stands, the sanctum's way stays shut."})
+	c.light(LayoutComposer.at(head, yaw, Vector3(0, 4.4, 0.4)), 1.0, 6.0, TIDE, false)
+	c.spawn("from_sanctum", S(SANCTUM.x + 2.5, SANCTUM.y - 4.0), LayoutComposer.face(S(SANCTUM.x, SANCTUM.y), Vector3.ZERO) + 180.0)
+	c.occupy(head, 4.0)

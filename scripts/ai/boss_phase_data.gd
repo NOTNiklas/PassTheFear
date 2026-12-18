@@ -42,6 +42,9 @@ extends Resource
 @export var pool_interval: float = 0.0
 @export var pool_radius: float = 2.6
 @export var pool_time: float = 12.0
+## FP-10g: what the timed pools become. "" = blight mire (the Bloodwood); "whirlpool" = a whirlpool that drags
+## the player to its eye (Hazard kind "whirlpool", pull WHIRLPOOL_PULL m/s, `pool_time` seconds).
+@export var pool_kind: String = ""
 ## "" = the arena edge burns (decals); "blight" = the edge becomes a ring of blight mire.
 ## FP-10: "current" = the edge becomes a maelstrom, a ring of current that sweeps the player round.
 @export var edge_kind: String = ""

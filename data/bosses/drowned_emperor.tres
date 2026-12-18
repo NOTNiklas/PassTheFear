@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "drowned_emperor"
+engage_range = 15.0
+immune_statuses = PackedStringArray("taunted")
+loot_rolls = 7
+guaranteed_rare = 1
+loot_rarity_bonus = 340.0
+defeat_message = "The Drowned Emperor sinks onto his coral throne. The currents falter, and the sea begins to breathe again."
+accent_color = Color(0.3, 0.95, 0.9, 1)

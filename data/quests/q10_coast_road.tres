@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q10_coast_road"
+kind = "main"
+display_name = "The Coast Road"
+description = "The Mother is dead and the thorns on the coast road have withered. North, on the cliffs above the bay, the fishing village of Saltmere Landing says the sea stopped breathing the night the sky burned. Seren knows of a tide-reader there who still listens to it."
+prerequisites = PackedStringArray("q9_thornheart")
+giver = "seren"
+turn_in = "oriel"
+objectives = [{"id": "enter", "text": "Reach Saltmere Landing", "type": "enter", "target": "saltmere", "count": 1}, {"id": "talk", "text": "Speak with Tide-Reader Oriel", "type": "talk", "target": "oriel", "count": 1}]
+reward_xp = 4600.0
+reward_items = PackedStringArray("life_flask", "mana_flask")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q13_pearl_vaults"
+kind = "main"
+display_name = "The Pearl Vaults"
+description = "Under the Causeway the tide-mages kept their archive, and under the archive their treasure. A warden of living coral guards the deepest vault and the Pearl Seal – the second key to the Crown Gate. Two rune obelisks hold the Sealed Stair shut."
+prerequisites = PackedStringArray("q11_turning_tide")
+giver = "oriel"
+turn_in = "oriel"
+objectives = [{"id": "enter", "text": "Enter the Tide Archive", "type": "enter", "target": "tide_archive", "count": 1}, {"id": "obelisk_a", "text": "Wake the first rune obelisk", "type": "interact", "target": "archive_obelisk_a", "count": 1}, {"id": "obelisk_b", "text": "Wake the second rune obelisk", "type": "interact", "target": "archive_obelisk_b", "count": 1}, {"id": "corallith", "text": "Defeat Corallith, the Vault Warden", "type": "event", "target": "corallith_defeated", "count": 1}, {"id": "seal", "text": "Take the Pearl Seal", "type": "item", "target": "pearl_seal", "count": 1}]
+reward_xp = 5500.0
+reward_recipes = PackedStringArray("smith_pearlforge")

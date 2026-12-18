@@ -383,6 +383,9 @@ func _drop_loot() -> void:
 				var gi := ItemInstance.create(bid, area_level)
 				if gi != null:
 					scene.drop_item(gi, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
+			for uid in LootGenerator.boss_uniques(def.enemy_id, rng):  # FP-10h: rare boss uniques
+				var ui := LootGenerator.roll_legendary(uid, area_level, false, rng)
+				scene.drop_item(ui, global_position + Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)))
 			for i in bd.guaranteed_rare:
 				var ri := LootGenerator.roll_rare_or_better(area_level, rng, bonus)
 				if ri != null:

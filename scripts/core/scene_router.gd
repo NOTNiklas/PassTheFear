@@ -26,6 +26,7 @@ const AREAS := {
 	"coral_quarter": {"scene": "res://scenes/world/coral_quarter.tscn", "name": "The Coral Quarter", "level": 12, "hub": "saltmere"},
 	"tide_archive": {"scene": "res://scenes/world/tide_archive.tscn", "name": "The Tide Archive", "level": 13, "hub": "saltmere"},
 	"pearl_vaults": {"scene": "res://scenes/world/pearl_vaults.tscn", "name": "The Pearl Vaults", "level": 14, "hub": "saltmere"},
+	"crown_sanctum": {"scene": "res://scenes/world/crown_sanctum.tscn", "name": "The Crown Sanctum", "level": 15, "hub": "saltmere"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

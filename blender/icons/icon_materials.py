@@ -335,4 +335,7 @@ def library() -> dict:
         "gold_glow": glow("I_GoldGlow", "#ffa424", 5.0, "#ffe2a0"),
         "verdigris_glow": glow("I_VerdGlow", "#2fc88a", 5.0, "#c8ffe4"),
         "pale_glow": glow("I_PaleGlow", "#c8c0ff", 3.0, "#ffffff"),
+        # FP-10h: the Sunken Crown uniques
+        "coral": dielectric("I_Coral", "#c0483c", "#5a1a16", 0.7, noise_scale=12.0, edge="#f08a78", bump=0.6),
+        "pearl": dielectric("I_Pearl", "#e8e4dc", "#a8a49c", 0.25, noise_scale=4.0, edge="#ffffff", bump=0.05),
     }

@@ -539,6 +539,66 @@ def hollow_crown():
     return p, {"rot": (22 * DEG, 0, YAW)}
 
 
+# FP-10h: the Sunken Crown uniques
+def tide_diadem():
+    p = [dc.lathe("Band", [(0.1, 0.0), (0.103, 0.01), (0.103, 0.04), (0.1, 0.05)], M["bronze"], segments=48)]
+    for z in (0.004, 0.047):
+        p.append(torus("Edge", 0.104, 0.004, M["gold"], (0, 0, z), seg=48))
+    for k in range(12):
+        a = k * 2 * math.pi / 12
+        h = 0.1 if k % 3 == 0 else 0.05
+        base = Vector((math.cos(a) * 0.1, math.sin(a) * 0.1, 0.045))
+        tip = Vector((math.cos(a) * 0.115, math.sin(a) * 0.115, 0.045 + h))
+        curl = Vector((math.cos(a + 0.25) * 0.112, math.sin(a + 0.25) * 0.112, 0.045 + h * 0.6))
+        p.append(dc.tube("Wave", [base, curl, tip], [0.011, 0.007, 0.0015], M["bronze"], sides=5))
+        if k % 3 == 0:
+            p.append(dc.sphere("Pearl", 0.012, tuple(tip + Vector((0, 0, 0.006))), M["pearl"], segs=12, rings=8))
+    front = Vector((0, -0.106, 0.026))
+    p.append(crystal("Gem", 0.02, 0.03, 0.03, M["soul"], loc=tuple(front), rot=(90 * DEG, 0, 0)))
+    p.append(dc.lathe("Void", [(0.0, 0.0), (0.097, 0.0)], M["dark"], segments=24))
+    return p, {"rot": (22 * DEG, 0, YAW)}
+
+
+def undertow_staff():
+    pts = [(0.01 * math.sin(i * 1.4), 0.008 * math.cos(i * 1.1), -0.85 + 1.6 * i / 14) for i in range(15)]
+    rad = [0.018 + 0.005 * (math.sin(i * 2.1) ** 2) for i in range(15)]
+    p = [dc.tube("Shaft", pts, rad, M["wood_pale"], sides=9)]
+    top = Vector(pts[-1])
+    p.append(dc.tube("Collar", [top - Vector((0, 0, 0.04)), top + Vector((0, 0, 0.02))], [0.028, 0.026], M["bronze"],
+                     sides=12))
+    for sx in (-1, 0, 1):
+        p.append(dc.tube("Tine", [top, top + Vector((sx * 0.05, 0, 0.08)), top + Vector((sx * 0.06, 0, 0.2))],
+                         [0.012, 0.009, 0.002], M["bronze"], sides=6))
+    p.append(dc.sphere("Pearl", 0.03, tuple(top + Vector((0, 0, 0.1))), M["pearl"], segs=16, rings=10))
+    for k in range(4):
+        a = k * 1.6
+        p.append(dc.tube("Arc", [top + Vector((0, 0, 0.1)), top + Vector((0.04 * math.cos(a), -0.02, 0.1 + 0.03 * math.sin(a))),
+                                 top + Vector((0.08 * math.cos(a + 0.3), -0.01, 0.1 + 0.07 * math.sin(a + 0.4)))],
+                         [0.003, 0.002, 0.001], M["soul"], sides=4))
+    for z in (-0.4, 0.1):
+        p.append(dc.tube("Kelp", [(0.02, 0, z), (0.03, -0.01, z - 0.1), (0.02, -0.02, z - 0.22)], [0.006, 0.005, 0.002],
+                         M["verdigris_glow"], sides=4))
+    return p, {"rot": (0, 4 * DEG, YAW)}
+
+
+def coral_bulwark():
+    face = dc.lathe("Face", [(0.0, 0.03), (0.15, 0.024), (0.3, 0.0), (0.3, -0.012), (0.0, -0.012)], M["stone_dark"],
+                    segments=40)
+    p = [xf(face, rot=(90 * DEG, 0, 0))]
+    p.append(torus("Rim", 0.3, 0.016, M["bronze"], rot=(90 * DEG, 0, 0), seg=48))
+    for k in range(7):
+        a = 0.4 + k * 2 * math.pi / 7
+        c, s = math.cos(a), math.sin(a)
+        branch = [(c * 0.08, -0.03, s * 0.08), (c * 0.15, -0.045, s * 0.15 + 0.02), (c * 0.24, -0.04, s * 0.24)]
+        p.append(dc.tube("Coral", branch, [0.02, 0.014, 0.004], M["coral"], sides=6))
+        p.append(dc.tube("Twig", [branch[1], (c * 0.17 - s * 0.05, -0.05, s * 0.17 + c * 0.05)], [0.01, 0.003],
+                         M["coral"], sides=5))
+    p.append(dc.sphere("Pearl", 0.06, (0, -0.04, 0), M["pearl"], segs=20, rings=12))
+    p += rivets("R", [(0.27 * math.cos(a), -0.012, 0.27 * math.sin(a)) for a in [i * math.pi / 6 for i in range(12)]],
+                0.011, M["bronze"])
+    return p, {"rot": (0, 0, YAW)}
+
+
 def torso(mat, keel=0.0, h=1.0):
     prof = [(0.17, 0.0), (0.165, 0.1), (0.19, 0.28), (0.215, 0.42), (0.21, 0.5), (0.17, 0.56), (0.1, 0.6), (0.075, 0.62)]
     o = dc.lathe("Torso", [(r, z * h) for r, z in prof], mat, segments=40, scale=(1, 0.66, 1))
@@ -981,6 +1041,8 @@ BESPOKE = {
     "skull_focus": lambda b: skull_focus(), "unique_bone_pact": lambda b: bone_pact(),
     "iron_cap": lambda b: iron_cap(), "plate_helm": lambda b: great_helm(), "leather_hood": lambda b: hood(),
     "unique_hollow_crown": lambda b: hollow_crown(),
+    "unique_tidebound_diadem": lambda b: tide_diadem(), "unique_undertow": lambda b: undertow_staff(),
+    "unique_vaultwarden_bulwark": lambda b: coral_bulwark(),
     "plate_cuirass": lambda b: body_armour("plate"), "chain_vest": lambda b: body_armour("chain"),
     "leather_jerkin": lambda b: body_armour("leather"), "silk_robe": lambda b: body_armour("robe"),
     "iron_gauntlets": lambda b: glove(True), "leather_gloves": lambda b: glove(False),

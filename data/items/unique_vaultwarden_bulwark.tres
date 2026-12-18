@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_vaultwarden_bulwark"
+display_name = "Vaultwarden's Bulwark"
+item_class = "shield"
+slot = "offhand"
+footprint = Vector2i(2, 3)
+required_level = 13
+drop_level = 14
+tags = PackedStringArray("armour", "shield", "str", "unique")
+icon_glyph = "O"
+icon_color = Color(0.95, 0.5, 0.45, 1.0)
+base_stats = {"armor": 150.0, "block": 26.0, "life": 40.0}
+legendary_effects = PackedStringArray("coral_ward")
+boss_drop = "corallith"
+boss_drop_chance = 0.2
+flavor = "The vault never opened. It only grew."
