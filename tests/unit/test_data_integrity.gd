@@ -126,8 +126,6 @@ func test_enemy_and_quest_references() -> void:
 			runner.check(DB.items.has(iid) and DB.item(iid).slot != "", "quest %s: rare reward %s is equipment" % [qid, iid])
 		for o in q.objectives:
 			var t := str(o.get("target", ""))
-			if PENDING.has(t) and not DB.quest_items.has(t) and not SceneRouter.AREAS.has(t):
-				continue  # FP-10f content built in a parallel block (see PENDING)
 			if str(o.get("type")) in ["kill", "kill_boss"] and t != "any":
 				runner.check(DB.enemies.has(t), "quest %s: target %s exists" % [qid, t])
 			runner.check(str(o.get("type")) in OBJECTIVE_TYPES, "quest %s: objective type %s known" % [qid, o.get("type")])
@@ -162,11 +160,6 @@ func test_enemy_and_quest_references() -> void:
 
 
 const OBJECTIVE_TYPES := ["kill", "kill_boss", "reach", "collect", "talk", "interact", "event", "item", "enter"]
-## FP-10g/h: quest targets owned by the parallel FP-10f block (the Tide Archive, the Pearl Vaults, Corallith).
-## Q13 names them before they exist on this branch; once they exist they are checked like every other target.
-const PENDING := ["tide_archive", "pearl_seal"]
-
-
 func test_passive_tree_links() -> void:
 	var ids := {}
 	for n in DB.passive_tree.nodes:
