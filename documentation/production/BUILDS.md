@@ -50,3 +50,4 @@ history table below name it.
 | 2026-12-18 | v0.100015: Region II complete (loop driver), systems gaps, Region III FP-10a/b – EXE refreshed | suite 370/370, smoke 0, input 0, REGION=2 loop 0, pck probe OK |
 | 2026-12-18 | v0.100016: Region III Saltmere/Causeway/Coral Quarter (FP-10c/d/e), Region II driver kit and respawn route – EXE refreshed | suite 378/378, smoke 0, input 0, REGION=2 loop 0 (5 classes), pck probe OK |
 | 2026-12-18 | v0.100017: Region III content complete (Tide Archive, Pearl Vaults, Corallith, Crown Sanctum, Drowned Emperor, Q10–Q14, S3, uniques), life-bar and tint fixes – EXE refreshed | suite 401/401, smoke 0, input 0, pck probe OK |
+| 2026-12-19 | v0.100018: Region III complete (REGION=3 loop, quest-xp cut), Region IV groundwork (hazards, enemies, Waste kit) – EXE refreshed | suite 414/414, smoke 0, REGION=3 loop 0 (5 classes), pck probe OK |

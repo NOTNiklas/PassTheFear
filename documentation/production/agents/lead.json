@@ -270,11 +270,15 @@
     {
       "time": "2026-12-18 21:42 UTC",
       "msg": "v0.100017: Region III content complete, EXE refreshed; region3loop + ember agents running"
+    },
+    {
+      "time": "2026-12-19 07:53 UTC",
+      "msg": "v0.100018: Region III complete, Region IV groundwork merged, EXE refreshed; dunes agent running"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-18 21:42 UTC"
+  "updated": "2026-12-19 07:53 UTC"
 }

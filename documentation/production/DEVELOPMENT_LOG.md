@@ -3472,3 +3472,40 @@ with the EXE in the repository root.
 - Suite 401/401, smoke 0, input 0, pck probe OK (all six Region III scenes, Emperor, Q14, loading art), version 0.100017.
 - EXE refreshed.
 - Open: FP-10h region driver (region3loop agent running), FP-11a/b Region IV groundwork (ember agent running).
+
+
+## v0.100018 – Region III complete (FP-10h loop), Region IV groundwork FP-11a/b (2026-12-19)
+
+- **FP-10h (region3loop agent, merged).** `tests/integration/region3_driver.gd` (`REGION=3`) plays Thornwatch → Saltmere → Causeway → Coral Quarter → Tide Archive → Pearl Vaults → Crown Sanctum. It covers Q10–Q14 and S3 (all three vaults), then a save, load and snapshot diff, and checks the world flags, quests, waypoints and quest items.
+  - Fixed: the vault door and sluice wheel reparented model meshes without clearing their owner, which printed about 254 engine warnings per region run.
+- **Balance.** Region III quest XP was about 2× Region II's (30,200 vs 15,400), and every class ended Region III at level 19. It is now about 1.2× (18,500); classes end at level 17.
+- **Loop results (assisted, speed 4):**
+
+  | Class | Deaths | Corallith | Emperor | Notes |
+  |---|---|---|---|---|
+  | warden | 0 | 14 s | 16 s | |
+  | arcanist | 1 | 17 s | 103 s | before the XP cut |
+  | ranger | 0 | 16 s | 15 s | before the XP cut, 51 assists |
+  | summoner | 0 | 28 s | 20 s | |
+  | bloodbinder | 0 | 35 s | 55 s | 65 assists |
+
+  Bosses still fall quickly; the boss balance is left for FP-17. FP-10 is COMPLETED.
+- **FP-11a/b (ember agent, merged).** Region IV "The Ember Waste" plan (`REGION_EMBER_WASTE.md`):
+  - six areas, levels 16–20;
+  - Anvilheart and the Sunswallower;
+  - Q15–Q19 and S4.
+  
+  Systems and content added:
+  - Sandstorm hazard: push plus the Sand-Blinded miss chance on attacks.
+  - Heat vents: telegraphed eruptions on a beat.
+  - Boss `edge_kind "sandstorm"` and `pool_kind "heat_vent"`.
+  - Six enemies (tinted reuses).
+  - 23 `Waste_` Blender kit pieces.
+  - Five ground types.
+  - WASTE/FORGEFIRE light presets.
+- **EXE refreshed.**
+
+### DEVELOPMENT REPORT
+- Suite 414/414, smoke 0, REGION=3 loop 0 failures (5 classes), pck probe OK, version 0.100018.
+- Next: FP-11c/d/e (dunes agent running: Emberrest, Glass Dunes, Brass Graveyard), then FP-11f–h.
+- Open: own Meshy models for Corallith, the Emperor and the Region IV placeholders. They are blocked while Meshy calls wait on permission prompts.
