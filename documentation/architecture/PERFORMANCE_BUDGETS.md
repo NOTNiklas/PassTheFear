@@ -102,6 +102,20 @@ of a session is slower (cold load: 8.1 ms process in the Glade once) and physics
 FP-10f rows: `PERF=1 PERF_AREAS=tide_archive,pearl_vaults` headless, same driver, single run. The archive
 has 5 water hazards and 6 dynamic lights, the vaults 10 lights (gold braziers and treasure glints).
 
+### Region IV areas (FP-11d/e, 2026-12-19)
+`PERF=1 PERF_AREAS=emberrest,glass_dunes,brass_graveyard` headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| emberrest (hub) | 0 | 0.00 | 0.98 | 0.83 | 1 138 | 8 ms | PASS |
+| glass_dunes | 46 | 0.37 | 1.53 | 1.78 | 2 720 | 9 ms | PASS |
+| brass_graveyard | 49 incl. Foreman Vask | 0.61 | 3.18 | 3.17 | 2 842 | 12 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`. The Dunes have 8 hazards at the start (4 sandstorms, 4 heat vents) and 3
+more during the Red Wind; the Graveyard has 11 (4 sandstorms, 6 vents, 1 lava channel), plus Vask's fire
+aura. Each hazard carries one OmniLight, so these areas sit closer to the light cap than Region III.
+The Red Wind's 9 waves are not counted in the start-of-area figures, and they stay under the 60-enemy cap.
+
 ### The Crown Sanctum (FP-10g, 2026-12-18)
 `PERF=1 PERF_AREAS=crown_sanctum` headless, same driver, single run. Draw calls from a rendered run (Xvfb,
 OpenGL, software rasteriser: its frame times are not meaningful).

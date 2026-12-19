@@ -1,0 +1,1104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/emberrest.gd" id="1_io1wm"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_j2lx6"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="3_e7bka"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_npc.gd" id="4_22cr7"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="5_fxm21"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="6_dvtdl"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="7_gifym"]
+
+[node name="Emberrest" type="Node3D" unique_id=1454573583]
+script = ExtResource("1_io1wm")
+
+[node name="Layout" type="Node3D" parent="." unique_id=1087451027]
+script = ExtResource("2_j2lx6")
+background_color = Color(0.06, 0.035, 0.02, 1)
+fog_color = Color(0.16, 0.1, 0.06, 1)
+fog_density = 0.011
+ambient_color = Color(0.4, 0.32, 0.28, 1)
+ambient_energy = 0.5
+sun_color = Color(1, 0.8, 0.58, 1)
+sun_energy = 1.0
+sun_rotation = Vector3(-44, -50, 0)
+ground_size = Vector2(84, 86)
+ground_center = Vector3(0.70710677, 0, 0.70710677)
+ground_yaw = 45.0
+bounds = Rect2(-25.292892, -26.292892, 52, 54)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=1801763492]
+
+[node name="ForgeShrine" type="Node3D" parent="Layout/Composed" unique_id=1870777046]
+
+[node name="Shrine_1" type="Node3D" parent="Layout/Composed/ForgeShrine" unique_id=837607016]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -8.131728, 0, -8.131728)
+script = ExtResource("3_e7bka")
+kind = 3
+model = "Waste_Forge_Furnace"
+
+[node name="NPC_idris_1" type="Node3D" parent="Layout/Composed/ForgeShrine" unique_id=1965478823]
+transform = Transform3D(0.8984436, 0, 0.439089, 0, 1, 0, -0.439089, 0, 0.8984436, -4.5961943, 0, -9.40452)
+script = ExtResource("4_22cr7")
+npc_id = "idris"
+
+[node name="Waste_Temple_Column_1" type="Node3D" parent="Layout/Composed/ForgeShrine" unique_id=190638477]
+transform = Transform3D(-0.8869006, 0, -0.4619603, 0, 1, 0, 0.4619603, 0, -0.8869006, -12.51579, 0, -5.1618795)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Column"
+model_scale = 0.75
+collider = 3
+
+[node name="Waste_Temple_Column_2" type="Node3D" parent="Layout/Composed/ForgeShrine" unique_id=1858035969]
+transform = Transform3D(-0.3502948, 0, -0.9366395, 0, 1, 0, 0.9366395, 0, -0.3502948, -5.1618795, 0, -12.51579)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Column"
+model_scale = 0.75
+collider = 3
+
+[node name="Waste_Forge_Anvil_1" type="Node3D" parent="Layout/Composed/ForgeShrine" unique_id=1384024824]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, -9.687363, 0, -4.879037)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Forge_Anvil"
+model_scale = 0.9
+collider = 3
+
+[node name="Village_Sacks_1" type="Node3D" parent="Layout/Composed/ForgeShrine" unique_id=321575381]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -8.414571, 0, -11.525841)
+script = ExtResource("5_fxm21")
+env_name = "Village_Sacks"
+collider = 3
+
+[node name="Smithy" type="Node3D" parent="Layout/Composed" unique_id=751495818]
+
+[node name="Smithy_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1598693463]
+transform = Transform3D(0.8221922, 0, -0.56921, 0, 1, 0, 0.56921, 0, 0.8221922, 6.363961, 0, -9.192389)
+script = ExtResource("3_e7bka")
+kind = 6
+model = "Waste_Forge_Anvil"
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=917734458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.250119, 1.4, -9.02795)
+script = ExtResource("6_dvtdl")
+energy = 1.6
+light_range = 6.0
+color = Color(1, 0.5, 0.16, 1)
+
+[node name="Village_Stall_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=19491185]
+transform = Transform3D(0.8221922, 0, -0.56921, 0, 1, 0, 0.56921, 0, 0.8221922, 7.7300653, 0, -11.165649)
+script = ExtResource("5_fxm21")
+env_name = "Village_Stall"
+model_scale = 1.3
+
+[node name="Village_Barrel_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=1520869832]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 8.349872, 0, -8.547284)
+script = ExtResource("5_fxm21")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Waste_Gears_Scatter_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=329316475]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 3.8847356, 0, -10.179019)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Gears_Scatter"
+model_scale = 0.8
+
+[node name="Village_Crate_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=857608355]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, 5.415278, 0, -12.038439)
+script = ExtResource("5_fxm21")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Waste_Pipes_1" type="Node3D" parent="Layout/Composed/Smithy" unique_id=982513747]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 3.8890872, 0, -16.61701)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Pipes"
+model_scale = 0.7
+collider = 3
+
+[node name="Traders" type="Node3D" parent="Layout/Composed" unique_id=1155423923]
+
+[node name="Village_Wagon_Trader_1" type="Node3D" parent="Layout/Composed/Traders" unique_id=2114250544]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -9.545941, 0, 7.424621)
+script = ExtResource("5_fxm21")
+env_name = "Village_Wagon_Trader"
+collider = 3
+
+[node name="Trader_1" type="Node3D" parent="Layout/Composed/Traders" unique_id=1078616849]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -7.7781744, 0, 5.656854)
+script = ExtResource("3_e7bka")
+kind = 5
+model = "none"
+
+[node name="NPC_tamsin_1" type="Node3D" parent="Layout/Composed/Traders" unique_id=1356727038]
+transform = Transform3D(-0.42261833, 0, 0.90630776, 0, 1, 0, -0.90630776, 0, -0.42261833, -6.9296465, 0, 7.5660424)
+script = ExtResource("4_22cr7")
+npc_id = "tamsin"
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/Traders" unique_id=634774736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.848885, 1.9, 7.7781744)
+script = ExtResource("6_dvtdl")
+energy = 1.2
+light_range = 5.5
+color = Color(1, 0.72, 0.42, 1)
+flicker = false
+
+[node name="Village_Crate_2" type="Node3D" parent="Layout/Composed/Traders" unique_id=313949338]
+transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, -10.748023, 0, 9.475231)
+script = ExtResource("5_fxm21")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Village_Barrel_2" type="Node3D" parent="Layout/Composed/Traders" unique_id=124762737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.828784, 0, 3.4648232)
+script = ExtResource("5_fxm21")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Village_Stall_2" type="Node3D" parent="Layout/Composed/Traders" unique_id=962668829]
+transform = Transform3D(-0.9863939, 0, 0.16439895, 0, 1, 0, -0.16439895, 0, -0.9863939, -2.1213202, 0, 12.727922)
+script = ExtResource("5_fxm21")
+env_name = "Village_Stall"
+collider = 3
+
+[node name="Waste_Obsidian_Shards_1" type="Node3D" parent="Layout/Composed/Traders" unique_id=1589105302]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 0.14738584, 0, 13.714316)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.45
+
+[node name="NPC_mirelle_1" type="Node3D" parent="Layout/Composed/Traders" unique_id=2120635977]
+transform = Transform3D(-0.9863939, 0, 0.16439895, 0, 1, 0, -0.16439895, 0, -0.9863939, -3.2063537, 0, 10.722255)
+script = ExtResource("4_22cr7")
+npc_id = "mirelle"
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Traders" unique_id=506121659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0884404, 1.6, 12.530643)
+script = ExtResource("6_dvtdl")
+energy = 0.9
+light_range = 4.5
+color = Color(0.75, 0.9, 1, 1)
+flicker = false
+
+[node name="Camp" type="Node3D" parent="Layout/Composed" unique_id=1884314213]
+
+[node name="Village_Campfire_1" type="Node3D" parent="Layout/Composed/Camp" unique_id=649473964]
+transform = Transform3D(-0.9967218, 0, 0.080904804, 0, 1, 0, -0.080904804, 0, -0.9967218, 11.313708, 0, 2.1213202)
+script = ExtResource("5_fxm21")
+env_name = "Village_Campfire"
+collider = 3
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Camp" unique_id=365645930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.313708, 1, 2.1213202)
+script = ExtResource("6_dvtdl")
+energy = 2.6
+light_range = 9.0
+
+[node name="Nature_Log_1" type="Node3D" parent="Layout/Composed/Camp" unique_id=686777400]
+transform = Transform3D(0.28744435, 0, 0.95779735, 0, 1, 0, -0.95779735, 0, 0.28744435, 13.325083, 0, 2.7249532)
+script = ExtResource("5_fxm21")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Nature_Log_2" type="Node3D" parent="Layout/Composed/Camp" unique_id=781380429]
+transform = Transform3D(0.8939761, 0, -0.44811463, 0, 1, 0, 0.44811463, 0, 0.8939761, 10.372667, 0, 3.99867)
+script = ExtResource("5_fxm21")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Nature_Log_3" type="Node3D" parent="Layout/Composed/Camp" unique_id=301339778]
+transform = Transform3D(-0.96840173, 0, -0.24939555, 0, 1, 0, 0.24939555, 0, -0.96840173, 10.789978, 0, 0.08767676)
+script = ExtResource("5_fxm21")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Stash_1" type="Node3D" parent="Layout/Composed/Camp" unique_id=100616358]
+transform = Transform3D(0.3665245, 0, -0.9304084, 0, 1, 0, 0.9304084, 0, 0.3665245, 11.667262, 0, -4.5961943)
+script = ExtResource("3_e7bka")
+kind = 4
+
+[node name="Village_Tent_1" type="Node3D" parent="Layout/Composed/Camp" unique_id=2094239924]
+transform = Transform3D(0.3162277, 0, -0.9486833, 0, 1, 0, 0.9486833, 0, 0.3162277, 17.67767, 0, 0)
+script = ExtResource("5_fxm21")
+env_name = "Village_Tent"
+collider = 3
+
+[node name="Village_Tent_2" type="Node3D" parent="Layout/Composed/Camp" unique_id=2135160905]
+transform = Transform3D(-0.99227786, 0, 0.12403473, 0, 1, 0, -0.12403473, 0, -0.99227786, 10.606602, 0, 7.7781744)
+script = ExtResource("5_fxm21")
+env_name = "Village_Tent"
+collider = 3
+
+[node name="Village_Cart_1" type="Node3D" parent="Layout/Composed/Camp" unique_id=221588450]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 1.4142135, 0, -18.384777)
+script = ExtResource("5_fxm21")
+env_name = "Village_Cart"
+collider = 3
+
+[node name="Village_Sacks_2" type="Node3D" parent="Layout/Composed/Camp" unique_id=270642933]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, 8.485281, 0, -4.9497476)
+script = ExtResource("5_fxm21")
+env_name = "Village_Sacks"
+collider = 3
+
+[node name="Village_Crate_3" type="Node3D" parent="Layout/Composed/Camp" unique_id=80204955]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 11.737972, 0, -7.7781744)
+script = ExtResource("5_fxm21")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Village_Barrel_3" type="Node3D" parent="Layout/Composed/Camp" unique_id=146007313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.324116, 0, 3.1819806)
+script = ExtResource("5_fxm21")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Yard" type="Node3D" parent="Layout/Composed" unique_id=2093591262]
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Yard" unique_id=1712760534]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -0.70710677, 0, -0.70710677)
+script = ExtResource("3_e7bka")
+kind = 7
+
+[node name="Village_Well_1" type="Node3D" parent="Layout/Composed/Yard" unique_id=1865875902]
+transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, -7.424621, 0, -0.35355338)
+script = ExtResource("5_fxm21")
+env_name = "Village_Well"
+collider = 3
+
+[node name="Village_Signpost_1" type="Node3D" parent="Layout/Composed/Yard" unique_id=1659954145]
+transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, 6.363961, 0, 0)
+script = ExtResource("5_fxm21")
+env_name = "Village_Signpost"
+collider = 3
+
+[node name="Waste_Sun_Pillar_1" type="Node3D" parent="Layout/Composed/Yard" unique_id=785757290]
+transform = Transform3D(0.99654573, 0, 0.08304548, 0, 1, 0, -0.08304548, 0, 0.99654573, -0.70710677, 0, -8.485281)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Sun_Pillar"
+model_scale = 0.55
+collider = 3
+
+[node name="Waste_Sun_Pillar_2" type="Node3D" parent="Layout/Composed/Yard" unique_id=1878903160]
+transform = Transform3D(-0.9805807, 0, 0.19611606, 0, 1, 0, -0.19611606, 0, -0.9805807, -1.4142135, 0, 7.071068)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Sun_Pillar"
+model_scale = 0.55
+collider = 3
+
+[node name="Walls" type="Node3D" parent="Layout/Composed" unique_id=2036377376]
+
+[node name="Waste_Temple_Wall_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=1926456651]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -22.804193, 0, -1.9445436)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9166666666666666
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=1282365150]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -13.9211645, 0, -10.827573)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9375
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=91303588]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -9.943689, 0, -14.805048)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9375
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=933606803]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -5.966213, 0, -18.782524)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9375
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=1859454149]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -1.9887378, 0, -22.76)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9375
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=1609600960]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 1.9445436, 0, 22.804193)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9166666666666666
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_7" type="Node3D" parent="Layout/Composed/Walls" unique_id=1134159964]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 5.833631, 0, 18.915106)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9166666666666666
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_8" type="Node3D" parent="Layout/Composed/Walls" unique_id=2103839308]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 18.915106, 0, 5.833631)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9166666666666666
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_9" type="Node3D" parent="Layout/Composed/Walls" unique_id=1932233409]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 22.804193, 0, 1.9445436)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9166666666666666
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_Ruin_1" type="Node3D" parent="Layout/Composed/Walls" unique_id=852991310]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -2.062395, 0, 22.686342)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall_Ruin"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_10" type="Node3D" parent="Layout/Composed/Walls" unique_id=283519959]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -6.1871843, 0, 18.561552)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_11" type="Node3D" parent="Layout/Composed/Walls" unique_id=969106889]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -10.311974, 0, 14.436764)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_12" type="Node3D" parent="Layout/Composed/Walls" unique_id=288392645]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -14.436763, 0, 10.311975)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_13" type="Node3D" parent="Layout/Composed/Walls" unique_id=771920965]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -18.561552, 0, 6.1871843)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_14" type="Node3D" parent="Layout/Composed/Walls" unique_id=170587835]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -22.686344, 0, 2.062393)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_15" type="Node3D" parent="Layout/Composed/Walls" unique_id=1278541019]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 22.686342, 0, -2.062395)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_16" type="Node3D" parent="Layout/Composed/Walls" unique_id=331084689]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 18.561552, 0, -6.1871843)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_17" type="Node3D" parent="Layout/Composed/Walls" unique_id=1288878734]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 14.436764, 0, -10.311974)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_18" type="Node3D" parent="Layout/Composed/Walls" unique_id=2140577176]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 10.311975, 0, -14.436763)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_Ruin_2" type="Node3D" parent="Layout/Composed/Walls" unique_id=1341018443]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 6.1871843, 0, -18.561552)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall_Ruin"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_Ruin_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=517689695]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 2.062393, 0, -22.686344)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Wall_Ruin"
+model_scale = 0.9722222222222222
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Column_3" type="Node3D" parent="Layout/Composed/Walls" unique_id=1007026668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24.748737)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Column"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Column_4" type="Node3D" parent="Layout/Composed/Walls" unique_id=1915857159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.748737, 0, 0)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Column"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Column_5" type="Node3D" parent="Layout/Composed/Walls" unique_id=2004575012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.748737, 0, 0)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Column"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Column_6" type="Node3D" parent="Layout/Composed/Walls" unique_id=232437965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24.748737)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Temple_Column"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="DuneGate" type="Node3D" parent="Layout/Composed" unique_id=734425433]
+
+[node name="Waste_Gate_Arch_1" type="Node3D" parent="Layout/Composed/DuneGate" unique_id=1662556080]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 12.374369, 0, 12.374369)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Gate_Arch"
+collider = 3
+occluder = true
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/DuneGate" unique_id=1860247689]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 15.202796, 0, 15.202796)
+script = ExtResource("3_e7bka")
+kind = 1
+target_area = "glass_dunes"
+target_spawn = "from_emberrest"
+label = "The Glass Dunes (the dune gate)"
+model = "none"
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/DuneGate" unique_id=654074571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.374369, 4.6, 12.374369)
+script = ExtResource("6_dvtdl")
+energy = 1.2
+color = Color(1, 0.5, 0.16, 1)
+flicker = false
+
+[node name="SaltRoad" type="Node3D" parent="Layout/Composed" unique_id=967219420]
+
+[node name="Portal_2" type="Node3D" parent="Layout/Composed/SaltRoad" unique_id=429742044]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -21.213203, 0, -9.192389)
+script = ExtResource("3_e7bka")
+kind = 1
+target_area = "saltmere"
+target_spawn = "from_emberrest"
+label = "Saltmere Landing (the salt road)"
+model = "none"
+
+[node name="Village_Signpost_2" type="Node3D" parent="Layout/Composed/SaltRoad" unique_id=2054426003]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -14.495689, 0, -6.7175145)
+script = ExtResource("5_fxm21")
+env_name = "Village_Signpost"
+model_scale = 0.9
+collider = 3
+
+[node name="Waste_Obsidian_Shards_2" type="Node3D" parent="Layout/Composed/SaltRoad" unique_id=1568290786]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -26.516504, 0, -6.7175145)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.8
+collider = 3
+
+[node name="Spawns" type="Node3D" parent="Layout/Composed" unique_id=1268712155]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=639176932]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 1.4142135, 0, 3.535534)
+script = ExtResource("3_e7bka")
+
+[node name="Spawn_from_dunes_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=870483817]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 9.192389, 0, 9.192389)
+script = ExtResource("3_e7bka")
+spawn_name = "from_dunes"
+
+[node name="Spawn_from_saltmere_1" type="Node3D" parent="Layout/Composed/Spawns" unique_id=1890997868]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -14.849242, 0, -4.2426405)
+script = ExtResource("3_e7bka")
+spawn_name = "from_saltmere"
+
+[node name="Outside" type="Node3D" parent="Layout/Composed" unique_id=1769375141]
+
+[node name="Waste_Basalt_Columns_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1171579239]
+transform = Transform3D(-0.72553277, 0, 0.6881876, 0, 1, 0, -0.6881876, 0, -0.72553277, 0.34228367, 0, 36.767204)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1079609
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=80680789]
+transform = Transform3D(-0.56434596, 0, 0.8255384, 0, 1, 0, -0.8255384, 0, -0.56434596, -4.531455, 0, 32.74468)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.0386064
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=7763941]
+transform = Transform3D(-0.74788165, 0, 0.66383207, 0, 1, 0, -0.66383207, 0, -0.74788165, -8.715804, 0, 28.882088)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1124303
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=304402608]
+transform = Transform3D(0.8051879, 0, -0.5930198, 0, 1, 0, 0.5930198, 0, 0.8051879, -14.512182, 0, 22.259985)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9963962
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=1273144691]
+transform = Transform3D(0.5912735, 0, -0.8064711, 0, 1, 0, 0.8064711, 0, 0.5912735, -18.370848, 0, 19.73473)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.98417825
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=809234090]
+transform = Transform3D(-0.7834268, 0, 0.62148404, 0, 1, 0, -0.62148404, 0, -0.7834268, -22.656559, 0, 14.374441)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.95514107
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=505850607]
+transform = Transform3D(-0.78275895, 0, 0.622325, 0, 1, 0, -0.622325, 0, -0.78275895, -26.745266, 0, 11.415525)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 0.9641932
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=2077138328]
+transform = Transform3D(-0.57252663, 0, 0.8198861, 0, 1, 0, -0.8198861, 0, -0.57252663, -32.240112, 0, 5.933068)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.0705844
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_4" type="Node3D" parent="Layout/Composed/Outside" unique_id=499179688]
+transform = Transform3D(-0.7114475, 0, 0.7027393, 0, 1, 0, -0.7027393, 0, -0.7114475, -34.54269, 0, 3.5176136)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 0.99087375
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_5" type="Node3D" parent="Layout/Composed/Outside" unique_id=1150867314]
+transform = Transform3D(-0.7332585, 0, 0.67995, 0, 1, 0, -0.67995, 0, -0.7332585, 35.969265, 0, -1.2818414)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 0.9896477
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=1285832113]
+transform = Transform3D(-0.81808287, 0, 0.57510036, 0, 1, 0, -0.57510036, 0, -0.81808287, 31.19253, 0, -5.051929)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.98994356
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=1589496086]
+transform = Transform3D(0.5787493, 0, -0.8155055, 0, 1, 0, 0.8155055, 0, 0.5787493, 26.907486, 0, -9.505319)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1558015
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_6" type="Node3D" parent="Layout/Composed/Outside" unique_id=178472504]
+transform = Transform3D(0.8252865, 0, -0.56471425, 0, 1, 0, 0.56471425, 0, 0.8252865, 23.511509, 0, -13.8145)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.0958152
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_7" type="Node3D" parent="Layout/Composed/Outside" unique_id=1137040322]
+transform = Transform3D(0.5785552, 0, -0.8156432, 0, 1, 0, 0.8156432, 0, 0.5785552, 19.249907, 0, -17.352001)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.1342355
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=1424099823]
+transform = Transform3D(-0.8206712, 0, 0.57140076, 0, 1, 0, -0.57140076, 0, -0.8206712, 16.263445, 0, -21.63828)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1865605
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1252940799]
+transform = Transform3D(0.71157384, 0, -0.7026113, 0, 1, 0, 0.7026113, 0, 0.71157384, 9.841667, 0, -26.331451)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.98866445
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=1924271121]
+transform = Transform3D(-0.7723521, 0, 0.6351946, 0, 1, 0, -0.6351946, 0, -0.7723521, 5.2618484, 0, -30.643703)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1063796
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_8" type="Node3D" parent="Layout/Composed/Outside" unique_id=1188446178]
+transform = Transform3D(-0.61506045, 0, 0.78848, 0, 1, 0, -0.78848, 0, -0.61506045, 1.964348, 0, -35.823055)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.1490638
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=1335764661]
+transform = Transform3D(0.81863254, 0, 0.57431763, 0, 1, 0, -0.57431763, 0, 0.81863254, -35.1769, 0, -1.0716292)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.2173331
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_9" type="Node3D" parent="Layout/Composed/Outside" unique_id=1016723219]
+transform = Transform3D(0.77201366, 0, 0.635606, 0, 1, 0, -0.635606, 0, 0.77201366, -28.99873, 0, -7.186702)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.1395001
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_10" type="Node3D" parent="Layout/Composed/Outside" unique_id=469664932]
+transform = Transform3D(0.5459221, 0, 0.83783597, 0, 1, 0, -0.83783597, 0, 0.5459221, -19.869186, 0, -17.056948)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 0.9817004
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=688000804]
+transform = Transform3D(0.72681445, 0, 0.68683386, 0, 1, 0, -0.68683386, 0, 0.72681445, -15.423019, 0, -22.09711)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.96572363
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=568625182]
+transform = Transform3D(0.6299992, 0, 0.7765958, 0, 1, 0, -0.7765958, 0, 0.6299992, -10.36789, 0, -26.656658)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9959303
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_14" type="Node3D" parent="Layout/Composed/Outside" unique_id=1915340526]
+transform = Transform3D(-0.830786, 0, -0.556592, 0, 1, 0, 0.556592, 0, -0.830786, -6.7696486, 0, -30.558968)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.0287056
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_15" type="Node3D" parent="Layout/Composed/Outside" unique_id=676092714]
+transform = Transform3D(-0.56921536, 0, -0.82218844, 0, 1, 0, 0.82218844, 0, -0.56921536, -3.0925105, 0, -34.740757)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1336558
+collider = 3
+occluder = true
+
+[node name="Waste_Rock_Spire_11" type="Node3D" parent="Layout/Composed/Outside" unique_id=541595948]
+transform = Transform3D(0.8365147, 0, 0.5479445, 0, 1, 0, -0.5479445, 0, 0.8365147, 5.5219197, 0, 34.788433)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.0123897
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_16" type="Node3D" parent="Layout/Composed/Outside" unique_id=1116445209]
+transform = Transform3D(0.6756081, 0, 0.73726094, 0, 1, 0, -0.73726094, 0, 0.6756081, 7.8282423, 0, 31.072662)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1835055
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_17" type="Node3D" parent="Layout/Composed/Outside" unique_id=73010004]
+transform = Transform3D(0.6962092, 0, 0.71783894, 0, 1, 0, -0.71783894, 0, 0.6962092, 13.382146, 0, 25.597252)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.0351169
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_18" type="Node3D" parent="Layout/Composed/Outside" unique_id=1147479510]
+transform = Transform3D(-0.6810779, 0, -0.732211, 0, 1, 0, 0.732211, 0, -0.6810779, 25.201912, 0, 14.353217)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.1022387
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_19" type="Node3D" parent="Layout/Composed/Outside" unique_id=2050501539]
+transform = Transform3D(-0.5560568, 0, -0.8311443, 0, 1, 0, 0.8311443, 0, -0.5560568, 31.795116, 0, 8.051597)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.0249563
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_20" type="Node3D" parent="Layout/Composed/Outside" unique_id=80613470]
+transform = Transform3D(-0.74643874, 0, -0.66545415, 0, 1, 0, 0.66545415, 0, -0.74643874, 36.416004, 0, 4.306611)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.2085364
+collider = 3
+occluder = true
+
+[node name="Waste_Dune_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1856718574]
+transform = Transform3D(-0.9282559, 0, 0.37194207, 0, 1, 0, -0.37194207, 0, -0.9282559, 21.213203, 0, 35.35534)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Dune"
+model_scale = 1.5510008
+
+[node name="Waste_Rock_Spire_12" type="Node3D" parent="Layout/Composed/Outside" unique_id=975703694]
+transform = Transform3D(0.096347384, 0, -0.9953478, 0, 1, 0, 0.9953478, 0, 0.096347384, 42.426407, 0, 19.79899)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.1232414
+
+[node name="Waste_Dune_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=427382268]
+transform = Transform3D(0.9611235, 0, -0.27611876, 0, 1, 0, 0.27611876, 0, 0.9611235, 48.08326, 0, -5.656854)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Dune"
+model_scale = 1.335297
+
+[node name="Waste_Rock_Spire_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=433758505]
+transform = Transform3D(0.34549847, 0, 0.9384193, 0, 1, 0, -0.9384193, 0, 0.34549847, 29.698484, 0, -29.698484)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Rock_Spire"
+model_scale = 1.2973255
+
+[node name="Waste_Basalt_Columns_21" type="Node3D" parent="Layout/Composed/Outside" unique_id=1294010855]
+transform = Transform3D(0.8193797, 0, -0.5732512, 0, 1, 0, 0.5732512, 0, 0.8193797, -14.142136, 0, 42.426407)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.4803443
+
+[node name="Waste_Basalt_Columns_22" type="Node3D" parent="Layout/Composed/Outside" unique_id=661295613]
+transform = Transform3D(-0.99995047, 0, 0.00995134, 0, 1, 0, -0.00995134, 0, -0.99995047, -42.426407, 0, 16.970562)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.3727481
+
+[node name="Waste_Basalt_Columns_23" type="Node3D" parent="Layout/Composed/Outside" unique_id=912975956]
+transform = Transform3D(-0.04522591, 0, -0.99897677, 0, 1, 0, 0.99897677, 0, -0.04522591, -5.656854, 0, -48.08326)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Basalt_Columns"
+model_scale = 1.5519136
+
+[node name="Waste_Dune_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1468798138]
+transform = Transform3D(-0.11372275, 0, -0.9935125, 0, 1, 0, 0.9935125, 0, -0.11372275, -46.66905, 0, -9.899495)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Dune"
+model_scale = 1.3087119
+
+[node name="Dressing" type="Node3D" parent="Layout/Composed" unique_id=1308982547]
+
+[node name="Waste_Dune_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2055280705]
+transform = Transform3D(0.8688823, 0, -0.49501875, 0, 1, 0, 0.49501875, 0, 0.8688823, 10.578044, 0, -20.978914)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Dune"
+model_scale = 0.53422344
+
+[node name="Waste_Dune_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=965125297]
+transform = Transform3D(0.99747944, 0, -0.070955984, 0, 1, 0, 0.070955984, 0, 0.99747944, -14.806872, 0, 18.17049)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Dune"
+model_scale = 0.670853
+
+[node name="Waste_Dune_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1874444780]
+transform = Transform3D(-0.30237547, 0, 0.9531889, 0, 1, 0, -0.9531889, 0, -0.30237547, -15.3722725, 0, -16.487013)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Dune"
+model_scale = 0.7263247
+
+[node name="Waste_Dune_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=957395359]
+transform = Transform3D(0.94866085, 0, 0.3162951, 0, 1, 0, -0.3162951, 0, 0.94866085, -20.412764, 0, 11.180716)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Dune"
+model_scale = 0.693915
+
+[node name="Waste_Obsidian_Shards_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1072222616]
+transform = Transform3D(-0.7113267, 0, -0.70286155, 0, 1, 0, 0.70286155, 0, -0.7113267, 18.313715, 0, -13.695561)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.627426
+
+[node name="Waste_Obsidian_Shards_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1749198995]
+transform = Transform3D(-0.2930452, 0, 0.9560986, 0, 1, 0, -0.9560986, 0, -0.2930452, 18.091032, 0, 9.006333)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.5214678
+
+[node name="Waste_Obsidian_Shards_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1202814736]
+transform = Transform3D(-0.9040174, 0, -0.42749575, 0, 1, 0, 0.42749575, 0, -0.9040174, 11.597269, 0, -18.3402)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.5340449
+
+[node name="Waste_Obsidian_Shards_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1575831229]
+transform = Transform3D(0.97017545, 0, -0.24240385, 0, 1, 0, 0.24240385, 0, 0.97017545, -18.121202, 0, 14.80257)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.74601436
+
+[node name="Waste_Obsidian_Shards_7" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1226253752]
+transform = Transform3D(0.16745318, 0, -0.98588, 0, 1, 0, 0.98588, 0, 0.16745318, 21.15998, 0, -10.499282)
+script = ExtResource("5_fxm21")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.79851747
+
+[node name="Village_Barrel_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2126109434]
+transform = Transform3D(-0.685856, 0, -0.7277373, 0, 1, 0, 0.7277373, 0, -0.685856, 6.6648602, 0, 9.857641)
+script = ExtResource("5_fxm21")
+env_name = "Village_Barrel"
+model_scale = 0.91136134
+collider = 3
+
+[node name="Village_Barrel_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=446221108]
+transform = Transform3D(0.47720197, 0, -0.87879366, 0, 1, 0, 0.87879366, 0, 0.47720197, 2.738058, 0, 6.4754148)
+script = ExtResource("5_fxm21")
+env_name = "Village_Barrel"
+model_scale = 0.86591464
+collider = 3
+
+[node name="Village_Barrel_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=101694217]
+transform = Transform3D(0.0338018, 0, -0.9994286, 0, 1, 0, 0.9994286, 0, 0.0338018, -7.1096277, 0, -2.7041337)
+script = ExtResource("5_fxm21")
+env_name = "Village_Barrel"
+model_scale = 0.96733046
+collider = 3
+
+[node name="Village_Crate_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=2141452320]
+transform = Transform3D(-0.7696636, 0, -0.6384497, 0, 1, 0, 0.6384497, 0, -0.7696636, 8.345961, 0, 5.4685664)
+script = ExtResource("5_fxm21")
+env_name = "Village_Crate"
+model_scale = 1.1492307
+collider = 3
+
+[node name="Village_Crate_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=527052561]
+transform = Transform3D(0.95590764, 0, 0.2936674, 0, 1, 0, -0.2936674, 0, 0.95590764, 9.553552, 0, -6.4261856)
+script = ExtResource("5_fxm21")
+env_name = "Village_Crate"
+model_scale = 1.1133739
+collider = 3
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=1809378012]
+
+[node name="Ground_dune_sand_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=108372413]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0.70710677, 0, 0.70710677)
+script = ExtResource("7_gifym")
+ground = "dune_sand"
+size = Vector2(110, 110)
+
+[node name="Ground_basalt_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=914386541]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -22.627417, 0, 2.828427)
+script = ExtResource("7_gifym")
+ground = "basalt"
+size = Vector2(30, 22)
+layer = 1
+edge = 6.0
+
+[node name="Ground_basalt_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1880049380]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 26.870058, 0, -1.4142135)
+script = ExtResource("7_gifym")
+ground = "basalt"
+size = Vector2(26, 20)
+layer = 1
+edge = 6.0
+
+[node name="Ground_waste_ash_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1174086341]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, 2.828427, 0, -25.455845)
+script = ExtResource("7_gifym")
+ground = "waste_ash"
+size = Vector2(18, 14)
+layer = 1
+edge = 5.0
+
+[node name="Ground_waste_ash_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=332243685]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 28.284271)
+script = ExtResource("7_gifym")
+ground = "waste_ash"
+size = Vector2(16, 14)
+layer = 1
+edge = 5.0
+
+[node name="Ground_waste_ash_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1907266622]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("7_gifym")
+ground = "waste_ash"
+size = Vector2(34, 34)
+layer = 2
+edge = 1.5
+
+[node name="Ground_sun_flagstone_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=551227904]
+transform = Transform3D(0.60181504, 0, 0.79863554, 0, 1, 0, -0.79863554, 0, 0.60181504, -0.70710677, 0, -0.70710677)
+script = ExtResource("7_gifym")
+ground = "sun_flagstone"
+size = Vector2(14, 13)
+layer = 3
+edge = 2.0
+
+[node name="Ground_sun_flagstone_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1226640446]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 5.4800777, 0, 5.4800777)
+script = ExtResource("7_gifym")
+ground = "sun_flagstone"
+size = Vector2(3.4, 19.2)
+layer = 3
+edge = 1.4
+
+[node name="Ground_sun_flagstone_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1813979838]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -3.358757, 0, -3.358757)
+script = ExtResource("7_gifym")
+ground = "sun_flagstone"
+size = Vector2(3.4, 9.2)
+layer = 3
+edge = 1.4
+
+[node name="Ground_sun_flagstone_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=741319274]
+transform = Transform3D(-0.27999997, 0, -0.96, 0, 1, 0, 0.96, 0, -0.27999997, -9.192389, 0, -3.1819804)
+script = ExtResource("7_gifym")
+ground = "sun_flagstone"
+size = Vector2(3.4, 19.37767)
+layer = 3
+edge = 1.4
+
+[node name="Ground_sun_flagstone_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=640454637]
+transform = Transform3D(-0.7808688, 0, 0.62469506, 0, 1, 0, -0.62469506, 0, -0.7808688, 2.1213205, 0, -4.2426405)
+script = ExtResource("7_gifym")
+ground = "sun_flagstone"
+size = Vector2(3.4, 10.755385)
+layer = 3
+edge = 1.4
+
+[node name="Ground_sun_flagstone_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=785241334]
+transform = Transform3D(0.7432941, 0, -0.66896474, 0, 1, 0, 0.66896474, 0, 0.7432941, -3.8890872, 0, 2.8284273)
+script = ExtResource("7_gifym")
+ground = "sun_flagstone"
+size = Vector2(3.4, 11.213149)
+layer = 3
+edge = 1.4
+
+[node name="Ground_sun_flagstone_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=1912000611]
+transform = Transform3D(-0.24253567, 0, 0.9701425, 0, 1, 0, -0.9701425, 0, -0.24253567, 4.9497476, 0, -2.1213202)
+script = ExtResource("7_gifym")
+ground = "sun_flagstone"
+size = Vector2(3.4, 13.361903)
+layer = 3
+edge = 1.4
+
+[node name="Ground_basalt_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1777206323]
+transform = Transform3D(0.60181504, 0, 0.79863554, 0, 1, 0, -0.79863554, 0, 0.60181504, -8.131728, 0, -8.131728)
+script = ExtResource("7_gifym")
+ground = "basalt"
+size = Vector2(10, 8)
+layer = 4
+edge = 1.5
+
+[node name="Ground_basalt_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=274243132]
+transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 6.363961, 0, -9.192389)
+script = ExtResource("7_gifym")
+ground = "basalt"
+size = Vector2(7, 6)
+layer = 4
+edge = 1.5
+
+[node name="Ground_dune_sand_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=525572577]
+transform = Transform3D(0.544639, 0, 0.8386706, 0, 1, 0, -0.8386706, 0, 0.544639, 12.020815, 0, 2.828427)
+script = ExtResource("7_gifym")
+ground = "dune_sand"
+size = Vector2(11, 8)
+layer = 4
+edge = 2.5
+
+[node name="Ground_basalt_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=1342328872]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -2.4748738, 0, 13.081475)
+script = ExtResource("7_gifym")
+ground = "basalt"
+size = Vector2(6, 5)
+layer = 4
+edge = 1.5
+
+[node name="Ground_dune_sand_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=854599107]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 16.08668, 0, 16.08668)
+script = ExtResource("7_gifym")
+ground = "dune_sand"
+size = Vector2(5, 9.999998)
+layer = 3
+edge = 1.5
+
+[node name="Ground_dune_sand_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=1217933414]
+transform = Transform3D(0.70710665, 0, 0.7071069, 0, 1, 0, -0.7071069, 0, 0.70710665, -21.213203, 0, -9.192389)
+script = ExtResource("7_gifym")
+ground = "dune_sand"
+size = Vector2(4, 8)
+layer = 3
+edge = 1.5

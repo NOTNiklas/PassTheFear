@@ -18,7 +18,9 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	"thornwatch": "canopy", "glade": "canopy", "rotmire": "canopy", "hollow_root": "mine", "thornheart": "canopy",
 	# Region III, the Sunken Crown (FP-10e): surf and gulls above, dripping stone below
 	"saltmere": "tide", "causeway": "tide", "coral_quarter": "tide", "tide_archive": "archive", "pearl_vaults": "vault",
-	"crown_sanctum": "sanctum"}
+	"crown_sanctum": "sanctum",
+	# Region IV, the Ember Waste (FP-11e): wind-driven sand over the dunes, the machine yard's hiss and clank
+	"emberrest": "dunes", "glass_dunes": "dunes", "brass_graveyard": "forge"}
 
 var state := "explore"
 var area := ""
@@ -275,6 +277,23 @@ func _make(id: String) -> AudioStreamWAV:
 				var tide2 := 0.5 - 0.5 * cos(TAU * k)
 				var drone := (sin(TAU * 36.75 * t) + sin(TAU * 55.125 * t) * 0.6 + sin(TAU * 37.0 * t) * 0.8) * (0.12 + 0.06 * tide2)
 				v = drone + lp * (0.35 + 0.25 * tide2) + lp2 * 2.4
+			"amb_dunes":  # the Ember Waste (FP-11e): a dry hissing wind in long gusts, sand ticking, a far glass chime
+				var gust4 := pow(0.5 - 0.5 * cos(TAU * 3.0 * k), 1.4)
+				lp += lerpf(0.012, 0.06, gust4) * (noise - lp)
+				lp2 += 0.35 * (noise - lp2)
+				var tick := noise * 0.25 if _rng.randf() < 0.004 * (0.3 + gust4) else 0.0
+				var gc := fmod(k * 2.0 + 0.4, 1.0) * LOOP_SECONDS * 0.5  # a far singing dune every 4 s
+				var chime2 := sin(TAU * 1760.0 * t + sin(TAU * 3.0 * t) * 1.5) * exp(-gc * 1.6) * 0.025
+				v = lp * (0.7 + 2.2 * gust4) + lp2 * 0.06 * gust4 + tick + chime2
+			"amb_forge":  # the Brass Graveyard (FP-11e): a low furnace roar, steam hiss on a beat, a far hammer and clank
+				lp += 0.03 * (noise - lp)
+				lp2 += 0.004 * (noise - lp2)
+				var roar := (sin(TAU * 41.0 * t) + sin(TAU * 61.5 * t) * 0.5) * (0.1 + 0.04 * sin(TAU * 2.0 * k))
+				var st := fmod(t / 2.0 + 0.3, 1.0) * 2.0  # a steam vent every 2 s
+				var steam := noise * (exp(-st * 3.0) * 0.18 if st < 1.2 else 0.0)
+				var hm := fmod(t / 1.6, 1.0) * 1.6  # a hammer every 1.6 s
+				var hammer := (sin(TAU * 1180.0 * t) + sin(TAU * 1730.0 * t) * 0.6) * exp(-hm * 30.0) * 0.07
+				v = roar + lp * 0.4 + lp2 * 2.2 + steam + hammer
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
