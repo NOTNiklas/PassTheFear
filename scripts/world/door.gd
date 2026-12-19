@@ -168,6 +168,7 @@ func _collect_disc(m: Node3D) -> void:
 	for n in parts:
 		var mi := n as Node3D
 		var xf := Interactable._model_xf(m, mi)
+		mi.owner = null  # the model's scene root no longer owns it once moved under the pivot (no engine warning)
 		mi.get_parent().remove_child(mi)
 		_disc.add_child(mi)
 		mi.transform = _disc.transform.affine_inverse() * xf
