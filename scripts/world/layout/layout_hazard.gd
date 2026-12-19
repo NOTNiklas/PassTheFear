@@ -16,7 +16,9 @@ extends LayoutNode
 ## FP-09c: burn (ember ground) | blight (Bloodwood spore ground: poison + Blight stacks)
 ## FP-10: current (flowing water: carries bodies along the node's forward axis, −Z) | whirlpool (drags
 ## bodies to its centre). Water does no damage but soaks (Wet); a sluice switch (`off_flag`) stills it.
-@export_enum("burn", "blight", "current", "whirlpool") var kind := "burn":
+## FP-11a: sandstorm (driven sand: pushes along −Z at `flow`, Sand-Blinds) | heat_vent (erupts every
+## `period` s after a telegraph; `phase` offsets it so a row of vents takes turns).
+@export_enum("burn", "blight", "current", "whirlpool", "sandstorm", "heat_vent") var kind := "burn":
 	set(v):
 		kind = v
 		refresh_preview()
@@ -27,15 +29,27 @@ extends LayoutNode
 		refresh_preview()
 
 
+## FP-11a: heat vent beat (s between eruptions) and offset (s).
+@export var period := 4.0
+@export var phase := 0.0
+
+
 func apply(area: AreaBase) -> Hazard:
-	return area.hazard(area.to_local(global_position), size, circle, off_flag, rotation.y, kind,
-		flow if kind in Hazard.WATER_KINDS else NAN)
+	var h := area.hazard(area.to_local(global_position), size, circle, off_flag, rotation.y, kind,
+		flow if kind in Hazard.PUSH_KINDS else NAN)
+	if kind == "heat_vent":
+		h.period = period
+		h.phase = phase
+		h._vent_t = period - fposmod(phase, period)
+	return h
 
 
 func _build_preview(root: Node3D) -> void:
 	var col := Color(0.4, 0.75, 0.2, 0.4) if kind == "blight" else Color(1.0, 0.35, 0.1, 0.4)
 	if kind in Hazard.WATER_KINDS:
 		col = Color(0.25, 0.65, 0.95, 0.4)
+	elif kind == "sandstorm":
+		col = Color(0.85, 0.65, 0.35, 0.4)
 	if circle:
 		LayoutNode.preview_disc(root, size.x * 0.5, col)
 	else:
@@ -50,7 +64,7 @@ func _build_preview(root: Node3D) -> void:
 		mi.material_override = m
 		mi.position.y = 0.05
 		root.add_child(mi)
-	if kind == "current":  # an arrow downstream (forward, −Z)
+	if kind == "current" or kind == "sandstorm":  # an arrow downstream (forward, −Z)
 		var arrow := MeshInstance3D.new()
 		var pm2 := PrismMesh.new()
 		pm2.size = Vector3(1.2, 1.6, 0.1)
@@ -62,6 +76,7 @@ func _build_preview(root: Node3D) -> void:
 		am.albedo_color = Color(0.6, 0.9, 1.0)
 		arrow.material_override = am
 		root.add_child(arrow)
-	var names := {"blight": "spore ground", "current": "current %.1f m/s" % flow, "whirlpool": "whirlpool %.1f m/s" % flow}
+	var names := {"blight": "spore ground", "current": "current %.1f m/s" % flow, "whirlpool": "whirlpool %.1f m/s" % flow,
+		"sandstorm": "sandstorm %.1f m/s" % flow, "heat_vent": "heat vent every %.1f s" % period}
 	LayoutNode.preview_label(root, str(names.get(kind, "burning ground")) + (" (off: %s)" % off_flag if off_flag != "" else ""),
 		Color(1.0, 0.5, 0.2), 1.2)

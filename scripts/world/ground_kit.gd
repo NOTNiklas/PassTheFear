@@ -53,6 +53,13 @@ const MATERIALS := {
 	"shallows": {"texture": "shallows", "tile": 9.0, "tint": Color(1, 1, 1), "roughness": 0.08, "normal": 0.7},
 	"cliff_turf": {"texture": "scorch", "tile": 7.0, "tint": Color(0.88, 0.9, 0.84)},
 	"salt_lane": {"texture": "dirt", "tile": 6.0, "tint": Color(0.82, 0.84, 0.86), "normal": 1.2},
+	# FP-11b, the Ember Waste (REGION_EMBER_WASTE.md §8.1): rippled dune sand, warm volcanic ash, basalt column
+	# tops, cracked glowing lava crust; temple flagstones of sun-baked sandstone
+	"dune_sand": {"texture": "dunesand", "tile": 9.0, "tint": Color(1, 1, 1), "roughness": 0.92},
+	"waste_ash": {"texture": "ash", "tile": 8.0, "tint": Color(0.86, 0.8, 0.76)},
+	"basalt": {"texture": "basalt", "tile": 7.0, "tint": Color(1, 1, 1), "roughness": 0.8, "normal": 1.1},
+	"lava_crust": {"texture": "lavacrust", "tile": 7.0, "tint": Color(1, 1, 1), "roughness": 0.7, "emission": 1.6, "pulse": 0.3},
+	"sun_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(1.15, 0.9, 0.68), "normal": 1.1, "roughness": 0.9},
 }
 
 static var _cache: Dictionary = {}

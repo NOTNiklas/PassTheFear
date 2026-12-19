@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "sun_acolyte"
+display_name = "Sun Acolyte"
+model_path = "res://assets/enemies/ENM_Cultist.glb"
+model_scale = 1.9
+model_tint = Color(1.0, 0.72, 0.5, 1.0)
+archetype = "ranged"
+base_life = 34.0
+life_per_level = 10.0
+base_damage = 9.0
+damage_per_level = 2.2
+damage_type = "fire"
+move_speed = 3.1
+attack_range = 11.0
+attack_windup = 0.75
+attack_recover = 0.6
+attack_cooldown = 1.9
+attack_shape = "projectile"
+projectile_speed = 13.0
+projectile_color = Color(1.0, 0.62, 0.18, 1.0)
+xp = 16.0
+armor = 5.0
+resistances = {"fire": 45.0, "cold": -25.0, "chaos": 15.0}
+status_effect = "burn"
+status_chance = 40.0
+body_radius = 0.48
+loot_chance = 0.4

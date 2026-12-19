@@ -287,6 +287,43 @@ thin sea-mist; `TIDE` is the rune and brazier light colour. `kit_gallery.gd` ren
 
 ![Sunken Crown kit under the Sunken light](img/sunken_kit.jpg)
 
+## 2c. The Ember Waste kit (FP-11b)
+
+`blender/environment/build_ember_kit.py` builds Region IV's pieces (REGION_EMBER_WASTE.md §8.1) the same
+way: Ashmark helpers and conventions, `AM_*` library materials, post-import swap, bake. `test_ashmark_kit`
+lists the `ENV_Waste_*` files with the others (prop budget 5k triangles for `Waste_`); `test_ember_kit`
+checks the set, its materials, colliders, passages, ground ids and the light preset.
+
+```bash
+.tools/bvenv/bin/python blender/environment/build_ember_kit.py [prefix ...]   # 23 pieces
+```
+
+| Piece | Triangles | Collider (KitCatalog) | Notes |
+|---|---|---|---|
+| Waste_Dune | 0.7k | none (walkable) | low dune with ripple ridges, falls to zero at the rim |
+| Waste_Rock_Spire, Waste_Basalt_Columns, Waste_Obsidian_Shards | 3.4k / 0.8k / 1.1k | cylinder r 1.3 (fades) / cylinder r 1.4 / cylinder r 1.0 | stacked sandstone slabs; hex columns; black glass |
+| Waste_Temple_Wall, Waste_Temple_Wall_Ruin | 0.8k / 0.5k | box 6 × 4.2 × 1.2 (fades) / stub boxes with a walkable gap | sun-glyph frieze glows (SunGlyph) |
+| Waste_Temple_Column / _Fallen | 1.1k / 0.7k | cylinder r 0.8 (fades) / box 6 × 1 × 1.2 | fluted, gold band |
+| Waste_Gate_Arch, Waste_Temple_Stairs | 1.0k / 0.5k | two pylon boxes, passage open / box 5.4 × 1.6 × 3 | the Sun Gate; broad steps |
+| Waste_Sun_Pillar | 1.2k | box 1.6 × 5.4 × 1.6 | marble obelisk with a glowing sun wheel |
+| Waste_Brass_Wreck, Waste_Gear_Giant, Waste_Gears_Scatter | 3.1k / 1.1k / 2.8k | box / box / none | brass machine hull; standing gear; walk-through scatter |
+| Waste_Pipes, Waste_Valve | 1.2k / 1.0k | box / box 1.2 × 2.2 × 1 | the valve is the forge-valve switch model (FP-11c) |
+| Waste_Forge_Anvil, Waste_Forge_Furnace | 0.5k / 1.2k | box / cylinder r 1.3 | furnace mouth glows (Lava): put a FORGEFIRE light near it |
+| Waste_Lava_Channel, Waste_Lava_Pool, Waste_Heat_Vent | 2.5k / 2.4k / 2.0k | none | put a `burn` / `heat_vent` hazard on top |
+| Waste_Wyrm_Ribs, Waste_Wyrm_Skull | 1.5k / 1.1k | none (walk under) / cylinder r 1.4 | sand-wyrm bones |
+
+**New library materials:** Sandstone, SandRock, Basalt, Sand, Obsidian, BrassWorn, SootIron, SunBone,
+SunCloth, SunMarble; emissive Lava (red-orange), LavaCool (dark cooled skins) and SunGlyph (gold).
+
+**Ground** (`build_ground.py` + `GroundKit`): `dune_sand`, `waste_ash`, `basalt`, `lava_crust` (emissive,
+pulsing), `sun_flagstone`.
+
+**The Ember light** (`RegionComposition.WASTE`): a low red-gold sun, brown haze, warm ambient;
+`FORGEFIRE` is the furnace and lava light colour. (Named so because some area scripts already define
+`EMBER` and `FORGE` constants.) `kit_gallery.gd` renders with it under `LIGHT=ember`, on dune sand.
+
+![Ember Waste kit under the Ember light](img/ember_kit.jpg)
+
 ## 3. Lighting: the Ashmark look
 
 The default AreaBase sun (rotation −52°, 35°, 0) shines from almost the camera direction (camera pitch −55°,

@@ -5,7 +5,8 @@ extends Enemy
 ## Pattern library: "cleave" (wide cone), "slam" (long line), "rifts" (circles around the target),
 ## "leap" (VS-01g: jumps onto the target's telegraphed spot), "volley" (FP-09g: a fan of projectiles). Phases
 ## may add a timed nova and a burning arena edge (BossPhaseData "Arena"), spreading blight pools and a blight
-## edge (BossPhaseData "Bloodwood"), and (FP-10) whirlpool pools (`pool_kind`) and the maelstrom edge.
+## edge (BossPhaseData "Bloodwood"), (FP-10) whirlpool pools (`pool_kind`) and the maelstrom edge, and
+## (FP-11a) heat-vent pools and the sandstorm edge that drives the player in towards the boss.
 ## documentation/gameplay/BOSSES_AND_ELITES.md
 
 var boss_data: BossData
@@ -24,6 +25,9 @@ var pools_spread := 0
 var pools: Array = []
 ## FP-10g: the pull of a whirlpool pool in m/s (REGION_SUNKEN_CROWN §4.6).
 const WHIRLPOOL_PULL := 2.6
+## FP-11a: the beat of a heat-vent pool (s between eruptions) and the inward push of the sandstorm edge (m/s).
+const VENT_PERIOD := 3.0
+const STORM_PUSH := 2.4
 
 
 func _ready() -> void:
@@ -101,9 +105,12 @@ func spread_pool(at: Vector3, ph: BossPhaseData) -> void:
 	if not is_inside_tree():
 		return
 	var scene := get_tree().current_scene
-	var whirl := ph.pool_kind == "whirlpool"
-	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", 1.0,
-		{"radius": ph.pool_radius, "color": Color(0.3, 0.85, 0.95, 0.5) if whirl else Color(0.45, 0.85, 0.25, 0.5)})
+	var col := Color(0.45, 0.85, 0.25, 0.5)
+	if ph.pool_kind == "whirlpool":
+		col = Color(0.3, 0.85, 0.95, 0.5)
+	elif ph.pool_kind == "heat_vent":
+		col = Color(1.0, 0.5, 0.12, 0.5)
+	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", 1.0, {"radius": ph.pool_radius, "color": col})
 	t.resolved.connect(func(ts: Array):
 		_hit_all(ts, 0.6, "rift", at)
 		if state != "dead" and is_inside_tree():
@@ -118,6 +125,11 @@ func spawn_pool(scene: Node, at: Vector3, ph: BossPhaseData) -> Hazard:
 	var h: Hazard
 	if ph.pool_kind == "whirlpool":
 		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "whirlpool", WHIRLPOOL_PULL)
+	elif ph.pool_kind == "heat_vent":
+		# FP-11a: the vent opens hot – it erupts VENT_PERIOD s after it opens, then keeps that beat
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "heat_vent")
+		h.period = VENT_PERIOD
+		h._vent_t = VENT_PERIOD
 	else:
 		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "blight")
 	h.lifetime = ph.pool_time
@@ -372,7 +384,8 @@ func _burning_edge(ph: BossPhaseData) -> void:
 
 
 ## Marks the arena edge of `ph` in `scene`: ember decals, or (when the scene builds hazards) a ring of
-## blight mire (FP-09g) or of current (FP-10, the maelstrom: each piece flows along the ring).
+## blight mire (FP-09g), of current (FP-10, the maelstrom: each piece flows along the ring) or of
+## sandstorm (FP-11a: each piece drives inwards, towards the centre).
 func build_edge(scene: Node, ph: BossPhaseData) -> void:
 	if arena_center == Vector3.INF:
 		arena_center = global_position
@@ -390,6 +403,12 @@ func build_edge(scene: Node, ph: BossPhaseData) -> void:
 			# arena; Y rotation π − a turns the piece's forward (−Z) onto the tangent (−sin a, 0, cos a)
 			var w: Hazard = scene.hazard(scene.to_local(p), Vector2(4.6, 4.6), true, "", PI - a, "current", 3.2)
 			_edge_decals.append(w)
+		elif ph.edge_kind == "sandstorm" and scene.has_method("hazard"):
+			# FP-11a: the Sun-Devourer's dust wall – a ring of sandstorm that drives the player back in towards
+			# the boss; Y rotation π/2 − a turns the piece's forward (−Z) onto the inward radial (−cos a, 0, −sin a)
+			var st: Hazard = scene.hazard(scene.to_local(p), Vector2(4.8, 4.8), true, "", PI / 2.0 - a, "sandstorm",
+				STORM_PUSH)
+			_edge_decals.append(st)
 		else:
 			_edge_decals.append(Vfx.ground_decal(self, p, 2.0, Color(accent(), 0.4), 900.0))
 

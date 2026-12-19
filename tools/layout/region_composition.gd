@@ -50,6 +50,20 @@ const SUNKEN := {
 }
 ## Rune and brazier light colour (the tide-mages' turquoise).
 const TIDE := Color(0.3, 0.95, 0.9)
+## FP-11b, the Ember Waste look (REGION_EMBER_WASTE.md §7): a hard low afternoon sun through a haze of dust,
+## warm sand-bounce ambient, thin ochre dust in the air; the same sun side as the other regions.
+const WASTE := {
+	"background_color": Color(0.06, 0.035, 0.02),
+	"fog_color": Color(0.16, 0.1, 0.06),
+	"fog_density": 0.014,
+	"ambient_color": Color(0.4, 0.32, 0.28),
+	"ambient_energy": 0.42,
+	"sun_color": Color(1.0, 0.8, 0.58),
+	"sun_energy": 1.0,
+	"sun_rotation": Vector3(-44, -50, 0),
+}
+## Forge fire, lava and the sun-temple's gold: the waste's light colour.
+const FORGEFIRE := Color(1.0, 0.5, 0.16)
 
 var c: LayoutComposer
 

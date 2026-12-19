@@ -48,7 +48,7 @@ How the effects apply (`scripts/ai/enemy.gd`):
 | Data | Folder | Content |
 |---|---|---|
 | `BossData` | `data/bosses/` | `engage_range`, `immune_statuses`, `loot_rolls`, `loot_rarity_bonus`, `guaranteed_items`, `guaranteed_rare` (VS-01g), `accent_color` (VS-01g), `defeat_message` |
-| `BossPhaseData` | `data/boss_phases/` | `phase_index`, `life_threshold`, `patterns`, `ranged_pattern`, `speed_mult`, `gap_close_chance/range`, `rift_count`, `cracks_on_slam`, `followup_slam`, `summon_*`, `message`; group Arena (VS-01g): `nova_interval`, `nova_radius`, `edge_radius`, `edge_damage`; group Bloodwood (FP-09g): `volley_count/spread`, `pool_interval/radius/time`, `edge_kind` ("" ember decals, "blight" mire ring, FP-10 "current" the maelstrom: a ring of current flowing along the edge, built by `Boss.build_edge()`) |
+| `BossPhaseData` | `data/boss_phases/` | `phase_index`, `life_threshold`, `patterns`, `ranged_pattern`, `speed_mult`, `gap_close_chance/range`, `rift_count`, `cracks_on_slam`, `followup_slam`, `summon_*`, `message`; group Arena (VS-01g): `nova_interval`, `nova_radius`, `edge_radius`, `edge_damage`; group Bloodwood (FP-09g): `volley_count/spread`, `pool_interval/radius/time`, `edge_kind` ("" ember decals, "blight" mire ring, FP-10 "current" the maelstrom: a ring of current flowing along the edge, built by `Boss.build_edge()`; FP-11 "sandstorm" the red wind: 18 storm pieces blowing inward); `pool_kind` (FP-10 "whirlpool", FP-11 "heat_vent": a vent with a 3 s beat that erupts after its telegraph) |
 
 ### Phase rules
 - Phase 1 always applies at the start. Phase *n > 1* starts when life drops below its `life_threshold`.

@@ -330,7 +330,8 @@ func _sprout_step(delta: float) -> void:
 	Sfx.play("chaos", global_position, -4.0)
 
 
-## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud; FP-10: a Brine Bloat's whirlpool).
+## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud; FP-10: a Brine Bloat's whirlpool;
+## FP-11a: a Cinder Husk's pool of burning slag).
 func _death_hazard() -> void:
 	var area: AreaBase = null
 	var n: Node = get_parent()
@@ -343,6 +344,8 @@ func _death_hazard() -> void:
 		0.0, def.death_hazard)
 	h.lifetime = def.death_hazard_time
 	var col := Color(0.5, 0.85, 1.0, 0.6) if def.death_hazard in Hazard.WATER_KINDS else Color(0.45, 0.8, 0.25, 0.6)
+	if def.death_hazard == "burn" or def.death_hazard == "heat_vent":  # FP-11a: a Cinder Husk's slag
+		col = Color(1.0, 0.5, 0.15, 0.7)
 	Vfx.flash(area, global_position + Vector3(0, 0.8, 0), def.death_hazard_radius, col, 0.4)
 
 
