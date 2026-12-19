@@ -274,11 +274,15 @@
     {
       "time": "2026-12-19 07:53 UTC",
       "msg": "v0.100018: Region III complete, Region IV groundwork merged, EXE refreshed; dunes agent running"
+    },
+    {
+      "time": "2026-12-19 15:45 UTC",
+      "msg": "Merged dunes FP-11c/d/e (Emberrest, Glass Dunes, Brass Graveyard); suite 422/422"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-19 07:53 UTC"
+  "updated": "2026-12-19 15:45 UTC"
 }
