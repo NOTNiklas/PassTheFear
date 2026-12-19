@@ -251,8 +251,8 @@ production plan.
 | FP-11c | Forge-valve switch style on `Waste_Valve`, the Sun Gate, hub shrine on the furnace | COMPLETED |
 | FP-11d | Hub Emberrest, salt road from Saltmere, Forge-Speaker Idris, Mirelle | COMPLETED |
 | FP-11e | Areas: the Glass Dunes (sandstorms, the Red Wind event), the Brass Graveyard (three wind valves, Foreman Vask → Sun Gear); ambience | COMPLETED |
-| FP-11f | The Underforge and the Crucible Deep (heat vents, forge locks) + Anvilheart (2 phases → Heart Ingot); Meshy models for the placeholder enemies | NOT STARTED |
-| FP-11g | The Sun Temple + the Sunswallower, the Sun-Devourer (Meshy, 3 phases: volley, vent pools, red-wind edge) | NOT STARTED |
+| FP-11f | The Underforge and the Crucible Deep (heat vents, forge locks) + Anvilheart (2 phases → Heart Ingot); Meshy models for the placeholder enemies | COMPLETED (Meshy part PENDING: Anvilheart and the three placeholder enemies still play tinted reuses) |
+| FP-11g | The Sun Temple + the Sunswallower, the Sun-Devourer (Meshy, 3 phases: volley, vent pools, red-wind edge) | COMPLETED (Meshy part PENDING: the Sunswallower plays the Thorn Mother's HQ model, gold-tinted) |
 | FP-11h | Quests Q15–Q19, S4, NPC lines, uniques; region driver and save round trip | NOT STARTED |
 | FP-12 | Region V | NOT STARTED |
 | FP-13 | Region VI | NOT STARTED |

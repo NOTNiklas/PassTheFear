@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "heart_ingot"
+display_name = "The Heart Ingot"
+description = "A bar of white-hot metal the size of a forearm that never cools. It beat in Anvilheart's chest as the crucible's heart; the Sun Gate's second lock is shaped to take it. The other half of what the temple asks for."
+color = Color(1.0, 0.9, 0.7, 1)
+model = "Sigil"

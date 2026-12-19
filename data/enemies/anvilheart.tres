@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "anvilheart"
+display_name = "Anvilheart, the Forge Tyrant"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 3.6
+model_tint = Color(1.0, 0.78, 0.6, 1.0)
+archetype = "boss"
+base_life = 880.0
+life_per_level = 125.0
+base_damage = 15.0
+damage_per_level = 2.9
+damage_type = "fire"
+move_speed = 3.1
+attack_range = 4.0
+attack_windup = 0.9
+attack_recover = 0.85
+attack_cooldown = 1.35
+attack_shape = "cone"
+attack_radius = 4.6
+xp = 560.0
+armor = 170.0
+resistances = {"fire": 60.0, "cold": -25.0, "lightning": 10.0, "chaos": 30.0}
+status_effect = "burn"
+status_chance = 30.0
+body_radius = 1.15
+stagger_threshold = 0.5
+loot_chance = 1.0

@@ -31,6 +31,9 @@ const AREAS := {
 	"emberrest": {"scene": "res://scenes/world/emberrest.tscn", "name": "Emberrest Caravanserai", "level": 16, "hub": "emberrest"},
 	"glass_dunes": {"scene": "res://scenes/world/glass_dunes.tscn", "name": "The Glass Dunes", "level": 16, "hub": "emberrest"},
 	"brass_graveyard": {"scene": "res://scenes/world/brass_graveyard.tscn", "name": "The Brass Graveyard", "level": 17, "hub": "emberrest"},
+	"underforge": {"scene": "res://scenes/world/underforge.tscn", "name": "The Underforge", "level": 18, "hub": "emberrest"},
+	"crucible_deep": {"scene": "res://scenes/world/crucible_deep.tscn", "name": "The Crucible Deep", "level": 19, "hub": "emberrest"},
+	"sun_temple": {"scene": "res://scenes/world/sun_temple.tscn", "name": "The Sun Temple", "level": 20, "hub": "emberrest"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

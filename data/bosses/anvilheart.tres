@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "anvilheart"
+engage_range = 13.0
+immune_statuses = PackedStringArray("taunted", "burn")
+loot_rolls = 5
+guaranteed_rare = 1
+loot_rarity_bonus = 280.0
+defeat_message = "Anvilheart's chest cracks open like a cooling mould. In the slag the Heart Ingot still glows white."
+accent_color = Color(1.0, 0.92, 0.75, 1)

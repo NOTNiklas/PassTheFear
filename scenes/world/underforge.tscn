@@ -1,0 +1,2449 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/underforge.gd" id="1_rmixt"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_1yvql"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="3_tsoqh"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="4_56f87"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="5_0tshs"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="6_3vt6u"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_hazard.gd" id="7_r8exg"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="8_bxj02"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_door.gd" id="9_bksmc"]
+
+[node name="Underforge" type="Node3D" unique_id=669523244]
+script = ExtResource("1_rmixt")
+
+[node name="Layout" type="Node3D" parent="." unique_id=1064446367]
+script = ExtResource("2_1yvql")
+background_color = Color(0.02, 0.015, 0.012, 1)
+fog_color = Color(0.09, 0.06, 0.05, 1)
+fog_density = 0.02
+ambient_color = Color(0.38, 0.4, 0.5, 1)
+ambient_energy = 0.6
+sun_color = Color(0.85, 0.75, 0.7, 1)
+sun_energy = 0.35
+sun_rotation = Vector3(-62, -40, 0)
+ground_size = Vector2(112, 140)
+ground_center = Vector3(-35.35534, 0, -35.35534)
+ground_yaw = 45.0
+bounds = Rect2(-85.35534, -99.35534, 100, 128)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=1681596292]
+
+[node name="Structure" type="Node3D" parent="Layout/Composed" unique_id=988530594]
+
+[node name="Waste_Temple_Wall_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=1329438330]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -0.9015609, 0, 13.063798)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=545034507]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 2.103643, 0, 10.058594)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=1892793653]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 10.058594, 0, 2.103643)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=1520649845]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 13.063798, 0, -0.9015609)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=1199573607]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -13.063798, 0, 0.9015609)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=937632740]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -10.058594, 0, -2.103643)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=97609672]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -2.103643, 0, -10.058594)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=2013288425]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0.9015609, 0, -13.063798)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=930648642]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -5.13831, 0, 12.680781)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=1365542419]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -8.909546, 0, 8.909546)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=1596152918]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -12.680781, 0, 5.13831)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=1128765886]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 12.680781, 0, -5.13831)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=780768670]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 8.909546, 0, -8.909546)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_14" type="Node3D" parent="Layout/Composed/Structure" unique_id=1386073528]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 5.13831, 0, -12.680781)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=1966361764]
+transform = Transform3D(-0.9117135, 0, 0.4108266, 0, 1, 0, -0.4108266, 0, -0.9117135, -2.828427, 0, 14.5664)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=1739543958]
+transform = Transform3D(0.8014887, 0, -0.59800994, 0, 1, 0, 0.59800994, 0, 0.8014887, -14.5664, 0, 2.828427)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=429839905]
+transform = Transform3D(0.7362423, 0, 0.676718, 0, 1, 0, -0.676718, 0, 0.7362423, 14.5664, 0, -2.828427)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=1628486482]
+transform = Transform3D(-0.60201925, 0, -0.7984816, 0, 1, 0, 0.7984816, 0, -0.60201925, 2.828427, 0, -14.5664)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_15" type="Node3D" parent="Layout/Composed/Structure" unique_id=947661445]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 10.323759, 0, 4.5254836)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_16" type="Node3D" parent="Layout/Composed/Structure" unique_id=459062367]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 4.5254836, 0, 10.323759)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_17" type="Node3D" parent="Layout/Composed/Structure" unique_id=1599872478]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -10.500536, 0, -4.70226)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_18" type="Node3D" parent="Layout/Composed/Structure" unique_id=912273434]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -14.389623, 0, -8.591348)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_19" type="Node3D" parent="Layout/Composed/Structure" unique_id=1968175593]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -4.70226, 0, -10.500536)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_20" type="Node3D" parent="Layout/Composed/Structure" unique_id=1744732772]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -8.591348, 0, -14.389623)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_21" type="Node3D" parent="Layout/Composed/Structure" unique_id=1775038493]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -21.584435, 0, -4.4370947)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_22" type="Node3D" parent="Layout/Composed/Structure" unique_id=60444578]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -17.51857, 0, -8.502958)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_23" type="Node3D" parent="Layout/Composed/Structure" unique_id=1365820278]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -8.502958, 0, -17.51857)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_24" type="Node3D" parent="Layout/Composed/Structure" unique_id=1888212091]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -4.4370947, 0, -21.584435)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_25" type="Node3D" parent="Layout/Composed/Structure" unique_id=90023847]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -40.817738, 0, -23.670399)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_26" type="Node3D" parent="Layout/Composed/Structure" unique_id=849969213]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -36.751873, 0, -27.736263)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_27" type="Node3D" parent="Layout/Composed/Structure" unique_id=2086199303]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -27.736263, 0, -36.751873)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_28" type="Node3D" parent="Layout/Composed/Structure" unique_id=1093149555]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -23.670399, 0, -40.817738)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9775
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_29" type="Node3D" parent="Layout/Composed/Structure" unique_id=392863432]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -26.145273, 0, -4.0835414)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_30" type="Node3D" parent="Layout/Composed/Structure" unique_id=516268573]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -29.50403, 0, -7.4422984)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_31" type="Node3D" parent="Layout/Composed/Structure" unique_id=1946628315]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -37.812534, 0, -15.750803)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_32" type="Node3D" parent="Layout/Composed/Structure" unique_id=286278528]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -41.17129, 0, -19.10956)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_33" type="Node3D" parent="Layout/Composed/Structure" unique_id=1152883728]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -4.0835414, 0, -26.145273)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_34" type="Node3D" parent="Layout/Composed/Structure" unique_id=1266057678]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -7.4422984, 0, -29.50403)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_35" type="Node3D" parent="Layout/Composed/Structure" unique_id=187411823]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -15.750803, 0, -37.812534)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_36" type="Node3D" parent="Layout/Composed/Structure" unique_id=231688124]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -19.10956, 0, -41.17129)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=1419493333]
+transform = Transform3D(0.9146967, 0, 0.40414098, 0, 1, 0, -0.40414098, 0, 0.9146967, -24.04163, 0, -2.4041631)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=1401009352]
+transform = Transform3D(0.55311304, 0, -0.8331062, 0, 1, 0, 0.8331062, 0, 0.55311304, -42.85067, 0, -21.213203)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=185313980]
+transform = Transform3D(-0.6212211, 0, -0.7836353, 0, 1, 0, 0.7836353, 0, -0.6212211, -2.4041631, 0, -24.04163)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=1599266036]
+transform = Transform3D(-0.57258534, 0, -0.81984514, 0, 1, 0, 0.81984514, 0, -0.57258534, -21.213203, 0, -42.85067)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_37" type="Node3D" parent="Layout/Composed/Structure" unique_id=809788318]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -31.749094, 0, -7.7074637)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_38" type="Node3D" parent="Layout/Composed/Structure" unique_id=2123701958]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -34.577522, 0, -4.8790364)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_39" type="Node3D" parent="Layout/Composed/Structure" unique_id=432313356]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -37.547367, 0, -13.505738)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_40" type="Node3D" parent="Layout/Composed/Structure" unique_id=601241910]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -40.375797, 0, -10.677311)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_41" type="Node3D" parent="Layout/Composed/Structure" unique_id=1471032470]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -44.30024, 0, 15.450283)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_42" type="Node3D" parent="Layout/Composed/Structure" unique_id=1853001574]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -40.41115, 0, 11.561196)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_43" type="Node3D" parent="Layout/Composed/Structure" unique_id=842733031]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -36.522064, 0, 7.6721087)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_44" type="Node3D" parent="Layout/Composed/Structure" unique_id=1629670757]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -32.632977, 0, 3.7830215)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_45" type="Node3D" parent="Layout/Composed/Structure" unique_id=608329723]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -60.705116, 0, -0.95459306)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_46" type="Node3D" parent="Layout/Composed/Structure" unique_id=1873595319]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -56.81603, 0, -4.8436804)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_47" type="Node3D" parent="Layout/Composed/Structure" unique_id=795125255]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -52.92694, 0, -8.732768)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_48" type="Node3D" parent="Layout/Composed/Structure" unique_id=511390811]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -49.037853, 0, -12.621855)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_49" type="Node3D" parent="Layout/Composed/Structure" unique_id=1838219537]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -49.037853, 0, 15.450282)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_50" type="Node3D" parent="Layout/Composed/Structure" unique_id=407668845]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -52.92694, 0, 11.561194)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_51" type="Node3D" parent="Layout/Composed/Structure" unique_id=291997475]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -56.81603, 0, 7.6721077)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_52" type="Node3D" parent="Layout/Composed/Structure" unique_id=598027751]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -60.705116, 0, 3.7830203)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_53" type="Node3D" parent="Layout/Composed/Structure" unique_id=1331721262]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -32.01426, 0, -0.335876)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_54" type="Node3D" parent="Layout/Composed/Structure" unique_id=1168604745]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -34.66591, 0, -2.9875264)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_55" type="Node3D" parent="Layout/Composed/Structure" unique_id=1668202455]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -42.267307, 0, -10.588924)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_56" type="Node3D" parent="Layout/Composed/Structure" unique_id=285947273]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -44.918957, 0, -13.240575)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=251043537]
+transform = Transform3D(-0.9217887, 0, -0.38769266, 0, 1, 0, 0.38769266, 0, -0.9217887, -46.66905, 0, 17.394827)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=1726818519]
+transform = Transform3D(-0.25325495, 0, -0.9673996, 0, 1, 0, 0.9673996, 0, -0.25325495, -62.649662, 0, 1.4142135)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=816205322]
+transform = Transform3D(0.6893922, 0, -0.72438824, 0, 1, 0, 0.72438824, 0, 0.6893922, -30.688435, 0, 1.4142135)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=645276834]
+transform = Transform3D(-0.5729086, 0, -0.81961924, 0, 1, 0, 0.81961924, 0, -0.5729086, -46.66905, 0, -14.5664)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_57" type="Node3D" parent="Layout/Composed/Structure" unique_id=246139957]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -13.505738, 0, -37.547367)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_58" type="Node3D" parent="Layout/Composed/Structure" unique_id=173980172]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -10.677311, 0, -40.375797)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_59" type="Node3D" parent="Layout/Composed/Structure" unique_id=623784483]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -7.7074637, 0, -31.749094)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_60" type="Node3D" parent="Layout/Composed/Structure" unique_id=531386348]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -4.8790364, 0, -34.577522)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_61" type="Node3D" parent="Layout/Composed/Structure" unique_id=1080074541]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.7830215, 0, -32.632977)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_62" type="Node3D" parent="Layout/Composed/Structure" unique_id=548309697]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 7.6721087, 0, -36.522064)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_63" type="Node3D" parent="Layout/Composed/Structure" unique_id=1810155098]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 11.561196, 0, -40.41115)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_64" type="Node3D" parent="Layout/Composed/Structure" unique_id=836383272]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 15.450283, 0, -44.30024)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_65" type="Node3D" parent="Layout/Composed/Structure" unique_id=1298079748]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -12.621855, 0, -49.037853)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_66" type="Node3D" parent="Layout/Composed/Structure" unique_id=845222729]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -8.732768, 0, -52.92694)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_67" type="Node3D" parent="Layout/Composed/Structure" unique_id=858330993]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -4.8436804, 0, -56.81603)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_68" type="Node3D" parent="Layout/Composed/Structure" unique_id=1419430564]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -0.95459306, 0, -60.705116)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_69" type="Node3D" parent="Layout/Composed/Structure" unique_id=1999999762]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -0.335876, 0, -32.01426)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_70" type="Node3D" parent="Layout/Composed/Structure" unique_id=1762199802]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -2.9875264, 0, -34.66591)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_71" type="Node3D" parent="Layout/Composed/Structure" unique_id=588920842]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -10.588924, 0, -42.267307)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_72" type="Node3D" parent="Layout/Composed/Structure" unique_id=254347768]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -13.240575, 0, -44.918957)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_73" type="Node3D" parent="Layout/Composed/Structure" unique_id=57585406]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 15.450282, 0, -49.037853)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_74" type="Node3D" parent="Layout/Composed/Structure" unique_id=299859545]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 11.561194, 0, -52.92694)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_75" type="Node3D" parent="Layout/Composed/Structure" unique_id=2007014269]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 7.6721077, 0, -56.81603)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_76" type="Node3D" parent="Layout/Composed/Structure" unique_id=297782690]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 3.7830203, 0, -60.705116)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=957595604]
+transform = Transform3D(-0.6924442, 0, -0.7214714, 0, 1, 0, 0.7214714, 0, -0.6924442, 1.4142135, 0, -30.688435)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_14" type="Node3D" parent="Layout/Composed/Structure" unique_id=204642676]
+transform = Transform3D(0.90608084, 0, -0.42310458, 0, 1, 0, 0.42310458, 0, 0.90608084, -14.5664, 0, -46.66905)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_15" type="Node3D" parent="Layout/Composed/Structure" unique_id=2094502776]
+transform = Transform3D(0.5798559, 0, 0.8147191, 0, 1, 0, -0.8147191, 0, 0.5798559, 17.394827, 0, -46.66905)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_16" type="Node3D" parent="Layout/Composed/Structure" unique_id=316649839]
+transform = Transform3D(-0.072213195, 0, -0.9973892, 0, 1, 0, 0.9973892, 0, -0.072213195, 1.4142135, 0, -62.649662)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_77" type="Node3D" parent="Layout/Composed/Structure" unique_id=475115751]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -36.251007, 0, -30.452732)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_78" type="Node3D" parent="Layout/Composed/Structure" unique_id=1590587224]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -39.315136, 0, -33.51686)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_79" type="Node3D" parent="Layout/Composed/Structure" unique_id=2042624067]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -42.379265, 0, -36.58099)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_80" type="Node3D" parent="Layout/Composed/Structure" unique_id=1238252496]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -30.452732, 0, -36.251007)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_81" type="Node3D" parent="Layout/Composed/Structure" unique_id=2009518618]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -33.51686, 0, -39.315136)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_82" type="Node3D" parent="Layout/Composed/Structure" unique_id=1142123113]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -36.58099, 0, -42.379265)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_83" type="Node3D" parent="Layout/Composed/Structure" unique_id=992318064]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -51.017754, 0, -30.158106)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_84" type="Node3D" parent="Layout/Composed/Structure" unique_id=1187897282]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -47.835773, 0, -33.340084)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_85" type="Node3D" parent="Layout/Composed/Structure" unique_id=589839326]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -44.653793, 0, -36.522068)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_86" type="Node3D" parent="Layout/Composed/Structure" unique_id=219826619]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -36.522068, 0, -44.653793)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_87" type="Node3D" parent="Layout/Composed/Structure" unique_id=519651517]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -33.340084, 0, -47.835773)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_88" type="Node3D" parent="Layout/Composed/Structure" unique_id=1988339418]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -30.158106, 0, -51.017754)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_89" type="Node3D" parent="Layout/Composed/Structure" unique_id=1862576266]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -71.66527, 0, -50.805622)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_90" type="Node3D" parent="Layout/Composed/Structure" unique_id=656410453]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -68.48329, 0, -53.987602)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_91" type="Node3D" parent="Layout/Composed/Structure" unique_id=791491913]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -65.30131, 0, -57.169582)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_92" type="Node3D" parent="Layout/Composed/Structure" unique_id=1887184246]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -57.169582, 0, -65.30131)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_93" type="Node3D" parent="Layout/Composed/Structure" unique_id=272484471]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -53.987602, 0, -68.48329)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_94" type="Node3D" parent="Layout/Composed/Structure" unique_id=611611177]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -50.805622, 0, -71.66527)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_95" type="Node3D" parent="Layout/Composed/Structure" unique_id=1201911635]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -55.313427, 0, -30.42327)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_96" type="Node3D" parent="Layout/Composed/Structure" unique_id=1985529947]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -59.025738, 0, -34.13558)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_97" type="Node3D" parent="Layout/Composed/Structure" unique_id=61249639]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -67.6878, 0, -42.797638)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_98" type="Node3D" parent="Layout/Composed/Structure" unique_id=1676263913]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -71.40011, 0, -46.50995)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_99" type="Node3D" parent="Layout/Composed/Structure" unique_id=2007559838]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -30.42327, 0, -55.313427)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_100" type="Node3D" parent="Layout/Composed/Structure" unique_id=1108123879]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -34.13558, 0, -59.025738)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_101" type="Node3D" parent="Layout/Composed/Structure" unique_id=1626768166]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -42.797638, 0, -67.6878)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_102" type="Node3D" parent="Layout/Composed/Structure" unique_id=1574743390]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -46.50995, 0, -71.40011)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_17" type="Node3D" parent="Layout/Composed/Structure" unique_id=1860795179]
+transform = Transform3D(-0.5464538, 0, -0.83748925, 0, 1, 0, 0.83748925, 0, -0.5464538, -53.03301, 0, -28.567114)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_18" type="Node3D" parent="Layout/Composed/Structure" unique_id=2027546823]
+transform = Transform3D(-0.70533276, 0, -0.7088764, 0, 1, 0, 0.7088764, 0, -0.70533276, -73.25626, 0, -48.790367)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_19" type="Node3D" parent="Layout/Composed/Structure" unique_id=1718499803]
+transform = Transform3D(-0.638407, 0, 0.769699, 0, 1, 0, -0.769699, 0, -0.638407, -28.567114, 0, -53.03301)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_20" type="Node3D" parent="Layout/Composed/Structure" unique_id=594756931]
+transform = Transform3D(0.98213047, 0, -0.18820131, 0, 1, 0, 0.18820131, 0, 0.98213047, -48.790367, 0, -73.25626)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_103" type="Node3D" parent="Layout/Composed/Structure" unique_id=1537178668]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -61.44758, 0, -34.577522)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_104" type="Node3D" parent="Layout/Composed/Structure" unique_id=32494905]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -64.27601, 0, -31.749096)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_105" type="Node3D" parent="Layout/Composed/Structure" unique_id=539678946]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -67.24586, 0, -40.375797)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_106" type="Node3D" parent="Layout/Composed/Structure" unique_id=2125036263]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -70.07428, 0, -37.547367)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_107" type="Node3D" parent="Layout/Composed/Structure" unique_id=1722182703]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -74.70583, 0, -12.126883)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_108" type="Node3D" parent="Layout/Composed/Structure" unique_id=154565435]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -70.81674, 0, -16.01597)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_109" type="Node3D" parent="Layout/Composed/Structure" unique_id=1661879993]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -66.92766, 0, -19.905056)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_110" type="Node3D" parent="Layout/Composed/Structure" unique_id=381586332]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -63.03857, 0, -23.794144)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_111" type="Node3D" parent="Layout/Composed/Structure" unique_id=1205585432]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -89.696495, 0, -27.117544)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_112" type="Node3D" parent="Layout/Composed/Structure" unique_id=1173273945]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -85.8074, 0, -31.006632)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_113" type="Node3D" parent="Layout/Composed/Structure" unique_id=973947826]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -81.91832, 0, -34.895718)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_114" type="Node3D" parent="Layout/Composed/Structure" unique_id=64541805]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -78.029236, 0, -38.784805)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_115" type="Node3D" parent="Layout/Composed/Structure" unique_id=1724815997]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -79.26667, 0, -11.950106)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_116" type="Node3D" parent="Layout/Composed/Structure" unique_id=1283320084]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -82.8022, 0, -15.48564)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_117" type="Node3D" parent="Layout/Composed/Structure" unique_id=713415786]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -86.33774, 0, -19.021173)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_118" type="Node3D" parent="Layout/Composed/Structure" unique_id=1472110334]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -89.87327, 0, -22.556707)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_119" type="Node3D" parent="Layout/Composed/Structure" unique_id=1815406146]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -62.243073, 0, -27.736263)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_120" type="Node3D" parent="Layout/Composed/Structure" unique_id=582435520]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -64.54117, 0, -30.03436)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_121" type="Node3D" parent="Layout/Composed/Structure" unique_id=831223836]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -71.78902, 0, -37.282204)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_122" type="Node3D" parent="Layout/Composed/Structure" unique_id=1443039786]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -74.08711, 0, -39.580303)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_21" type="Node3D" parent="Layout/Composed/Structure" unique_id=600033141]
+transform = Transform3D(0.2582391, 0, -0.966081, 0, 1, 0, 0.966081, 0, 0.2582391, -77.07464, 0, -10.182338)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_22" type="Node3D" parent="Layout/Composed/Structure" unique_id=1257972917]
+transform = Transform3D(0.11696636, 0, -0.99313587, 0, 1, 0, 0.99313587, 0, 0.11696636, -91.64104, 0, -24.748737)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_23" type="Node3D" parent="Layout/Composed/Structure" unique_id=1946604871]
+transform = Transform3D(0.838233, 0, -0.5453122, 0, 1, 0, 0.5453122, 0, 0.838233, -61.094025, 0, -26.16295)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_24" type="Node3D" parent="Layout/Composed/Structure" unique_id=336063418]
+transform = Transform3D(0.9592945, 0, -0.28240752, 0, 1, 0, 0.28240752, 0, 0.9592945, -75.66042, 0, -40.72935)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_123" type="Node3D" parent="Layout/Composed/Structure" unique_id=1764841556]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -39.66869, 0, -67.95296)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_124" type="Node3D" parent="Layout/Composed/Structure" unique_id=182413568]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -33.870415, 0, -62.154686)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_125" type="Node3D" parent="Layout/Composed/Structure" unique_id=1457248983]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -27.860008, 0, -64.62956)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_126" type="Node3D" parent="Layout/Composed/Structure" unique_id=2136626455]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -23.617367, 0, -68.8722)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_127" type="Node3D" parent="Layout/Composed/Structure" unique_id=1757868239]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -37.193817, 0, -73.96337)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_128" type="Node3D" parent="Layout/Composed/Structure" unique_id=1495224586]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -32.951176, 0, -78.20601)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_129" type="Node3D" parent="Layout/Composed/Structure" unique_id=1792659687]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -23.617367, 0, -73.96337)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_130" type="Node3D" parent="Layout/Composed/Structure" unique_id=2109018374]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -27.860008, 0, -78.20601)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_25" type="Node3D" parent="Layout/Composed/Structure" unique_id=562056404]
+transform = Transform3D(0.604604, 0, -0.7965262, 0, 1, 0, 0.7965262, 0, 0.604604, -30.405592, 0, -62.50824)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_26" type="Node3D" parent="Layout/Composed/Structure" unique_id=992723717]
+transform = Transform3D(0.922981, 0, -0.3848454, 0, 1, 0, 0.3848454, 0, 0.922981, -39.315136, 0, -71.417786)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_27" type="Node3D" parent="Layout/Composed/Structure" unique_id=1818714129]
+transform = Transform3D(0.55068386, 0, -0.8347139, 0, 1, 0, 0.8347139, 0, 0.55068386, -21.496046, 0, -71.417786)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_28" type="Node3D" parent="Layout/Composed/Structure" unique_id=1463521692]
+transform = Transform3D(0.713401, 0, 0.700756, 0, 1, 0, -0.700756, 0, 0.713401, -30.405592, 0, -80.32733)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_131" type="Node3D" parent="Layout/Composed/Structure" unique_id=1994060007]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -65.47809, 0, -59.679813)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_132" type="Node3D" parent="Layout/Composed/Structure" unique_id=893497123]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -69.01362, 0, -63.215347)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_133" type="Node3D" parent="Layout/Composed/Structure" unique_id=126482378]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -59.679813, 0, -65.47809)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_134" type="Node3D" parent="Layout/Composed/Structure" unique_id=323895197]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -63.215347, 0, -69.01362)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_135" type="Node3D" parent="Layout/Composed/Structure" unique_id=1436114477]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -71.8774, 0, -63.03857)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_136" type="Node3D" parent="Layout/Composed/Structure" unique_id=482262569]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -63.03857, 0, -71.8774)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.9349999999999999
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_137" type="Node3D" parent="Layout/Composed/Structure" unique_id=587771448]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -83.86286, 0, -75.37758)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_138" type="Node3D" parent="Layout/Composed/Structure" unique_id=828445416]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -79.620224, 0, -79.620224)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_139" type="Node3D" parent="Layout/Composed/Structure" unique_id=842167554]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -75.37758, 0, -83.86286)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_140" type="Node3D" parent="Layout/Composed/Structure" unique_id=243943801]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -76.55609, 0, -62.97964)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_141" type="Node3D" parent="Layout/Composed/Structure" unique_id=1212280832]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -80.32733, 0, -66.75088)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_142" type="Node3D" parent="Layout/Composed/Structure" unique_id=2006188469]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -84.09857, 0, -70.52212)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_143" type="Node3D" parent="Layout/Composed/Structure" unique_id=1369120399]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -62.97964, 0, -76.55609)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_144" type="Node3D" parent="Layout/Composed/Structure" unique_id=1094742392]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -66.75088, 0, -80.32733)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Temple_Wall_145" type="Node3D" parent="Layout/Composed/Structure" unique_id=298363955]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -70.52212, 0, -84.09857)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Wall"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_29" type="Node3D" parent="Layout/Composed/Structure" unique_id=20258267]
+transform = Transform3D(-0.6470634, 0, 0.7624362, 0, 1, 0, -0.7624362, 0, -0.6470634, -74.24621, 0, -61.094025)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_30" type="Node3D" parent="Layout/Composed/Structure" unique_id=126551945]
+transform = Transform3D(-0.45159107, 0, -0.892225, 0, 1, 0, 0.892225, 0, -0.45159107, -85.984184, 0, -72.832)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_31" type="Node3D" parent="Layout/Composed/Structure" unique_id=284899086]
+transform = Transform3D(0.9963079, 0, -0.08585201, 0, 1, 0, 0.08585201, 0, 0.9963079, -61.094025, 0, -74.24621)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Waste_Basalt_Columns_32" type="Node3D" parent="Layout/Composed/Structure" unique_id=19604701]
+transform = Transform3D(0.461305, 0, -0.8872416, 0, 1, 0, 0.8872416, 0, 0.461305, -72.832, 0, -85.984184)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Landing" type="Node3D" parent="Layout/Composed" unique_id=1732775776]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=462757073]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.1819806, 0, 3.1819806)
+script = ExtResource("4_56f87")
+
+[node name="Spawn_from_dunes_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=1852571424]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 3.1819806, 0, 3.1819806)
+script = ExtResource("4_56f87")
+spawn_name = "from_dunes"
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=1595601186]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.7781744, 0, 7.7781744)
+script = ExtResource("4_56f87")
+kind = 1
+target_area = "glass_dunes"
+target_spawn = "from_underforge"
+label = "The Glass Dunes (the basalt stair)"
+model = "none"
+
+[node name="Waste_Temple_Stairs_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=837366043]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.424621, 0, 7.424621)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Stairs"
+model_scale = 1.25
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=853037380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.071068, 3.5, 7.071068)
+script = ExtResource("5_0tshs")
+energy = 1.1
+light_range = 8.0
+color = Color(1, 0.75, 0.5, 1)
+flicker = false
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=2047096405]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -3.535534, 0, 7.7781744)
+script = ExtResource("4_56f87")
+kind = 7
+
+[node name="Sign_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=509419037]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 2.1213202, 0, -9.192389)
+script = ExtResource("4_56f87")
+kind = 10
+label = "Read the shift plate"
+text = "THE FIRE IS FED OR THE FIRE FEEDS. – A brass plate on the wall. Under it, scratched later: The valves lock the gates. Two to the Foundry, two to the Deep. Shut them all and the forge breathes slower."
+
+[node name="Waste_Basalt_Columns_33" type="Node3D" parent="Layout/Composed/Landing" unique_id=2087952276]
+transform = Transform3D(0.44179165, 0, 0.8971177, 0, 1, 0, -0.8971177, 0, 0.44179165, -10.253048, 0, 2.4748738)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.8
+collider = 3
+
+[node name="Waste_Basalt_Columns_34" type="Node3D" parent="Layout/Composed/Landing" unique_id=1479035199]
+transform = Transform3D(-0.34477696, 0, -0.93868464, 0, 1, 0, 0.93868464, 0, -0.34477696, 2.4748738, 0, -10.253048)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.8
+collider = 3
+
+[node name="Waste_Gears_Scatter_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=180392122]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 6.7175145, 0, -2.4748738)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Gears_Scatter"
+
+[node name="Pack_landing_1" type="Node3D" parent="Layout/Composed/Landing" unique_id=125561949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4142135, 0, -5.656854)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "landing"
+enemies = Array[String](["cinder_husk", "cinder_construct"])
+count = 4
+spread = Vector2(2.5, 2.5)
+
+[node name="VentHall" type="Node3D" parent="Layout/Composed" unique_id=428116578]
+
+[node name="Waste_Heat_Vent_1" type="Node3D" parent="Layout/Composed/VentHall" unique_id=445466761]
+transform = Transform3D(0.89966, 0, 0.43659124, 0, 1, 0, -0.43659124, 0, 0.89966, -25.809397, 0, -13.081475)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_1" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1200512634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.809397, 0, -13.081475)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+
+[node name="Waste_Heat_Vent_2" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1999793006]
+transform = Transform3D(0.52983207, 0, -0.84810257, 0, 1, 0, 0.84810257, 0, 0.52983207, -32.17336, 0, -19.445436)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_2" type="Node3D" parent="Layout/Composed/VentHall" unique_id=994521301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.17336, 0, -19.445436)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+phase = 3.0
+
+[node name="Waste_Heat_Vent_3" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1337915899]
+transform = Transform3D(-0.18108726, 0, 0.98346704, 0, 1, 0, -0.98346704, 0, -0.18108726, -21.566757, 0, -17.324116)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_3" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1267334279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.566757, 0, -17.324116)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+phase = 1.0
+
+[node name="Waste_Heat_Vent_4" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1456227204]
+transform = Transform3D(-0.99101776, 0, -0.1337304, 0, 1, 0, 0.1337304, 0, -0.99101776, -27.930717, 0, -23.688078)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_4" type="Node3D" parent="Layout/Composed/VentHall" unique_id=8548988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.930717, 0, -23.688078)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+phase = 2.0
+
+[node name="Waste_Heat_Vent_5" type="Node3D" parent="Layout/Composed/VentHall" unique_id=789754618]
+transform = Transform3D(-0.27747932, 0, -0.9607316, 0, 1, 0, 0.9607316, 0, -0.27747932, -17.324116, 0, -21.566757)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_5" type="Node3D" parent="Layout/Composed/VentHall" unique_id=725513055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.324116, 0, -21.566757)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+phase = 2.0
+
+[node name="Waste_Heat_Vent_6" type="Node3D" parent="Layout/Composed/VentHall" unique_id=655878742]
+transform = Transform3D(-0.8461245, 0, 0.5329853, 0, 1, 0, -0.5329853, 0, -0.8461245, -23.688078, 0, -27.930717)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_6" type="Node3D" parent="Layout/Composed/VentHall" unique_id=38316838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.688078, 0, -27.930717)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+phase = 1.0
+
+[node name="Waste_Heat_Vent_7" type="Node3D" parent="Layout/Composed/VentHall" unique_id=35493403]
+transform = Transform3D(0.3606416, 0, 0.93270445, 0, 1, 0, -0.93270445, 0, 0.3606416, -13.081475, 0, -25.809397)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_7" type="Node3D" parent="Layout/Composed/VentHall" unique_id=304414489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.081475, 0, -25.809397)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+phase = 3.0
+
+[node name="Waste_Heat_Vent_8" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1896920582]
+transform = Transform3D(-0.99927163, 0, -0.038160443, 0, 1, 0, 0.038160443, 0, -0.99927163, -19.445436, 0, -32.17336)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_8" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1558639573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.445436, 0, -32.17336)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+kind = "heat_vent"
+
+[node name="Waste_Lava_Channel_1" type="Node3D" parent="Layout/Composed/VentHall" unique_id=666905879]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -37.653435, 0, -19.26866)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Lava_Channel"
+model_scale = 1.0833333333333333
+
+[node name="Hazard_Lava_1" type="Node3D" parent="Layout/Composed/VentHall" unique_id=778647146]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -37.653435, 0, -19.26866)
+script = ExtResource("7_r8exg")
+circle = false
+size = Vector2(6.5, 2)
+
+[node name="Ground_lava_crust_1" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1895763017]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -37.653435, 0, -19.26866)
+script = ExtResource("8_bxj02")
+ground = "lava_crust"
+size = Vector2(4.2, 8.600002)
+layer = 3
+edge = 0.8
+
+[node name="Waste_Lava_Channel_2" type="Node3D" parent="Layout/Composed/VentHall" unique_id=976470974]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -19.26866, 0, -37.653435)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Lava_Channel"
+model_scale = 1.0833333333333333
+
+[node name="Hazard_Lava_2" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1409026575]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -19.26866, 0, -37.653435)
+script = ExtResource("7_r8exg")
+circle = false
+size = Vector2(6.5, 2)
+
+[node name="Ground_lava_crust_2" type="Node3D" parent="Layout/Composed/VentHall" unique_id=2019666235]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -19.26866, 0, -37.653435)
+script = ExtResource("8_bxj02")
+ground = "lava_crust"
+size = Vector2(4.2, 8.600002)
+layer = 3
+edge = 0.8
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1248833588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.98097, 4, -22.98097)
+script = ExtResource("5_0tshs")
+energy = 1.4
+light_range = 13.0
+color = Color(1, 0.5, 0.16, 1)
+flicker = false
+
+[node name="Waste_Pipes_1" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1438904350]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -21.920311, 0, -7.7781744)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Pipes"
+collider = 3
+
+[node name="Waste_Basalt_Columns_35" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1017033710]
+transform = Transform3D(-0.06599114, 0, 0.9978202, 0, 1, 0, -0.9978202, 0, -0.06599114, -24.748737, 0, -7.071068)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.75
+collider = 3
+
+[node name="Waste_Pipes_2" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1794740970]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -7.7781744, 0, -21.920311)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Pipes"
+collider = 3
+
+[node name="Waste_Basalt_Columns_36" type="Node3D" parent="Layout/Composed/VentHall" unique_id=1171934118]
+transform = Transform3D(-0.62665254, 0, 0.7792988, 0, 1, 0, -0.7792988, 0, -0.62665254, -7.071068, 0, -24.748737)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+model_scale = 0.75
+collider = 3
+
+[node name="Pack_vent_hall_1" type="Node3D" parent="Layout/Composed/VentHall" unique_id=839279474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.052038, 0, -28.637825)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "vent_hall"
+enemies = Array[String](["cinder_construct", "forgewright", "cinder_husk"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.1
+
+[node name="Smelter" type="Node3D" parent="Layout/Composed" unique_id=1117015723]
+
+[node name="Waste_Forge_Furnace_1" type="Node3D" parent="Layout/Composed/Smelter" unique_id=78894425]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -56.922096, 0, 2.4748738)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Furnace"
+collider = 3
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1960161487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.922096, 1.4, 2.4748738)
+script = ExtResource("5_0tshs")
+light_range = 8.0
+color = Color(1, 0.5, 0.16, 1)
+
+[node name="Waste_Forge_Furnace_2" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1304805741]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -47.729706, 0, 11.667262)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Furnace"
+collider = 3
+
+[node name="Waste_Forge_Anvil_1" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1048624672]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -52.3259, 0, -1.4142135)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Anvil"
+collider = 3
+
+[node name="Waste_Forge_Anvil_2" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1924334499]
+transform = Transform3D(-0.34202012, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, -0.34202012, -39.244427, 0, 3.8890872)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Anvil"
+model_scale = 0.9
+collider = 3
+
+[node name="Waste_Lava_Pool_1" type="Node3D" parent="Layout/Composed/Smelter" unique_id=862884528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.376156, 0, 4.9497476)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Lava_Pool"
+model_scale = 0.9
+
+[node name="Hazard_Pool_1" type="Node3D" parent="Layout/Composed/Smelter" unique_id=268949775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.376156, 0, 4.9497476)
+script = ExtResource("7_r8exg")
+size = Vector2(3, 3)
+
+[node name="Waste_Heat_Vent_9" type="Node3D" parent="Layout/Composed/Smelter" unique_id=940763505]
+transform = Transform3D(-0.36192426, 0, -0.9322075, 0, 1, 0, 0.9322075, 0, -0.36192426, -50.558136, 0, 1.767767)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_9" type="Node3D" parent="Layout/Composed/Smelter" unique_id=336955728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.558136, 0, 1.767767)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_smelter"
+kind = "heat_vent"
+period = 3.5
+
+[node name="Waste_Heat_Vent_10" type="Node3D" parent="Layout/Composed/Smelter" unique_id=257703456]
+transform = Transform3D(-0.99918413, 0, 0.040385853, 0, 1, 0, -0.040385853, 0, -0.99918413, -48.436813, 0, -0.35355338)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_10" type="Node3D" parent="Layout/Composed/Smelter" unique_id=723904821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.436813, 0, -0.35355338)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_smelter"
+kind = "heat_vent"
+period = 3.5
+phase = 1.1
+
+[node name="Waste_Heat_Vent_11" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1926031343]
+transform = Transform3D(0.27496904, 0, 0.9614531, 0, 1, 0, -0.9614531, 0, 0.27496904, -46.315495, 0, -2.4748738)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_11" type="Node3D" parent="Layout/Composed/Smelter" unique_id=163395948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.315495, 0, -2.4748738)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_smelter"
+kind = "heat_vent"
+period = 3.5
+phase = 2.2
+
+[node name="Switch_1" type="Node3D" parent="Layout/Composed/Smelter" unique_id=491666158]
+transform = Transform3D(-0.6074502, 0, 0.7943578, 0, 1, 0, -0.7943578, 0, -0.6074502, -52.679455, 0, 6.0104074)
+script = ExtResource("4_56f87")
+kind = 8
+label = "Close the forge valve"
+style = 7
+flag = "underforge_valve_smelter"
+text = "The wheel grinds round. A gate somewhere to the north shudders: one of the Ember Gate's two locks lets go, and the smelter's vents choke and die."
+
+[node name="Pack_smelter_1" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1850506694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.48707, 0, 1.0606601)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "smelter"
+enemies = Array[String](["cinder_construct", "cinder_husk", "forgewright"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.12
+min_magic = 1
+
+[node name="Waste_Gears_Scatter_2" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1648141515]
+transform = Transform3D(-0.91796684, 0, -0.39665705, 0, 1, 0, 0.39665705, 0, -0.91796684, -40.204655, 0, -0.22824036)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Gears_Scatter"
+model_scale = 0.9667459
+
+[node name="Waste_Gears_Scatter_3" type="Node3D" parent="Layout/Composed/Smelter" unique_id=1578246508]
+transform = Transform3D(-0.74045336, 0, 0.6721077, 0, 1, 0, -0.6721077, 0, -0.74045336, -43.004875, 0, 5.849513)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Gears_Scatter"
+model_scale = 1.0511613
+
+[node name="QuenchHall" type="Node3D" parent="Layout/Composed" unique_id=1152516234]
+
+[node name="Waste_Basalt_Columns_37" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=1524158523]
+transform = Transform3D(0.92259586, 0, 0.38576794, 0, 1, 0, -0.38576794, 0, 0.92259586, 1.4142135, 0, -55.861435)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+collider = 3
+
+[node name="Waste_Basalt_Columns_38" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=1003732593]
+transform = Transform3D(0.7909326, 0, -0.6119033, 0, 1, 0, 0.6119033, 0, 0.7909326, -7.424621, 0, -47.729706)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+collider = 3
+
+[node name="Waste_Basalt_Columns_39" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=494227035]
+transform = Transform3D(-0.9818354, 0, 0.18973443, 0, 1, 0, -0.18973443, 0, -0.9818354, 10.9601555, 0, -47.729706)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Basalt_Columns"
+collider = 3
+
+[node name="Waste_Pipes_3" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=978871598]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -4.5961943, 0, -52.679455)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Pipes"
+model_scale = 1.1
+collider = 3
+
+[node name="Waste_Pipes_4" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=822648302]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.424621, 0, -52.679455)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Pipes"
+collider = 3
+
+[node name="Waste_Brass_Wreck_1" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=586072611]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 2.4748738, 0, -38.53732)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Brass_Wreck"
+model_scale = 0.85
+collider = 3
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=1766830152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4142135, 3, -46.66905)
+script = ExtResource("5_0tshs")
+energy = 1.0
+light_range = 10.0
+color = Color(0.45, 0.6, 0.85, 1)
+flicker = false
+
+[node name="Waste_Heat_Vent_12" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=1455511346]
+transform = Transform3D(-0.119449034, 0, 0.99284035, 0, 1, 0, -0.99284035, 0, -0.119449034, 6.363961, 0, -45.96194)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_12" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=1975744718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.363961, 0, -45.96194)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_quench"
+kind = "heat_vent"
+period = 3.5
+phase = 2.2
+
+[node name="Waste_Heat_Vent_13" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=390043890]
+transform = Transform3D(-0.4370848, 0, -0.8994203, 0, 1, 0, 0.8994203, 0, -0.4370848, 4.2426405, 0, -48.08326)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_13" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=1104262058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2426405, 0, -48.08326)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_quench"
+kind = "heat_vent"
+period = 3.5
+phase = 1.1
+
+[node name="Waste_Heat_Vent_14" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=2042087988]
+transform = Transform3D(-0.9531609, 0, 0.30246374, 0, 1, 0, -0.30246374, 0, -0.9531609, 2.1213202, 0, -50.204582)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_14" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=2017216488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1213202, 0, -50.204582)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_quench"
+kind = "heat_vent"
+period = 3.5
+
+[node name="Switch_2" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=90607722]
+transform = Transform3D(0.7943578, 0, -0.6074502, 0, 1, 0, 0.6074502, 0, 0.7943578, 6.0104074, 0, -52.679455)
+script = ExtResource("4_56f87")
+kind = 8
+label = "Close the forge valve"
+style = 7
+flag = "underforge_valve_quench"
+text = "The wheel turns stiffly. Steam bursts from the pipes, the quench hall's vents go dark – and to the north one of the Ember Gate's locks lets go."
+
+[node name="Pack_quench_1" type="Node3D" parent="Layout/Composed/QuenchHall" unique_id=1273369373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.767767, 0, -46.315495)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "quench"
+enemies = Array[String](["brass_sentinel", "sun_acolyte", "cinder_construct"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.12
+min_magic = 1
+
+[node name="Foundry" type="Node3D" parent="Layout/Composed" unique_id=537659576]
+
+[node name="Door_1" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1145214193]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -41.01219, 0, -41.01219)
+script = ExtResource("9_bksmc")
+model = 1
+flags = Array[String](["underforge_valve_smelter", "underforge_valve_quench"])
+locked_text = "The Ember Gate. Two brass lock-wheels in the frame, both spinning hot. Two forge valves – west and east of the vent hall – hold it."
+open_text = "Both locks cool with a hiss. The Ember Gate grinds up into the dark."
+
+[node name="Waste_Temple_Column_1" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1625447030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.416355, 0, -38.60803)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Column"
+model_scale = 0.85
+collider = 3
+
+[node name="Waste_Temple_Column_2" type="Node3D" parent="Layout/Composed/Foundry" unique_id=632636848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.60803, 0, -43.416355)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Column"
+model_scale = 0.85
+collider = 3
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1618133517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.01219, 3.2, -41.01219)
+script = ExtResource("5_0tshs")
+energy = 0.9
+light_range = 6.0
+color = Color(1, 0.5, 0.16, 1)
+flicker = false
+
+[node name="Waste_Lava_Channel_3" type="Node3D" parent="Layout/Composed/Foundry" unique_id=511627567]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -60.722794, 0, -42.514793)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Lava_Channel"
+model_scale = 1.0416666666666667
+
+[node name="Waste_Lava_Channel_4" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1739760468]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -56.30338, 0, -46.93421)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Lava_Channel"
+model_scale = 1.0416666666666667
+
+[node name="Hazard_Lava_3" type="Node3D" parent="Layout/Composed/Foundry" unique_id=357506126]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -58.513084, 0, -44.724503)
+script = ExtResource("7_r8exg")
+circle = false
+size = Vector2(12.5, 2)
+
+[node name="Ground_lava_crust_3" type="Node3D" parent="Layout/Composed/Foundry" unique_id=665898143]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -58.513084, 0, -44.724503)
+script = ExtResource("8_bxj02")
+ground = "lava_crust"
+size = Vector2(4.2, 14.5999975)
+layer = 3
+edge = 0.8
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/Foundry" unique_id=456762060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.513084, 1.2, -44.724503)
+script = ExtResource("5_0tshs")
+energy = 1.6
+light_range = 8.0
+color = Color(1, 0.5, 0.16, 1)
+
+[node name="Waste_Lava_Channel_5" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1256548060]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -46.93421, 0, -56.30338)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Lava_Channel"
+model_scale = 1.0416666666666667
+
+[node name="Waste_Lava_Channel_6" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1246489577]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -42.514793, 0, -60.722794)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Lava_Channel"
+model_scale = 1.0416666666666667
+
+[node name="Hazard_Lava_4" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1063233459]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -44.724503, 0, -58.513084)
+script = ExtResource("7_r8exg")
+circle = false
+size = Vector2(12.5, 2)
+
+[node name="Ground_lava_crust_4" type="Node3D" parent="Layout/Composed/Foundry" unique_id=62437584]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -44.724503, 0, -58.513084)
+script = ExtResource("8_bxj02")
+ground = "lava_crust"
+size = Vector2(4.2, 14.5999975)
+layer = 3
+edge = 0.8
+
+[node name="Ground_basalt_1" type="Node3D" parent="Layout/Composed/Foundry" unique_id=728281580]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -51.618793, 0, -51.618793)
+script = ExtResource("8_bxj02")
+ground = "basalt"
+size = Vector2(6, 6)
+layer = 4
+edge = 0.6
+
+[node name="Waste_Forge_Furnace_3" type="Node3D" parent="Layout/Composed/Foundry" unique_id=845949699]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -65.76093, 0, -53.03301)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Furnace"
+collider = 3
+
+[node name="Light_7" type="Node3D" parent="Layout/Composed/Foundry" unique_id=515726795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.76093, 1.4, -53.03301)
+script = ExtResource("5_0tshs")
+light_range = 8.0
+color = Color(1, 0.5, 0.16, 1)
+
+[node name="Waste_Forge_Furnace_4" type="Node3D" parent="Layout/Composed/Foundry" unique_id=594795302]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -53.03301, 0, -65.76093)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Furnace"
+collider = 3
+
+[node name="Waste_Forge_Anvil_3" type="Node3D" parent="Layout/Composed/Foundry" unique_id=591500337]
+transform = Transform3D(0.8864836, 0, -0.46276, 0, 1, 0, 0.46276, 0, 0.8864836, -62.932503, 0, -47.376156)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Anvil"
+collider = 3
+
+[node name="Waste_Forge_Anvil_4" type="Node3D" parent="Layout/Composed/Foundry" unique_id=437950428]
+transform = Transform3D(0.8829864, 0, 0.4693985, 0, 1, 0, -0.4693985, 0, 0.8829864, -57.982758, 0, -52.3259)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Anvil"
+collider = 3
+
+[node name="Waste_Forge_Anvil_5" type="Node3D" parent="Layout/Composed/Foundry" unique_id=253153050]
+transform = Transform3D(-0.9970125, 0, 0.07724014, 0, 1, 0, -0.07724014, 0, -0.9970125, -42.77996, 0, -49.85103)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Anvil"
+collider = 3
+
+[node name="Waste_Forge_Anvil_6" type="Node3D" parent="Layout/Composed/Foundry" unique_id=164204442]
+transform = Transform3D(-0.9852032, 0, -0.1713902, 0, 1, 0, 0.1713902, 0, -0.9852032, -38.183765, 0, -54.447224)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Anvil"
+collider = 3
+
+[node name="Waste_Gear_Giant_1" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1907590067]
+transform = Transform3D(0.57357645, 0, 0.81915206, 0, 1, 0, -0.81915206, 0, 0.57357645, -52.679455, 0, -35.708893)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Gear_Giant"
+model_scale = 0.9
+collider = 3
+
+[node name="Switch_3" type="Node3D" parent="Layout/Composed/Foundry" unique_id=2095164127]
+transform = Transform3D(0.99227786, 0, -0.1240349, 0, 1, 0, 0.1240349, 0, 0.99227786, -48.790367, 0, -67.88225)
+script = ExtResource("4_56f87")
+kind = 8
+label = "Close the forge valve"
+style = 7
+flag = "underforge_valve_foundry"
+text = "The great wheel turns. North, behind the foundry, one of the Crucible Gate's locks falls open."
+
+[node name="Pack_foundry_south_1" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1585366367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.840622, 0, -49.497475)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "foundry_south"
+enemies = Array[String](["cinder_construct", "cinder_husk", "forgewright"])
+count = 6
+spread = Vector2(3, 3)
+rare_chance = 0.12
+
+[node name="Pack_foundry_north_1" type="Node3D" parent="Layout/Composed/Foundry" unique_id=1520852034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.982758, 0, -55.154327)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "foundry_north"
+enemies = Array[String](["brass_sentinel", "forgewright", "sun_acolyte"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.2
+min_magic = 1
+
+[node name="Bellows" type="Node3D" parent="Layout/Composed" unique_id=1321012922]
+
+[node name="Waste_Pipes_5" type="Node3D" parent="Layout/Composed/Bellows" unique_id=1380960112]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -77.07464, 0, -17.67767)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Pipes"
+collider = 3
+
+[node name="Waste_Pipes_6" type="Node3D" parent="Layout/Composed/Bellows" unique_id=2126761107]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -80.610176, 0, -21.213203)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Pipes"
+collider = 3
+
+[node name="Waste_Pipes_7" type="Node3D" parent="Layout/Composed/Bellows" unique_id=1078457055]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -84.145706, 0, -24.748737)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Pipes"
+collider = 3
+
+[node name="Waste_Brass_Wreck_2" type="Node3D" parent="Layout/Composed/Bellows" unique_id=572737647]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -79.549515, 0, -31.466251)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Brass_Wreck"
+collider = 3
+
+[node name="Waste_Heat_Vent_15" type="Node3D" parent="Layout/Composed/Bellows" unique_id=1774506106]
+transform = Transform3D(-0.3975814, 0, 0.9175669, 0, 1, 0, -0.9175669, 0, -0.3975814, -75.66042, 0, -23.334524)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_15" type="Node3D" parent="Layout/Composed/Bellows" unique_id=1154143729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.66042, 0, -23.334524)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_bellows"
+kind = "heat_vent"
+period = 3.0
+
+[node name="Waste_Heat_Vent_16" type="Node3D" parent="Layout/Composed/Bellows" unique_id=869247045]
+transform = Transform3D(-0.28952307, 0, 0.957171, 0, 1, 0, -0.957171, 0, -0.28952307, -78.48885, 0, -26.16295)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Heat_Vent"
+
+[node name="Hazard_Vent_16" type="Node3D" parent="Layout/Composed/Bellows" unique_id=1986314931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78.48885, 0, -26.16295)
+script = ExtResource("7_r8exg")
+size = Vector2(2.5, 2.5)
+off_flag = "underforge_valve_bellows"
+kind = "heat_vent"
+period = 3.0
+phase = 1.5
+
+[node name="Waste_Forge_Furnace_5" type="Node3D" parent="Layout/Composed/Bellows" unique_id=458987406]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -67.528694, 0, -25.102291)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Forge_Furnace"
+collider = 3
+
+[node name="Light_8" type="Node3D" parent="Layout/Composed/Bellows" unique_id=1255142678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.528694, 1.4, -25.102291)
+script = ExtResource("5_0tshs")
+light_range = 8.0
+color = Color(1, 0.5, 0.16, 1)
+
+[node name="Switch_4" type="Node3D" parent="Layout/Composed/Bellows" unique_id=621071554]
+transform = Transform3D(-0.034462348, 0, 0.999406, 0, 1, 0, -0.999406, 0, -0.034462348, -86.62058, 0, -25.102291)
+script = ExtResource("4_56f87")
+kind = 8
+label = "Close the forge valve"
+style = 7
+flag = "underforge_valve_bellows"
+text = "The bellows sigh and fall still. Their vents die – and beyond the foundry one of the Crucible Gate's locks falls open."
+
+[node name="Switch_5" type="Node3D" parent="Layout/Composed/Bellows" unique_id=32994740]
+transform = Transform3D(-0.9980526, 0, 0.062378325, 0, 1, 0, -0.062378325, 0, -0.9980526, -77.07464, 0, -14.142136)
+script = ExtResource("4_56f87")
+kind = 8
+label = "Close the cooling valve"
+style = 7
+flag = "underforge_cache"
+text = "The wheel turns. Across the foundry, something glassy cracks with a sound like a bell."
+
+[node name="Pack_bellows_1" type="Node3D" parent="Layout/Composed/Bellows" unique_id=1914445834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -73.89266, 0, -26.516504)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "bellows"
+enemies = Array[String](["cinder_construct", "brass_sentinel", "forgewright"])
+count = 5
+spread = Vector2(3, 3)
+rare_chance = 0.15
+min_magic = 1
+
+[node name="GlassCache" type="Node3D" parent="Layout/Composed" unique_id=1616504902]
+
+[node name="Door_2" type="Node3D" parent="Layout/Composed/GlassCache" unique_id=584078352]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -34.64823, 0, -67.17514)
+script = ExtResource("9_bksmc")
+model = 1
+flags = Array[String](["underforge_cache"])
+locked_text = "An iron door sealed with a skin of fused glass. Somewhere a cooling valve keeps it hot."
+open_text = "The glass skin cracks and falls away in shards. The door swings in."
+
+[node name="Waste_Obsidian_Shards_1" type="Node3D" parent="Layout/Composed/GlassCache" unique_id=244089110]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -30.405592, 0, -76.36753)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.8
+collider = 3
+
+[node name="Waste_Obsidian_Shards_2" type="Node3D" parent="Layout/Composed/GlassCache" unique_id=1016895481]
+transform = Transform3D(-0.76604444, 0, 0.64278764, 0, 1, 0, -0.64278764, 0, -0.76604444, -25.455845, 0, -70.71068)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Obsidian_Shards"
+model_scale = 0.6
+collider = 3
+
+[node name="Chest_1" type="Node3D" parent="Layout/Composed/GlassCache" unique_id=161918606]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -27.577164, 0, -71.417786)
+script = ExtResource("4_56f87")
+kind = 2
+
+[node name="Chest_2" type="Node3D" parent="Layout/Composed/GlassCache" unique_id=311742599]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -30.405592, 0, -74.24621)
+script = ExtResource("4_56f87")
+kind = 2
+
+[node name="Light_9" type="Node3D" parent="Layout/Composed/GlassCache" unique_id=359316557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.698484, 1.6, -72.12489)
+script = ExtResource("5_0tshs")
+energy = 1.0
+light_range = 6.0
+color = Color(0.45, 0.6, 0.85, 1)
+flicker = false
+
+[node name="DeepStair" type="Node3D" parent="Layout/Composed" unique_id=1390771896]
+
+[node name="Door_3" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=634840509]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -67.88225, 0, -67.88225)
+script = ExtResource("9_bksmc")
+model = 1
+flags = Array[String](["underforge_valve_bellows", "underforge_valve_foundry"])
+locked_text = "The Crucible Gate. Its two lock-wheels glow white. The bellows and the foundry's great valve hold it."
+open_text = "The last locks cool. The Crucible Gate rises, and heat like a hand pushes up from the stair below."
+
+[node name="Waste_Temple_Column_3" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=1872325598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.28641, 0, -65.47809)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Column"
+model_scale = 0.85
+collider = 3
+
+[node name="Waste_Temple_Column_4" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=1172258857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.47809, 0, -70.28641)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Column"
+model_scale = 0.85
+collider = 3
+
+[node name="Light_10" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=1390457123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.88225, 3.2, -67.88225)
+script = ExtResource("5_0tshs")
+energy = 0.9
+light_range = 6.0
+color = Color(1, 0.5, 0.16, 1)
+flicker = false
+
+[node name="Pack_deep_guard_1" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=950158235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.225395, 0, -62.225395)
+script = ExtResource("6_3vt6u")
+mode = 1
+encounter_id = "deep_guard"
+enemies = Array[String](["brass_sentinel", "brass_sentinel", "forgewright"])
+count = 4
+spread = Vector2(2.5, 2.5)
+rare_chance = 0.25
+min_magic = 1
+
+[node name="Spawn_from_crucible_1" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=442557312]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -73.53911, 0, -73.53911)
+script = ExtResource("4_56f87")
+spawn_name = "from_crucible"
+
+[node name="Waste_Temple_Stairs_2" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=1188470709]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -77.42819, 0, -77.42819)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Temple_Stairs"
+model_scale = 1.2
+
+[node name="Portal_2" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=835370956]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -77.07464, 0, -77.07464)
+script = ExtResource("4_56f87")
+kind = 1
+target_area = "crucible_deep"
+target_spawn = "from_underforge"
+label = "The Crucible Deep (the furnace stair)"
+model = "none"
+
+[node name="Light_11" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=1667503604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.07464, 2, -77.07464)
+script = ExtResource("5_0tshs")
+energy = 1.8
+light_range = 8.0
+color = Color(1, 0.78, 0.5, 1)
+flicker = false
+
+[node name="Waste_Sun_Pillar_1" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=276957907]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -80.610176, 0, -72.12489)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Sun_Pillar"
+model_scale = 0.75
+collider = 3
+
+[node name="Waste_Sun_Pillar_2" type="Node3D" parent="Layout/Composed/DeepStair" unique_id=908251487]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -72.12489, 0, -80.610176)
+script = ExtResource("3_tsoqh")
+env_name = "Waste_Sun_Pillar"
+model_scale = 0.75
+collider = 3
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=77200199]
+
+[node name="Ground_basalt_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=728795067]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -35.35534, 0, -35.35534)
+script = ExtResource("8_bxj02")
+ground = "basalt"
+size = Vector2(116, 140)
+
+[node name="Ground_waste_ash_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=564474886]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(25, 17)
+layer = 1
+edge = 1.5
+
+[node name="Ground_waste_ash_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=500271142]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -22.627417, 0, -22.627417)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(31, 27)
+layer = 1
+edge = 1.5
+
+[node name="Ground_waste_ash_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1438425122]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -46.66905, 0, 1.4142135)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(23, 23)
+layer = 1
+edge = 1.5
+
+[node name="Ground_waste_ash_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=26239584]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.4142135, 0, -46.66905)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(23, 23)
+layer = 1
+edge = 1.5
+
+[node name="Ground_waste_ash_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=208485419]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -50.91169, 0, -50.91169)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(35, 29)
+layer = 1
+edge = 1.5
+
+[node name="Ground_waste_ash_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1710588232]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -76.36753, 0, -25.455845)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(23, 21)
+layer = 1
+edge = 1.5
+
+[node name="Ground_waste_ash_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=1769138860]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -30.405592, 0, -71.417786)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(13, 13)
+layer = 1
+edge = 1.5
+
+[node name="Ground_waste_ash_8" type="Node3D" parent="Layout/Composed/Ground" unique_id=1218576604]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -73.53911, 0, -73.53911)
+script = ExtResource("8_bxj02")
+ground = "waste_ash"
+size = Vector2(19, 17)
+layer = 1
+edge = 1.5
+
+[node name="Ground_sun_flagstone_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1814635576]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -29.344929, 0, -29.344929)
+script = ExtResource("8_bxj02")
+ground = "sun_flagstone"
+size = Vector2(5, 111.5)
+layer = 2
+edge = 1.0
+
+[node name="Ground_sun_flagstone_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=2001333123]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -22.627417, 0, -22.627417)
+script = ExtResource("8_bxj02")
+ground = "sun_flagstone"
+size = Vector2(5, 48.5)
+layer = 2
+edge = 1.0
+
+[node name="Ground_sun_flagstone_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1413119748]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -51.618793, 0, -50.204582)
+script = ExtResource("8_bxj02")
+ground = "sun_flagstone"
+size = Vector2(5, 50.499996)
+layer = 2
+edge = 1.0
+
+[node name="Ground_lava_crust_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=653958478]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -22.627417, 0, -22.627417)
+script = ExtResource("8_bxj02")
+ground = "lava_crust"
+size = Vector2(24, 13)
+layer = 2
+edge = 2.0
+
+[node name="Ground_lava_crust_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=426078982]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -48.790367, 0, 3.535534)
+script = ExtResource("8_bxj02")
+ground = "lava_crust"
+size = Vector2(9, 9)
+layer = 2
+edge = 1.5
+
+[node name="Ground_basalt_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1286105214]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 1.4142135, 0, -46.66905)
+script = ExtResource("8_bxj02")
+ground = "basalt"
+size = Vector2(14, 14)
+layer = 2
+edge = 2.5

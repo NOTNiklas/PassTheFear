@@ -20,7 +20,8 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	"saltmere": "tide", "causeway": "tide", "coral_quarter": "tide", "tide_archive": "archive", "pearl_vaults": "vault",
 	"crown_sanctum": "sanctum",
 	# Region IV, the Ember Waste (FP-11e): wind-driven sand over the dunes, the machine yard's hiss and clank
-	"emberrest": "dunes", "glass_dunes": "dunes", "brass_graveyard": "forge"}
+	"emberrest": "dunes", "glass_dunes": "dunes", "brass_graveyard": "forge",
+	"underforge": "forge", "crucible_deep": "forge", "sun_temple": "forge"}
 
 var state := "explore"
 var area := ""

@@ -157,9 +157,9 @@ func _exits() -> void:
 	c.prop("Waste_Temple_Stairs", st, UP, 1.3, {"none": true})
 	for s in [-1.0, 1.0]:
 		c.prop("Waste_Basalt_Columns", S(STAIR.x + s * 6.0, STAIR.y - 1.0), c.rng.randf() * 360.0, 1.2)
-	# FP-11f replaces this sign with the portal down into the Underforge
-	c.point(LayoutPoint.Kind.SIGN, S(STAIR.x, STAIR.y + 3.0), DOWN, {"label": "Look down the stair",
-		"text": "The basalt stair drops into the dark, into heat like an open oven. Hot slag has flowed over the lower steps and set. Not yet."})
+	# FP-11f: the portal down into the Underforge
+	c.point(LayoutPoint.Kind.PORTAL, S(STAIR.x, STAIR.y + 3.0), DOWN, {"target_area": "underforge",
+		"target_spawn": "from_dunes", "label": "The Underforge (the basalt stair)", "model": "none"})
 	c.spawn("from_underforge", S(STAIR.x, STAIR.y + 6.0), DOWN + 180.0)
 	c.light(st + Vector3(0, 1.0, 0), 1.4, 7.0, FORGEFIRE)
 	c.occupy(st, 6.0)
