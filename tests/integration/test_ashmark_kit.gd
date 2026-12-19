@@ -45,7 +45,8 @@ func _kit_files() -> Array:
 	for f in DirAccess.get_files_at(ENV):
 		if f.ends_with(".glb") and (f.begins_with("ENV_Village_") or f.begins_with("ENV_Fort_")
 				or f.begins_with("ENV_Mine_") or f.begins_with("ENV_Nature_")
-				or f.begins_with("ENV_Blood_") or f.begins_with("ENV_Root_") or f.begins_with("ENV_Sunk_")):
+				or f.begins_with("ENV_Blood_") or f.begins_with("ENV_Root_") or f.begins_with("ENV_Sunk_")
+				or f.begins_with("ENV_Waste_")):
 			out.append(f.trim_prefix("ENV_").trim_suffix(".glb"))
 	return out
 
@@ -77,7 +78,8 @@ func test_every_piece_is_catalogued_and_imported_with_library_materials() -> voi
 					foreign.append(m.resource_name if m else "<none>")
 		runner.check(foreign.is_empty(), "%s uses only library materials %s" % [p, str(foreign)])
 		var tris := _triangles(scene)
-		var budget := 20000 if BIG.has(p) else 3000
+		# FP-11b: the Ember Waste props follow the environment standard's 5k (ASSET_STANDARDS §1)
+		var budget := 20000 if BIG.has(p) else (5000 if p.begins_with("Waste_") else 3000)
 		runner.check(tris > 0 and tris <= budget, "%s triangles %d <= %d" % [p, tris, budget])
 		scene.free()
 		runner.check(not FileAccess.file_exists(ENV + "ENV_%s_T_stone_0_C.png" % p), "%s has no extracted per-model textures" % p)

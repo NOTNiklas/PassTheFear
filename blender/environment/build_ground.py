@@ -24,6 +24,10 @@ The Sunken Crown (FP-10c, REGION_SUNKEN_CROWN.md §7):
     tidesand   rippled grey tidal sand with shell grit
     kelpmat    stranded kelp and wrack lying over wet sand
     shallows   a film of shallow water over sand (glossy in GroundKit)
+The Ember Waste (FP-11b, REGION_EMBER_WASTE.md §8.1):
+    dunesand   wind-rippled ochre dune sand with darker grit in the troughs
+    basalt     dark volcanic rock, cracked into hexagonal column tops, dusted with sand
+    lavacrust  cracked black lava crust with glowing seams (has an emission map)
 With arguments, only the named grounds are written:  build_ground.py moss bog
 """
 import math
@@ -410,10 +414,73 @@ def shallows():
     write("shallows", c, h, 3.0)
 
 
+# ----------------------------------------------------------------------------- the Ember Waste (FP-11b)
+def dunesand():
+    low = fbm(161, 2.0, lo=2)
+    fine = fbm(162, 0.7)
+    warp = fbm(163, 1.7)
+    yy, xx = np.mgrid[0:N, 0:N] / N
+    ripple = 0.5 + 0.5 * np.sin(2 * np.pi * (xx * 18 + yy * 4 + (warp - 0.5) * 3.0))  # wind ripples, whole cycles
+    crest = ripple ** 2.2
+    trough = np.clip(1.0 - ripple * 1.6, 0, 1)
+    grit = speckle(164, 420, 1.4)
+    pebble = speckle(165, 40, 2.6)
+    shade = np.clip((fbm(166, 1.8, lo=2) - 0.45) * 2.0, 0, 1)
+    h = 0.3 * low + 0.35 * crest + 0.08 * fine + 0.1 * grit + 0.25 * pebble
+    c = lerp(col((0.25, 0.165, 0.09)), col((0.35, 0.25, 0.14)), crest * 0.7 + fine * 0.3)
+    c = lerp(c, col((0.18, 0.12, 0.07)), trough * 0.45)
+    c = lerp(c, col((0.31, 0.21, 0.12)), shade * 0.35)
+    c = lerp(c, col((0.18, 0.12, 0.08)), np.clip(grit * 1.2, 0, 1) * trough * 0.6)
+    c = lerp(c, col((0.22, 0.17, 0.13)), np.clip(pebble * 1.5, 0, 1))
+    c *= (0.9 + 0.18 * fine)[..., None]
+    write("dunesand", c, h, 7.0)
+
+
+def basalt():
+    f1, f2, cid = voronoi(171, 9, 0.55)  # column tops: near-regular cells
+    edge = f2 - f1
+    top = np.clip(edge * 6.0, 0, 1) ** 0.6
+    rng = np.random.default_rng(172)
+    tint = rng.uniform(0.75, 1.2, 9 * 9)[cid]
+    lift = rng.uniform(0.0, 1.0, 9 * 9)[cid]
+    low = fbm(173, 1.8, lo=2)
+    fine = fbm(174, 0.8)
+    pits = speckle(175, 300, 1.3)  # vesicles
+    sand = np.clip((fbm(176, 1.6, lo=3) - 0.6) * 3.0, 0, 1) * (1 - top * 0.85)
+    h = top * (0.55 + 0.25 * lift) + 0.08 * fine - 0.18 * pits * top
+    c = col((0.05, 0.047, 0.048)) * tint[..., None]
+    c *= (0.8 + 0.35 * fine)[..., None]
+    c = lerp(col((0.03, 0.028, 0.028)), c, top)
+    c = lerp(c, col((0.02, 0.02, 0.02)), pits * 0.6 * top)
+    c = lerp(c, col((0.22, 0.15, 0.085)), sand * 0.6)
+    c = lerp(c, col((0.13, 0.1, 0.085)), np.clip((low - 0.6) * 2.0, 0, 1) * 0.4)
+    write("basalt", c, h, 11.0)
+
+
+def lavacrust():
+    f1, f2, cid = voronoi(181, 11, 0.9)
+    edge = f2 - f1
+    plate = np.clip(edge * 5.0, 0, 1)
+    seam = np.clip(1.0 - edge / 0.06, 0, 1)
+    glow = np.clip(1.0 - edge / 0.085, 0, 1) ** 2.0
+    low = fbm(182, 1.8, lo=2)
+    fine = fbm(183, 0.8)
+    rope = 0.5 + 0.5 * np.sin(fbm(184, 1.3, (1.0, 3.0)) * 60.0)  # ropy pahoehoe folds on the plates
+    heat = np.clip((low - 0.3) * 1.8, 0.2, 1)
+    rng = np.random.default_rng(185)
+    plate_t = rng.uniform(0.7, 1.25, 11 * 11)[cid]
+    h = plate * (0.6 + 0.12 * rope + 0.15 * low) + 0.06 * fine - 0.5 * seam
+    c = col((0.05, 0.043, 0.04)) * plate_t[..., None] * (0.8 + 0.35 * fine + 0.15 * rope)[..., None]
+    c = lerp(c, col((0.09, 0.07, 0.06)), np.clip((plate - 0.9) * 8, 0, 1) * 0.3)
+    c = lerp(c, col((0.55, 0.15, 0.03)), seam * heat)
+    e = col((1.0, 0.28, 0.03)) * (glow * heat)[..., None] * 0.8 + col((1.0, 0.6, 0.18)) * (seam * heat)[..., None] * 0.6
+    write("lavacrust", c, h, 10.0, e)
+
+
 def build(names=()):
     os.makedirs(OUT, exist_ok=True)
     for g in (ash, scorch, dirt, cobble, embers, gravel, macro, moss, bloodsoil, bog, sap, flesh, wetstone, tidesand,
-              kelpmat, shallows):
+              kelpmat, shallows, dunesand, basalt, lavacrust):
         if not names or g.__name__ in names:
             g()
 

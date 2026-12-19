@@ -214,6 +214,11 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 		return 0.0
 	var rng := target.rng
 	var ts := target.stats
+	# FP-11a: a Sand-Blinded attacker's attacks miss (status magnitude_kind "miss_chance")
+	if hit.is_attack and is_instance_valid(hit.source) and hit.source.status.miss_chance() > 0.0 \
+			and rng.randf() < hit.source.status.miss_chance():
+		target.notify_avoided("Missed")
+		return 0.0
 	if hit.can_be_evaded and rng.randf() < evade_chance(ts.get_stat("evasion"), hit.attacker_level):
 		target.notify_avoided("Evaded")
 		return 0.0

@@ -187,6 +187,34 @@ const PIECES := {
 	"Sunk_Coral_Fan": {"col": {"r": 0.5, "h": 1.0}, "occluder": false},
 	"Sunk_Shells": {"col": {}, "occluder": false},
 	"Sunk_Rock_Barnacle": {"col": {"r": 1.1, "h": 1.4}, "occluder": false},
+	# ---------------------------------------------------------------- Ember Waste (FP-11b, build_ember_kit.py)
+	"Waste_Dune": {"col": {}, "occluder": false},
+	"Waste_Rock_Spire": {"col": {"r": 1.3, "h": 6.4}, "occluder": true},
+	"Waste_Basalt_Columns": {"col": {"r": 1.4, "h": 4.0}, "occluder": false},
+	"Waste_Obsidian_Shards": {"col": {"r": 1.0, "h": 2.4}, "occluder": false},
+	"Waste_Temple_Wall": {"col": {"box": Vector3(6.0, 4.2, 1.2)}, "occluder": true},
+	"Waste_Temple_Wall_Ruin": {"col": {"shapes": [
+		{"box": Vector3(2.2, 3.2, 1.2), "at": Vector3(-1.9, 1.6, 0)},
+		{"box": Vector3(1.6, 1.4, 1.2), "at": Vector3(2.2, 0.7, 0)}]}, "occluder": true},
+	"Waste_Temple_Column": {"col": {"r": 0.8, "h": 5.6}, "occluder": true},
+	"Waste_Temple_Column_Fallen": {"col": {"box": Vector3(6.0, 1.0, 1.2)}, "occluder": false},
+	"Waste_Gate_Arch": {"col": {"shapes": [
+		{"box": Vector3(2.2, 5.0, 1.8), "at": Vector3(-3.6, 2.5, 0)},
+		{"box": Vector3(2.2, 5.0, 1.8), "at": Vector3(3.6, 2.5, 0)}]}, "occluder": false},
+	"Waste_Temple_Stairs": {"col": {"box": Vector3(5.4, 1.6, 3.0)}, "occluder": false},
+	"Waste_Sun_Pillar": {"col": {"box": Vector3(1.6, 5.4, 1.6)}, "occluder": false},
+	"Waste_Brass_Wreck": {"col": {"box": Vector3(4.2, 2.4, 2.6), "at": Vector3(0.1, 1.2, 0)}, "occluder": false},
+	"Waste_Gear_Giant": {"col": {"box": Vector3(4.4, 3.8, 0.9), "at": Vector3(0, 1.9, 0)}, "occluder": false},
+	"Waste_Gears_Scatter": {"col": {}, "occluder": false},
+	"Waste_Pipes": {"col": {"box": Vector3(6.2, 1.6, 1.4), "at": Vector3(0, 0.8, -0.05)}, "occluder": false},
+	"Waste_Valve": {"col": {"box": Vector3(1.2, 2.2, 1.0), "at": Vector3(0, 1.1, 0)}, "occluder": false},
+	"Waste_Forge_Anvil": {"col": {"box": Vector3(1.6, 1.5, 1.2), "at": Vector3(0, 0.75, 0)}, "occluder": false},
+	"Waste_Forge_Furnace": {"col": {"r": 1.3, "h": 3.2}, "occluder": false},
+	"Waste_Lava_Channel": {"col": {}, "occluder": false},
+	"Waste_Lava_Pool": {"col": {}, "occluder": false},
+	"Waste_Heat_Vent": {"col": {}, "occluder": false},
+	"Waste_Wyrm_Ribs": {"col": {}, "occluder": false},
+	"Waste_Wyrm_Skull": {"col": {"r": 1.4, "h": 2.0}, "occluder": false},
 }
 
 

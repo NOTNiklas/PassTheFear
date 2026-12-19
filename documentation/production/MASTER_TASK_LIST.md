@@ -244,8 +244,16 @@ production plan.
 | FP-10e | Areas: the Drowned Causeway (currents, the Turning Tide event), the Coral Quarter (three sluices, Archivist Thessane → Tide Sigil); ambience | COMPLETED |
 | FP-10f | The Tide Archive and the Pearl Vaults (rune locks, whirlpool room) + Corallith (2 phases → Pearl Seal; placeholder model, own Meshy model pending) | COMPLETED |
 | FP-10g | The Crown Sanctum + the Drowned Emperor (3 phases: volley, whirlpool pools via `BossPhaseData.pool_kind`, maelstrom edge); Crown Gate (Tide Sigil flag + Pearl Seal), Saltmere's drowned stair (after Corallith), loading art, perf. Placeholder model: the Ash King's HQ rig ×1.3, turquoise tint (own Meshy model pending) | COMPLETED |
-| FP-10h | Quests Q10–Q14, S3, NPC lines (Oriel, Seren, Tamsin), uniques (Tidebound Diadem, Undertow, Vaultwarden's Bulwark), Pearlforge recipe — done (tides block). Region loop driver `tests/integration/region3_driver.gd` (`REGION=3`) Thornwatch → the Emperor's hand-in with S3 and a save round trip: 0 failures for warden, arcanist and ranger (region3loop) | COMPLETED |
-| FP-11 | Region IV | NOT STARTED |
+| FP-10h | Quests Q10–Q14, S3, NPC lines (Oriel, Seren, Tamsin), uniques (Tidebound Diadem, Undertow, Vaultwarden's Bulwark), Pearlforge recipe — done (tides block). Region loop driver `tests/integration/region3_driver.gd` (`REGION=3`) Thornwatch → the Emperor's hand-in with S3 and a save round trip: 0 failures for warden, arcanist and ranger (region3loop); summoner, bloodbinder and warden again after the quest-xp cut, 0 failures, level 17 | COMPLETED |
+| FP-11 | Region IV – The Ember Waste (production plan: gameplay/REGION_EMBER_WASTE.md) | IN PROGRESS |
+| FP-11a | Region IV plan; sandstorm hazard (push, Sand-Blinded miss chance, valve off-flag), heat vents (telegraphed eruptions on a beat), boss `edge_kind "sandstorm"` + `pool_kind "heat_vent"`; enemies Cinder Construct, Brass Sentinel, Dune Stalker, Sun Acolyte, Cinder Husk, Forgewright (tinted reuses; own Meshy models pending for three) | COMPLETED |
+| FP-11b | Ember Waste kit (Blender): 23 pieces (dune, spire, basalt, obsidian, temple walls/columns, sun gate, stairs, sun pillar, brass wreck, gears, pipes, valve, anvil, furnace, lava channel/pool, heat vent, wyrm ribs/skull), 13 library materials, ground types (dune sand, ash, basalt, lava crust), WASTE light preset, catalog colliders, bake, gallery | COMPLETED |
+| FP-11c | Forge-valve switch style on `Waste_Valve`, the Sun Gate, hub shrine on the furnace | NOT STARTED |
+| FP-11d | Hub Emberrest, salt road from Saltmere, Forge-Speaker Idris, Mirelle | NOT STARTED |
+| FP-11e | Areas: the Glass Dunes (sandstorms, the Red Wind event), the Brass Graveyard (three wind valves, Foreman Vask → Sun Gear); ambience | NOT STARTED |
+| FP-11f | The Underforge and the Crucible Deep (heat vents, forge locks) + Anvilheart (2 phases → Heart Ingot); Meshy models for the placeholder enemies | NOT STARTED |
+| FP-11g | The Sun Temple + the Sunswallower, the Sun-Devourer (Meshy, 3 phases: volley, vent pools, red-wind edge) | NOT STARTED |
+| FP-11h | Quests Q15–Q19, S4, NPC lines, uniques; region driver and save round trip | NOT STARTED |
 | FP-12 | Region V | NOT STARTED |
 | FP-13 | Region VI | NOT STARTED |
 | FP-14 | Region VII | NOT STARTED |

@@ -187,6 +187,15 @@ func slow_factor() -> float:
 	return 1.0 - clampf(slow, 0.0, 0.9)
 
 
+## FP-11a: the chance (0–0.9) that the bearer's attacks miss: the strongest "miss_chance" status (Sand-Blinded).
+func miss_chance() -> float:
+	var miss := 0.0
+	for id in _active:
+		if DB.status(id).magnitude_kind == "miss_chance":
+			miss = maxf(miss, magnitude(id))
+	return clampf(miss, 0.0, 0.9)
+
+
 func damage_taken_mult(damage_type: String = "") -> float:
 	var m := 1.0
 	for id in _active:

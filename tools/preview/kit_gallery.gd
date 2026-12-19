@@ -8,10 +8,11 @@ extends SceneTree
 ## OUT: output directory (default user://gallery). One PNG per shot plus a log line "SHOT <file>".
 ## LIGHT: "ashmark" (default; the region's look: low warm side sun, dark ambient, ash haze),
 ## "bloodwood" (FP-09b: RegionComposition.BLOODWOOD, models on moss), "sunken" (FP-10b:
-## RegionComposition.SUNKEN, models on stone) or "default" (AreaBase's spike lighting).
+## RegionComposition.SUNKEN, models on stone), "ember" (FP-11b: RegionComposition.WASTE, models on dune sand)
+## or "default" (AreaBase's spike lighting).
 
 const ENV_DIR := "res://assets/environment/"
-## Copies of RegionComposition.ASHMARK / BLOODWOOD / SUNKEN (a -s script cannot load the layout classes: they need the
+## Copies of RegionComposition.ASHMARK / BLOODWOOD / SUNKEN / WASTE (here EMBER) (a -s script cannot load the layout classes: they need the
 ## autoloads). Keep them in step.
 const ASHMARK := {"background_color": Color(0.05, 0.04, 0.035), "fog_color": Color(0.16, 0.12, 0.1),
 	"fog_density": 0.012, "ambient_color": Color(0.36, 0.33, 0.38), "ambient_energy": 0.5,
@@ -22,6 +23,9 @@ const BLOODWOOD := {"background_color": Color(0.03, 0.025, 0.025), "fog_color": 
 const SUNKEN := {"background_color": Color(0.025, 0.04, 0.05), "fog_color": Color(0.08, 0.13, 0.15),
 	"fog_density": 0.016, "ambient_color": Color(0.3, 0.4, 0.45), "ambient_energy": 0.55,
 	"sun_color": Color(0.78, 0.9, 1.0), "sun_energy": 0.95, "sun_rotation": Vector3(-48, -50, 0)}
+const EMBER := {"background_color": Color(0.06, 0.035, 0.02), "fog_color": Color(0.16, 0.1, 0.06),
+	"fog_density": 0.014, "ambient_color": Color(0.4, 0.32, 0.28), "ambient_energy": 0.42,
+	"sun_color": Color(1.0, 0.8, 0.58), "sun_energy": 1.0, "sun_rotation": Vector3(-44, -50, 0)}
 ## Direction from the target to the game camera (IsoCameraRig: pitch -55, yaw 45).
 var GAME_VIEW := Vector3(0, 0, 1).rotated(Vector3.RIGHT, deg_to_rad(-55.0)).rotated(Vector3.UP, deg_to_rad(45.0))
 var out_dir := ""
@@ -55,11 +59,15 @@ func _stage() -> void:
 	e.background_mode = Environment.BG_COLOR
 	var light := OS.get_environment("LIGHT")
 	var look: Dictionary = BLOODWOOD if light == "bloodwood" else (SUNKEN if light == "sunken" else ASHMARK)
+	if light == "ember":
+		look = EMBER
 	if light == "default":
 		look = {"background_color": Color(0.03, 0.035, 0.045), "ambient_color": Color(0.42, 0.45, 0.55),
 			"ambient_energy": 0.55, "fog_color": Color(0.12, 0.13, 0.16), "fog_density": 0.012,
 			"sun_rotation": Vector3(-52, 35, 0), "sun_color": Color(0.75, 0.78, 0.9), "sun_energy": 0.75}
 	floor_id = "moss" if light == "bloodwood" else ("stone" if light == "sunken" else "ash")
+	if light == "ember":
+		floor_id = "dune_sand"
 	# same values as AreaBase._setup_environment / the region AreaLayout looks, so stills match the game
 	e.background_color = look["background_color"]
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

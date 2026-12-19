@@ -17,7 +17,8 @@ extends Resource
 @export var default_duration: float = 2.0
 ## Used when an application gives no magnitude.
 @export var default_magnitude: float = 0.0
-## What the magnitude means: none | dps | slow | damage_taken
+## What the magnitude means: none | dps | slow | damage_taken | dot_taken | miss_chance (FP-11a: the
+## bearer's attacks miss this often, Sand-Blinded)
 @export var magnitude_kind: String = "none"
 ## Damage type of the damage over time ("" = no DoT). Elemental/chaos DoT is reduced by the
 ## matching resistance; physical DoT ignores armour.
