@@ -12,5 +12,5 @@ prerequisites = PackedStringArray("q9_thornheart")
 giver = "seren"
 turn_in = "oriel"
 objectives = [{"id": "enter", "text": "Reach Saltmere Landing", "type": "enter", "target": "saltmere", "count": 1}, {"id": "talk", "text": "Speak with Tide-Reader Oriel", "type": "talk", "target": "oriel", "count": 1}]
-reward_xp = 4600.0
+reward_xp = 2600.0
 reward_items = PackedStringArray("life_flask", "mana_flask")

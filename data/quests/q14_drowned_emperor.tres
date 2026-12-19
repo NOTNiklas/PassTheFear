@@ -12,6 +12,6 @@ prerequisites = PackedStringArray("q12_sluice_and_sigil", "q13_pearl_vaults")
 giver = "oriel"
 turn_in = "oriel"
 objectives = [{"id": "enter", "text": "Enter the Crown Sanctum", "type": "enter", "target": "crown_sanctum", "count": 1}, {"id": "boss", "text": "Defeat the Drowned Emperor", "type": "kill_boss", "target": "drowned_emperor", "count": 1}]
-reward_xp = 7000.0
+reward_xp = 4800.0
 reward_items = PackedStringArray("unique_tidebound_diadem")
 reward_passive_points = 1

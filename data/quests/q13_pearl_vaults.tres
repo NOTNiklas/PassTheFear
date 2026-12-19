@@ -12,5 +12,5 @@ prerequisites = PackedStringArray("q11_turning_tide")
 giver = "oriel"
 turn_in = "oriel"
 objectives = [{"id": "enter", "text": "Enter the Tide Archive", "type": "enter", "target": "tide_archive", "count": 1}, {"id": "obelisk_a", "text": "Wake the first rune obelisk", "type": "interact", "target": "archive_obelisk_a", "count": 1}, {"id": "obelisk_b", "text": "Wake the second rune obelisk", "type": "interact", "target": "archive_obelisk_b", "count": 1}, {"id": "corallith", "text": "Defeat Corallith, the Vault Warden", "type": "event", "target": "corallith_defeated", "count": 1}, {"id": "seal", "text": "Take the Pearl Seal", "type": "item", "target": "pearl_seal", "count": 1}]
-reward_xp = 5500.0
+reward_xp = 3500.0
 reward_recipes = PackedStringArray("smith_pearlforge")

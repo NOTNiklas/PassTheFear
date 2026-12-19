@@ -12,5 +12,5 @@ prerequisites = PackedStringArray("q10_coast_road")
 giver = "oriel"
 turn_in = "oriel"
 objectives = [{"id": "enter", "text": "Descend to the Drowned Causeway", "type": "enter", "target": "causeway", "count": 1}, {"id": "tide", "text": "Survive the Turning Tide on the Plaza of Tides", "type": "event", "target": "causeway_turning_tide", "count": 1}, {"id": "seal", "text": "Seal the culverts", "type": "interact", "target": "causeway_culverts_sealed", "count": 1}]
-reward_xp = 4900.0
+reward_xp = 2900.0
 reward_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard")
