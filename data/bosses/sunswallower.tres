@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "sunswallower"
+engage_range = 15.0
+immune_statuses = PackedStringArray("taunted", "burn", "sandblind")
+loot_rolls = 8
+guaranteed_rare = 1
+loot_rarity_bonus = 380.0
+defeat_message = "The Sunswallower's brass shell splits along its seams. The fire in its chest gutters, and the red wind falls still."
+accent_color = Color(1.0, 0.9, 0.6, 1)

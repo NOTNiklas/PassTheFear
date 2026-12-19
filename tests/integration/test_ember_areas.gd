@@ -289,8 +289,9 @@ func test_glass_dunes_storms_and_red_wind() -> void:
 	var targets: Array = []
 	for p in _interactables(a, "portal"):
 		targets.append([p.target_area, p.target_spawn])
-	runner.check(targets.has(["emberrest", "from_dunes"]) and targets.has(["brass_graveyard", "from_dunes"]),
-		"back to Emberrest and on to the Brass Graveyard %s" % str(targets))
+	runner.check(targets.has(["emberrest", "from_dunes"]) and targets.has(["brass_graveyard", "from_dunes"])
+		and targets.has(["underforge", "from_dunes"]),
+		"back to Emberrest, on to the Brass Graveyard and down into the Underforge %s" % str(targets))
 	runner.check(_interactables(a, "waypoint").size() == 1, "the waypoint at the wyrm's skull")
 	var storms := 0
 	var vents := 0
@@ -360,7 +361,8 @@ func test_brass_graveyard_valves_and_vask() -> void:
 	var p: Array = []
 	for x in _interactables(a, "portal"):
 		p.append([x.target_area, x.target_spawn])
-	runner.check(p == [["glass_dunes", "from_graveyard"]], "the way back to the Glass Dunes %s" % str(p))
+	runner.check(p == [["glass_dunes", "from_graveyard"], ["sun_temple", "from_graveyard"]],
+		"the way back to the Glass Dunes and the temple road %s" % str(p))
 	runner.check(_interactables(a, "waypoint").size() == 1 and _interactables(a, "shrine").size() == 1, "waypoint and shrine")
 	var valves: Array = []
 	for s in _interactables(a, "switch"):

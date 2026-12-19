@@ -1302,7 +1302,8 @@
       "source": "meshy",
       "path": "res://assets/enemies/meshy/ENM_Gnarlmaw_HQ.glb",
       "targets": [
-        "enemy:gnarlmaw"
+        "enemy:gnarlmaw",
+        "enemy:anvilheart"
       ],
       "fallback": "res://assets/enemies/ENM_Ghoul.glb",
       "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5, target 15000, t-pose, texture meshy-n1) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> merge_meshy_clips.py --texture 1024 --keep-root Death --keep-root Charge --emissive 0.8; model is ~0.9 m tall, scaled 3.1x via EnemyDefinition.model_scale",
@@ -1341,7 +1342,10 @@
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 9/9 clips",
       "import_status": "imported, validated",
-      "model_scale": 3.1
+      "model_scale": 3.1,
+      "target_notes": {
+        "enemy:anvilheart": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): Gnarlmaw played at model_scale 3.6 with a white-hot model_tint (the plan's Slag Overseer is already Corallith's and the Cinder Construct's stand-in)"
+      }
     },
     {
       "id": "enm_thorn_mother_hq",
@@ -1353,7 +1357,8 @@
       "source": "meshy",
       "path": "res://assets/enemies/meshy/ENM_ThornMother_HQ.glb",
       "targets": [
-        "enemy:thorn_mother"
+        "enemy:thorn_mother",
+        "enemy:sunswallower"
       ],
       "fallback": "res://assets/enemies/BOS_HollowKing.glb",
       "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5, target 15000, t-pose, texture meshy-n1) -> rig_model (biped) -> animate_model per clip + rig running/walking -> merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 0.9; ~0.95 m tall, played at model_scale 3.2",
@@ -1390,7 +1395,10 @@
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 8/8 clips",
       "import_status": "imported, validated",
-      "model_scale": 3.8
+      "model_scale": 3.8,
+      "target_notes": {
+        "enemy:sunswallower": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Mother of the Thornheart played at model_scale 4.6 with a gold model_tint"
+      }
     },
     {
       "id": "env_thornheart_hq",

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "sunswallower_p2"
+boss_id = "sunswallower"
+phase_index = 2
+life_threshold = 0.66
+patterns = PackedStringArray("cleave", "slam", "volley", "rifts")
+ranged_pattern = "leap"
+speed_mult = 0.9
+rift_count = 4
+summon_enemy_id = "cinder_construct"
+summon_count = 2
+summon_radius = 5.0
+message = "The Sunswallower drinks the heat of the waste – the vents beneath the sanctum wake!"
+volley_count = 7
+volley_spread = 60.0
+pool_interval = 7.0
+pool_radius = 1.6
+pool_time = 9.0
+pool_kind = "heat_vent"

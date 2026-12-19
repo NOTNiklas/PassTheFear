@@ -116,6 +116,21 @@ more during the Red Wind; the Graveyard has 11 (4 sandstorms, 6 vents, 1 lava ch
 aura. Each hazard carries one OmniLight, so these areas sit closer to the light cap than Region III.
 The Red Wind's 9 waves are not counted in the start-of-area figures, and they stay under the 60-enemy cap.
 
+### Region IV dungeon and boss areas (FP-11f/g, 2026-12-19)
+`PERF=1 PERF_AREAS=underforge,crucible_deep,sun_temple` headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| underforge (FP-11f) | 39 | 0.50 | 2.60 | 2.56 | 2 948 | 10 ms | PASS |
+| crucible_deep (FP-11f) | 5 + Anvilheart | 0.07 | 1.03 | 1.23 | 1 037 | 10 ms | PASS |
+| sun_temple (FP-11g) | 11 + the Sunswallower | 0.32 | 2.94 | 2.57 | 1 631 | 10 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`. The Underforge has 16 heat vents (the cap) and 5 burn hazards, each with its
+OmniLight, plus 11 layout lights. The Crucible Deep has 6 burn hazards and 6 lights. Anvilheart's phase 2 adds
+one vent every 6 s (each lives 9 s, so at most two at once) and 2 constructs. The Sun Temple has 6 lava gutters
+and 6 lights. Its fight adds at most two vent pools in phase 2 and the red wind's 18 sandstorm pieces in phase 3:
+18 push hazards at the peak, above the 12-per-area guideline, which §10 allows for the boss arena.
+
 ### The Crown Sanctum (FP-10g, 2026-12-18)
 `PERF=1 PERF_AREAS=crown_sanctum` headless, same driver, single run. Draw calls from a rendered run (Xvfb,
 OpenGL, software rasteriser: its frame times are not meaningful).

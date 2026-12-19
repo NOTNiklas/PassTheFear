@@ -231,9 +231,9 @@ func _temple_road() -> void:
 	c.prop("Waste_Temple_Stairs", p + S(0, 2.0), UP, 1.2, {"none": true})
 	for s in [-1.0, 1.0]:
 		c.prop("Waste_Sun_Pillar", p + S(s * 4.5, 0), DOWN, 0.9)
-	# FP-11g replaces this sign with the road up to the Sun Temple
-	c.point(LayoutPoint.Kind.SIGN, p, DOWN, {"label": "Look up the temple road",
-		"text": "Steps climb towards a dome of broken gold far to the north-east. The road is buried in a dune the height of a house. Not yet."})
+	# FP-11g: the road up to the Sun Temple
+	c.point(LayoutPoint.Kind.PORTAL, p, DOWN, {"target_area": "sun_temple", "target_spawn": "from_graveyard",
+		"label": "The Sun Temple (the temple road)", "model": "none"})
 	c.spawn("from_temple", p + S(-2.0, -5.0), DOWN)
 	c.occupy(p, 5.0)
 

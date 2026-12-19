@@ -344,8 +344,8 @@ area.
 - [x] The six regular enemies exist as data with region resistances and play on reused rigged models.
 - [x] The Ember Waste kit (23 pieces), its materials, ground types and light preset are built, baked,
   tested and rendered.
-- [ ] The dungeon plays through: forge locks, Anvilheart, the Heart Ingot.
-- [ ] The boss fight works: three phases, seal, reward, return.
+- [x] The dungeon plays through: forge locks, Anvilheart, the Heart Ingot (FP-11f; tested with stubs, the region driver is FP-11h).
+- [x] The boss fight works: three phases, seal, reward, return (FP-11g).
 - [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
 - [ ] Every area has been rendered and checked by eye; no critical bugs are open.
 
@@ -480,3 +480,105 @@ shrine, marker references, the salt road, the hub, the dunes and the Red Wind, t
 **Checks:** full suite 422 passed, 0 failed; smoke `SMOKE RESULT: 0 failures`; perf 0 budget warnings
 (emberrest 1 138 nodes, dunes 46 enemies / 0.37 ms AI, graveyard 49 enemies / 0.61 ms AI, rows in
 PERFORMANCE_BUDGETS.md).
+
+## 14. As built (FP-11f/g, 2026-12-19)
+
+**Shared:** `tools/layout/forge_dungeon.gd` walls rooms and corridors with `Waste_Temple_Wall` (frieze inward)
+and puts cool `Waste_Basalt_Columns` on the corners, after `sunken_dungeon.gd`. Its helpers are `vent()` (a
+`Waste_Heat_Vent` grate with its `heat_vent` hazard), `lava()` (`Waste_Lava_Channel` pieces with one burn hazard
+and a lava-crust strip) and `furnace()`. The floors are basalt with ash in the rooms and flagstone lanes; the
+forges give the warm light, and the quench hall and glass cache have a cool blue fill.
+
+**FP-11f – the Underforge (`underforge`, 100 × 128 m, level 18).** `tools/layout/areas/underforge.gd`,
+`scripts/world/underforge.gd`. Seven chambers.
+- Landing (south): the basalt stair up to the Glass Dunes (portal `glass_dunes`/`from_underforge`; spawns
+  `default`, `from_dunes`), the waypoint and a lore plate.
+- Vent hall: two rows of four vents with a 4 s beat. The south row erupts west to east and the north row
+  east to west. There are lava gutters on the side walls.
+- Smelter (west): 3 vents guard forge valve `underforge_valve_smelter`. There is a lava pool.
+- Quench hall (east): 3 vents guard `underforge_valve_quench`.
+- **The Ember Gate** (an iron forge lock with temple columns closing the jamb gaps) needs both valves. Behind it
+  is the **foundry**: a lava channel with a basalt bridge in the middle, furnaces, anvils and valve
+  `underforge_valve_foundry`.
+- Bellows (west of the foundry): 2 vents guard `underforge_valve_bellows`. This room also holds the glass
+  cache's cooling valve `underforge_cache`.
+- Glass cache (S4, east of the foundry): an iron door and two chests.
+- **The Crucible Gate** needs the bellows and foundry valves. Behind it is the stair down to the Crucible Deep
+  (spawn `from_crucible`).
+- Every valve uses the FP-11c VALVE style and stills the vents that share its flag. The area script sets the
+  lock flags `underforge_lock_ember` and `underforge_lock_crucible` when a lock's two valves are closed, also
+  on entry for valves closed on an earlier visit. These are the flags for Q18's "open both forge locks".
+- Budgets: 16 vents (the cap), 5 burn hazards, 0 push hazards, 11 dynamic lights. 39 monsters in
+  8 packs: cinder constructs, husks, forgewrights, brass sentinels and sun acolytes.
+
+**FP-11f – the Crucible Deep (`crucible_deep`, 60 × 80 m, level 19).** `tools/layout/areas/crucible_deep.gd`,
+`scripts/world/crucible_deep.gd`.
+- South: the furnace stair up (portal `underforge`/`from_crucible`; spawns `default`, `from_underforge`), the
+  waypoint, a furnace shrine, a lore stone and one guard pack.
+- North: the round casting pit (wall ring r 17). It has four lava pools on the rim, two lava gutters, the
+  great anvil and mould at the north wall, and a crust floor round a basalt centre under a white-hot light.
+- **Anvilheart, the Forge Tyrant** (`anvilheart`, level 19 + 1):
+  - P1: `cleave`, `slam`, `leap`, with cracks on slam.
+  - P2 (< 50 %): faster. Vents under the player (`pool_kind "heat_vent"`, every 6 s). Summons two
+    `cinder_construct`.
+  - Engaging seals the pit mouth. The defeat sets **`anvilheart_defeated`**, drops **`heart_ingot`** ("The
+    Heart Ingot", `data/quest_items/heart_ingot.tres`) and opens the portal home to Emberrest
+    (`emberrest`/`default`).
+  - Boss data: 5 loot rolls and a guaranteed rare; immune to taunt and burn.
+- Model: the plan named the Slag Overseer, but that rig already stands in for Corallith and the Cinder
+  Construct. Anvilheart plays **Gnarlmaw's HQ rig** (`enm_gnarlmaw_hq`, target `enemy:anvilheart`) at
+  `model_scale` 3.6 (about 3.2 m) with a white-hot tint. Placeholder, own Meshy model pending.
+
+**FP-11g – the Sun Temple (`sun_temple`, 60 × 96 m, level 20).** `tools/layout/areas/sun_temple.gd`,
+`scripts/world/sun_temple.gd`. The layout follows the Crown Sanctum.
+- Entry: the temple road from the Brass Graveyard (spawns `default`, `from_graveyard`; portal back
+  `brass_graveyard`/`from_temple`) and the waypoint.
+- Approach: the way of the furnace-sun between six sun pillars and temple columns, two packs, a lore sign and
+  a furnace shrine.
+- **The Sun Gate** (`LayoutDoor.Model.SUN`): flag **`brass_vask_defeated`** (the Sun Gear) plus item
+  **`heart_ingot`**. Neither is enough alone. `SunTemple.gate_ready()` reports both.
+- The sanctum: a ring of 17 sun-glyph walls (r 18.5); every fourth is a ruin backed by basalt, so the ring stays
+  closed. There are six lava gutters along the walls, the sun altar (stairs, a great sun pillar, two furnaces)
+  and the sun wheel (flagstone, crust and basalt) on the floor.
+- **The Sunswallower** (`sunswallower`, level 20 + 1), phases per the §4.6 table:
+  - P1: volley 7 / 60°.
+  - P2 (< 66 %): rifts 4, leap at range, two Cinder Constructs at r 5, heat-vent pools every 7 s.
+  - P3 (< 33 %): volley 11 / 100°, rifts 6, `speed_mult` 0.75, nova 10 s r 7, `edge_kind "sandstorm"` at 12 m.
+    The red wind is 18 inward storm pieces.
+  - The defeat sets **`sunswallower_defeated`** and opens the portal home to Emberrest (`emberrest`/`default`).
+  - Boss data: 8 loot rolls and a guaranteed rare; immune to taunt, burn and Sand-Blinded. The Q19 unique is
+    FP-11h.
+- Model: **the Thorn Mother's HQ rig** (`enm_thorn_mother_hq`, target `enemy:sunswallower`) at `model_scale` 4.6
+  (about 4.4 m), gold-tinted. Placeholder, own Meshy model pending.
+
+**Links into the dunes areas:**
+- `glass_dunes`: the south-stair sign is now the portal `underforge`/`from_dunes`.
+- `brass_graveyard`: the temple-road sign is now the portal `sun_temple`/`from_graveyard`.
+- `test_ember_areas.gd` expects both portals.
+
+**Routing:** `SceneRouter.AREAS` gains `underforge` (18), `crucible_deep` (19) and `sun_temple` (20), each with
+hub `emberrest`. Each has loading art `assets/ui/loading/<area>.jpg`. Ambience is `forge` for all three; there
+is no "temple" bed yet.
+
+**Visual review:**
+- Each area got top and game-camera stills and close views of the pit and the sanctum.
+- The landing pack moved off the spawn.
+- The Sun Temple's shrine moved clear of a column.
+- The sanctum's all-flagstone floor read as one orange field. It is now ash with a smaller flagstone sun wheel
+  and four cool basalt slabs.
+- The underforge is lifted (ambient 0.6).
+- Its loading art looks from the landing into the vent hall.
+
+**Tests:**
+- `tests/integration/test_underforge.gd` (6 tests): markers, budgets, routing, the portal chain, vents, valves,
+  locks, the cache, lock flags on entry, Anvilheart's data, and the crucible fight with the Heart Ingot.
+- `tests/integration/test_sun_temple.gd` (4 tests): routing, the graveyard road, the gate on flag + item, the
+  Sunswallower's data, the vent pools, the inward red wind, and the defeat.
+
+**Checks:** full suite 432 passed, 0 failed; smoke `SMOKE RESULT: 0 failures`; perf 0 budget warnings (rows in
+PERFORMANCE_BUDGETS.md).
+
+**Open:**
+- Meshy models for Anvilheart and the Sunswallower (and the three placeholder enemies) are still pending.
+- There is no "temple" ambience bed; the three areas use "forge".
+- The quests Q18/Q19, the uniques and the region driver are FP-11h.
