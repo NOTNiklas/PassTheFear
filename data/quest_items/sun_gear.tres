@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "sun_gear"
+display_name = "The Sun Gear"
+description = "A toothed wheel of sun-gold as wide as a shield, still warm. Foreman Vask carried it as the key of the Concord's machine yard; its teeth fit the Sun Gate's lock. Half of what the temple asks for."
+color = Color(1, 0.8, 0.35, 1)
+model = "Sigil"

@@ -253,9 +253,9 @@ of the per-level growth.
 | Vent pools | the boss's timed pools as heat vents | `BossPhaseData.pool_kind = "heat_vent"`, `Boss.spawn_pool` | done (FP-11a) |
 | Region lighting preset | low red-gold sun, brown haze, warm ambient | `RegionComposition.WASTE` (+ `FORGEFIRE`), `kit_gallery.gd` `LIGHT=ember` | done (FP-11b) |
 | Ground materials | dune sand, waste ash, basalt, lava crust (emissive), sun flagstone | `GroundKit` ids, `build_ground.py` | done (FP-11b) |
-| Forge valve switch | a switch style that turns `Waste_Valve` and stills a storm or vent | `LayoutPoint.SwitchStyle` | FP-11c |
-| Sun gate | the temple gate opens on flag + item | `LayoutDoor` on `Waste_Gate_Arch` | FP-11c |
-| Ambience and music | "dunes", "forge", "temple" beds | `MusicDirector.AMBIENCE` | FP-11e |
+| Forge valve switch | a switch style that turns `Waste_Valve` and stills a storm or vent | `LayoutPoint.SwitchStyle.VALVE`, `Interactable.rig_valve` | done (FP-11c) |
+| Sun gate | the temple gate opens on flag + item | `LayoutDoor.Model.SUN` on `Waste_Gate_Arch`, `Door._build_grille` | done (FP-11c) |
+| Ambience and music | "dunes", "forge", "temple" beds | `MusicDirector.AMBIENCE` | "dunes", "forge" done (FP-11e); "temple" with FP-11g |
 
 ## 8. Assets
 
@@ -312,10 +312,10 @@ credits; the region total stays well above the 900 floor.
    `pool_kind "heat_vent"`; the six regular enemies (reuses, registry targets). Tests. — done
 2. **FP-11b:** the Ember Waste kit (Blender, 23 pieces), the library materials, ground types, the WASTE
    light preset, catalog colliders, bake, gallery, tests. — done
-3. **FP-11c:** the forge-valve switch style, the sun gate, the hub shrine on the furnace.
-4. **FP-11d:** the hub Emberrest and the salt road from Saltmere; Idris, Mirelle.
+3. **FP-11c:** the forge-valve switch style, the sun gate, the hub shrine on the furnace. — done
+4. **FP-11d:** the hub Emberrest and the salt road from Saltmere; Idris, Mirelle. — done
 5. **FP-11e:** the Glass Dunes (sandstorms, the Red Wind event) and the Brass Graveyard (three wind valves,
-   Foreman Vask → the Sun Gear); ambience beds.
+   Foreman Vask → the Sun Gear); ambience beds. — done
 6. **FP-11f:** the Underforge and the Crucible Deep (heat vents, forge locks) + Anvilheart (2 phases →
    the Heart Ingot); Meshy models for the three placeholder enemies.
 7. **FP-11g:** the Sun Temple and the Sunswallower (Meshy, 3 phases: volley, vent pools, red-wind edge).
@@ -381,3 +381,102 @@ area.
   skull redesigned (it read as a figure), the wreck's bands seated on the hull, the gate given a cornice
   and crown. Open: the lava pool's floes still read a little busy from straight above; the whole set is
   warm, so areas need cool basalt and ash ground to give contrast.
+
+## 13. As built (FP-11c/d/e, 2026-12-19)
+
+**FP-11c – switch, gate, shrine.**
+- `LayoutPoint.SwitchStyle.VALVE` (`"valve"`, model `Waste_Valve`, prompt "Close the forge valve"). At build time
+  `Interactable.rig_valve` gathers the flat hand-wheel and spindle under a `Wheel` pivot (1.92 m up). An open
+  valve's pressure glass glows (a small pulsing `PressureLight`). Closing it spins the wheel three turns about Y
+  (`VALVE_TURN`), bursts steam, and turns the glass cold and dark. A valve whose flag is already set is built
+  closed. Every sandstorm and heat vent whose `off_flag` is that flag stills (the hazard code from FP-11a).
+- `LayoutDoor.Model.SUN` (`Waste_Gate_Arch`). The arch has no leaves, so `Door._build_grille` builds a brass
+  portcullis between the pylons: 9 bars, 4 soot-iron bands and a sun disc, in the library materials
+  `AM_BrassWorn`/`AM_SootIron`. It also adds the pylons' kit colliders and a dim gold light on the lintel. When
+  every flag and item is met, the portcullis sinks 5.1 m into the sand over 2.2 s and the light flares to 2.4.
+  FP-11g only needs `c.door(LayoutDoor.Model.SUN, pos, yaw, ["<flag>"], text, open_text, "heart_ingot")`.
+- Shrines whose look begins with `Waste_` (the `Waste_Forge_Furnace`) get a pulsing forge-orange light at the
+  furnace mouth (front, +Z).
+
+**FP-11d – Emberrest (`emberrest`, hub IV, level 16).** `tools/layout/areas/emberrest.gd`,
+`scripts/world/emberrest.gd`. The yard is 35 × 35 m inside sandstone temple walls on a basalt shelf.
+- North: the furnace shrine with Forge-Speaker Idris.
+- East: the anvil smithy under an awning.
+- West: Old Tamsin's wagon (trader) and Mirelle's glass stall.
+- South-east: the stash among the caravan tents, by the cookfire.
+- Centre: the waypoint on a flagstone square.
+- South: the dune gate (`Waste_Gate_Arch`) to the Glass Dunes.
+- North-west: a gap in the wall for the salt road to Saltmere.
+- Ground: packed ash in the yard, flagstone lanes, basalt under the services, sand and basalt outside the walls.
+- NPCs: `idris` and `mirelle` are new `NpcDefinition`s with greeting, topics and dialogue, and no quest lines
+  (FP-11h). Idris has flag greetings for `glass_dunes_wind_banked` and `brass_vask_defeated`.
+- Saltmere: `_salt_road()` is composed last in `saltmere.gd`, so no other placement moved; the scene diff is
+  additions only. It adds a portal to Emberrest in the south-west corner (screen −20, −22.5), which needs
+  `drowned_emperor_defeated` and shows "The salt road is lost in the red haze while the Emperor reigns." until
+  then, plus a signpost, a broken cart, a forge-fire light and the spawn `from_emberrest`.
+- Routing: `SceneRouter.AREAS` has `emberrest` (16), `glass_dunes` (16) and `brass_graveyard` (17), each with
+  `"hub": "emberrest"`. `LoadingScreen.REGIONS` names "Region IV · The Ember Waste". Loading art is
+  `assets/ui/loading/<area>.jpg`.
+
+**FP-11e – the Glass Dunes (`glass_dunes`, 112 × 144 m, level 16).** `tools/layout/areas/glass_dunes.gd`,
+`scripts/world/glass_dunes.gd`.
+- Way in: the entry stair from Emberrest is in the north.
+- Waypoint: by the wyrm's skull in the north-west, with a lore plate.
+- Rib bowl: in the centre, ringed by twelve wyrm ribs with gaps for the north, east and south roads.
+- Exits: the east pass to the Brass Graveyard. The basalt stair in the south is a sign placeholder ("Hot slag has
+  flowed over the lower steps") with spawn `from_underforge`; FP-11f swaps the sign for the portal.
+- Basalt ridges split the dune sea into valleys, and the roads are old flagstones half under the sand.
+- Sandstorms (4 permanent): the north valley band (2 m/s, blowing west), the east gust lane on the road to the
+  pass (3.5 m/s, into the player's face), the south valley band (2.5 m/s, blowing east) and a dust devil over the
+  glass field. With the Red Wind's 3 lanes the area has at most 7 push hazards (budget 12).
+- Heat vents: four in the south-east vent fissure on lava crust, `period` 4 s, `phase` 0/1/2/3 s, so they erupt
+  in turn.
+- The Red Wind (`glass_dunes_red_wind`): the event (r 12) has three waves of 7, 8 and 9 monsters from three points.
+  The third wave carries a rare. When the first wave rises, `raise_wind()` puts three sandstorm lanes (4.5 × 10 m,
+  3 m/s, blowing anticlockwise round the ring) on a `RedWind` pivot at the bowl's centre, which turns at 10°/s.
+  When the waves are beaten, the valve "Bank the wind-forge" (`requires_flag` the event) sets
+  `glass_dunes_wind_banked`: the lanes die down and the reward chest appears. If the player leaves with the
+  event won but the valve not closed, the lanes are rebuilt still blowing on the next entry.
+- The glass-sealed cache (S4): an iron door behind basalt in the south-west, flag `glass_dunes_cache`. Its
+  cooling valve hides among glass and spires in the north-east. Two chests and a guard pack.
+- About 50 monsters in 10 packs, including the cache guard, plus 24 in the event.
+
+**FP-11e – the Brass Graveyard (`brass_graveyard`, 100 × 120 m, level 17).**
+`tools/layout/areas/brass_graveyard.gd`, `scripts/world/brass_graveyard.gd`.
+- West: the pass from the dunes, the waypoint and a furnace shrine.
+- North: the paved temple quarter, with a colonnade, broken walls, sun pillars and the shift-board lore sign.
+- South: the basalt machine yard with giant gears, brass wrecks and pipe runs. Six heat vents along the pipes
+  fire in turn (phase step 0.66 s); a lava channel has a burn hazard.
+- Three wind valves, each with a guard pack: `brass_valve_north`, `brass_valve_south` and `brass_valve_east`.
+  Each stills the storm lane in its street. The south valve also seals the six vents.
+- The foreman's yard (centre-east) has an iron gate that needs all three valve flags. A permanent sandstorm
+  (r 8.5) inside it has `off_flag` `brass_storm_stilled`; the area script sets that flag when the third valve
+  closes, or on entry if all three are already closed.
+- **Foreman Vask** (encounter `foreman_vask`): a named rare `brass_sentinel` with one extra modifier, defeat
+  flag `brass_vask_defeated`, drop `sun_gear`. `arm_vask()` gives him +60 % more life and a 7 m burn aura
+  (0.6 × the level's hazard dps) that moves with him and goes out when he dies. His crew is a pack of four.
+- The glass-sealed cache (S4): north-west, flag `brass_graveyard_cache`; its cooling valve is in the south-east.
+- The temple road (north-east) is a sign placeholder with spawn `from_temple` for FP-11g.
+- 4 sandstorms (budget 12), 6 vents (budget 16), 1 burn hazard. About 50 monsters.
+- Quest item `sun_gear` ("The Sun Gear", `data/quest_items/sun_gear.tres`).
+
+**Ambience:** `amb_dunes` (dry gusting wind, ticking sand, a far singing dune) for Emberrest and the dunes;
+`amb_forge` (furnace roar, steam on a 2 s beat, a far hammer) for the graveyard.
+
+**Visual review (several render rounds):**
+- The sandstorm's big motes drew as hard-edged squares. `Hazard.puff()` now gives sandstorm and vent motes a
+  soft radial sprite, at 1.3 m (storm) and 0.55 m (smoke). They read as drifting dust and smoke.
+- Emberrest's all-flagstone yard was one orange field. It is now ash with flagstone lanes and basalt pads.
+- The graveyard's flagstone base was a flat brown. It is now dune sand with a paved avenue, flagstone streets, a
+  basalt machine yard and ash under the storms; ash patches under the storm lanes are lifted above the paving.
+- The dunes' ridge strips were straight rectangles. They are now ragged overlapping basalt patches.
+- The bowl's pipe ran through the valve; it now lies behind the valve along the rim.
+- A pale wyrm skull at Emberrest's salt road read as a body; it was replaced with glass shards.
+- Open: the warm palette still dominates from the top-down review camera, but the game camera reads well.
+
+**Tests:** `tests/integration/test_ember_areas.gd` (8 tests: the valve, the sun gate, grounds and the furnace
+shrine, marker references, the salt road, the hub, the dunes and the Red Wind, the graveyard, the valves and Vask).
+
+**Checks:** full suite 422 passed, 0 failed; smoke `SMOKE RESULT: 0 failures`; perf 0 budget warnings
+(emberrest 1 138 nodes, dunes 46 enemies / 0.37 ms AI, graveyard 49 enemies / 0.61 ms AI, rows in
+PERFORMANCE_BUDGETS.md).

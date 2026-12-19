@@ -27,6 +27,10 @@ const AREAS := {
 	"tide_archive": {"scene": "res://scenes/world/tide_archive.tscn", "name": "The Tide Archive", "level": 13, "hub": "saltmere"},
 	"pearl_vaults": {"scene": "res://scenes/world/pearl_vaults.tscn", "name": "The Pearl Vaults", "level": 14, "hub": "saltmere"},
 	"crown_sanctum": {"scene": "res://scenes/world/crown_sanctum.tscn", "name": "The Crown Sanctum", "level": 15, "hub": "saltmere"},
+	# Region IV – the Ember Waste (FP-11)
+	"emberrest": {"scene": "res://scenes/world/emberrest.tscn", "name": "Emberrest Caravanserai", "level": 16, "hub": "emberrest"},
+	"glass_dunes": {"scene": "res://scenes/world/glass_dunes.tscn", "name": "The Glass Dunes", "level": 16, "hub": "emberrest"},
+	"brass_graveyard": {"scene": "res://scenes/world/brass_graveyard.tscn", "name": "The Brass Graveyard", "level": 17, "hub": "emberrest"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

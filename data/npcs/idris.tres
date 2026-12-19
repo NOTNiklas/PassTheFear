@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "idris"
+display_name = "Forge-Speaker Idris"
+title = "Last Apprentice of the Concord"
+greeting = "Mind the furnace, Ash-born, it bites. It has burned since before my grandmother's grandmother, and it has never once been fed by a hand it trusted. Sit. You smell of salt, and of something drowned that finally lay down."
+look_class = "runeknight"
+plate_color = Color(1, 0.72, 0.38, 1)
+greetings = [{"flag": "glass_dunes_wind_banked", "text": "The red wind lay down over the rib bowl. I felt it in the furnace: the draught went soft for the first time in my life. Whatever you did out there, the forge noticed."}, {"flag": "brass_vask_defeated", "text": "Vask is still. He walked his rounds in the machine yard for longer than the Concord stood. I hope someone told him, at the end, that the shift was over."}]
+topics = [{"text": "The Brasswright Concord", "node": "concord"}, {"text": "The second sun", "node": "second_sun"}, {"text": "The mould", "node": "mould"}, {"text": "The waste beyond the gate", "node": "waste"}]
+dialogue = {"concord": {"text": "Smith-priests. They built Kel Ammaran round a temple and believed the sun was a furnace that had to be fed. So they fed it. Gold first, then brass, then everything they had. At the end, themselves.", "options": [{"text": "And you?", "next": "concord2"}, {"text": "Back", "next": ""}]}, "concord2": {"text": "My line kept the caravan furnace when the city burned. We were apprentices, too young to be fed to anything. Every Forge-Speaker since has been the last apprentice of a Concord that does not exist.", "options": [{"text": "Back", "next": ""}]}, "second_sun": {"text": "The last high smith tried to forge a second sun beneath the temple. A sun of their own, that would answer to the Concord and not to the sky. The sky answered first. The city burned to glass in a day, and the dunes still ring when you walk on them.", "options": [{"text": "Back", "next": ""}]}, "mould": {"text": "When the fragment fell, it fell into the temple's crucible, onto the brass god the high smith had been casting. The god woke. But listen: I have read the casting ledgers. The mould was cut centuries ago to a measure the Concord never chose. Someone prepared a place for that fragment to land.", "options": [{"text": "Back", "next": ""}]}, "waste": {"text": "The dune gate opens south onto the Glass Dunes. The red wind blows down the valleys; it will push you off your road and sand your eyes until your blows go wide. Spells do not care about sand. Neither do the vents, so watch the ground where it glows.", "options": [{"text": "Back", "next": ""}]}}

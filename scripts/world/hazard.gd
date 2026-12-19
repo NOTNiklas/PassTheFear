@@ -73,6 +73,25 @@ var _light: OmniLight3D
 var _embers: CPUParticles3D
 
 
+static var _puff: GradientTexture2D
+
+
+## A round, soft sprite for dust and smoke (FP-11e: the sandstorm's big motes drew as hard squares).
+static func puff() -> GradientTexture2D:
+	if _puff == null:
+		_puff = GradientTexture2D.new()
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+		_puff.gradient = g
+		_puff.fill = GradientTexture2D.FILL_RADIAL
+		_puff.fill_from = Vector2(0.5, 0.5)
+		_puff.fill_to = Vector2(0.5, 0.0)
+		_puff.width = 32
+		_puff.height = 32
+	return _puff
+
+
 ## dps for an area level: about 4 % of a same-level character's life per second.
 static func dps_for_level(level: int) -> float:
 	return 4.0 + 2.5 * level
@@ -141,7 +160,7 @@ func build() -> void:
 		_embers.gravity = Vector3(0, -0.2, -flow * 1.2)
 		_embers.initial_velocity_min = flow * 0.8
 		_embers.initial_velocity_max = flow * 1.6
-		mote = 0.55
+		mote = 1.3  # soft puffs (PUFF): the visible core is about half the quad
 	elif kind == "heat_vent":  # smoke curls up from the vent between eruptions
 		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 1.2, 10.0, 40.0)))
 		_embers.lifetime = 2.2
@@ -149,7 +168,7 @@ func build() -> void:
 		_embers.spread = 10.0
 		_embers.initial_velocity_min = 0.6
 		_embers.initial_velocity_max = 1.4
-		mote = 0.3
+		mote = 0.55
 	# Small quads and a scale near 1: the Compatibility renderer does not apply the particle scale to
 	# billboards reliably, so the size lives in the mesh (VS-01d fix: embers drew as 1 m squares).
 	_embers.scale_amount_min = 0.5
@@ -158,7 +177,9 @@ func build() -> void:
 	qm.size = Vector2(mote, mote)
 	var em := Vfx.mat(look["mote"], look["blend_add"] or kind != "sandstorm").duplicate() as StandardMaterial3D
 	if kind == "sandstorm":
-		em.albedo_color.a = 0.45
+		em.albedo_color.a = 0.4
+	if kind == "sandstorm" or kind == "heat_vent":  # FP-11e review: flat quads read as hard squares
+		em.albedo_texture = puff()
 	em.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	qm.material = em
 	_embers.mesh = qm

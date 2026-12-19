@@ -13,6 +13,8 @@ extends RegionComposition
 ##   north-east the cliff stair (a drowned arch at its head) down into the Drowned Causeway
 ##   north-west FP-10g: the drowned stair down to the Crown Sanctum, sealed until Corallith falls (composed
 ##              last, so the rest of the village keeps its placements)
+##   south-west FP-11d: the salt road south to Emberrest (Region IV), lost in the red haze until the Drowned
+##              Emperor falls (composed after the sanctum stair, for the same reason)
 ## North and east the village ends at the cliff edge; below, the ruins of Vael Ithra stand in the mist.
 
 const SCENE := "res://scenes/world/saltmere.tscn"
@@ -25,6 +27,7 @@ const SHRINE := Vector2(-3, 14)
 const STAIR := Vector2(18.5, 17.5)
 const GATE := Vector2(0, -25)
 const SANCTUM := Vector2(-13.5, 18.8)
+const SALT_ROAD := Vector2(-20.0, -22.5)
 
 
 func compose(comp: LayoutComposer) -> void:
@@ -46,6 +49,7 @@ func compose(comp: LayoutComposer) -> void:
 	_dressing()
 	_ground()
 	_sanctum_stair()
+	_salt_road()
 
 
 # ----------------------------------------------------------------- north: the lighthouse and the shrine
@@ -236,3 +240,17 @@ func _sanctum_stair() -> void:
 	c.light(LayoutComposer.at(head, yaw, Vector3(0, 4.4, 0.4)), 1.0, 6.0, TIDE, false)
 	c.spawn("from_sanctum", S(SANCTUM.x + 2.5, SANCTUM.y - 4.0), LayoutComposer.face(S(SANCTUM.x, SANCTUM.y), Vector3.ZERO) + 180.0)
 	c.occupy(head, 4.0)
+
+
+# ----------------------------------------------------------------- south-west: the salt road to Emberrest (FP-11d)
+func _salt_road() -> void:
+	c.begin("SaltRoad")
+	var gate := S(SALT_ROAD.x, SALT_ROAD.y)
+	var yaw := LayoutComposer.face(gate, Vector3.ZERO) + 180.0  # the road leads away from the village
+	c.point(LayoutPoint.Kind.PORTAL, gate, yaw, {"target_area": "emberrest", "target_spawn": "from_saltmere",
+		"label": "Emberrest (the salt road)", "model": "none", "requires_flag": "drowned_emperor_defeated",
+		"locked_text": "The salt road is lost in the red haze while the Emperor reigns."})
+	c.prop("Village_Signpost", LayoutComposer.at(gate, yaw, Vector3(2.6, 0, -2.4)), yaw + 160.0, 0.9)
+	c.prop("Village_Cart_Broken", LayoutComposer.at(gate, yaw, Vector3(-3.4, 0, -1.6)), yaw + 70.0, 0.8, {"none": true})
+	c.light(LayoutComposer.at(gate, yaw, Vector3(0, 2.2, 1.0)), 0.8, 5.0, FORGEFIRE, false)
+	c.spawn("from_emberrest", LayoutComposer.at(gate, yaw, Vector3(0, 0, -4.0)), yaw + 180.0)

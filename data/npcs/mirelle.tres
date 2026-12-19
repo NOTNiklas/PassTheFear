@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "mirelle"
+display_name = "Mirelle"
+title = "Glassblower"
+greeting = "Careful where you put your hands, the beads are still warm. Everything out there was sand once, and the fire made it glass. I only finish what the fire started."
+look_class = "ranger"
+plate_color = Color(0.75, 0.9, 0.95, 1)
+topics = [{"text": "Your glass", "node": "glass"}, {"text": "The glass-sealed caches", "node": "caches"}]
+dialogue = {"glass": {"text": "Dune glass from where the city burned. It holds heat for days and light for longer. The caravans pay well for lamps that never need oil. Most of it I melt down. Some of it I keep, when it remembers something.", "options": [{"text": "Back", "next": ""}]}, "caches": {"text": "The Concord sealed what it valued behind glass, poured hot over the door so no one could open it without the valve that cooled it. Three of those caches were never found. One in the dunes, one in the machine yard, one somewhere under the forges.", "options": [{"text": "Back", "next": ""}]}}

@@ -248,9 +248,9 @@ production plan.
 | FP-11 | Region IV – The Ember Waste (production plan: gameplay/REGION_EMBER_WASTE.md) | IN PROGRESS |
 | FP-11a | Region IV plan; sandstorm hazard (push, Sand-Blinded miss chance, valve off-flag), heat vents (telegraphed eruptions on a beat), boss `edge_kind "sandstorm"` + `pool_kind "heat_vent"`; enemies Cinder Construct, Brass Sentinel, Dune Stalker, Sun Acolyte, Cinder Husk, Forgewright (tinted reuses; own Meshy models pending for three) | COMPLETED |
 | FP-11b | Ember Waste kit (Blender): 23 pieces (dune, spire, basalt, obsidian, temple walls/columns, sun gate, stairs, sun pillar, brass wreck, gears, pipes, valve, anvil, furnace, lava channel/pool, heat vent, wyrm ribs/skull), 13 library materials, ground types (dune sand, ash, basalt, lava crust), WASTE light preset, catalog colliders, bake, gallery | COMPLETED |
-| FP-11c | Forge-valve switch style on `Waste_Valve`, the Sun Gate, hub shrine on the furnace | NOT STARTED |
-| FP-11d | Hub Emberrest, salt road from Saltmere, Forge-Speaker Idris, Mirelle | NOT STARTED |
-| FP-11e | Areas: the Glass Dunes (sandstorms, the Red Wind event), the Brass Graveyard (three wind valves, Foreman Vask → Sun Gear); ambience | NOT STARTED |
+| FP-11c | Forge-valve switch style on `Waste_Valve`, the Sun Gate, hub shrine on the furnace | COMPLETED |
+| FP-11d | Hub Emberrest, salt road from Saltmere, Forge-Speaker Idris, Mirelle | COMPLETED |
+| FP-11e | Areas: the Glass Dunes (sandstorms, the Red Wind event), the Brass Graveyard (three wind valves, Foreman Vask → Sun Gear); ambience | COMPLETED |
 | FP-11f | The Underforge and the Crucible Deep (heat vents, forge locks) + Anvilheart (2 phases → Heart Ingot); Meshy models for the placeholder enemies | NOT STARTED |
 | FP-11g | The Sun Temple + the Sunswallower, the Sun-Devourer (Meshy, 3 phases: volley, vent pools, red-wind edge) | NOT STARTED |
 | FP-11h | Quests Q15–Q19, S4, NPC lines, uniques; region driver and save round trip | NOT STARTED |

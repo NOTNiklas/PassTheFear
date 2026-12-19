@@ -109,7 +109,8 @@ func interact(by: Node) -> void:
 				"lantern": "The lantern's pale flame drives the spores back.",
 				"sac": "The heart sac bursts. Somewhere deeper, the root shudders.",
 				"sluice": "The wheel grinds round. Somewhere a sluice gate slams shut, and the water stills.",
-				"rune": "The runes wake one by one in the tide-mages' cold light."}.get(style, "Done.")
+				"rune": "The runes wake one by one in the tide-mages' cold light.",
+				"valve": "The wheel screams round. Deep below, a forge valve slams shut and the hot wind dies."}.get(style, "Done.")
 			EventBus.message.emit(line, Color(1.0, 0.8, 0.45))
 			SaveManager.save_game()
 		"sign":  # a gate that explains what it needs, a lore plaque
@@ -213,6 +214,8 @@ func show_switched(instant: bool) -> void:
 			_turn_sluice(instant)
 		"rune":
 			_wake_runes(instant)
+		"valve":
+			_close_valve(instant)
 
 
 ## FP-09c: a cleansing lantern – a pale, cold flame behind the glass and a steady light.
@@ -344,6 +347,79 @@ func _turn_sluice(instant: bool) -> void:
 	Sfx.play("gate", global_position, -6.0)
 	Vfx.sparks(self, global_position + Vector3(0, 0.4, 1.0), Color(0.7, 0.95, 1.0), 40, 4.0, 1.0)
 	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 5.0, Color(0.4, 0.9, 1.0), 0.8)
+
+
+# ----------------------------------------------------------------- FP-11c the Ember Waste's forge valve
+## Valve (ENV_Waste_Valve): the hand-wheel lies flat on the spindle top (VALVE_HUB metres up). rig_valve
+## gathers the wheel's rim, spokes, hub and the spindle under a pivot "Wheel" so it can spin about Y. Call
+## before `m` enters the tree.
+const VALVE_HUB := 1.92
+const VALVE_TURN := TAU * 3.0
+const VALVE_HOT := Color(1.0, 0.62, 0.18)
+const VALVE_COLD := Color(0.16, 0.13, 0.11)
+
+
+static func rig_valve(m: Node3D) -> void:
+	if m == null or m.get_node_or_null("Wheel") != null:
+		return
+	var pivot := Node3D.new()
+	pivot.name = "Wheel"
+	pivot.position = Vector3(0, VALVE_HUB, 0)
+	var parts: Array[Node] = []
+	for pre in ["WValveWheel", "WValveSpindle"]:
+		parts.append_array(m.find_children(pre + "*", "MeshInstance3D", true, false))
+	m.add_child(pivot)
+	for n in parts:
+		var mi := n as Node3D
+		var xf := _model_xf(m, mi)
+		mi.owner = null  # the glTF scene owns its meshes; the pivot is ours
+		mi.get_parent().remove_child(mi)
+		pivot.add_child(mi)
+		mi.transform = pivot.transform.affine_inverse() * xf
+
+
+## The pressure glass of an open valve burns hot (a small glow light); closed, it goes cold and dark.
+func prepare_valve() -> void:
+	var l := OmniLight3D.new()
+	l.name = "PressureLight"
+	l.light_color = VALVE_HOT
+	l.light_energy = 0.8
+	l.omni_range = 3.0
+	l.position = Vector3(0, 1.1, 0.6)
+	add_child(l)
+	var tw := l.create_tween().set_loops()
+	tw.tween_property(l, "light_energy", 0.45, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(l, "light_energy", 0.9, 0.45).set_trans(Tween.TRANS_SINE)
+
+
+## True while the valve's pressure glass still glows (open valve).
+func valve_hot() -> bool:
+	return get_node_or_null("PressureLight") != null
+
+
+## The wheel spins three turns, steam bursts from the standpipe, the pressure glass goes cold.
+func _close_valve(instant: bool) -> void:
+	var w := find_child("Wheel", true, false) as Node3D
+	var pl := get_node_or_null("PressureLight")
+	if pl != null:
+		remove_child(pl)
+		pl.queue_free()
+	var m := get_node_or_null("Model")
+	if m != null:
+		var cold := Vfx.mat(VALVE_COLD, false)
+		for g in m.find_children("WValveGlass*", "MeshInstance3D", true, false):
+			(g as MeshInstance3D).material_override = cold
+	if instant:
+		if w != null:
+			w.rotation.y = VALVE_TURN
+		return
+	if w != null:
+		create_tween().tween_property(w, "rotation:y", VALVE_TURN, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	Sfx.play("lever", global_position, 0.0, 0.0)
+	Sfx.play("gate", global_position, -6.0)
+	Vfx.sparks(self, global_position + Vector3(0, 1.8, 0), Color(0.85, 0.82, 0.78), 50, 3.5, 1.4)
+	Vfx.sparks(self, global_position + Vector3(0, 1.1, 0.4), Color(1.0, 0.6, 0.2), 20, 3.0, 0.6)
+	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 6.0, Color(1.0, 0.7, 0.4), 0.8)
 
 
 ## Rune obelisk (ENV_Sunk_Obelisk): the glyph columns start dark (hidden: plain stone).

@@ -493,6 +493,14 @@ func shrine(pos: Vector3, look: String = "") -> Interactable:
 		var tw := light.create_tween().set_loops()
 		tw.tween_property(light, "light_energy", 1.4, 1.3).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(light, "light_energy", 1.9, 1.5).set_trans(Tween.TRANS_SINE)
+	elif look.begins_with("Waste_"):  # FP-11c: the Ember Waste's forge furnace glows from its mouth (front, +Z)
+		light.light_color = Color(1.0, 0.5, 0.16)
+		light.light_energy = 2.0
+		light.omni_range = 7.5
+		light.position = Vector3(0, 0.9, 1.7)
+		var tw2 := light.create_tween().set_loops()
+		tw2.tween_property(light, "light_energy", 1.5, 0.9).set_trans(Tween.TRANS_SINE)
+		tw2.tween_property(light, "light_energy", 2.2, 1.2).set_trans(Tween.TRANS_SINE)
 	it.add_child(light)
 	return it
 
@@ -631,8 +639,10 @@ func waypoint(pos: Vector3, rot_y: float = 0.0) -> Interactable:
 ## the sphincter gate that waits on its flag).
 ## FP-10c: "sluice" (the Sunken Crown's sluice wheel – turned, it stills the currents that share its flag)
 ## and "rune" (a rune obelisk – woken, its glyphs light up; rune-locked doors wait on its flag).
+## FP-11c: "valve" (the Ember Waste's forge valve – closed, it stills the sandstorms and seals the heat vents
+## that share its flag).
 const SWITCH_MODELS := {"lever": "Lever", "bell": "Bell", "beacon": "Beacon", "lantern": "Blood_Lantern",
-	"sac": "Root_Heart_Sac", "sluice": "Sunk_Sluice", "rune": "Sunk_Obelisk"}
+	"sac": "Root_Heart_Sac", "sluice": "Sunk_Sluice", "rune": "Sunk_Obelisk", "valve": "Waste_Valve"}
 
 
 func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label: String = "") -> Interactable:
@@ -642,7 +652,8 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 	it.flag = flag
 	it.prompt_text = label if label != "" else {"lever": "Pull the lever", "bell": "Ring the bell",
 		"beacon": "Light the beacon", "lantern": "Light the lantern", "sac": "Burst the heart sac",
-		"sluice": "Turn the sluice wheel", "rune": "Wake the rune obelisk"}.get(style, "Use")
+		"sluice": "Turn the sluice wheel", "rune": "Wake the rune obelisk",
+		"valve": "Close the forge valve"}.get(style, "Use")
 	props.add_child(it)
 	it.position = pos
 	it.rotation.y = rot_y
@@ -650,6 +661,8 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 	m.name = "Model"
 	if style == "sluice":
 		Interactable.rig_sluice(m)
+	elif style == "valve":
+		Interactable.rig_valve(m)
 	it.add_child(m)
 	match style:
 		"lever":
@@ -674,6 +687,9 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 		"rune":
 			it.prepare_runes()
 			_solid(it, {"box": Vector3(1.5, 4.6, 1.5)})
+		"valve":
+			it.prepare_valve()
+			it.add_child(_prop_body(KitCatalog.collider("Waste_Valve")))
 	if GameState.has_flag(flag):
 		it.show_switched(true)
 	return it
