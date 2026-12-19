@@ -413,6 +413,44 @@ Tests: `tests/integration/test_sunken_quests.gd`.
   in the boss loot (`Enemy`). Because the item names its boss, Corallith's data did not need to change.
 - New statuses: `tide_surge` and `coral_ward`.
 
+### 6.2 The region loop (FP-10h, 2026-12-19)
+`tests/integration/region3_driver.gd` (extends `region2_driver.gd`) plays the region end to end through the
+real NPCs, portals, switches, doors, events and bosses. Run:
+`REGION=3 LOOP_CLASSES=warden LOOP_SPEED=4 godot --headless --path . res://tests/smoke.tscn`
+(`REGION_LEVEL` default 13, `REGION_SLOT` default 8).
+
+- **Start:** Q1–Q9 done, the Region I and II world flags set (`ash_king_defeated`, `thornheart_defeated`, …),
+  the earlier waypoints known. A kit "carried from earlier regions": the best of 40 item-level-12 rares, four
+  life and four mana flasks.
+- **Route:** Thornwatch (Seren: Q10) → the coast road → Saltmere (Oriel: Q10 in, Q11; Tamsin: S3) → the
+  Causeway: the Turning Tide, the culvert sluice, the plaza chest; S3's colossus vault (obelisk among the
+  western wrecks) → waypoint home (Q11 in, Q12 + Q13) → the Coral Quarter: S3's vault, the west, north and
+  east sluices, the water-gate, Archivist Thessane, the Tide Sigil → the Causeway → the Tide Archive:
+  obelisks A and B, the niche obelisk and S3's vault behind the Reading Pool (with its ambush), the Sealed
+  Stair → the Pearl Vaults: Corallith, the Pearl Seal, the reward room's chest, the portal home (Q12, Q13,
+  S3 in, Q14) → the drowned stair → the Crown Sanctum: the Crown Gate, the Drowned Emperor → the portal home
+  (Q14 in, the Tidebound Diadem checked) → save, load, `SaveSnapshot` diff, and every Region III flag, quest,
+  waypoint and quest item checked after the load.
+- Every boss and named fight has a respawn route, so a death leads back to the fight.
+
+**Results** (assisted bot, `LOOP_SPEED=4`, one seed per class):
+
+| Class | Result | Deaths | Assists | Corallith | Emperor | Kills | Level 13 → | Route (game s) |
+|---|---|---|---|---|---|---|---|---|
+| warden | 0 failures | 0 | 17 | 15.9 s | 11.7 s | 178 | 19 | 1 487 |
+| arcanist | 0 failures | 1 (Coral Quarter, west canal, level 15) | 2 | 17.4 s | 102.9 s | 184 | 19 | 1 560 |
+| ranger | 0 failures | 0 | 51 | 16.4 s | 15.4 s | 176 | 19 | 1 390 |
+
+**Balance signals:**
+- **XP overshoot.** Q10–Q14 and S3 pay 30 200 xp, about five levels at level 13 (Region II's chain paid about
+  15 000). With the kills, every class ends the region at level 19; the region is planned for 11–15. The
+  bosses fall in 12–17 s (the Emperor, level 16, took the arcanist 103 s). Halving the Region III quest xp,
+  or starting the loop lower, would put the bosses back in range. Not changed here: a balance call.
+- The ranger leans on assists (51 refills, mostly in the outdoor packs); the warden needs 17, the arcanist 2.
+- Bugs fixed on the way: the vault door's disc and the sluice wheel reparented model meshes without
+  clearing their owner, so each VAULT door and sluice printed ~20 engine warnings when an area loaded
+  (254 per region run). `door.gd` and `interactable.gd` now clear the owner first.
+
 ## 7. New systems and changes
 
 | System | Purpose | Where | Status |
@@ -513,10 +551,11 @@ rest use the emissive material without a light.
 ## 11. Acceptance
 - [ ] All six areas authored as layouts; the marker tests pass; every area passes the perf driver.
 - [ ] The main line Q10–Q14 can be completed by the region driver from a character who has beaten the
-  Mother of the Thornheart, for every class.
+  Mother of the Thornheart, for every class. (FP-10h: done for the warden, arcanist and ranger, §6.2; the
+  other classes are not yet run.)
 - [x] Currents, whirlpools, sluices (`off_flag`), the whirlpool death burst and the maelstrom edge work and
   are tested.
-- [ ] The dungeon plays through: rune obelisks, the Sealed Stair, Corallith, the Pearl Seal, the vault.
+- [x] The dungeon plays through: rune obelisks, the Sealed Stair, Corallith, the Pearl Seal, the vault.
 - [x] The boss fight works: three phases, seal, reward, return (FP-10g).
-- [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
+- [x] Flags, waypoints, quest items and NPC state survive a save round trip.
 - [ ] Every area has been rendered and checked by eye; no critical bugs are open.

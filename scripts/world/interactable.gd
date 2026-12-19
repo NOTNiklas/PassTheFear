@@ -301,6 +301,7 @@ static func rig_sluice(m: Node3D) -> void:
 	for n in parts:
 		var mi := n as Node3D
 		var xf := _model_xf(m, mi)
+		mi.owner = null  # the model's scene root no longer owns it once moved under the pivot (no engine warning)
 		mi.get_parent().remove_child(mi)
 		pivot.add_child(mi)
 		mi.transform = pivot.transform.affine_inverse() * xf
