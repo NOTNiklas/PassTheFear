@@ -254,7 +254,15 @@ production plan.
 | FP-11f | The Underforge and the Crucible Deep (heat vents, forge locks) + Anvilheart (2 phases → Heart Ingot); Meshy models for the placeholder enemies | COMPLETED (Meshy part PENDING: Anvilheart and the three placeholder enemies still play tinted reuses) |
 | FP-11g | The Sun Temple + the Sunswallower, the Sun-Devourer (Meshy, 3 phases: volley, vent pools, red-wind edge) | COMPLETED (Meshy part PENDING: the Sunswallower plays the Thorn Mother's HQ model, gold-tinted) |
 | FP-11h | Quests Q15–Q19, S4, NPC lines, uniques; region driver and save round trip | NOT STARTED |
-| FP-12 | Region V | NOT STARTED |
+| FP-12 | Region V – The City of Echoes (production plan: gameplay/REGION_CITY_OF_ECHOES.md) | IN PROGRESS |
+| FP-12a | Region V plan; echoes (death echo: weakened translucent copy for 5 s, no rewards, lightning scatters it; boss echo summons `summon_echo_time`), stilled time (`time_slow` hazard: Time-Slowed status, projectiles at 35 %, bosses unaffected, `off_flag`), boss `edge_kind`/`pool_kind "time_slow"`; enemies Hollow Citizen, Archive Warden, Memory Weaver, Clockwork Hound, Mirror Shade, Echo Scribe (tinted reuses; own Meshy models pending for three) | COMPLETED |
+| FP-12b | City of Echoes kit (Blender): 21 pieces (facade and ruin, colonnade, broken column, street arch, stairs, balustrade, bridge, clock tower, clock gears, archive shelf, lectern, statue and fallen statue, street lamp, mirror and shards, memory crystal, fountain, rubble, time rift), 12 library materials, ground types (setts, marble, dust, flagstone), ECHOES light preset, catalog colliders, bake, gallery | COMPLETED |
+| FP-12c | Clock and mirror switch styles, the Archive Gate, hub shrine on the fountain | NOT STARTED |
+| FP-12d | Hub Lampwick Gate, north road from Emberrest, Lamplighter Maren, Pell the bookbinder | NOT STARTED |
+| FP-12e | Areas: the Hollow Boulevards (the Last Parade event), the Stopped Quarter (Bellwarden Ossory → Hour Key); ambience | NOT STARTED |
+| FP-12f | The Mirror Galleries and the Hall of Reflections (mirror locks) + Selvane, the Mirrored Duke (→ Silvered Eye); Meshy models for the placeholder enemies | NOT STARTED |
+| FP-12g | The Great Archive + the Nameless Archivist (Meshy, 3 phases: volley, stilled pools and echo summons, still margin) | NOT STARTED |
+| FP-12h | Quests Q20–Q24, S5, NPC lines, uniques; region driver and save round trip | NOT STARTED |
 | FP-13 | Region VI | NOT STARTED |
 | FP-14 | Region VII | NOT STARTED |
 | FP-15 | Story campaign integration | NOT STARTED |

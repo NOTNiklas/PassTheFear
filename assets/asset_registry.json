@@ -88,7 +88,8 @@
       "source": "meshy",
       "path": "res://assets/enemies/meshy/ENM_Skeleton_HQ.glb",
       "targets": [
-        "enemy:skeleton"
+        "enemy:skeleton",
+        "enemy:mirror_shade"
       ],
       "fallback": "res://assets/enemies/ENM_Skeleton.glb",
       "pipeline": "text_to_3d_preview (meshy-t2.5, t-pose, 9k faces) -> text_to_3d_refine (meshy-6-lite texture, 2k) -> check_rigging -> rig_model (biped, 1.8 m) -> animate_model x5 -> blender/meshy/merge_meshy_clips.py --texture 1024",
@@ -126,7 +127,10 @@
       "lod": "Godot generated",
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 5/5 enemy clips",
-      "import_status": "imported, validated"
+      "import_status": "imported, validated",
+      "target_notes": {
+        "enemy:mirror_shade": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)"
+      }
     },
     {
       "id": "wpn_ashblade_hq",
@@ -648,7 +652,8 @@
       "targets": [
         "enemy:ashbound_knight",
         "enemy:crownguard",
-        "enemy:brass_sentinel"
+        "enemy:brass_sentinel",
+        "enemy:archive_warden"
       ],
       "fallback": "res://assets/enemies/ENM_Skeleton.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; held weapons stripped) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.1 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 2.0; sword and shield as attachments",
@@ -725,7 +730,8 @@
       "animation": "complete: 5/5 enemy clips + Walk, Block, Charge",
       "import_status": "imported, validated",
       "target_notes": {
-        "enemy:brass_sentinel": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Ashbound Knight with a brass model_tint"
+        "enemy:brass_sentinel": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Ashbound Knight with a brass model_tint",
+        "enemy:archive_warden": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)"
       }
     },
     {
@@ -1446,7 +1452,8 @@
       "source": "meshy",
       "path": "res://assets/enemies/meshy/ENM_DrownedCourtier_HQ.glb",
       "targets": [
-        "enemy:drowned_courtier"
+        "enemy:drowned_courtier",
+        "enemy:hollow_citizen"
       ],
       "fallback": "res://assets/enemies/ENM_Ghoul.glb",
       "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 1.95",
@@ -1498,7 +1505,8 @@
       "path": "res://assets/enemies/meshy/ENM_Tidecaller_HQ.glb",
       "targets": [
         "enemy:tidecaller",
-        "enemy:sun_acolyte"
+        "enemy:sun_acolyte",
+        "enemy:memory_weaver"
       ],
       "fallback": "res://assets/enemies/ENM_Cultist.glb",
       "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 1.9",
@@ -1539,7 +1547,8 @@
       "import_status": "imported, validated",
       "model_scale": 1.9,
       "target_notes": {
-        "enemy:sun_acolyte": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Tidecaller with a sun-orange model_tint"
+        "enemy:sun_acolyte": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Tidecaller with a sun-orange model_tint",
+        "enemy:memory_weaver": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)"
       }
     },
     {
@@ -1553,7 +1562,8 @@
       "path": "res://assets/enemies/meshy/ENM_ReefStalker_HQ.glb",
       "targets": [
         "enemy:reef_stalker",
-        "enemy:dune_stalker"
+        "enemy:dune_stalker",
+        "enemy:clockwork_hound"
       ],
       "fallback": "res://assets/enemies/ENM_Ghoul.glb",
       "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 2.0",

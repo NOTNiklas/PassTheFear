@@ -324,6 +324,44 @@ pulsing), `sun_flagstone`.
 
 ![Ember Waste kit under the Ember light](img/ember_kit.jpg)
 
+## 2d. The City of Echoes kit (FP-12b)
+
+`blender/environment/build_echo_kit.py` builds Region V's pieces (REGION_CITY_OF_ECHOES.md §8.1) the same
+way: Ashmark helpers and conventions, `AM_*` library materials, post-import swap, bake. `test_ashmark_kit`
+lists the `ENV_Echo_*` files with the others (prop budget 5k triangles for `Echo_`); `test_echo_kit`
+checks the set, its materials, colliders, passages, ground ids and the light preset.
+
+```bash
+.tools/bvenv/bin/python blender/environment/build_echo_kit.py [prefix ...]   # 21 pieces
+```
+
+| Piece | Triangles | Collider (KitCatalog) | Notes |
+|---|---|---|---|
+| Echo_Facade, Echo_Facade_Ruin | 4.0k / 1.6k | box 6.2 × 8.6 × 1.2 (fades) / standing bay + stub, a 2.2 m breach open (fades) | townhouse front, 2 storeys, door with fanlight, balcony, dentil cornice |
+| Echo_Colonnade, Echo_Column_Broken | 3.3k / 1.1k | one box per column, the bays open (fades) / cylinder r 0.65 | fluted columns with scroll capitals under an entablature |
+| Echo_Arch, Echo_Stairs, Echo_Balustrade | 5.0k / 2.2k / 1.3k | pier boxes, 4.4 m passage open / box 5.8 × 1.6 × 3 / box 4.4 × 1.2 × 0.5 | the Archive Gate model with a stopped clock; steps with lamp newels |
+| Echo_Bridge | 4.2k | the two parapets only (deck walkable) | 9 m along Godot Z, 4.4 m wide, lamps on two piers |
+| Echo_Clock_Tower, Echo_Clock_Gears | 2.8k / 2.3k | box 3.2 × 12 × 3.2 (fades) / box | four lit dials stopped at the same minute; the gears are the clock switch model (FP-12c) |
+| Echo_Archive_Shelf, Echo_Lectern | 2.6k / 0.5k | box 3.4 × 4.3 × 0.9 (fades) / cylinder r 0.45 | leather and vellum volumes, ladder; open book and violet candle |
+| Echo_Statue, Echo_Statue_Fallen | 0.8k / 1.2k | box / cylinder r 1.0 | the faceless hooded Recorder; toppled on its back |
+| Echo_Street_Lamp | 0.5k | cylinder r 0.3 | caged lantern (Lamp): put a LAMPLIGHT light near it |
+| Echo_Mirror, Echo_Mirror_Shards | 0.6k / 0.3k | box / none | the mirror switch model (FP-12c), cracked glass; walk-through shards |
+| Echo_Memory_Crystal, Echo_Fountain | 1.1k / 2.0k | cylinder r 0.9 / cylinder r 2.4 | violet crystals (Memory); the dry fountain is the hub shrine (FP-12c) |
+| Echo_Rubble, Echo_Time_Rift | 1.3k / 1.2k | none | the rift is the dressing under a `time_slow` hazard (stones and pages hang in the air) |
+
+**New library materials:** EchoMarble (512 px), EchoMarbleDark, EchoSlate, EchoBronze, EchoIron, EchoPaper,
+EchoLeather, EchoWood, EchoMirror (faintly self-lit: the gl_compatibility renderer has no probes to reflect);
+emissive EchoMemory (violet), EchoLamp (cool white) and EchoDial (warm ivory).
+
+**Ground** (`build_ground.py` + `GroundKit`): `echo_cobble` (granite setts), `echo_marble` (veined slabs with
+slate corners), `echo_dust` (grey dust with lost pages), `echo_flagstone` (the cobble in cool grey).
+
+**The Echoes light** (`RegionComposition.ECHOES`): a low blue-white dusk sun, violet-grey ambient, thin grey
+haze; `MEMORY` is the crystal, echo and stilled-time light colour, `LAMPLIGHT` the street lamps'.
+`kit_gallery.gd` renders with it under `LIGHT=echoes`, on the setts.
+
+![City of Echoes kit under the Echoes light](img/echo_kit.jpg)
+
 ## 3. Lighting: the Ashmark look
 
 The default AreaBase sun (rotation −52°, 35°, 0) shines from almost the camera direction (camera pitch −55°,

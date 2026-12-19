@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "AM_EchoMirror"
+albedo_color = Color(0.3740, 0.3858, 0.4221, 1)
+metallic = 0.550
+roughness = 0.120
+emission_enabled = true
+emission = Color(0.3000, 0.3200, 0.4500, 1)
+emission_energy_multiplier = 0.80
