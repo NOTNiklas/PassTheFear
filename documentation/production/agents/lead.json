@@ -278,11 +278,15 @@
     {
       "time": "2026-12-19 15:45 UTC",
       "msg": "Merged dunes FP-11c/d/e (Emberrest, Glass Dunes, Brass Graveyard); suite 422/422"
+    },
+    {
+      "time": "2026-12-19 16:16 UTC",
+      "msg": "Merged forge FP-11f/g (Underforge, Crucible Deep, Anvilheart, Sun Temple, Sunswallower); suite 432/432"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-19 15:45 UTC"
+  "updated": "2026-12-19 16:16 UTC"
 }
