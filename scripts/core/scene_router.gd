@@ -34,6 +34,10 @@ const AREAS := {
 	"underforge": {"scene": "res://scenes/world/underforge.tscn", "name": "The Underforge", "level": 18, "hub": "emberrest"},
 	"crucible_deep": {"scene": "res://scenes/world/crucible_deep.tscn", "name": "The Crucible Deep", "level": 19, "hub": "emberrest"},
 	"sun_temple": {"scene": "res://scenes/world/sun_temple.tscn", "name": "The Sun Temple", "level": 20, "hub": "emberrest"},
+	# Region V – the City of Echoes (FP-12)
+	"lampwick": {"scene": "res://scenes/world/lampwick.tscn", "name": "Lampwick Gate", "level": 21, "hub": "lampwick"},
+	"hollow_boulevards": {"scene": "res://scenes/world/hollow_boulevards.tscn", "name": "The Hollow Boulevards", "level": 21, "hub": "lampwick"},
+	"stopped_quarter": {"scene": "res://scenes/world/stopped_quarter.tscn", "name": "The Stopped Quarter", "level": 22, "hub": "lampwick"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

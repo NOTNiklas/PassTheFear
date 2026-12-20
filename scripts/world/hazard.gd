@@ -44,6 +44,9 @@ var _vent_t := 0.0
 var _ring: MeshInstance3D
 ## FP-09c: > 0 = a temporary hazard (a sporebloat's death cloud) that withers after this many seconds.
 var lifetime := -1.0
+## FP-12e: a pushing or stilling hazard that acts on the player alone (Bellwarden Ossory's slowing aura walks
+## with him and must not slow him or his wardens).
+var player_only := false
 var area: AreaBase
 var _t := 0.0
 var _blight_t := 0.0
@@ -287,7 +290,7 @@ func _bodies() -> Array:
 	var bodies: Array = []
 	if area.player != null and area.player.combatant != null and not area.player.combatant.dead:
 		bodies.append(area.player)
-	if is_inside_tree():
+	if is_inside_tree() and not player_only:
 		for e in get_tree().get_nodes_in_group("enemy"):
 			var en := e as Enemy
 			if en != null and en.combatant != null and not en.combatant.is_boss and not en.combatant.dead:

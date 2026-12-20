@@ -110,7 +110,10 @@ func interact(by: Node) -> void:
 				"sac": "The heart sac bursts. Somewhere deeper, the root shudders.",
 				"sluice": "The wheel grinds round. Somewhere a sluice gate slams shut, and the water stills.",
 				"rune": "The runes wake one by one in the tide-mages' cold light.",
-				"valve": "The wheel screams round. Deep below, a forge valve slams shut and the hot wind dies."}.get(style, "Done.")
+				"valve": "The wheel screams round. Deep below, a forge valve slams shut and the hot wind dies.",
+				"clock": "The wheels shudder, catch and turn. For the first time in an age, the clock ticks.",
+				"mirror": "The mirror swings upright and catches the lamplight. A pale beam runs out across the floor.",
+				"lamp": "The wick takes the flame. Warm light spills over the stones, and the stilled air stirs."}.get(style, "Done.")
 			EventBus.message.emit(line, Color(1.0, 0.8, 0.45))
 			SaveManager.save_game()
 		"sign":  # a gate that explains what it needs, a lore plaque
@@ -216,6 +219,12 @@ func show_switched(instant: bool) -> void:
 			_wake_runes(instant)
 		"valve":
 			_close_valve(instant)
+		"clock":
+			_restart_clock(instant)
+		"mirror":
+			_turn_mirror(instant)
+		"lamp":
+			_light_lamp(instant)
 
 
 ## FP-09c: a cleansing lantern – a pale, cold flame behind the glass and a steady light.
@@ -421,6 +430,222 @@ func _close_valve(instant: bool) -> void:
 	Vfx.sparks(self, global_position + Vector3(0, 1.8, 0), Color(0.85, 0.82, 0.78), 50, 3.5, 1.4)
 	Vfx.sparks(self, global_position + Vector3(0, 1.1, 0.4), Color(1.0, 0.6, 0.2), 20, 3.0, 0.6)
 	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 6.0, Color(1.0, 0.7, 0.4), 0.8)
+
+
+# ----------------------------------------------------------------- FP-12c the City of Echoes' switches
+## Clockwork (ENV_Echo_Clock_Gears): three meshed bronze wheels on arbors running front to back (+Z), stopped
+## at the moment the fragment fell. rig_clock gathers each wheel's rim, spokes and hub under a pivot
+## "Wheel<k>" on its arbor, and the pendulum's rod and bob under "Pendulum" at its hanger. Restarted, the
+## wheels turn for good (each at its own rate, meshed wheels in turn against each other) and the pendulum swings.
+## CLOCK_WHEELS: [centre (model space), turns per second (sign = direction)].
+const CLOCK_WHEELS := [[Vector3(-0.7, 1.55, 0.05), 0.08], [Vector3(0.62, 1.35, -0.07), -0.12],
+	[Vector3(0.75, 2.27, 0.05), 0.192]]
+const CLOCK_HANGER := Vector3(0.75, 2.55, 0.32)
+const CLOCK_SWING := 0.26
+const CLOCK_STILL := Color(0.62, 0.45, 1.0)
+const CLOCK_RUN := Color(1.0, 0.78, 0.5)
+
+
+static func rig_clock(m: Node3D) -> void:
+	if m == null or m.get_node_or_null("Wheel0") != null:
+		return
+	var pivots: Array[Node3D] = []
+	for k in CLOCK_WHEELS.size():
+		var p := Node3D.new()
+		p.name = "Wheel%d" % k
+		p.position = CLOCK_WHEELS[k][0]
+		pivots.append(p)
+	var pend := Node3D.new()
+	pend.name = "Pendulum"
+	pend.position = CLOCK_HANGER
+	var parts: Array[Node] = m.find_children("EGearWheel*", "MeshInstance3D", true, false)
+	var swing: Array[Node] = []
+	for pre in ["EGearRod", "EGearBob"]:
+		swing.append_array(m.find_children(pre + "*", "MeshInstance3D", true, false))
+	for p in pivots:
+		m.add_child(p)
+	m.add_child(pend)
+	for n in parts:
+		var mi := n as MeshInstance3D
+		var xf := _model_xf(m, mi)
+		var c := xf * mi.get_aabb().get_center()
+		# the wheel whose rim the part lies within, relative to its size (spokes of the small wheel stay its own)
+		var best := 0
+		var best_d := INF
+		for k in CLOCK_WHEELS.size():
+			var d := Vector2(c.x, c.y).distance_to(Vector2(CLOCK_WHEELS[k][0].x, CLOCK_WHEELS[k][0].y))
+			if d < best_d:
+				best_d = d
+				best = k
+		_reparent_keep(m, mi, pivots[best], xf)
+	for n in swing:
+		var mi := n as Node3D
+		_reparent_keep(m, mi, pend, _model_xf(m, mi))
+
+
+## Moves mesh `mi` of model `m` (out of the tree) under `pivot`, keeping its model-space transform `xf`.
+static func _reparent_keep(_m: Node3D, mi: Node3D, pivot: Node3D, xf: Transform3D) -> void:
+	mi.owner = null  # the glTF scene owns its meshes; the pivot is ours
+	mi.get_parent().remove_child(mi)
+	pivot.add_child(mi)
+	mi.transform = pivot.transform.affine_inverse() * xf
+
+
+## A stopped clock: a dim violet glow of stilled time behind the wheels.
+func prepare_clock() -> void:
+	var l := OmniLight3D.new()
+	l.name = "ClockLight"
+	l.light_color = CLOCK_STILL
+	l.light_energy = 0.5
+	l.omni_range = 4.0
+	l.position = Vector3(0, 1.8, 0.9)
+	add_child(l)
+
+
+## True once the clockwork has been restarted (its glow turns warm).
+func clock_running() -> bool:
+	var l := get_node_or_null("ClockLight") as OmniLight3D
+	return l != null and l.light_color == CLOCK_RUN
+
+
+## The wheels start to turn (and keep turning), the pendulum swings, the violet glow warms to brass.
+func _restart_clock(instant: bool) -> void:
+	var l := get_node_or_null("ClockLight") as OmniLight3D
+	if l != null:
+		l.light_color = CLOCK_RUN
+		l.light_energy = 0.8
+	for k in CLOCK_WHEELS.size():
+		var w := find_child("Wheel%d" % k, true, false) as Node3D
+		if w == null:
+			continue
+		var rate: float = CLOCK_WHEELS[k][1]
+		var tw := w.create_tween().set_loops()
+		tw.tween_property(w, "rotation:z", TAU * signf(rate), 1.0 / absf(rate)).as_relative()
+	var pend := find_child("Pendulum", true, false) as Node3D
+	if pend != null:
+		pend.rotation.z = CLOCK_SWING * 0.5
+		var tw2 := pend.create_tween().set_loops()
+		tw2.tween_property(pend, "rotation:z", -CLOCK_SWING, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw2.tween_property(pend, "rotation:z", CLOCK_SWING, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if instant:
+		return
+	Sfx.play("lever", global_position, 0.0, 0.0)
+	Sfx.play("bell", global_position, -8.0)
+	Vfx.sparks(self, global_position + Vector3(0, 1.8, 0.4), Color(1.0, 0.8, 0.5), 30, 3.0, 0.8)
+	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 6.0, Color(0.8, 0.75, 1.0), 0.9)
+
+
+## Mirror (ENV_Echo_Mirror): the arch-topped frame, its backing and its glass turn on the pivot between the
+## posts (MIRROR_PIVOT, about X). rig_mirror gathers them under "Glass". Unturned, the mirror leans forward and
+## stares at the floor (MIRROR_TILT); turned, it swings upright and throws a beam of lamplight ahead (+Z,
+## MIRROR_BEAM metres) – the mirror locks of FP-12f wait on its flag.
+const MIRROR_PIVOT := Vector3(0, 1.75, 0)
+const MIRROR_TILT := 0.42
+const MIRROR_BEAM := 7.0
+const MIRROR_LIGHT := Color(1.0, 0.88, 0.66)
+
+
+static func rig_mirror(m: Node3D) -> void:
+	if m == null or m.get_node_or_null("Glass") != null:
+		return
+	var pivot := Node3D.new()
+	pivot.name = "Glass"
+	pivot.position = MIRROR_PIVOT
+	var parts: Array[Node] = []
+	for pre in ["EMirFrame", "EMirBack", "EMirShard", "EMirCrack"]:
+		parts.append_array(m.find_children(pre + "*", "MeshInstance3D", true, false))
+	m.add_child(pivot)
+	for n in parts:
+		var mi := n as Node3D
+		_reparent_keep(m, mi, pivot, _model_xf(m, mi))
+
+
+func prepare_mirror() -> void:
+	var g := find_child("Glass", true, false) as Node3D
+	if g != null:
+		g.rotation.x = MIRROR_TILT
+
+
+## True once the mirror has been turned to the light (its beam is out).
+func mirror_lit() -> bool:
+	return get_node_or_null("Beam") != null
+
+
+## The glass swings upright, a beam of lamplight runs out ahead of it, the crack at its heart flares.
+func _turn_mirror(instant: bool) -> void:
+	var g := find_child("Glass", true, false) as Node3D
+	var beam := MeshInstance3D.new()
+	beam.name = "Beam"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.28, 0.28, MIRROR_BEAM)
+	beam.mesh = bm
+	beam.material_override = Vfx.mat(Color(MIRROR_LIGHT, 0.35))
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = Vector3(0, 1.6, 0.2 + MIRROR_BEAM * 0.5)
+	add_child(beam)
+	var l := OmniLight3D.new()
+	l.name = "MirrorLight"
+	l.light_color = MIRROR_LIGHT
+	l.light_energy = 1.2
+	l.omni_range = 5.0
+	l.position = Vector3(0, 1.6, 1.0)
+	add_child(l)
+	if instant:
+		if g != null:
+			g.rotation.x = 0.0
+		return
+	if g != null:
+		create_tween().tween_property(g, "rotation:x", 0.0, 1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	beam.scale = Vector3(1, 1, 0.02)
+	beam.position.z = 0.2
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(beam, "scale:z", 1.0, 0.6).set_delay(0.8)
+	tw.tween_property(beam, "position:z", 0.2 + MIRROR_BEAM * 0.5, 0.6).set_delay(0.8)
+	Sfx.play("lever", global_position, -2.0, 0.0)
+	Sfx.play("waypoint", global_position, -4.0)
+	Vfx.sparks(self, global_position + Vector3(0.2, 1.6, 0.3), MIRROR_LIGHT, 30, 3.0, 0.8)
+
+
+## Street lamp (ENV_Echo_Street_Lamp): its glass hangs dark until a lamplighter's flame is put to it; lit, it
+## burns warm (AreaBase.ECHO_LAMP_WARM) with a gentle flicker.
+const LAMP_GLASS := Vector3(0.62, 3.19, 0.0)
+const LAMP_DARK := Color(0.12, 0.11, 0.14)
+
+
+func prepare_lamp() -> void:
+	var dark := Vfx.mat(LAMP_DARK, false)
+	var m := get_node_or_null("Model")
+	if m != null:
+		for g in m.find_children("ELampGlass*", "MeshInstance3D", true, false):
+			(g as MeshInstance3D).material_override = dark
+
+
+## True once the lamp burns.
+func lamp_lit() -> bool:
+	return get_node_or_null("LampLight") != null
+
+
+func _light_lamp(instant: bool) -> void:
+	var warm := Vfx.mat(AreaBase.ECHO_LAMP_WARM, false)
+	var m := get_node_or_null("Model")
+	if m != null:
+		for g in m.find_children("ELampGlass*", "MeshInstance3D", true, false):
+			(g as MeshInstance3D).material_override = warm
+	var l := OmniLight3D.new()
+	l.name = "LampLight"
+	l.light_color = AreaBase.ECHO_LAMP_WARM
+	l.light_energy = 2.4
+	l.omni_range = 10.0
+	l.position = LAMP_GLASS
+	add_child(l)
+	var tw := l.create_tween().set_loops()
+	tw.tween_property(l, "light_energy", 2.0, 0.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(l, "light_energy", 2.5, 0.8).set_trans(Tween.TRANS_SINE)
+	if instant:
+		return
+	Sfx.play("beacon", global_position, -4.0)
+	Vfx.sparks(self, global_position + LAMP_GLASS, AreaBase.ECHO_LAMP_WARM, 30, 3.0, 0.9)
+	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 8.0, AreaBase.ECHO_LAMP_WARM, 1.0)
 
 
 ## Rune obelisk (ENV_Sunk_Obelisk): the glyph columns start dark (hidden: plain stone).

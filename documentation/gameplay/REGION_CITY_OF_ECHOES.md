@@ -264,10 +264,12 @@ the per-level growth. Echo-bearers keep a little less life, because each fights 
 | Stilled pools | the boss's timed pools as stilled time | `BossPhaseData.pool_kind = "time_slow"`, `Boss.spawn_pool` | done (FP-12a) |
 | Region lighting preset | cool dusk, violet memory light | `RegionComposition.ECHOES` (+ `MEMORY`), `kit_gallery.gd` `LIGHT=echoes` | done (FP-12b) |
 | Ground materials | city cobble, veined marble, archive dust | `GroundKit` ids, `build_ground.py` | done (FP-12b) |
-| Clock switch | a switch style that turns `Echo_Clock_Gears` and dissolves stilled time | `LayoutPoint.SwitchStyle.CLOCK` | FP-12c |
-| Mirror switch | a switch style that turns `Echo_Mirror` to catch the light | `LayoutPoint.SwitchStyle.MIRROR` | FP-12c |
-| Archive gate | the archive gate opens on flag + item | `LayoutDoor.Model.ARCHIVE` on `Echo_Arch` | FP-12c |
-| Ambience and music | "city", "archive" beds | `MusicDirector.AMBIENCE` | FP-12e / FP-12g |
+| Clock switch | a switch style that turns `Echo_Clock_Gears` and dissolves stilled time | `LayoutPoint.SwitchStyle.CLOCK`, `Interactable.rig_clock` | done (FP-12c) |
+| Mirror switch | a switch style that turns `Echo_Mirror` to catch the light | `LayoutPoint.SwitchStyle.MIRROR`, `Interactable.rig_mirror` | done (FP-12c) |
+| Street-lamp switch | a dark `Echo_Street_Lamp` the player lights (warm flame) | `LayoutPoint.SwitchStyle.LAMP` | done (FP-12c) |
+| Archive gate | the archive gate opens on flag + item | `LayoutDoor.Model.ARCHIVE` on `Echo_Arch`, `Door._build_archive` | done (FP-12c) |
+| Player-only hazard | a stilling hazard that slows the player but not enemies (Ossory's aura) | `Hazard.player_only` | done (FP-12e) |
+| Ambience and music | "city", "clocks" (done, FP-12e); "archive" | `MusicDirector.AMBIENCE` | FP-12e / FP-12g |
 
 ## 8. Assets
 
@@ -433,3 +435,87 @@ materials; at most 12 dynamic lights per area.
   - the clock movement's wheels read a little busy behind their frame;
   - the standing statue's hood is plain from the game camera.
 - Tests: `test_echo_kit` (3). `test_ashmark_kit` now includes `ENV_Echo_*` with the 5k budget.
+
+## 13. As built (FP-12c/d/e, 2026-12-20)
+
+**FP-12c – switch, door and shrine styles.**
+- **Clock switch** (`LayoutPoint.SwitchStyle.CLOCK`, prompt "Restart the clockwork", model `Echo_Clock_Gears`):
+  `Interactable.rig_clock` gathers the movement's three gear wheels under pivots `Wheel0–2` on their arbors and
+  the pendulum's rod and bob under `Pendulum`. Stopped, a faint violet `ClockLight`; restarted, the wheels turn
+  at their own rates, the pendulum swings, the light goes warm (`clock_running()`), a bell and a ring.
+- **Mirror switch** (`MIRROR`, "Turn the mirror to the light", `Echo_Mirror`): `rig_mirror` pivots the glass,
+  frame and backing (`Glass`), which leans forward (`MIRROR_TILT`) and stares at the floor. Turned, it swings
+  upright and throws a 7 m beam of lamplight ahead (`Beam`, `MirrorLight`; `mirror_lit()`).
+- **Street-lamp switch** (`LAMP`, "Light the street lamp", `Echo_Street_Lamp`): dark glass until lit; lit, a
+  warm flickering `LampLight` (`lamp_lit()`).
+- All three build in their done state when the flag is already set, carry the kit collider, and (like the
+  forge valve) go out of the "interactable" group once used. Any hazard whose `off_flag` is the switch's flag
+  runs on – a clock, mirror or lamp dissolves stilled time.
+- **Archive gate** (`LayoutDoor.Model.ARCHIVE` on `Echo_Arch`): two bronze lattice leaves with rosettes and a
+  violet veil of stilled air (`Veil`) in the passage; the arch's clock hands are gathered under `ClockHands`;
+  a dim `ArchiveLight` medallion. Opening (flags + item), the leaves slide `ARCHIVE_SLIDE` m into the piers,
+  the veil fades, the hands run three turns and the medallion lights.
+- **Fountain shrine** (`AreaBase.shrine` with an `Echo_` look): the dry fountain's Recorder holds up a warm
+  lamp (`ECHO_LAMP_WARM`) that breathes slowly.
+- `Hazard.player_only` (FP-12e): a pushing or stilling hazard that acts on the player alone.
+
+**FP-12d – Lampwick Gate and the north road.**
+- `scripts/world/lampwick.gd`, `tools/layout/areas/lampwick.gd` (48 × 56 m, 124 markers): the last lit plaza
+  of the city, ringed by townhouse fronts (camera fade). The fountain shrine in the middle with eight street
+  lamps, every other one lit; the north gate (`Echo_Arch`, lamplighters' board) to the Hollow Boulevards; the
+  west arcade (colonnade) with Pell's stall, a lectern and archive shelves; the smithy east; the trader's wagon
+  (Old Tamsin) south-west; the stash and a brazier south-east; the waypoint and Lamplighter Maren by the south
+  road; a clock tower and a statue as landmarks. Grounds: setts, flagstone paths, marble under the arcade.
+  Light: ECHOES with lower sun and ambient so the warm lamps carry the plaza.
+- NPCs: `maren` (Lamplighter Maren, Warden of the Last Lamplighters; greetings change with
+  `hollow_boulevards_parade_lamp` and `stopped_quarter_ossory_defeated`) and `pell` (Pell, bookbinder). Their
+  quest lines are FP-12h.
+- Emberrest's north road (`emberrest.gd`, composed last: the caravanserai's other markers keep their places
+  and ids): a portal to `lampwick`/`from_emberrest` that needs `sunswallower_defeated` ("The north road ends in
+  a wall of grey haze while the Sun-Devourer burns."), a street lamp, a signpost, spawn `from_lampwick`.
+- Routing: `SceneRouter.AREAS` lampwick (21, hub), hollow_boulevards (21), stopped_quarter (22), all with
+  `"hub": "lampwick"`; the loading screen's region line "Region V · The City of Echoes"; loading art for all
+  three (`assets/ui/loading/`).
+- Ambience (`MusicDirector`): `city` (wind between the fronts, a far murmur of voices, a distant bell) for
+  Lampwick and the Boulevards; `clocks` (ticks, tocks, a low drone) for the Stopped Quarter.
+
+**FP-12e – the Hollow Boulevards and the Stopped Quarter.**
+- `tools/layout/echo_city.gd`: shared city helpers. Blocks are screen rectangles; `build_blocks` faces every
+  exposed edge with `Echo_Facade`/`Echo_Facade_Ruin` (fade, kit colliders) and fills big blocks with dust,
+  rubble and memory crystals; `lamp`/`lamp_row` (lit ones get a warm light), `balustrade`, `stilled` (an
+  `Echo_Time_Rift`, a dust patch and a `time_slow` field).
+- **The Hollow Boulevards** (`hollow_boulevards`, 124 × 130 m, 403 markers): two 14 m avenues crossing at the
+  parade plaza, an 8 m ring road, the dry river and its bridge.
+  - Stilled crossroads south and north (permanent) and west (`hollow_boulevards_west_lamp`, its street lamp).
+  - **The Last Parade** (`hollow_boulevards_last_parade`, radius 12 at the fountain): when it starts three
+    stilled fields settle on the plaza (`ParadeStill`), then three waves of three groups march in down the west,
+    north and east avenues (citizens, shades, wardens, weavers). Won, the parade lamp can be lit
+    (`hollow_boulevards_parade_lamp`, a lamp switch that needs the event flag): the fields run on and the reward
+    chest appears. Re-entering after a win with the lamp dark rebuilds the fields.
+  - Hidden alcove (S5): an iron gate in a courtyard arch on the north-west ring road, opened by the mirror
+    across the street (`hollow_boulevards_alcove`); two chests, a guard pack of shades and weavers.
+  - Exits: Lampwick Gate (south, `from_boulevards`), the Stopped Quarter (east, `from_boulevards`), the Mirror
+    Galleries stair (north: a sign until FP-12f, spawn `from_galleries`). Waypoint on the plaza.
+  - 11 packs + the alcove guard: 53 monsters; 6 dynamic lights; at most 6 stilled fields at once.
+- **The Stopped Quarter** (`stopped_quarter`, 112 × 112 m, 299 markers): a street from the west (the way in)
+  to the east, a lane south and a narrower one north to the bell court.
+  - Three tower courts off the streets, each a clock tower with a clock hand (clock switch) before it:
+    `stopped_quarter_hand_west`, `_south`, `_east`. Each lets the stilled field in its street run on.
+  - All three set `stopped_quarter_time_restarted` (the area script, also on entry): the bell court's three
+    stilled fields run on, and its archive gate (flags: the three hands) opens.
+  - **Bellwarden Ossory** (encounter `bellwarden_ossory`): a rare Archive Warden named "Bellwarden Ossory",
+    one extra modifier, +70 % more life (`set_more "ossory"`), and an 8 m aura of stilled time that walks with
+    him and slows only the player (`Hazard.player_only`); it goes out when he falls. His defeat sets
+    `stopped_quarter_ossory_defeated` and drops the **Hour Key** (`hour_key`). Crew of five wardens, hounds
+    and scribes.
+  - Hidden workshop (S5): an iron shutter off the south lane, opened by the clockwork at the lane's end
+    (`stopped_quarter_alcove`); two chests; a guard pack at the lane's end.
+  - A permanent stilled field at the east street's end under a fallen tower.
+  - Exits: the Hollow Boulevards (west, `from_quarter`); past the bell court the road to the Great Archive (a
+    sign until FP-12g, spawn `from_archive`). No waypoint (the Boulevards' plaza is one street away).
+  - 11 packs, Ossory's crew, the lane guard and Ossory: 57 monsters; 9 dynamic lights; 7 stilled fields.
+- Rendered and checked by eye (game camera and top view); fixes made: the bell tower moved off the archive
+  road, tower courts' towers and hands clear of the fronts, spawn facings, grounds aligned to the screen grid.
+- Tests: `test_echo_areas` (8).
+- Not in FP-12c/d/e: Selvane, the Nameless Archivist, the Mirror Galleries, the Hall of Reflections, the
+  Great Archive, quests Q20–Q24 and S5's quest text.

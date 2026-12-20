@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "hour_key"
+display_name = "The Hour Key"
+description = "A clock key of pale bronze as long as a forearm, its bit cut like the hands of a dial stopped at the hour the fragment fell. Bellwarden Ossory wound the bell court's great clock with it every hour for eleven years. Half of what the Archive Gate asks for."
+color = Color(0.85, 0.75, 1, 1)
+model = "Sigil"

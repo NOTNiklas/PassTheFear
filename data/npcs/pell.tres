@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "pell"
+display_name = "Pell"
+title = "Bookbinder"
+greeting = "Mind the glue pot. Sit, if you like, the chair remembers being sat in. Everyone here has lost something, and most of it ended up in a book. I just sew the books back together."
+look_class = "arcanist"
+plate_color = Color(0.85, 0.78, 1, 1)
+topics = [{"text": "Your work", "node": "work"}, {"text": "Lost memories", "node": "memories"}]
+dialogue = {"work": {"text": "Rebinding. The Archive's books come apart out there; the echoes read them, you see, over and over, and a page can only be read so many times before it forgets what it says. I sew in new leaves and copy out what I can still make out.", "options": [{"text": "Back", "next": ""}]}, "memories": {"text": "Sometimes a memory comes loose from its book and lies about the city like a dropped glove. A pressed flower that smells of a wedding. A ribbon that remembers a hand. Bring me any you find. I will know whose they were, or I will find out.", "options": [{"text": "Back", "next": ""}]}}
