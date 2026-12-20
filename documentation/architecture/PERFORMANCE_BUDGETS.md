@@ -116,6 +116,22 @@ more during the Red Wind; the Graveyard has 11 (4 sandstorms, 6 vents, 1 lava ch
 aura. Each hazard carries one OmniLight, so these areas sit closer to the light cap than Region III.
 The Red Wind's 9 waves are not counted in the start-of-area figures, and they stay under the 60-enemy cap.
 
+### Region V hub and first areas (FP-12d/e, 2026-12-20)
+`PERF=1 PERF_AREAS=lampwick,hollow_boulevards,stopped_quarter` headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| lampwick (hub) | 0 | 0.00 | 0.99 | 0.63 | 1 019 | 8 ms | PASS |
+| hollow_boulevards | 53 | 0.83 | 2.90 | 3.59 | 3 505 | 12 ms | PASS |
+| stopped_quarter | 57 incl. Bellwarden Ossory | 0.75 | 3.43 | 2.53 | 3 382 | 10 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`. Lampwick has 10 layout lights. The Boulevards have 6 lights and 3 stilled
+fields at the start; the Last Parade adds 3 more fields and 9 waves that are not counted in the start-of-area
+figures. The Quarter has 9 lights, 7 stilled fields and Ossory's aura (8 at most, cap 12); each field carries
+one OmniLight. The townhouse fronts are most of the nodes: the static batcher flattens 170 (Boulevards) and 102
+(Quarter) occluding fronts. The Quarter's 57 sits close to the 60-enemy cap; echoes from its few
+echo-bearers (citizens, shades) can briefly add a handful more, as §10 of REGION_CITY_OF_ECHOES.md allows.
+
 ### Region IV dungeon and boss areas (FP-11f/g, 2026-12-19)
 `PERF=1 PERF_AREAS=underforge,crucible_deep,sun_temple` headless, same driver, single run.
 
