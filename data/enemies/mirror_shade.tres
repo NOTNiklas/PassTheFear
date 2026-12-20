@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "mirror_shade"
+display_name = "Mirror Shade"
+model_path = "res://assets/enemies/ENM_Skeleton.glb"
+model_scale = 1.0
+model_tint = Color(0.8, 0.86, 1.0, 1.0)
+archetype = "melee"
+base_life = 54.0
+life_per_level = 13.0
+base_damage = 10.0
+damage_per_level = 2.5
+move_speed = 4.4
+attack_range = 1.9
+attack_windup = 0.5
+attack_recover = 0.5
+attack_cooldown = 1.2
+attack_shape = "cone"
+attack_radius = 2.2
+xp = 20.0
+armor = 30.0
+resistances = {"chaos": 50.0, "cold": 20.0, "lightning": -30.0}
+body_radius = 0.45
+stagger_threshold = 0.15
+loot_chance = 0.35
+death_echo = 1.0

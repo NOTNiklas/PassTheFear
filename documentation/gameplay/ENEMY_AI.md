@@ -34,6 +34,14 @@ Pack aggro: the first aggro pulls idle allies within 7 m. Taunt locks the target
 (9 m), `support_status` (`warded`: 25 % less damage taken, 5 s, buff). Heals only when an ally is hurt;
 green beam + ring VFX. First support enemy: **Ashen Chanter** (fire projectile, forest pack at z −42).
 
+## Echoes (FP-12a)
+
+`EnemyDefinition.death_echo` (0–1) is the chance that a dying enemy rises again on the spot as an **echo**,
+aggroed on its killer (REGION_CITY_OF_ECHOES.md §3.1). `Enemy.become_echo(time)` gives 30 % of the life
+(`ECHO_LIFE`), 40 % less damage (`ECHO_DAMAGE`) and a translucent violet look (`CharacterVisual.set_ghost`).
+The echo fades after `ECHO_TIME` (5 s) and gives no rewards. Bosses, minions and echoes leave no echo, and
+neither does an enemy killed by a lightning blow. A boss phase with `summon_echo_time > 0` summons echoes.
+
 ## AI budget
 
 - `enemy_ai_ms` = time inside `Enemy._physics_process` per physics frame, probe enabled by the perf driver.

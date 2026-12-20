@@ -1,0 +1,435 @@
+# Region V – The City of Echoes (FP-12)
+
+Master Plan §7 and §77 ("Region V produzieren"). *Theme: an abandoned metropolis and the manipulation of
+memory. Illusions, copies of enemies, distortions of time, lost memories. Main boss: the Nameless Archivist.*
+
+This is the region's production plan, as §77 asks for every region:
+- area flow and layouts;
+- enemies and bosses;
+- dungeons, quests and NPCs;
+- the regional mechanics;
+- assets with sources and a credit budget;
+- the build order and acceptance checks.
+
+It follows the Ember Waste plan (REGION_EMBER_WASTE.md) and reuses its systems: the layout composer,
+ground, packs, waypoints, switches, doors, events, hazards (now with stilled time), NPCs, quest objectives,
+the region driver, regional hub respawn and the data-driven boss controller (`pool_kind`, `edge_kind`, and
+now `summon_echo_time`). Levels 21–25 (Region IV ends at level 20).
+
+## 1. Story frame (original)
+
+The Ashfall did not burn the fifth fragment's land, nor make it grow, nor drain it, nor kindle it. Here it
+*kept*.
+
+- Long before the Ashfall, **Ostravel** was the greatest city of the north: marble avenues, clock towers,
+  bridges over a slow grey river. Its rulers were the **Recorders**, an order of scribes who believed that
+  nothing remembered is ever truly lost. Every birth, every bargain, every death was written into the
+  **Great Archive** under the city's central dome, and the Recorders swore to forget nothing.
+- The fifth fragment fell through the Archive's dome. Its power, *memory*, did what the Recorders had
+  always asked of their books: it kept everything. It kept the last day of every citizen and plays it over
+  and over. The streets are full of **echoes**, translucent shapes that walk to work, argue at market,
+  fight and die, and rise to do it again.
+- The last High Recorder took the fragment into their own hands to stop it. To make room for a city's
+  memory they wrote their own name out of every book. They became **the Nameless Archivist**, who no
+  longer remembers who they were and is rewriting Ostravel to match the one memory they still hold: the
+  night the fragment fell. Where the Archivist's ink runs thin, time itself sticks: clocks stop, falling
+  dust hangs in the air, and anything that walks into a **stilled** street slows to a crawl.
+- After the Sunswallower falls, Forge-Speaker Idris finds a brass tablet in the temple's mould: a contract
+  with "the Recorders of Ostravel" for a casting "to the measure written in the Archive". Someone in Ostravel
+  knew where the fragments would land, and wrote it down (the "planted" thread from Regions II–IV, continued
+  for FP-15). A caravan road runs north from Emberrest to **Lampwick Gate**, the city's last lit gatehouse.
+- At Lampwick Gate, **Lamplighter Maren** and the last lamplighters keep their lamps burning day and night:
+  in lamplight the echoes fade. Maren has walked the boulevards for years and has started to forget her own
+  sister's face.
+
+## 2. Area flow
+
+```
+  Emberrest (Region IV hub) ── the north road (after the Sunswallower) ──┐
+                                                                         │
+                       ┌─────────────────────────────────────────────────▼┐
+                       │          Lampwick Gate (hub V)                   │  lvl 21  waypoint · trader · smith ·
+                       │   the city's last lit gatehouse and plaza        │          shrine · stash · Maren · Pell
+                       └───────────────────┬──────────────────────────────┘
+                                           │ the lamplit gate
+                       ┌───────────────────▼──────────────────────────────┐
+                       │  The Hollow Boulevards (outdoor)                 │  lvl 21–22  echo citizens, stilled
+                       │  waypoint · event "The Last Parade"              │             streets, fallen statues
+                       └───────┬─────────────────────────────┬────────────┘
+                               │                             │
+            ┌──────────────────▼──────────┐   ┌──────────────▼─────────────────┐
+            │ The Stopped Quarter (ruins) │   │ The Mirror Galleries (dungeon)  │  lvl 23
+            │ lvl 22–23, three clock      │   │ stilled halls, mirror locks →   │
+            │ hands, named Bellwarden     │   │ The Hall of Reflections (lvl 24)│
+            │ Ossory → the Hour Key       │   │ mini-boss Selvane               │
+            └──────────────────┬──────────┘   │ → the Silvered Eye              │
+                               │              └──────────────┬─────────────────┘
+                               │  needs the Hour Key + the Silvered Eye
+                       ┌───────▼─────────────────────────────▼────────────┐
+                       │ The Great Archive (boss)                          │  lvl 25
+                       │ the Nameless Archivist                            │
+                       └───────────────────────────────────────────────────┘
+```
+
+**Area ids:** `lampwick`, `hollow_boulevards`, `stopped_quarter`, `mirror_galleries`, `hall_of_reflections`,
+`great_archive`. `SceneRouter.AREAS` entries carry `"hub": "lampwick"` (regional respawn, as in Regions II–IV).
+
+**Way in:** Emberrest gets a north-road portal marked "Lampwick Gate". It needs the world flag
+`sunswallower_defeated` and shows "The north road ends in a wall of grey haze while the Sun-Devourer burns."
+until then. It is composed last in `emberrest.gd`, so the caravanserai's other placements do not move (the
+FP-09e rule; the Region IV area files are otherwise untouched).
+
+**Target time for a first play-through:** about 80–100 minutes.
+- Lampwick Gate: 5 minutes;
+- the Hollow Boulevards: 20;
+- the Stopped Quarter: 20;
+- the Mirror Galleries and the Hall of Reflections: 25;
+- the Great Archive: 12.
+
+## 3. Regional mechanics
+
+Exactly two new mechanics: **echoes** and **stilled time**. Both are built in FP-12a. (Illusion walls that
+vanish at a touch were considered and left out: two mechanics per region. Mirror illusions are dressing and
+door styles in FP-12c, not a new system.)
+
+### 3.1 Echoes — built (FP-12a)
+The fragment keeps the last moment of whatever dies here.
+- **Echo on death** (`EnemyDefinition.death_echo` 0–1, the chance): when such an enemy dies it may rise at
+  once as an **echo** (`Enemy.become_echo()`): a translucent, pale-violet copy of itself that
+  - has 30 % of its life (`Enemy.ECHO_LIFE`) and deals 40 % less damage (`ECHO_DAMAGE`);
+  - lasts 5 s (`ECHO_TIME`), then fades out silently;
+  - attacks at once: it repeats the blow it died on (its attack cooldown starts at zero, on the killer);
+  - gives no experience, drops no loot and no quest collectible, leaves no death hazard and never echoes again.
+- **Lightning scatters memory:** a killing blow of lightning leaves no echo (`last_damage_type`, like the
+  Bloodwood's fire rule for Regrowth). The region's enemies all take extra lightning damage.
+- **Look:** the model's materials turn translucent (alpha 0.45) with a pale-violet additive sheen
+  (`CharacterVisual.set_ghost()`); a violet ring flashes where the echo rises; its life bar is shown.
+- **Boss echoes:** `BossPhaseData.summon_echo_time` > 0 makes the phase's summons arrive as echoes that last
+  that long (the Archivist calls up echoes of the Archive's wardens; Selvane splits into mirror copies).
+- **Design use:** a pack of echo-bearing enemies fights for a few seconds longer than it looks; lightning
+  builds clear them cleanly, everyone else learns to step back after a kill.
+
+### 3.2 Stilled time — built (FP-12a)
+Where the Archivist's memory runs thin, time sticks.
+- **Stilled time** (`Hazard.kind = "time_slow"`, `LayoutHazard.kind = "time_slow"`): a round patch or
+  rectangle where time has slowed. It does no damage.
+  - Every body in it, the player and every ordinary enemy, is **Time-Slowed** (new status `timeslow`,
+    `magnitude_kind "slow"`, 40 %, refreshed every 0.5 s for 1.5 s): it moves and acts slower.
+  - **Projectiles** that fly through it crawl at 35 % speed (`Hazard.PROJECTILE_TIME`, read by
+    `Projectile` through `Hazard.time_scale_at()`): a field is cover from an archer, and the player's own
+    bolts stall in it too.
+  - **Bosses are not slowed** (they are the ones bending time).
+  - An `off_flag` dissolves it: restarting a clock (FP-12c clock switch) lets time run on.
+- **Look:** a pale violet, low-alpha disc with a slowly turning ring of clock-hand marks, and big, almost
+  still dust motes that hang in the air; a cool violet light.
+- **Design use:** terrain, not a trap. A stilled crossroads makes melee packs crawl and ranged packs useless;
+  a stilled corridor between two rooms is a choke where the player is slow too.
+
+**Implementation:** `scripts/ai/enemy.gd` (`become_echo`, `ECHO_*`, `_rise_echo`), `EnemyDefinition.death_echo`,
+`CharacterVisual.set_ghost()`, `scripts/world/hazard.gd` (`TIME_KINDS`, `TIMESLOW`, `PROJECTILE_TIME`,
+`time_scale_at()`), `scripts/combat/projectile.gd` (time scale), `LayoutHazard.kind` enum + preview,
+`data/status_effects/timeslow.tres` + icon, `BossPhaseData.summon_echo_time`, `Boss._summon`,
+`Boss.build_edge` / `spawn_pool` for `"time_slow"`. Tests: `tests/integration/test_echo_systems.gd`.
+
+### 3.3 Mirror locks (dungeon puzzle)
+Doors in the Mirror Galleries are sealed by mirror locks: a door with two flags, each set by turning a
+**mirror** to catch the lamplight (FP-12c: a switch style on `Echo_Mirror`, the frame turns and a beam of
+light runs to the lock). Each turned mirror also dissolves the stilled time that shares its flag. No new
+door logic: `LayoutDoor` with flags.
+
+### 3.4 The Last Parade (event)
+The Hollow Boulevards' central plaza is a ring of fallen statues round a dry fountain. Event
+`hollow_boulevards_last_parade` (like the Red Wind): the city's last parade replays. Three stilled-time
+patches settle on the plaza, three waves of hollow citizens, archive wardens and mirror shades march in
+(most of them leave echoes), then the switch "Light the parade lamp" (a street lamp) dissolves the stilled
+time and opens the reward chest.
+
+## 4. Areas
+
+### 4.1 Lampwick Gate (hub V, level 21)
+A walled gatehouse plaza on the city's southern edge: a ring of lit street lamps, a dry fountain, a
+bookbinder's stall under an arcade. Waypoint, trader (Old Tamsin's caravan once more), smith, shrine on the
+`Echo_Fountain`, stash, Lamplighter Maren, Pell the bookbinder. Ground: `echo_cobble` in the plaza,
+`echo_marble` under the arcade. The lamplit gate leads north.
+
+### 4.2 The Hollow Boulevards (outdoor, levels 21–22)
+Two grand avenues crossing at the parade plaza, lined with marble facades, colonnades and street lamps. Echo
+citizens walk their last day. Stilled crossroads, a waypoint at the plaza, the Last Parade. A stone bridge over
+the dry river. Two exits: the Stopped Quarter (east) and the Mirror Galleries (a stair down under a facade,
+north). One hidden alcove for S5. Ground: `echo_cobble`, `echo_marble`, `echo_dust`.
+
+### 4.3 The Stopped Quarter (ruins, levels 22–23)
+The clockmakers' quarter: clock towers whose hands stopped at the moment the fragment fell, workshops of
+spilled gears. The bell court is wrapped in stilled time; three **clock hands** (switches, FP-12c clock
+style) restart the three towers and dissolve it. **Bellwarden Ossory** (named rare Archive Warden, +life,
+a slowing aura) drops **the Hour Key** (quest item). One S5 alcove.
+Ground: `echo_cobble`, `echo_dust`.
+
+### 4.4 The Mirror Galleries (dungeon, level 23)
+The Recorders' hall of portraits, every portrait a mirror: long galleries, stilled corridors, mirror locks.
+Packs of mirror shades, memory weavers and echo scribes. One S5 alcove. Ground: `echo_marble`, `echo_dust`.
+
+### 4.5 The Hall of Reflections (mini-boss, level 24)
+A round hall of tall mirrors. **Selvane, the Mirrored Duke** (`selvane`, mini-boss, two phases): P1 `cleave`,
+`slam`, `leap`; P2 splits: three Mirror Shade echoes (`summon_echo_time` 10 s) and stilled-time pools under the
+player (`pool_kind = "time_slow"`). Drops **the Silvered Eye** (quest item). Placeholder model until its Meshy
+model exists (the Ashbound Knight HQ rig ×1.5, silver tint).
+
+### 4.6 The Great Archive (boss, level 25)
+The domed archive under the broken roof: ring after ring of archive shelves, a reading floor of marble, a
+great clock face fallen from the dome. The approach: two packs, a waypoint, the shelves. The entry is the
+**Archive Gate** (`Echo_Arch`): it needs **the Hour Key** (flag) **and** **the Silvered Eye** (item).
+
+**The Nameless Archivist** (`nameless_archivist`, boss, own model, accent colour pale violet):
+
+| Phase | Life | Patterns (existing) | Arena |
+|---|---|---|---|
+| 1 | 100–66 % | `cleave`, `cleave`, `slam`; `volley` (7 torn pages, 60°) at range | – |
+| 2 | 66–33 % | `cleave`, `slam`, `volley`, `rifts` (4); `leap` at range | summons 2 **echoes** of Archive Wardens at r 5 (`summon_echo_time` 14 s); `pool_interval` 7 s: telegraphed **stilled time** under the player (`pool_kind = "time_slow"`) |
+| 3 | < 33 % | `cleave`, `slam`, `volley` (11, 100°), `rifts` (6); `leap` at range; `speed_mult` 0.75 | `nova_interval` 10 s (r 7, "the Archive forgets"); summons 3 Mirror Shade echoes; `edge_kind = "time_slow"`, `edge_radius` 12: **the still margin**, a ring of stilled time at the edge – the player who kites out there crawls while the edge damage bites |
+
+- Engaging seals the archive floor. Defeat sets `nameless_archivist_defeated`, drops a guaranteed
+  rare-or-better item and the unique of Q24, and opens the portal home to Lampwick Gate.
+- **The still margin, the stilled pools and the echo summons are built** (FP-12a):
+  `BossPhaseData.edge_kind = "time_slow"` → `Boss.build_edge()` puts 18 stilled-time pieces round the ring;
+  `pool_kind = "time_slow"` leaves a stilled pool for `pool_time`; `summon_echo_time` turns summons into
+  echoes. Tested.
+
+## 5. Enemies
+
+| id | Name | Archetype | Notes | Model |
+|---|---|---|---|---|
+| `hollow_citizen` | Hollow Citizen | melee | a citizen worn thin by repeating the same day; slow, chilling claws; **echoes** (60 %) | reuse: Drowned Courtier HQ ×1.95, ash-violet tint |
+| `archive_warden` | Archive Warden | knight (`KnightBrain`) | the Recorders' marble-armoured guard; shield and charge; heavy armour | reuse: Ashbound Knight HQ ×1.05, marble tint — placeholder, own Meshy model pending |
+| `memory_weaver` | Memory Weaver | ranged | a robed scribe that throws threads of stolen memory; cold bolts that **Time-Slow** | reuse: Tidecaller HQ ×1.9, violet tint — placeholder, own Meshy model pending |
+| `clockwork_hound` | Clockwork Hound | ravager (`RavagerBrain`) | a bronze hunting machine of the clockmakers; leap at 6–10 m, bleed; fast | reuse: Reef Stalker HQ ×2.0, verdigris-bronze tint |
+| `mirror_shade` | Mirror Shade | melee (fast) | a silvered reflection that stepped out of a mirror; always leaves an **echo** (100 %) | reuse: Skeleton HQ ×1.0, silver tint — placeholder, own Meshy model pending |
+| `echo_scribe` | Echo Scribe | support | a Recorder still writing; mends (20 %) and wards its kind | reuse: Cultist (procedural), ink-violet tint |
+| `selvane` | Selvane, the Mirrored Duke | boss (mini) | §4.5 | placeholder reuse, own Meshy model pending (FP-12f) |
+| `nameless_archivist` | The Nameless Archivist | boss | §4.6 | new (Meshy, FP-12g) |
+
+**FP-12a implementation:** data in `data/enemies/<id>.tres`. No new models were generated (the brief
+forbids Meshy in FP-12a/b): every regular enemy reuses a rigged model with `model_tint` and `model_scale`.
+Their registry entries list the new ids as extra `targets`; the three that the plan wants as their own model
+carry the `target_notes` "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)".
+Tests: `tests/integration/test_echo_enemies.gd`.
+
+**Resistances** (memory-things shrug off chaos and cold; lightning scatters them):
+- hollow citizens: chaos 45, cold 25, lightning −30;
+- archive wardens: armour 200, chaos 35, cold 20, lightning −25;
+- memory weavers: chaos 40, cold 40, lightning −25;
+- clockwork hounds: armour 95, chaos 30, fire 20, lightning −35 (bronze conducts);
+- mirror shades: chaos 50, cold 20, lightning −30;
+- echo scribes: chaos 40, cold 25, lightning −25.
+
+Stats are a step above their Ember Waste counterparts (life ×1.1–1.2 base; damage +0.5–1 base) on top of
+the per-level growth. Echo-bearers keep a little less life, because each fights twice.
+
+## 6. Quests
+
+| Quest | Giver | Objectives | Reward |
+|---|---|---|---|
+| Q20 The Remembering City | Idris (after the Sunswallower) | enter Lampwick Gate; talk to Lamplighter Maren | xp, flask |
+| Q21 The Last Parade | Maren | enter the Hollow Boulevards; survive the Last Parade and light the parade lamp (event) | xp, ash shards |
+| Q22 The Stopped Hours | Maren | restart the three clock hands; defeat Bellwarden Ossory; hold the Hour Key | xp, passive point |
+| Q23 Through the Glass | Maren | enter the Mirror Galleries; open both mirror locks; defeat Selvane; hold the Silvered Eye | xp, crafting recipe |
+| Q24 The Nameless | Maren | enter the Great Archive; defeat the Nameless Archivist | xp, passive point, unique item |
+| S5 What Was Forgotten (side) | Pell the bookbinder | find the three lost memories (Boulevards, Quarter, Galleries) | gold, a support gem, a rare ring |
+
+**NPCs:**
+- **Lamplighter Maren** (`maren`, new `NpcDefinition`): the last lamplighters' warden, a long pole and a
+  lamp always lit. Greeting, lore topics (the Recorders, the night the fragment fell, the Archivist's lost
+  name, her sister), quest lines Q20–Q24. Model: the villager NPC set with a soot-and-violet tint, or a Meshy
+  NPC (§8.2).
+- **Pell the bookbinder** (`pell`): sells at Lampwick Gate and gives S5; he rebinds what the city forgot.
+- **Old Tamsin** trades at Lampwick Gate; **Idris** gets a farewell line pointing north (Q20 giver).
+
+**New unique items:**
+- Q24 reward: **The Unwritten Name**, an amulet. Adds chaos resistance and mana; once every 6 s a kill leaves
+  an allied echo of the slain for 4 s, and you cannot be Time-Slowed.
+- Rare Archivist drop: **Last Page**, a sceptre. Cold spell damage; every fourth spell repeats as an echo at
+  50 % damage.
+- Rare Selvane drop: **The Duke's Reflection**, a buckler. Block chance; blocking a hit leaves a mirror echo
+  of you that taunts nearby enemies for 2 s.
+
+## 7. New systems and changes
+
+| System | Purpose | Where | Status |
+|---|---|---|---|
+| Echoes | a dying enemy may rise as a short-lived translucent copy; lightning prevents it | `EnemyDefinition.death_echo`, `Enemy.become_echo`, `CharacterVisual.set_ghost` | done (FP-12a) |
+| Echo summons | a boss phase's summons arrive as echoes | `BossPhaseData.summon_echo_time`, `Boss._summon` | done (FP-12a) |
+| Stilled time | slows bodies (Time-Slowed) and projectiles; bosses unaffected; `off_flag` | `Hazard.kind` "time_slow", `Hazard.time_scale_at`, `Projectile`; `LayoutHazard.kind` | done (FP-12a) |
+| Time-Slowed status | moves and acts 40 % slower | `timeslow.tres` (`magnitude_kind "slow"`) + icon | done (FP-12a) |
+| Still margin | the boss arena edge becomes a ring of stilled time | `BossPhaseData.edge_kind = "time_slow"`, `Boss.build_edge()` | done (FP-12a) |
+| Stilled pools | the boss's timed pools as stilled time | `BossPhaseData.pool_kind = "time_slow"`, `Boss.spawn_pool` | done (FP-12a) |
+| Region lighting preset | cool dusk, violet memory light | `RegionComposition.ECHOES` (+ `MEMORY`), `kit_gallery.gd` `LIGHT=echoes` | done (FP-12b) |
+| Ground materials | city cobble, veined marble, archive dust | `GroundKit` ids, `build_ground.py` | done (FP-12b) |
+| Clock switch | a switch style that turns `Echo_Clock_Gears` and dissolves stilled time | `LayoutPoint.SwitchStyle.CLOCK` | FP-12c |
+| Mirror switch | a switch style that turns `Echo_Mirror` to catch the light | `LayoutPoint.SwitchStyle.MIRROR` | FP-12c |
+| Archive gate | the archive gate opens on flag + item | `LayoutDoor.Model.ARCHIVE` on `Echo_Arch` | FP-12c |
+| Ambience and music | "city", "archive" beds | `MusicDirector.AMBIENCE` | FP-12e / FP-12g |
+
+## 8. Assets
+
+### 8.1 Procedural (Blender scripts, free): `blender/environment/build_echo_kit.py` — built (FP-12b)
+
+21 pieces, each within the 5,000-triangle prop budget:
+
+| Piece | Description | Collision |
+|---|---|---|
+| `Echo_Facade`, `Echo_Facade_Ruin` | a marble townhouse front, two storeys of tall windows, pilasters and a cornice; a ruin with a walkable breach | blocks, occluder |
+| `Echo_Colonnade` | three fluted columns under an entablature (walk between them) | blocks the columns |
+| `Echo_Column_Broken` | a column stump with its fallen drums | blocks |
+| `Echo_Arch` | a triumphal street arch with a clock medallion (walkable passage; the Archive Gate model) | blocks the piers |
+| `Echo_Stairs` | broad marble steps with balustrade cheeks | walkable |
+| `Echo_Balustrade` | a run of marble balusters and rail | blocks |
+| `Echo_Bridge` | a stone bridge span with balustrades (walkable deck) | walkable |
+| `Echo_Clock_Tower` | a slender clock tower with four glowing dials, a belfry and a spire | blocks, occluder |
+| `Echo_Clock_Gears` | a great clockwork of meshed bronze gears in an iron frame (clock switch, FP-12c) | blocks |
+| `Echo_Archive_Shelf` | a tall archive bookcase with books, scrolls and a ladder | blocks, occluder |
+| `Echo_Lectern` | a reading lectern with an open book and a memory candle (lore, switch) | blocks |
+| `Echo_Statue`, `Echo_Statue_Fallen` | a hooded Recorder with a book and no face; its toppled head | blocks |
+| `Echo_Street_Lamp` | an iron street lamp, its glass lit cool white (the lamplighters') | blocks |
+| `Echo_Mirror`, `Echo_Mirror_Shards` | a tall cracked mirror in a bronze frame (mirror switch, FP-12c); its shards | blocks; walk-through |
+| `Echo_Memory_Crystal` | a cluster of glowing violet memory crystals out of broken paving | blocks |
+| `Echo_Fountain` | a dry fountain, basin and figure (hub shrine) | blocks |
+| `Echo_Rubble` | fallen masonry, books and paper | walk-through |
+| `Echo_Time_Rift` | a cracked paving ring with floating stones (stilled-time ground dressing) | walk-through |
+
+- **Materials** (new library materials): EchoMarble, EchoMarbleDark, EchoSlate, EchoBronze, EchoIron,
+  EchoPaper, EchoLeather, EchoWood, EchoMirror; emissive EchoMemory (violet), EchoLamp (cool white) and
+  EchoDial (pale clock glass).
+- **Ground** (`build_ground.py`): `citycobble`, `marble` and `dust` are new; `GroundKit` ids `echo_cobble`,
+  `echo_marble`, `echo_dust`, `echo_flagstone`.
+- **Tests:** `tests/integration/test_echo_kit.gd`; the generic kit checks in `test_ashmark_kit.gd` include
+  `Echo_` with the 5k prop budget.
+
+### 8.2 Generated (Meshy) — none in FP-12a/b
+
+| Asset | Kind | Pipeline | Credits |
+|---|---|---|---|
+| Archive Warden | enemy | text-to-image reference → image_to_3d t2.5 (t-pose, 12k) → texture n1 → rig → 4 clips | ~41 (pending; placeholder reuse) |
+| Memory Weaver | enemy | same (`Attack` = charged cast) | ~38 (pending; placeholder reuse) |
+| Mirror Shade | enemy | same | ~38 (pending; placeholder reuse) |
+| Selvane | mini-boss | same, 6 clips | ~44 (pending) |
+| The Nameless Archivist | boss | same, 6 clips | ~44 (pending) |
+| Lamplighter Maren | NPC (idle, talk) | same, 2 clips | ~27 (optional) |
+| Ability, status and item icons | 2D | image-to-image | ~15 |
+| **Region total** | | | **~250–280** |
+
+Hollow Citizen, Clockwork Hound and Echo Scribe keep their reused models (tinted) for good. FP-12a/b spent
+no credits.
+
+## 9. Build order (FP-12 sub-blocks)
+
+1. **FP-12a:** this plan; echoes (death echo, echo summons, lightning rule), stilled time (bodies, projectiles,
+   Time-Slowed); boss `edge_kind "time_slow"`, `pool_kind "time_slow"`, `summon_echo_time`; the six regular
+   enemies (reuses, registry targets). Tests.
+2. **FP-12b:** the City of Echoes kit (Blender, 21 pieces), the library materials, ground types, the ECHOES
+   light preset, catalog colliders, bake, gallery, tests.
+3. **FP-12c:** the clock and mirror switch styles, the Archive Gate, the hub shrine on the fountain.
+4. **FP-12d:** the hub Lampwick Gate and the north road from Emberrest; Maren, Pell.
+5. **FP-12e:** the Hollow Boulevards (stilled crossroads, the Last Parade event) and the Stopped Quarter (three
+   clock hands, Bellwarden Ossory → the Hour Key); ambience beds.
+6. **FP-12f:** the Mirror Galleries and the Hall of Reflections (stilled corridors, mirror locks) + Selvane
+   (2 phases → the Silvered Eye); Meshy models for the three placeholder enemies.
+7. **FP-12g:** the Great Archive and the Nameless Archivist (Meshy, 3 phases: volley, stilled pools, echo
+   summons, still-margin edge).
+8. **FP-12h:** quests Q20–Q24 and S5, NPC lines, the uniques. The region driver from Emberrest through the
+   Great Archive for every class. Perf, save round trip, renders, docs.
+
+## 10. Performance budget per area
+The Ashmark budget applies (REGION_ASHMARK.md §7):
+- at most 60 enemies at once (echoes count: a pack of echo-bearers can briefly double);
+- at most 2,000 rendered draw calls and 5,000 nodes;
+- AI at most 2 ms per physics frame;
+- an area loads in at most 2 s headless.
+
+Echoes are ordinary enemies for 5 s: their translucent materials are per-kind copies (cached like tints), so
+a wave of echoes adds no material churn, but transparent skinned meshes do not batch; keep echo-bearing packs
+at most 6 strong. Stilled time costs one group scan per hazard per frame (like currents) plus one cheap
+lookup per projectile per frame while any field exists: keep at most 12 stilled-time hazards per area (the
+still margin's 18 pieces exist only during phase 3 of the boss fight). Lamps and memory crystals use emissive
+materials; at most 12 dynamic lights per area.
+
+## 11. Acceptance
+- [ ] All six areas authored as layouts; the marker tests pass; every area passes the perf driver.
+- [ ] The main line Q20–Q24 can be completed by the region driver from a character who has beaten the
+  Sunswallower, for every class.
+- [x] Echoes (death echo, life, damage, time, no rewards, lightning rule, echo summons) and stilled time
+  (bodies, projectiles, bosses unaffected, `off_flag`, still margin, stilled pools) work and are tested.
+- [x] The six regular enemies exist as data with region resistances and play on reused rigged models.
+- [x] The City of Echoes kit (21 pieces), its materials, ground types and light preset are built, baked,
+  tested and rendered.
+- [ ] The dungeon plays through: mirror locks, Selvane, the Silvered Eye.
+- [ ] The boss fight works: three phases, seal, reward, return.
+- [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
+- [ ] Every area has been rendered and checked by eye; no critical bugs are open.
+
+## 12. As built (FP-12a/b, 2026-12-19)
+
+**FP-12a – systems and enemies.**
+- **Echoes** (`Enemy`, `EnemyDefinition.death_echo`): a dying enemy with `death_echo > 0` rolls that chance and
+  rises again on the spot as an echo, aggroed on its killer. Bosses, minions and echoes never leave echoes, and
+  a lightning killing blow scatters the memory (no echo). `Enemy.become_echo(time)` gives an echo `ECHO_LIFE`
+  (30 %) of its life (a `set_more` source) and 40 % less damage (`ECHO_DAMAGE`), and makes it translucent
+  violet (`CharacterVisual.set_ghost`: cached per-surface alpha copies, no shadows). An echo fades after
+  `ECHO_TIME` 5 s and gives no rewards when it falls.
+- **Stilled time** (`Hazard` kind `time_slow`, `TIME_KINDS`):
+  - each tick it applies the new `timeslow` status (`slow` 0.4, "Time-Slowed", own icon
+    `assets/ui/icons/statuses/timeslow.png`) to the player and to non-boss enemies inside;
+  - projectiles crossing a field move at `PROJECTILE_TIME` (35 %) speed, through
+    `Hazard.time_scale_at(pos)` in `Projectile`;
+  - looks: violet glow, near-still dust motes, a slowly turning ring of clock ticks;
+  - `off_flag` stills it, with a violet ring when it goes out;
+  - `LayoutHazard` exposes the kind ("stilled time").
+- **Boss:**
+  - `BossPhaseData.summon_echo_time > 0` turns a phase's summons into echoes; `Boss._summon` now returns them;
+  - `pool_kind "time_slow"` spawns stilled-time pools;
+  - `edge_kind "time_slow"` builds the still margin, an 18-piece ring of stilled time.
+- **Enemies** (`data/enemies/`, table in §5): `hollow_citizen`, `archive_warden`, `memory_weaver`,
+  `clockwork_hound`, `mirror_shade`, `echo_scribe`.
+  - All resist chaos (≥ 30 %) and are weak to lightning (≤ −25 %).
+  - The hollow citizen (60 %) and the mirror shade (100 %) leave echoes. The weaver's bolts apply `timeslow`.
+  - All play tinted reuses (`model_tint`/`model_scale`). The registry targets are:
+    - `enm_skeleton_hq` → mirror shade;
+    - `enm_ashbound_knight_hq` → archive warden;
+    - `enm_tidecaller_hq` → memory weaver;
+    - `enm_drowned_courtier_hq` → hollow citizen;
+    - `enm_reef_stalker_hq` → clockwork hound.
+  - The shade, the warden and the weaver carry the note "placeholder, own Meshy model pending". The echo scribe
+    plays the Cultist fallback with a violet tint.
+  - No Meshy calls were made.
+- Tests: `test_echo_systems` (5) and `test_echo_enemies` (4).
+
+**FP-12b – kit, ground, light.**
+- `blender/environment/build_echo_kit.py` builds:
+  - 21 `Echo_` pieces (§8.1, table in KIT_REFERENCE.md §2d), about 270 to 4,960 triangles each, all within
+    the 5k prop budget;
+  - 12 library materials: EchoMarble (512 px ashlar), EchoMarbleDark, EchoSlate, EchoBronze, EchoIron,
+    EchoPaper, EchoLeather, EchoWood, EchoMirror (faintly self-lit so it reads as silvered glass without
+    reflection probes), and emissive EchoMemory (violet), EchoLamp (cool white) and EchoDial.
+- Colliders, walk-throughs (shards, rubble, time rift) and occluders are in `KitCatalog`. The arch, the ruined
+  facade, the colonnade and the bridge block only at their masonry. The flat meshes were baked; the other
+  regions' bakes are unchanged.
+- **Ground:**
+  - `build_ground.py` textures: `citycobble` (granite setts in bent running bond), `marble` (veined slabs with
+    slate corner squares) and `dust` (grey powder with half-buried pages);
+  - `GroundKit` ids: `echo_cobble`, `echo_marble`, `echo_dust` and `echo_flagstone` (the old cobble in cool
+    grey).
+- **Light:**
+  - `RegionComposition.ECHOES` is a low blue-white sun at −40° (0.85), violet-grey ambient 0.5 and grey
+    fog 0.014;
+  - `MEMORY` (violet) and `LAMPLIGHT` (cool white) are the light colours;
+  - `kit_gallery.gd` renders with it under `LIGHT=echoes`, on `echo_cobble`.
+- **Visual review** (contact sheet `documentation/asset_pipeline/img/echo_kit.jpg`, two rounds). Fixed after
+  the first round:
+  - the whole set and the setts were too blue, so the ambient, the sun and the sett tint were desaturated;
+  - the mirrors rendered black (metallic with nothing to reflect);
+  - the lectern's stem was invisible (an open lathe) and its desk sloped away from the reader;
+  - the fallen statue read as loose blobs, so it is now the whole hooded figure lying on its back.
+
+  Still open:
+  - the clock movement's wheels read a little busy behind their frame;
+  - the standing statue's hood is plain from the game camera.
+- Tests: `test_echo_kit` (3). `test_ashmark_kit` now includes `ENV_Echo_*` with the 5k budget.

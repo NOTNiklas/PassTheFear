@@ -477,10 +477,109 @@ def lavacrust():
     write("lavacrust", c, h, 10.0, e)
 
 
+def _setts(rows, cols, seed, offset=True, warp=0.0):
+    """Running-bond rectangular cells (rows of setts or slabs, every other row offset by half a cell), tileable
+    when `rows` is even: per pixel (distance to the nearest joint in cell-width units, cell id, position in the
+    cell 0..1 as (fx, fy)). `warp` bends the rows and joints a little (hand-laid stone)."""
+    yy, xx = np.mgrid[0:N, 0:N] / N
+    if warp:
+        yy = yy + (fbm(seed + 7, 1.6) - 0.5) * warp
+        xx = xx + (fbm(seed + 8, 1.6) - 0.5) * warp
+    ry = yy * rows
+    row = np.floor(ry).astype(int)
+    cx = xx * cols + (row % 2) * (0.5 if offset else 0.0)
+    colm = np.floor(cx).astype(int) % cols
+    row = row % rows
+    fy = ry - np.floor(ry)
+    fx = cx - np.floor(cx)
+    d = np.minimum(np.minimum(fy, 1 - fy) * (cols / rows), np.minimum(fx, 1 - fx))
+    return np.clip(d, 0, 1), row * cols + colm, fx, fy
+
+
+def citycobble():
+    """Ostravel's street setts: grey-blue granite blocks in bent running bond, each worn to its own dome and
+    tilt, dark dust in the joints."""
+    d, cid, fx, fy = _setts(20, 16, 241, warp=0.025)
+    stone = np.clip(d * 7.0, 0, 1) ** 0.5
+    rng = np.random.default_rng(242)
+    n = 20 * 16
+    tint = rng.uniform(0.7, 1.22, n)[cid]
+    blue = rng.uniform(0.0, 1.0, n)[cid]
+    tx, ty = rng.uniform(-1, 1, n)[cid], rng.uniform(-1, 1, n)[cid]
+    dome = 1.0 - ((fx - 0.5) ** 2 + (fy - 0.5) ** 2) * 2.0
+    tilt = (fx - 0.5) * tx + (fy - 0.5) * ty
+    fine = fbm(243, 0.8)
+    wear = fbm(244, 1.5)
+    dust = np.clip((fbm(245, 1.7, lo=2) - 0.5) * 2.5, 0, 1)
+    chips = np.clip((fbm(246, 0.7, lo=30) - 0.62) * 4, 0, 1)
+    h = stone * (0.45 + 0.25 * dome + 0.12 * tilt) + 0.07 * fine - 0.14 * chips * stone
+    c = lerp(col((0.135, 0.132, 0.135)), col((0.13, 0.135, 0.16)), blue) * tint[..., None]
+    c *= (0.8 + 0.3 * fine)[..., None] * (0.88 + 0.16 * wear)[..., None] * (0.85 + 0.3 * np.clip(dome + tilt * 0.5, 0, 1))[..., None]
+    joint = col((0.04, 0.04, 0.045)) * (0.8 + 0.4 * fine)[..., None]
+    c = lerp(joint, c, stone)
+    c = lerp(c, col((0.08, 0.08, 0.09)), chips * stone * 0.6)
+    c = lerp(c, col((0.17, 0.165, 0.165)), dust * (1.0 - stone * 0.7) * 0.6)
+    write("citycobble", c, h, 12.0)
+
+
+def marble():
+    """The Archive's floor: big slabs of pale grey veined marble, each cut from a different part of the block,
+    small dark slate squares at the corners, dust in the joints."""
+    d, cid, fx, fy = _setts(4, 4, 251, offset=False)
+    slab = np.clip(d * 40.0, 0, 1)
+    corner = ((np.minimum(fx, 1 - fx) < 0.14) & (np.minimum(fy, 1 - fy) < 0.14)).astype(float)
+    rng = np.random.default_rng(258)
+    tint = rng.uniform(0.85, 1.1, 16)[cid]
+    flip = rng.integers(0, 2, 16)[cid]
+    v1 = np.clip(1.0 - np.abs(fbm(253, 2.2, lo=1) - 0.5) / 0.02, 0, 1)  # bold veins
+    v2 = np.clip(1.0 - np.abs(fbm(259, 1.8, lo=1) - 0.5) / 0.008, 0, 1)  # hairline veins
+    v1b = np.clip(1.0 - np.abs(fbm(260, 2.2, lo=1) - 0.5) / 0.02, 0, 1)
+    vein = np.where(flip == 1, v1, v1b)
+    cloud = fbm(254, 1.6, lo=2)
+    fine = fbm(255, 0.8)
+    dust = np.clip((fbm(256, 1.7, lo=2) - 0.55) * 2.5, 0, 1)
+    h = slab * 0.6 + 0.03 * fine - 0.06 * vein
+    c = lerp(col((0.2, 0.198, 0.21)), col((0.27, 0.265, 0.275)), cloud) * tint[..., None]
+    c = lerp(c, col((0.08, 0.075, 0.1)), np.clip(vein * 0.75 + v2 * 0.45, 0, 1))
+    c = lerp(c, col((0.035, 0.035, 0.045)), corner)
+    c *= (0.92 + 0.12 * fine)[..., None]
+    c = lerp(c, col((0.025, 0.025, 0.03)), 1.0 - slab)
+    c = lerp(c, col((0.17, 0.165, 0.16)), dust * 0.4)
+    write("marble", c, h, 6.0)
+
+
+def dust():
+    """Ostravel's settled dust: fine grey powder drifted over everything, with scattered grit and lost pages."""
+    low = fbm(261, 2.0, lo=2)
+    fine = fbm(262, 0.7)
+    drift = fbm(263, 1.7)
+    grit = speckle(264, 380, 1.3)
+    chips = speckle(265, 26, 3.0)
+    rng = np.random.default_rng(266)
+    pages = np.zeros((N, N))
+    yy, xx = np.mgrid[0:N, 0:N]
+    for _ in range(5):  # a few pale rectangles: torn pages half under the dust
+        cy, cx = rng.uniform(0, N, 2)
+        a = rng.uniform(0, np.pi)
+        dy = (yy - cy + N / 2) % N - N / 2
+        dx = (xx - cx + N / 2) % N - N / 2
+        u = dx * np.cos(a) + dy * np.sin(a)
+        v = -dx * np.sin(a) + dy * np.cos(a)
+        pages = np.maximum(pages, ((np.abs(u) < 14) & (np.abs(v) < 19)).astype(float))
+    pages *= np.clip((drift - 0.35) * 3, 0, 1)
+    h = 0.4 * low + 0.25 * drift + 0.06 * fine + 0.1 * grit + 0.25 * chips + 0.04 * pages
+    c = lerp(col((0.13, 0.128, 0.135)), col((0.21, 0.205, 0.21)), drift * 0.6 + fine * 0.4)
+    c = lerp(c, col((0.09, 0.088, 0.1)), np.clip(grit * 1.2, 0, 1) * 0.5)
+    c = lerp(c, col((0.17, 0.165, 0.175)), np.clip(chips * 1.5, 0, 1))
+    c = lerp(c, col((0.25, 0.235, 0.2)), pages * 0.6)
+    c *= (0.9 + 0.16 * fine)[..., None]
+    write("dust", c, h, 6.0)
+
+
 def build(names=()):
     os.makedirs(OUT, exist_ok=True)
     for g in (ash, scorch, dirt, cobble, embers, gravel, macro, moss, bloodsoil, bog, sap, flesh, wetstone, tidesand,
-              kelpmat, shallows, dunesand, basalt, lavacrust):
+              kelpmat, shallows, dunesand, basalt, lavacrust, citycobble, marble, dust):
         if not names or g.__name__ in names:
             g()
 

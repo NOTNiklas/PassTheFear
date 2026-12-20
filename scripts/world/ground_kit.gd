@@ -60,6 +60,12 @@ const MATERIALS := {
 	"basalt": {"texture": "basalt", "tile": 7.0, "tint": Color(1, 1, 1), "roughness": 0.8, "normal": 1.1},
 	"lava_crust": {"texture": "lavacrust", "tile": 7.0, "tint": Color(1, 1, 1), "roughness": 0.7, "emission": 1.6, "pulse": 0.3},
 	"sun_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(1.15, 0.9, 0.68), "normal": 1.1, "roughness": 0.9},
+	# FP-12b, the City of Echoes (REGION_CITY_OF_ECHOES.md §8.1): Ostravel's granite street setts, the Archive's
+	# veined marble slabs, settled grey dust with lost pages; old courtyard flagstones in a cool grey
+	"echo_cobble": {"texture": "citycobble", "tile": 6.0, "tint": Color(1, 1, 1), "normal": 1.1, "roughness": 0.8},
+	"echo_marble": {"texture": "marble", "tile": 8.0, "tint": Color(1, 1, 1), "roughness": 0.35, "normal": 0.8},
+	"echo_dust": {"texture": "dust", "tile": 8.0, "tint": Color(1, 1, 1), "roughness": 0.95},
+	"echo_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(0.78, 0.8, 0.92), "normal": 1.1, "roughness": 0.85},
 }
 
 static var _cache: Dictionary = {}

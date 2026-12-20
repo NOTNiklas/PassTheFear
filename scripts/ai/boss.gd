@@ -6,7 +6,8 @@ extends Enemy
 ## "leap" (VS-01g: jumps onto the target's telegraphed spot), "volley" (FP-09g: a fan of projectiles). Phases
 ## may add a timed nova and a burning arena edge (BossPhaseData "Arena"), spreading blight pools and a blight
 ## edge (BossPhaseData "Bloodwood"), (FP-10) whirlpool pools (`pool_kind`) and the maelstrom edge, and
-## (FP-11a) heat-vent pools and the sandstorm edge that drives the player in towards the boss.
+## (FP-11a) heat-vent pools and the sandstorm edge that drives the player in towards the boss, and (FP-12a)
+## stilled-time pools, the still-margin edge and echo summons.
 ## documentation/gameplay/BOSSES_AND_ELITES.md
 
 var boss_data: BossData
@@ -110,6 +111,8 @@ func spread_pool(at: Vector3, ph: BossPhaseData) -> void:
 		col = Color(0.3, 0.85, 0.95, 0.5)
 	elif ph.pool_kind == "heat_vent":
 		col = Color(1.0, 0.5, 0.12, 0.5)
+	elif ph.pool_kind == "time_slow":
+		col = Color(0.6, 0.55, 1.0, 0.5)
 	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", 1.0, {"radius": ph.pool_radius, "color": col})
 	t.resolved.connect(func(ts: Array):
 		_hit_all(ts, 0.6, "rift", at)
@@ -130,6 +133,8 @@ func spawn_pool(scene: Node, at: Vector3, ph: BossPhaseData) -> Hazard:
 		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "heat_vent")
 		h.period = VENT_PERIOD
 		h._vent_t = VENT_PERIOD
+	elif ph.pool_kind == "time_slow":  # FP-12a: a pool of stilled time
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "time_slow")
 	else:
 		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "blight")
 	h.lifetime = ph.pool_time
@@ -185,15 +190,23 @@ func _enter_phase(ph: BossPhaseData) -> void:
 		_burning_edge(ph)
 
 
-func _summon(ph: BossPhaseData) -> void:
-	var scene := get_tree().current_scene
-	if not scene.has_method("spawn_enemy"):
-		return
+## Spawns the phase's summons round the boss in `scene` (default the current scene); returns them.
+func _summon(ph: BossPhaseData, scene: Node = null) -> Array:
+	var out: Array = []
+	if scene == null:
+		scene = get_tree().current_scene
+	if scene == null or not scene.has_method("spawn_enemy"):
+		return out
 	for i in ph.summon_count:
 		var ang := TAU * i / float(ph.summon_count)
 		var pos := global_position + Vector3(cos(ang), 0, sin(ang)) * ph.summon_radius
 		Vfx.ring(self, pos, 1.2, accent(), 0.6)
-		scene.spawn_enemy(ph.summon_enemy_id, pos, area_level, 0)
+		var e: Enemy = scene.spawn_enemy(ph.summon_enemy_id, pos, area_level, 0)
+		if e != null and ph.summon_echo_time > 0.0:  # FP-12a: the boss calls up echoes, not bodies
+			e.become_echo(ph.summon_echo_time)
+		if e != null:
+			out.append(e)
+	return out
 
 
 func _wants_attack(dist: float, reach: float) -> bool:
@@ -409,6 +422,10 @@ func build_edge(scene: Node, ph: BossPhaseData) -> void:
 			var st: Hazard = scene.hazard(scene.to_local(p), Vector2(4.8, 4.8), true, "", PI / 2.0 - a, "sandstorm",
 				STORM_PUSH)
 			_edge_decals.append(st)
+		elif ph.edge_kind == "time_slow" and scene.has_method("hazard"):
+			# FP-12a: the Archivist's still margin – a ring of stilled time where the player crawls
+			var ts: Hazard = scene.hazard(scene.to_local(p), Vector2(4.6, 4.6), true, "", 0.0, "time_slow")
+			_edge_decals.append(ts)
 		else:
 			_edge_decals.append(Vfx.ground_decal(self, p, 2.0, Color(accent(), 0.4), 900.0))
 

@@ -242,3 +242,39 @@ func set_tint(color: Color) -> void:
 	mat.albedo_color = color
 	for m in _meshes:
 		m.material_overlay = mat
+
+
+## FP-12a: an echo's look – every surface turns translucent (`alpha`) and takes a soft additive sheen of
+## `color`. The see-through copies are cached per source material like the tints, so a wave of echoes of one
+## kind shares its materials.
+var ghost := false
+static var _ghost_cache := {}
+
+
+func set_ghost(color: Color, alpha: float = 0.45) -> void:
+	ghost = true
+	for m in _meshes:
+		if m.mesh == null:
+			continue
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in m.mesh.get_surface_count():
+			var src := m.get_active_material(i)
+			if src is BaseMaterial3D:
+				m.set_surface_override_material(i, _ghosted(src as BaseMaterial3D, color, alpha))
+	set_tint(Color(color, 0.22))
+
+
+static func _ghosted(src: BaseMaterial3D, color: Color, alpha: float) -> BaseMaterial3D:
+	var key := "%d|%s|%.2f" % [src.get_instance_id(), color.to_html(), alpha]
+	var mat: BaseMaterial3D = _ghost_cache.get(key)
+	if mat == null:
+		mat = src.duplicate() as BaseMaterial3D
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS  # one layer, no inner faces showing through
+		var c := mat.albedo_color.lerp(color, 0.35)
+		c.a = alpha
+		mat.albedo_color = c
+		mat.emission_enabled = true
+		mat.emission = color * 0.25
+		_ghost_cache[key] = mat
+	return mat

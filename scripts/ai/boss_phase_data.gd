@@ -24,6 +24,8 @@ extends Resource
 @export var summon_enemy_id: String = ""
 @export var summon_count: int = 0
 @export var summon_radius: float = 4.0
+## FP-12a: > 0 = the summons arrive as echoes (Enemy.become_echo) that fade after this many seconds.
+@export var summon_echo_time: float = 0.0
 @export var message: String = ""
 @export_group("Arena (VS-01g)")
 ## Every `nova_interval` seconds (0 = never) a telegraphed nova of `nova_radius` round the boss.
@@ -45,8 +47,10 @@ extends Resource
 ## FP-10g: what the timed pools become. "" = blight mire (the Bloodwood); "whirlpool" = a whirlpool that drags
 ## the player to its eye (Hazard kind "whirlpool", pull WHIRLPOOL_PULL m/s, `pool_time` seconds).
 ## FP-11a: "heat_vent" = a forge vent that erupts every Boss.VENT_PERIOD s (Hazard kind "heat_vent").
+## FP-12a: "time_slow" = a pool of stilled time (Hazard kind "time_slow": Time-Slows, slows projectiles).
 @export var pool_kind: String = ""
 ## "" = the arena edge burns (decals); "blight" = the edge becomes a ring of blight mire.
 ## FP-10: "current" = the edge becomes a maelstrom, a ring of current that sweeps the player round.
 ## FP-11a: "sandstorm" = the edge becomes a dust wall, a ring of sandstorm that drives the player inwards.
+## FP-12a: "time_slow" = the still margin, a ring of stilled time: out at the edge the player crawls.
 @export var edge_kind: String = ""

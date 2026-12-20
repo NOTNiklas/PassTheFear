@@ -69,7 +69,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if homing > 0.0:
 		_steer(delta)
-	var step := speed * delta
+	# FP-12a: stilled time (Hazard "time_slow") makes a projectile crawl while it flies through
+	var step := speed * delta * Hazard.time_scale_at(global_position)
 	var from := global_position
 	var to := from + direction * step
 	# walls
