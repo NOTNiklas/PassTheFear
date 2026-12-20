@@ -11,6 +11,8 @@ extends RegionComposition
 ##   centre     the waypoint on the flagstone yard, the well
 ##   north-west the salt road back to Saltmere Landing (a gap in the wall)
 ##   south      the dune gate (Waste_Gate_Arch) out onto the Glass Dunes
+##   north-west FP-12d: beyond the salt road's gap the caravan road forks north to Lampwick Gate (Region V), lost
+##              in grey haze until the Sunswallower falls (composed last, so the rest keeps its placements)
 ## Sandstone walls with a sun frieze close the yard; outside, the shelf drops to the dunes: basalt, ash and sand.
 
 const SCENE := "res://scenes/world/emberrest.tscn"
@@ -23,6 +25,7 @@ const WALL := 17.5
 const SHRINE := Vector2(0, 11.5)
 const GATE := Vector2(0, -WALL)
 const SALT := Vector2(-8.5, WALL)
+const NORTH_ROAD := Vector2(-4.8, 24.2)
 
 
 func compose(comp: LayoutComposer) -> void:
@@ -44,6 +47,7 @@ func compose(comp: LayoutComposer) -> void:
 	_outside()
 	_dressing()
 	_ground()
+	_north_road()
 
 
 # ----------------------------------------------------------------- north: the forge shrine and Idris
@@ -233,3 +237,16 @@ func _ground() -> void:
 	c.ground("basalt", S(-11.0, -7.5), Vector2(6.0, 5.0), DOWN + 20.0, 4, 1.5)
 	c.path("dune_sand", S(GATE.x, GATE.y - 9.0), S(GATE.x, GATE.y - 1.5), 5.0, 3, 1.5)
 	c.path("dune_sand", S(SALT.x, SALT.y + 7.0), S(SALT.x, SALT.y + 1.0), 4.0, 3, 1.5)
+
+
+# ----------------------------------------------------------------- north-west: the north road to Lampwick Gate (FP-12d)
+func _north_road() -> void:
+	c.begin("NorthRoad")
+	var road := S(NORTH_ROAD.x, NORTH_ROAD.y)
+	c.point(LayoutPoint.Kind.PORTAL, road, UP, {"target_area": "lampwick", "target_spawn": "from_emberrest",
+		"label": "Lampwick Gate (the north road)", "model": "none", "requires_flag": "sunswallower_defeated",
+		"locked_text": "The north road ends in a wall of grey haze while the Sun-Devourer burns."})
+	c.prop("Echo_Street_Lamp", S(NORTH_ROAD.x + 2.0, NORTH_ROAD.y - 2.4), LEFT + 20.0, 0.9)
+	c.prop("Village_Signpost", S(NORTH_ROAD.x - 2.2, NORTH_ROAD.y - 3.2), DOWN - 25.0, 0.85)
+	c.light(S(NORTH_ROAD.x + 1.6, NORTH_ROAD.y - 2.4) + Vector3(0, 3.0, 0), 0.9, 5.0, Color(1.0, 0.74, 0.46), false)
+	c.spawn("from_lampwick", S(SALT.x + 1.5, WALL - 1.5), DOWN)

@@ -1102,3 +1102,43 @@ ground = "dune_sand"
 size = Vector2(4, 8)
 layer = 3
 edge = 1.5
+
+[node name="NorthRoad" type="Node3D" parent="Layout/Composed" unique_id=1712890099]
+
+[node name="Portal_3" type="Node3D" parent="Layout/Composed/NorthRoad" unique_id=1749676767]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -20.506098, 0, -13.717872)
+script = ExtResource("3_e7bka")
+kind = 1
+target_area = "lampwick"
+target_spawn = "from_emberrest"
+label = "Lampwick Gate (the north road)"
+requires_flag = "sunswallower_defeated"
+locked_text = "The north road ends in a wall of grey haze while the Sun-Devourer burns."
+model = "none"
+
+[node name="Echo_Street_Lamp_1" type="Node3D" parent="Layout/Composed/NorthRoad" unique_id=231976334]
+transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, -17.394827, 0, -13.435029)
+script = ExtResource("5_fxm21")
+env_name = "Echo_Street_Lamp"
+model_scale = 0.9
+collider = 3
+
+[node name="Village_Signpost_3" type="Node3D" parent="Layout/Composed/NorthRoad" unique_id=859816790]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -19.79899, 0, -9.899495)
+script = ExtResource("5_fxm21")
+env_name = "Village_Signpost"
+model_scale = 0.85
+collider = 3
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/NorthRoad" unique_id=2091760257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.67767, 3, -13.152186)
+script = ExtResource("6_dvtdl")
+energy = 0.9
+light_range = 5.0
+color = Color(1, 0.74, 0.46, 1)
+flicker = false
+
+[node name="Spawn_from_lampwick_1" type="Node3D" parent="Layout/Composed/NorthRoad" unique_id=1279689662]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -16.263456, 0, -6.363961)
+script = ExtResource("3_e7bka")
+spawn_name = "from_lampwick"

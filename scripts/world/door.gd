@@ -42,6 +42,20 @@ const SUN_HEIGHT := 4.9
 const SUN_BARS := 9
 const SUN_SINK := 5.1
 const SUN_GOLD := Color(1.0, 0.78, 0.38)
+## FP-12c: the Archive Gate (ENV_Echo_Arch) – two bronze lattice leaves, each with a clock rosette, close the 4.4 m
+## passage before a veil of stilled memory. Opening, the leaves slide ARCHIVE_SLIDE metres back into the piers, the
+## veil fades, the arch's stopped clock hands run on (ARCHIVE_TURNS) and its medallion lights. The piers get
+## their kit colliders.
+var _archive_leaves: Array[Node3D] = []
+var _veil: MeshInstance3D
+var _clock_hands: Node3D
+var _archive_light: OmniLight3D
+const ARCHIVE_MODEL := "Echo_Arch"
+const ARCHIVE_LEAF := Vector2(2.2, 4.0)
+const ARCHIVE_SLIDE := 2.1
+const ARCHIVE_TURNS := 3.0
+const ARCHIVE_CLOCK := Vector3(0, 8.32, 1.1)
+const ARCHIVE_VIOLET := Color(0.62, 0.45, 1.0)
 
 
 ## Builds the gate from `model_name` (an ENV model with DoorL/DoorR). Call while the area is built
@@ -50,6 +64,8 @@ func setup(area: AreaBase, model_name: String) -> void:
 	var m := area.model(model_name)
 	if model_name == "Sunk_Vault_Door":
 		_collect_disc(m)  # before the model enters the tree
+	elif model_name == ARCHIVE_MODEL:
+		_collect_clock_hands(m)
 	add_child(m)
 	for n in ["DoorL", "DoorR"]:
 		var leaf := m.find_child(n, true, false) as Node3D
@@ -57,6 +73,8 @@ func setup(area: AreaBase, model_name: String) -> void:
 			_leaves.append(leaf)
 	if model_name == SUN_MODEL:
 		_build_grille(area)
+	elif model_name == ARCHIVE_MODEL:
+		_build_archive(area)
 	elif _leaves.is_empty() and _disc == null:
 		_collect_petals(m)
 	# the stone frame always blocks (two jambs)
@@ -144,6 +162,12 @@ func open(instant: bool = false) -> void:
 		Vfx.sparks(self, global_position + Vector3(0, 0.4, 0), Color(0.85, 0.65, 0.4), 60, 5.0, 1.3)
 		Vfx.pillar(self, global_position + Vector3(0, 0, 0.5), 6.5, SUN_GOLD, 1.2)
 		Vfx.ring(self, global_position + Vector3(0, 0.2, 0.8), 5.0, SUN_GOLD, 0.9)
+	elif _veil != null:
+		Sfx.play("gate", global_position, 2.0, 0.0)
+		Sfx.play("bell", global_position, -4.0)
+		Vfx.ring(self, global_position + Vector3(0, 0.2, 0.6), 5.0, ARCHIVE_VIOLET, 1.0)
+		Vfx.sparks(self, global_position + Vector3(0, 2.4, 0.2), Color(0.8, 0.72, 1.0), 50, 3.5, 1.4)
+		Vfx.sparks(self, global_position + ARCHIVE_CLOCK, AreaBase.ECHO_LAMP_WARM, 24, 2.0, 1.0)
 	elif _disc != null:
 		Sfx.play("gate", global_position, 2.0, 0.0)
 		Sfx.play("waypoint", global_position, -2.0)
@@ -154,7 +178,7 @@ func open(instant: bool = false) -> void:
 	if open_text != "":
 		EventBus.message.emit(open_text, Color(1.0, 0.8, 0.45))
 	var tw := create_tween().set_parallel(true)
-	if not _petals.is_empty() or _disc != null or _grille != null:
+	if not _petals.is_empty() or _disc != null or _grille != null or _veil != null:
 		tw.tween_method(_set_leaves, 0.0, 1.0, 2.2 if _petals.is_empty() else 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for leaf in _leaves:
 		var target := OPEN_ANGLE * (1.0 if leaf.name == "DoorL" else -1.0)
@@ -174,6 +198,15 @@ func _set_leaves(t: float) -> void:
 		_grille.position.y = -SUN_SINK * t
 		_grille.visible = t < 0.999
 		_sun_light.light_energy = lerpf(0.15, 2.4, t)
+	if _veil != null:  # the leaves slide into the piers, the veil fades, the clock runs on and its medallion lights
+		for leaf in _archive_leaves:
+			var side := signf(leaf.get_meta("side", 1.0))
+			leaf.position.x = side * (ARCHIVE_LEAF.x * 0.5 + ARCHIVE_SLIDE * t)
+		_veil.transparency = t
+		_veil.visible = t < 0.999
+		if _clock_hands != null:
+			_clock_hands.rotation.z = -TAU * ARCHIVE_TURNS * t
+		_archive_light.light_energy = lerpf(0.2, 2.2, t)
 	if _disc != null:  # rolls to its right (+X) without slipping: turn = distance / radius
 		_disc.position = VAULT_CENTRE + Vector3(VAULT_ROLL * t, 0, 0)
 		_disc.rotation.z = -VAULT_ROLL * t / VAULT_RADIUS
@@ -229,6 +262,78 @@ func _build_grille(area: AreaBase) -> void:
 	_sun_light.omni_range = 9.0
 	_sun_light.position = Vector3(0, 5.6, 1.8)
 	add_child(_sun_light)
+
+
+## The Archive Gate: the arch's two clock hands under one pivot on the medallion's centre (before the model
+## enters the tree).
+func _collect_clock_hands(m: Node3D) -> void:
+	_clock_hands = Node3D.new()
+	_clock_hands.name = "ClockHands"
+	_clock_hands.position = ARCHIVE_CLOCK
+	var parts: Array[Node] = m.find_children("EArchClockHand*", "MeshInstance3D", true, false)
+	m.add_child(_clock_hands)
+	for n in parts:
+		var mi := n as Node3D
+		var xf := Interactable._model_xf(m, mi)
+		mi.owner = null  # the model's scene root no longer owns it once moved under the pivot (no engine warning)
+		mi.get_parent().remove_child(mi)
+		_clock_hands.add_child(mi)
+		mi.transform = _clock_hands.transform.affine_inverse() * xf
+
+
+## The Archive Gate's seal: two bronze lattice leaves (stiles, rails, bars and a clock rosette each) before a
+## translucent violet veil, and the medallion's light (dim while sealed).
+func _build_archive(area: AreaBase) -> void:
+	add_child(area._prop_body(KitCatalog.collider(ARCHIVE_MODEL)))
+	var bronze: Material = load("res://assets/environment/materials/AM_EchoBronze.tres")
+	var iron: Material = load("res://assets/environment/materials/AM_EchoIron.tres")
+	var w := ARCHIVE_LEAF.x
+	var h := ARCHIVE_LEAF.y
+	for side in [-1.0, 1.0]:
+		var leaf := Node3D.new()
+		leaf.name = "LeafL" if side < 0.0 else "LeafR"
+		leaf.set_meta("side", side)
+		leaf.position = Vector3(side * w * 0.5, 0, 0.3)
+		add_child(leaf)
+		_archive_leaves.append(leaf)
+		for x in [-w * 0.5 + 0.08, w * 0.5 - 0.08]:
+			leaf.add_child(_bar("Stile", Vector3(0.16, h, 0.14), Vector3(x, h * 0.5, 0), bronze))
+		for y in [0.12, h * 0.5, h - 0.1]:
+			leaf.add_child(_bar("Rail", Vector3(w, 0.14, 0.14), Vector3(0, y, 0), bronze))
+		for k in 4:
+			var x := lerpf(-w * 0.5 + 0.5, w * 0.5 - 0.5, float(k) / 3.0)
+			leaf.add_child(_bar("Bar", Vector3(0.07, h - 0.2, 0.07), Vector3(x, h * 0.5, -0.02), iron))
+		var rose := MeshInstance3D.new()
+		rose.name = "Rosette"
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.52
+		cyl.bottom_radius = 0.52
+		cyl.height = 0.08
+		cyl.radial_segments = 16
+		rose.mesh = cyl
+		rose.material_override = bronze
+		rose.rotation.x = PI * 0.5
+		rose.position = Vector3(-side * 0.25, h * 0.62, 0.06)
+		leaf.add_child(rose)
+		var hand := _bar("RosetteHand", Vector3(0.06, 0.42, 0.04), Vector3(-side * 0.25, h * 0.62 + 0.16, 0.12), iron)
+		hand.rotation.z = side * 0.6
+		leaf.add_child(hand)
+	_veil = MeshInstance3D.new()
+	_veil.name = "Veil"
+	var vm := BoxMesh.new()
+	vm.size = Vector3(4.4, 6.4, 0.04)
+	_veil.mesh = vm
+	_veil.material_override = Vfx.mat(Color(ARCHIVE_VIOLET, 0.22))
+	_veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_veil.position = Vector3(0, 3.2, 0.05)
+	add_child(_veil)
+	_archive_light = OmniLight3D.new()
+	_archive_light.name = "ArchiveLight"
+	_archive_light.light_color = ARCHIVE_VIOLET.lerp(AreaBase.ECHO_LAMP_WARM, 0.5)
+	_archive_light.light_energy = 0.2
+	_archive_light.omni_range = 9.0
+	_archive_light.position = ARCHIVE_CLOCK + Vector3(0, -0.6, 1.4)
+	add_child(_archive_light)
 
 
 static func _bar(n: String, sz: Vector3, at: Vector3, m: Material) -> MeshInstance3D:

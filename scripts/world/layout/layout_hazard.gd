@@ -18,7 +18,8 @@ extends LayoutNode
 ## bodies to its centre). Water does no damage but soaks (Wet); a sluice switch (`off_flag`) stills it.
 ## FP-11a: sandstorm (driven sand: pushes along −Z at `flow`, Sand-Blinds) | heat_vent (erupts every
 ## `period` s after a telegraph; `phase` offsets it so a row of vents takes turns).
-@export_enum("burn", "blight", "current", "whirlpool", "sandstorm", "heat_vent") var kind := "burn":
+## FP-12a: time_slow (stilled time: Time-Slows bodies and slows projectiles inside; no damage).
+@export_enum("burn", "blight", "current", "whirlpool", "sandstorm", "heat_vent", "time_slow") var kind := "burn":
 	set(v):
 		kind = v
 		refresh_preview()
@@ -50,6 +51,8 @@ func _build_preview(root: Node3D) -> void:
 		col = Color(0.25, 0.65, 0.95, 0.4)
 	elif kind == "sandstorm":
 		col = Color(0.85, 0.65, 0.35, 0.4)
+	elif kind == "time_slow":
+		col = Color(0.6, 0.55, 1.0, 0.4)
 	if circle:
 		LayoutNode.preview_disc(root, size.x * 0.5, col)
 	else:
@@ -77,6 +80,6 @@ func _build_preview(root: Node3D) -> void:
 		arrow.material_override = am
 		root.add_child(arrow)
 	var names := {"blight": "spore ground", "current": "current %.1f m/s" % flow, "whirlpool": "whirlpool %.1f m/s" % flow,
-		"sandstorm": "sandstorm %.1f m/s" % flow, "heat_vent": "heat vent every %.1f s" % period}
+		"sandstorm": "sandstorm %.1f m/s" % flow, "heat_vent": "heat vent every %.1f s" % period, "time_slow": "stilled time"}
 	LayoutNode.preview_label(root, str(names.get(kind, "burning ground")) + (" (off: %s)" % off_flag if off_flag != "" else ""),
 		Color(1.0, 0.5, 0.2), 1.2)

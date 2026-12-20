@@ -64,6 +64,23 @@ const WASTE := {
 }
 ## Forge fire, lava and the sun-temple's gold: the waste's light colour.
 const FORGEFIRE := Color(1.0, 0.5, 0.16)
+## FP-12b, the City of Echoes look (REGION_CITY_OF_ECHOES.md §8.1): a cool dusk that never ends over pale
+## marble, a low blue-white sun from the same side as the other regions, violet-grey ambient (memory light
+## off the stone), thin grey dust in the air.
+const ECHOES := {
+	"background_color": Color(0.03, 0.03, 0.05),
+	"fog_color": Color(0.1, 0.1, 0.15),
+	"fog_density": 0.014,
+	"ambient_color": Color(0.34, 0.34, 0.42),
+	"ambient_energy": 0.5,
+	"sun_color": Color(0.84, 0.86, 0.96),
+	"sun_energy": 0.85,
+	"sun_rotation": Vector3(-40, -50, 0),
+}
+## Memory crystals, echoes and stilled time: the city's violet light colour.
+const MEMORY := Color(0.62, 0.45, 1.0)
+## The lamplighters' cool white street lamps.
+const LAMPLIGHT := Color(0.78, 0.84, 1.0)
 
 var c: LayoutComposer
 

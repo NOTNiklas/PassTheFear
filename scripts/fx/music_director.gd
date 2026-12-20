@@ -21,7 +21,9 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	"crown_sanctum": "sanctum",
 	# Region IV, the Ember Waste (FP-11e): wind-driven sand over the dunes, the machine yard's hiss and clank
 	"emberrest": "dunes", "glass_dunes": "dunes", "brass_graveyard": "forge",
-	"underforge": "forge", "crucible_deep": "forge", "sun_temple": "forge"}
+	"underforge": "forge", "crucible_deep": "forge", "sun_temple": "forge",
+	# Region V, the City of Echoes (FP-12e): wind in empty streets and a far bell; the clockmakers' stopped ticking
+	"lampwick": "city", "hollow_boulevards": "city", "stopped_quarter": "clocks"}
 
 var state := "explore"
 var area := ""
@@ -295,6 +297,23 @@ func _make(id: String) -> AudioStreamWAV:
 				var hm := fmod(t / 1.6, 1.0) * 1.6  # a hammer every 1.6 s
 				var hammer := (sin(TAU * 1180.0 * t) + sin(TAU * 1730.0 * t) * 0.6) * exp(-hm * 30.0) * 0.07
 				v = roar + lp * 0.4 + lp2 * 2.2 + steam + hammer
+			"amb_city":  # the City of Echoes (FP-12e): a hollow wind down empty avenues, murmured voices that never resolve,
+				# a far bell that tolls the same hour twice a loop
+				var gust5 := 0.5 - 0.5 * cos(TAU * 2.0 * k)
+				lp += lerpf(0.008, 0.035, gust5) * (noise - lp)
+				lp2 += 0.12 * (noise - lp2)
+				var murmur := lp2 * (0.04 + 0.03 * sin(TAU * 3.7 * t) * sin(TAU * 0.9 * t))
+				var bt := fmod(k * 2.0 + 0.15, 1.0) * LOOP_SECONDS * 0.5
+				var toll := (sin(TAU * 196.0 * t) + sin(TAU * 293.7 * t) * 0.45 + sin(TAU * 523.0 * t) * 0.2) * exp(-bt * 0.9) * 0.06
+				v = lp * (1.4 + 2.0 * gust5) + murmur + toll
+			"amb_clocks":  # the Stopped Quarter (FP-12e): stilled air, a slow uneven ticking that drags, a deep bell drone
+				lp2 += 0.004 * (noise - lp2)
+				var tk := fmod(t * 1.25, 1.0)
+				var tick2 := (sin(TAU * 2400.0 * t) + sin(TAU * 3100.0 * t) * 0.5) * exp(-tk * 60.0) * 0.07
+				var tk2 := fmod(t * 0.85 + 0.4, 1.0)
+				var tock := sin(TAU * 900.0 * t) * exp(-tk2 * 45.0) * 0.05
+				var drone2 := (sin(TAU * 49.0 * t) + sin(TAU * 73.5 * t) * 0.5 + sin(TAU * 98.3 * t) * 0.25) * (0.09 + 0.03 * sin(TAU * k))
+				v = drone2 + lp2 * 2.4 + tick2 + tock
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS

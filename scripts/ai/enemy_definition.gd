@@ -52,3 +52,8 @@ extends Resource
 @export var death_hazard: String = ""
 @export var death_hazard_radius: float = 3.0
 @export var death_hazard_time: float = 6.0
+@export_group("City of Echoes (FP-12a)")
+## Echo on death: the chance (0–1) that the enemy rises again at once as a short-lived translucent echo of
+## itself (Enemy.become_echo: Enemy.ECHO_LIFE of its life, ECHO_DAMAGE % less damage, ECHO_TIME s, no
+## rewards). A lightning killing blow scatters the memory: no echo.
+@export var death_echo: float = 0.0

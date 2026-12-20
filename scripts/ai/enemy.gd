@@ -50,6 +50,18 @@ var last_damage_type := ""
 var regrown := false
 var _sprout_t := 0.0
 var _sprout: Node3D = null
+## FP-12a echoes (REGION_CITY_OF_ECHOES.md §3.1): an echo is a short-lived translucent copy that rose from a
+## dying enemy (EnemyDefinition.death_echo) or was summoned as one (BossPhaseData.summon_echo_time). It has
+## ECHO_LIFE of the life, ECHO_DAMAGE % less damage, fades after `echo_t` s and gives nothing when it falls.
+var is_echo := false
+var echo_t := 0.0
+## The echo this enemy left when it died (tests, region drivers).
+var echo: Enemy = null
+const ECHO_LIFE := 0.3
+const ECHO_DAMAGE := 40.0
+const ECHO_TIME := 5.0
+const ECHO_COLOR := Color(0.62, 0.58, 1.0)
+const ECHO_ALPHA := 0.45
 
 
 static func create(p_def: EnemyDefinition, p_level: int, p_rarity: int = 0) -> Enemy:
@@ -235,7 +247,7 @@ func _cancel_telegraph() -> void:
 	_telegraph = null
 
 
-func _on_died(_killer: Combatant) -> void:
+func _on_died(killer: Combatant) -> void:
 	_cancel_telegraph()
 	if _can_regrow():
 		_become_sprout()
@@ -253,11 +265,17 @@ func _on_died(_killer: Combatant) -> void:
 	Sfx.play("death", global_position, -3.0)
 	if life_bar != null:
 		life_bar.visible = false
+	if is_echo:  # FP-12a: an echo leaves nothing behind; it fades where it stood
+		defeated.emit(self)
+		_fade_echo()
+		return
 	for m in elite_mods:
 		if m.death_explosion_radius > 0.0:
 			_death_explosion(m)
 	if def.death_hazard != "":
 		_death_hazard()
+	if _can_echo():
+		echo = _rise_echo(killer)
 	if not is_minion:
 		var xp := def.xp * (1.0 + 0.12 * (area_level - 1))
 		if rarity == Rarity.MAGIC:
@@ -328,6 +346,57 @@ func _sprout_step(delta: float) -> void:
 	visual.play("Idle", 1.0, 0.3, true)
 	Vfx.ring(get_tree().current_scene, global_position + Vector3(0, 0.2, 0), 2.0, Color(0.5, 0.9, 0.3), 0.5)
 	Sfx.play("chaos", global_position, -4.0)
+
+
+# ----------------------------------------------------------------- FP-12a echoes
+## True when this death leaves an echo: the definition's chance, never for echoes, minions or bosses, and
+## never after a lightning killing blow (lightning scatters the memory).
+func _can_echo() -> bool:
+	return def.death_echo > 0.0 and not is_echo and not is_minion and not combatant.is_boss \
+		and last_damage_type != "lightning" and combatant.rng.randf() < def.death_echo
+
+
+## Turns this (ready) enemy into an echo: ECHO_LIFE of its life, ECHO_DAMAGE % less damage, translucent,
+## gone after `time` s. Used for death echoes and for a boss's echo summons.
+func become_echo(time: float = ECHO_TIME) -> void:
+	is_echo = true
+	echo_t = time
+	combatant.stats.set_more("echo", {"life": (ECHO_LIFE - 1.0) * 100.0})
+	combatant.stats.set_source("echo", {"damage": -ECHO_DAMAGE})
+	combatant.reset_full()
+	visual.set_ghost(ECHO_COLOR, ECHO_ALPHA)
+	_cooldown = 0.0  # it repeats its last blow at once
+	if is_inside_tree():
+		Vfx.ring(get_parent(), global_position + Vector3(0, 0.15, 0), 1.6, ECHO_COLOR, 0.5)
+		Sfx.play("chaos", global_position, -8.0)
+
+
+## The echo that rises from this enemy's body and turns on its killer.
+func _rise_echo(killer: Combatant) -> Enemy:
+	var parent := get_parent()
+	if parent == null or not is_inside_tree():
+		return null
+	var e := Enemy.create(def, area_level)
+	e.position = position
+	parent.add_child(e)
+	e.visual.face(visual.forward(), true)
+	e.become_echo()
+	var who: Node3D = killer.actor() if killer != null and is_instance_valid(killer) else null
+	if who == null:
+		who = target
+	if who != null and is_instance_valid(who):
+		e._aggro(who)
+	return e
+
+
+## An echo's end (time out or struck down): it shrinks into a wisp and is gone.
+func _fade_echo() -> void:
+	if is_inside_tree():
+		Vfx.flash(get_parent(), global_position + Vector3(0, 1.0, 0), 1.0, Color(ECHO_COLOR, 0.5), 0.3)
+	var tw := create_tween()
+	tw.tween_property(visual, "scale", Vector3(0.6, 1.3, 0.6), 0.25)
+	tw.tween_property(visual, "scale", Vector3(0.05, 0.05, 0.05), 0.35)
+	tw.tween_callback(queue_free)
 
 
 ## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud; FP-10: a Brine Bloat's whirlpool;
@@ -487,6 +556,11 @@ func _physics_step(delta: float) -> void:
 		if state == "sprout":
 			_sprout_step(delta)
 		return
+	if is_echo:
+		echo_t -= delta
+		if echo_t <= 0.0:  # FP-12a: the memory runs out
+			combatant.apply_damage(combatant.life + 1.0, "physical", null)
+			return
 	if is_minion:
 		lifetime -= delta
 		if lifetime <= 0.0 and lifetime > -100.0 or summoner == null or not is_instance_valid(summoner):

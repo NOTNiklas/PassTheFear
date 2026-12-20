@@ -215,6 +215,38 @@ const PIECES := {
 	"Waste_Heat_Vent": {"col": {}, "occluder": false},
 	"Waste_Wyrm_Ribs": {"col": {}, "occluder": false},
 	"Waste_Wyrm_Skull": {"col": {"r": 1.4, "h": 2.0}, "occluder": false},
+	# FP-12b, the City of Echoes (REGION_CITY_OF_ECHOES.md §8.1): facades, the colonnade, the clock tower and the
+	# archive shelves block and fade; the arch and the bridge block only at their piers and parapets
+	"Echo_Facade": {"col": {"box": Vector3(6.2, 8.6, 1.2)}, "occluder": true},
+	"Echo_Facade_Ruin": {"col": {"shapes": [
+		{"box": Vector3(2.3, 5.6, 1.2), "at": Vector3(-1.9, 2.8, 0)},
+		{"box": Vector3(1.7, 2.0, 1.2), "at": Vector3(2.2, 1.0, 0)}]}, "occluder": true},
+	"Echo_Colonnade": {"col": {"shapes": [
+		{"box": Vector3(1.2, 6.2, 1.2), "at": Vector3(-2.6, 3.1, 0)},
+		{"box": Vector3(1.2, 6.2, 1.2), "at": Vector3(0, 3.1, 0)},
+		{"box": Vector3(1.2, 6.2, 1.2), "at": Vector3(2.6, 3.1, 0)}]}, "occluder": true},
+	"Echo_Column_Broken": {"col": {"r": 0.65, "h": 2.6}, "occluder": false},
+	"Echo_Arch": {"col": {"shapes": [
+		{"box": Vector3(2.3, 7.2, 2.6), "at": Vector3(-3.2, 3.6, 0)},
+		{"box": Vector3(2.3, 7.2, 2.6), "at": Vector3(3.2, 3.6, 0)}]}, "occluder": false},
+	"Echo_Stairs": {"col": {"box": Vector3(5.8, 1.6, 3.0)}, "occluder": false},
+	"Echo_Balustrade": {"col": {"box": Vector3(4.4, 1.2, 0.5)}, "occluder": false},
+	"Echo_Bridge": {"col": {"shapes": [
+		{"box": Vector3(0.6, 1.3, 9.2), "at": Vector3(-2.05, 0.65, 0)},
+		{"box": Vector3(0.6, 1.3, 9.2), "at": Vector3(2.05, 0.65, 0)}]}, "occluder": false},
+	"Echo_Clock_Tower": {"col": {"box": Vector3(3.2, 12.0, 3.2)}, "occluder": true},
+	"Echo_Clock_Gears": {"col": {"box": Vector3(3.4, 2.9, 1.3), "at": Vector3(0, 1.45, 0)}, "occluder": false},
+	"Echo_Archive_Shelf": {"col": {"box": Vector3(3.4, 4.3, 0.9)}, "occluder": true},
+	"Echo_Lectern": {"col": {"r": 0.45, "h": 1.3}, "occluder": false},
+	"Echo_Statue": {"col": {"box": Vector3(1.9, 5.4, 1.9)}, "occluder": false},
+	"Echo_Statue_Fallen": {"col": {"r": 1.0, "h": 1.2}, "occluder": false},
+	"Echo_Street_Lamp": {"col": {"r": 0.3, "h": 4.0}, "occluder": false},
+	"Echo_Mirror": {"col": {"box": Vector3(2.2, 2.9, 0.9), "at": Vector3(0, 1.45, 0)}, "occluder": false},
+	"Echo_Mirror_Shards": {"col": {}, "occluder": false},
+	"Echo_Memory_Crystal": {"col": {"r": 0.9, "h": 2.4}, "occluder": false},
+	"Echo_Fountain": {"col": {"r": 2.4, "h": 1.0}, "occluder": false},
+	"Echo_Rubble": {"col": {}, "occluder": false},
+	"Echo_Time_Rift": {"col": {}, "occluder": false},
 }
 
 

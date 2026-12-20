@@ -19,6 +19,10 @@ extends Node3D
 ## smoulders, then every `period` s its ring glows bright for `WARN` s (the telegraph) and it erupts in a
 ## column of fire that hits the player standing on it for `ERUPT_MULT` × dps fire damage and ignites them.
 ## A closed forge valve (`off_flag`) seals a vent or stills a storm.
+## FP-12a (the City of Echoes): `kind` "time_slow" is stilled time. It does no damage; the player and every
+## ordinary enemy inside are Time-Slowed (status `timeslow`, TIMESLOW, refreshed every tick), and projectiles
+## flying through it crawl at PROJECTILE_TIME of their speed (`time_scale_at`, read by Projectile). Bosses
+## are not slowed. A restarted clock (`off_flag`) lets time run on.
 
 const TICK := 0.5
 
@@ -26,7 +30,7 @@ var size := Vector2(4, 4)  # x/z extent; a circle when `circle` is set (size.x =
 var circle := true
 var dps := 6.0
 var off_flag := ""
-var kind := "burn"  # burn | blight | current | whirlpool | sandstorm | heat_vent
+var kind := "burn"  # burn | blight | current | whirlpool | sandstorm | heat_vent | time_slow
 ## FP-10: speed (m/s) a current carries bodies at, or a whirlpool pulls them in at.
 var flow := 3.0
 var active := true
@@ -40,6 +44,9 @@ var _vent_t := 0.0
 var _ring: MeshInstance3D
 ## FP-09c: > 0 = a temporary hazard (a sporebloat's death cloud) that withers after this many seconds.
 var lifetime := -1.0
+## FP-12e: a pushing or stilling hazard that acts on the player alone (Bellwarden Ossory's slowing aura walks
+## with him and must not slow him or his wardens).
+var player_only := false
 var area: AreaBase
 var _t := 0.0
 var _blight_t := 0.0
@@ -57,6 +64,8 @@ const LOOKS := {
 		"mote": Color(0.78, 0.6, 0.38), "rise": 0.15, "blend_add": false},
 	"heat_vent": {"glow": Color(0.9, 0.28, 0.05, 0.18), "light": Color(1.0, 0.42, 0.12), "energy": 0.35,
 		"mote": Color(0.32, 0.28, 0.26), "rise": 0.9, "blend_add": true},
+	"time_slow": {"glow": Color(0.34, 0.3, 0.62, 0.26), "light": Color(0.6, 0.55, 1.0), "energy": 0.5,
+		"mote": Color(0.78, 0.76, 1.0), "rise": 0.03, "blend_add": true},
 }
 const WATER_KINDS := ["current", "whirlpool"]
 ## FP-11a: kinds that move bodies (the water kinds and the sandstorm).
@@ -68,6 +77,14 @@ const WARN := 1.2
 const ERUPT_MULT := 2.5
 ## FP-11a sandstorm: the miss chance of the Sand-Blinded (status `sandblind`, default magnitude).
 const SANDBLIND := 0.3
+## FP-12a stilled time: the kinds, the slow of the Time-Slowed (status `timeslow`) and the speed factor of
+## projectiles inside.
+const TIME_KINDS := ["time_slow"]
+const TIMESLOW := 0.4
+const PROJECTILE_TIME := 0.35
+## Live stilled-time hazards (Projectile asks `time_scale_at` every frame: no group scan).
+static var _time_fields: Array[Hazard] = []
+var _dial: Node3D
 var _glow: MeshInstance3D
 var _light: OmniLight3D
 var _embers: CPUParticles3D
@@ -161,6 +178,15 @@ func build() -> void:
 		_embers.initial_velocity_min = flow * 0.8
 		_embers.initial_velocity_max = flow * 1.6
 		mote = 1.3  # soft puffs (PUFF): the visible core is about half the quad
+	elif kind == "time_slow":  # dust hangs in the air, barely drifting
+		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 0.9, 12.0, 70.0)))
+		_embers.lifetime = 4.5
+		_embers.emission_box_extents = Vector3(size.x * 0.42, 1.0, (size.x if circle else size.y) * 0.42)
+		_embers.position.y = 1.1
+		_embers.spread = 180.0
+		_embers.initial_velocity_min = 0.02
+		_embers.initial_velocity_max = 0.12
+		mote = 0.45
 	elif kind == "heat_vent":  # smoke curls up from the vent between eruptions
 		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 1.2, 10.0, 40.0)))
 		_embers.lifetime = 2.2
@@ -178,7 +204,7 @@ func build() -> void:
 	var em := Vfx.mat(look["mote"], look["blend_add"] or kind != "sandstorm").duplicate() as StandardMaterial3D
 	if kind == "sandstorm":
 		em.albedo_color.a = 0.4
-	if kind == "sandstorm" or kind == "heat_vent":  # FP-11e review: flat quads read as hard squares
+	if kind == "sandstorm" or kind == "heat_vent" or kind == "time_slow":  # FP-11e review: flat quads read as hard squares
 		em.albedo_texture = puff()
 	em.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	qm.material = em
@@ -187,6 +213,10 @@ func build() -> void:
 	if kind == "heat_vent":
 		_build_vent_ring()
 		_vent_t = period - fposmod(phase, period)
+	if kind in TIME_KINDS:
+		_build_dial()
+		_time_fields.append(self)
+		tree_exiting.connect(func(): _time_fields.erase(self))
 	if off_flag != "" and GameState.has_flag(off_flag):
 		extinguish(true)
 	EventBus.world_flag_changed.connect(_on_world_changed)
@@ -210,6 +240,10 @@ func _physics_process(delta: float) -> void:
 	if kind in PUSH_KINDS:
 		if active and area != null:
 			carry_all(delta)
+		return
+	if kind in TIME_KINDS:
+		if active and area != null:
+			still_all(delta)
 		return
 	if kind == "heat_vent":
 		if active and area != null:
@@ -250,16 +284,23 @@ func flow_at(pos: Vector3) -> Vector3:
 	return inward.normalized() * flow
 
 
-## Moves the player and every ordinary enemy standing in the water by one frame of its flow.
-func carry_all(delta: float) -> void:
+## The bodies a pushing or stilling hazard acts on: the living player and every living ordinary enemy
+## (bosses stand fast).
+func _bodies() -> Array:
 	var bodies: Array = []
 	if area.player != null and area.player.combatant != null and not area.player.combatant.dead:
 		bodies.append(area.player)
-	if is_inside_tree():
+	if is_inside_tree() and not player_only:
 		for e in get_tree().get_nodes_in_group("enemy"):
 			var en := e as Enemy
 			if en != null and en.combatant != null and not en.combatant.is_boss and not en.combatant.dead:
 				bodies.append(en)
+	return bodies
+
+
+## Moves the player and every ordinary enemy standing in the water by one frame of its flow.
+func carry_all(delta: float) -> void:
+	var bodies := _bodies()
 	_t -= delta
 	var soak := _t <= 0.0
 	if soak:
@@ -289,6 +330,61 @@ func carry(body: CharacterBody3D, delta: float) -> Vector3:
 		return v
 	body.move_and_collide(v * delta)
 	return v * delta
+
+
+## FP-12a: every tick, Time-Slows the player and every ordinary enemy standing in the stilled time.
+## Returns how many bodies it slowed (tests).
+func still_all(delta: float) -> int:
+	_t -= delta
+	if _t > 0.0:
+		return 0
+	_t = TICK
+	var n := 0
+	for b in _bodies():
+		if covers(b.global_position):
+			var c: Combatant = b.get("combatant")
+			if c != null:
+				c.apply_status("timeslow", TIMESLOW, TICK * 3.0)
+				n += 1
+	return n
+
+
+## FP-12a: the speed factor of time at `pos` (global): PROJECTILE_TIME inside any active stilled time,
+## else 1. Projectiles multiply their step by it.
+static func time_scale_at(pos: Vector3) -> float:
+	for h in _time_fields:
+		if is_instance_valid(h) and h.active and h.is_inside_tree() and h.covers(pos):
+			return PROJECTILE_TIME
+	return 1.0
+
+
+## FP-12a: stilled time's dial – a faint ring of twelve hour marks that turns very slowly.
+func _build_dial() -> void:
+	_dial = Node3D.new()
+	_dial.name = "Dial"
+	_dial.position.y = 0.06
+	add_child(_dial)
+	var r := (size.x if circle else minf(size.x, size.y)) * 0.5 * 0.82
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(0.7, 0.68, 1.0, 0.5)
+	var tick := BoxMesh.new()
+	tick.size = Vector3(0.08, 0.01, minf(0.6, r * 0.25))
+	tick.material = m
+	for k in 12:
+		var mi := MeshInstance3D.new()
+		mi.mesh = tick
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var a := TAU * k / 12.0
+		mi.position = Vector3(cos(a), 0, sin(a)) * r
+		mi.rotation.y = -a + PI / 2.0
+		if k % 3 == 0:
+			mi.scale = Vector3(2.0, 1.0, 1.4)
+		_dial.add_child(mi)
+	var tw := _dial.create_tween().set_loops()
+	tw.tween_property(_dial, "rotation:y", -TAU, 60.0).from(0.0)
 
 
 ## FP-11a: the vent's telegraph ring (a flat ring that fills with light before each eruption).
@@ -361,6 +457,8 @@ func extinguish(instant: bool = false) -> void:
 	active = false
 	if _ring != null:
 		_ring.visible = false
+	if _dial != null:
+		_dial.visible = false
 	if instant:
 		_glow.visible = false
 		_light.visible = false
@@ -374,6 +472,9 @@ func extinguish(instant: bool = false) -> void:
 	if kind in WATER_KINDS:
 		Vfx.flash(get_parent(), global_position + Vector3(0, 0.3, 0), maxf(size.x, size.y) * 0.4,
 			Color(0.6, 0.9, 1.0, 0.45), 0.5)
+	elif kind in TIME_KINDS:  # time runs on: a pale ripple
+		Vfx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), maxf(size.x, size.y) * 0.5,
+			Color(0.75, 0.72, 1.0), 0.6)
 	elif kind == "sandstorm" or kind == "heat_vent":
 		Vfx.flash(get_parent(), global_position + Vector3(0, 0.4, 0), maxf(size.x, size.y) * 0.35,
 			Color(0.9, 0.75, 0.5, 0.4), 0.5)
