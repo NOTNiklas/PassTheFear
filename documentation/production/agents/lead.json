@@ -282,11 +282,15 @@
     {
       "time": "2026-12-19 16:16 UTC",
       "msg": "Merged forge FP-11f/g (Underforge, Crucible Deep, Anvilheart, Sun Temple, Sunswallower); suite 432/432"
+    },
+    {
+      "time": "2026-12-20 06:53 UTC",
+      "msg": "Merged echo FP-12a/b (Region V plan, echoes, time_slow, enemies, Echo kit); suite 444/444"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-19 16:16 UTC"
+  "updated": "2026-12-20 06:53 UTC"
 }
