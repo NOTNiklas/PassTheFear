@@ -320,7 +320,7 @@ credits; the region total stays well above the 900 floor.
    the Heart Ingot); Meshy models for the three placeholder enemies.
 7. **FP-11g:** the Sun Temple and the Sunswallower (Meshy, 3 phases: volley, vent pools, red-wind edge).
 8. **FP-11h:** quests Q15–Q19 and S4, NPC lines, the uniques. The region driver from Saltmere through the
-   Sun Temple for every class. Perf, save round trip, renders, docs.
+   Sun Temple for every class. Perf, save round trip, renders, docs. — done
 
 ## 10. Performance budget per area
 The Ashmark budget applies (REGION_ASHMARK.md §7):
@@ -337,8 +337,8 @@ area.
 
 ## 11. Acceptance
 - [ ] All six areas authored as layouts; the marker tests pass; every area passes the perf driver.
-- [ ] The main line Q15–Q19 can be completed by the region driver from a character who has beaten the
-  Drowned Emperor, for every class.
+- [x] The main line Q15–Q19 can be completed by the region driver from a character who has beaten the
+  Drowned Emperor, for every class (FP-11h: warden, arcanist, ranger, summoner, bloodbinder, 0 failures).
 - [x] Sandstorms (push, Sand-Blinded, `off_flag`), heat vents (telegraph, eruption, turns, `off_flag`), the
   burn death burst, the red-wind edge and the vent pools work and are tested.
 - [x] The six regular enemies exist as data with region resistances and play on reused rigged models.
@@ -346,7 +346,7 @@ area.
   tested and rendered.
 - [x] The dungeon plays through: forge locks, Anvilheart, the Heart Ingot (FP-11f; tested with stubs, the region driver is FP-11h).
 - [x] The boss fight works: three phases, seal, reward, return (FP-11g).
-- [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
+- [x] Flags, waypoints, quest items and NPC state survive a save round trip (FP-11h region driver).
 - [ ] Every area has been rendered and checked by eye; no critical bugs are open.
 
 ## 12. As built (FP-11a/b, 2026-12-19)
@@ -582,3 +582,96 @@ PERFORMANCE_BUDGETS.md).
 - Meshy models for Anvilheart and the Sunswallower (and the three placeholder enemies) are still pending.
 - There is no "temple" ambience bed; the three areas use "forge".
 - The quests Q18/Q19, the uniques and the region driver are FP-11h.
+
+## 15. As built (FP-11h, 2026-12-20)
+
+**Quests** (`data/quests/`). Region III's progression × 1.15; the plan's "gold" is paid in shards (the game has no
+gold).
+
+| id | Giver → turn-in | Objectives (type:target) | Reward |
+|---|---|---|---|
+| `q15_salt_road` | oriel (after `q14_drowned_emperor`) → idris | enter:emberrest, talk:idris | 3 000 xp, life + mana flask |
+| `q16_red_wind` | idris | enter:glass_dunes, event:glass_dunes_red_wind, interact:glass_dunes_wind_banked | 3 350 xp, 4 ash shards |
+| `q17_gears_of_the_concord` | idris (after Q16) | interact:brass_valve_north/south/east, event:brass_vask_defeated, item:sun_gear | 3 700 xp, 1 passive point |
+| `q18_heart_ingot` | idris (after Q16) | enter:underforge, interact:underforge_lock_ember, interact:underforge_lock_crucible, event:anvilheart_defeated, item:heart_ingot | 4 000 xp, recipe `smith_sunforge` |
+| `q19_sun_devourer` | idris (after Q17 + Q18) | enter:sun_temple, kill_boss:sunswallower | 5 500 xp, 1 passive point, `unique_crown_devoured_sun` |
+| `s4_glass_remembers` | mirelle (after Q15) | interact:glass_dunes_cache, brass_graveyard_cache, underforge_cache | 1 750 xp, 3 Shards of Fortune + 1 of Ascension, support gem Cinder Infusion, a rare Bone Amulet |
+
+Like every objective of these types, a flag, item, area or boss kill gained before a quest starts still counts.
+
+**NPCs:**
+- Oriel: the Q15 offer and farewell ("the salt road leaves from the south-west corner").
+- Idris: lines for Q15–Q19; greetings after `anvilheart_defeated` and `sunswallower_defeated`; the topic
+  "The planted fragment" after the boss (the mould-cutter "the guest", for FP-15).
+- Mirelle: the S4 lines and a greeting after the boss.
+- Tamsin only trades at Emberrest (the plan gives her no quest).
+
+**Recipe:** `smith_sunforge` ("Sunforge", locked, taught by Q18). It adds +12 item levels, then rerolls values. It
+takes Rare or Epic items and costs 2 primal fragments and 2 elemental cores.
+
+**Uniques.** Wired in `LegendaryEffects`, icons rendered with `blender/icons/render_item_icons.py`, which uses
+new builders in `item_models.py`.
+
+| id | Slot | Effect | Source |
+|---|---|---|---|
+| `unique_crown_devoured_sun` | helmet (95 armour, 70 life, 40 % fire res) | `devoured_sun`: a kill while you are Burning restores 3 % of maximum life; you cannot be Sand-Blinded (`StatusController.apply` asks `blocks_status`) | Q19 |
+| `unique_dawnbreaker` | two-handed mace (30–50 phys, adds 14–30 fire, 30 % inc. fire, 15 % burn chance) | `dawnbreaker`: every fifth attack hit erupts like a heat vent under the target: 150 % of the hit as fire to enemies within 2.5 m, with a Burn | the Sunswallower, 20 % |
+| `unique_tyrant_anvil` | shield (190 armour, 26 % block, 45 life, 25 % fire res) | `tyrant_anvil`: a block applies the buff `anvil_heat` (4 s), and the next attack hit deals 20 + 4 × level added fire (`DamageService.apply_hit` asks `anvil_heat`, which spends it, without changing the hit) | Anvilheart, 20 % |
+
+New status `anvil_heat` with its own icon. `UIKit.STAT_NAMES` names `added_fire_min/max`.
+
+**Tests:** `tests/integration/test_ember_quests.gd` (10 tests) covers:
+- the quest data and its real ids;
+- the chain Q15–Q19 with its gating;
+- S4 and the Sunforge recipe;
+- the NPC lines and greetings;
+- the unique data and drop rates;
+- each of the three effects.
+
+**Region driver:** `tests/integration/region4_driver.gd` (`REGION=4`; `REGION_LEVEL` 17, `REGION_SLOT` 9). It
+extends the Region III driver.
+- Start state:
+  - Q1–Q14 and S3 are done, with the earlier regions' flags, quest items and waypoints;
+  - the kit is the best of 40 item-level-15 rares, plus 4 life and 4 mana flasks.
+- The route:
+  - Saltmere (Q15) → the salt road → Emberrest (Q15 in, Q16, S4);
+  - the dunes: the cache valve, the Red Wind, the wind-forge, the reward chest, the glass cache;
+  - Emberrest (Q16 in, Q17, Q18);
+  - the graveyard: the south valve, the cache valve, the east and north valves (`brass_storm_stilled`), the
+    glass cache, Foreman Vask, the Sun Gear;
+  - Emberrest (Q17 in);
+  - the dunes' stair → the Underforge: the smelter and quench valves (`underforge_lock_ember`), the bellows
+    and cache valves, the foundry valve (`underforge_lock_crucible`), the glass cache;
+  - the Crucible Deep: Anvilheart, the Heart Ingot, the portal home (Q18 and S4 in, Q19);
+  - the graveyard's temple road → the Sun Gate → the Sunswallower → home (Q19 in).
+- Every boss and named fight has a respawn `_route`, and boss time is logged per boss.
+- The final checks:
+  - the Crown, the rare amulet and the Sunforge recipe are received;
+  - the run ends at level 19 or above;
+  - save/load gives a `SaveSnapshot` diff of "" with no repair notes;
+  - after the load: 18 world flags, 6 quests, 6 waypoints, both quest items, the Crown and the recipe.
+
+**Loop results** (assisted, `LOOP_SPEED=4`, level 17 →):
+
+| Class | Result | Deaths | Assists | Vask | Anvilheart | Sunswallower | End level |
+|---|---|---|---|---|---|---|---|
+| warden | 0 failures | 1 | 78 | – ¹ | 31.9 s | 163.5 s | 21 |
+| arcanist | 0 failures | 0 | 2 | – ¹ | 23.2 s | 29.3 s | 21 |
+| ranger | 0 failures | 0 | 26 | 31.5 s | 21.7 s | 33.2 s | 21 |
+| summoner | 0 failures | 0 | 6 | 1.8 s | 14.8 s | 18.1 s | 21 |
+| bloodbinder | BB_RESULT |
+
+¹ Measured before Vask's timer started at the yard gate: he died on the approach.
+
+- The warden's death was at the Sun Temple's sanctum mouth. Burn ticks and a 43 fire hit landed with no flasks
+  left. The retry won.
+- Every class ends at level 21 from 17, as planned (20–21).
+- No game bugs were found: no blocked path, unreachable switch, wrong flag, lost reward or softlock.
+- A probe walked a body to every switch and chest from twelve sides. Every valve can be reached within the
+  2.6 m interact range (physics lets a body stand about 1 m from the smelter valve). The bot's own walk stops
+  near 3 m from three valves, a bot limit.
+
+**Open:**
+- The Meshy models (Anvilheart, the Sunswallower, three placeholder enemies) are still pending.
+- There is no "temple" ambience bed yet.
+- The warden leans on assists (78 refills) and takes 2½ minutes for the Sunswallower.

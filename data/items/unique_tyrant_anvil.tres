@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_base.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+base_id = "unique_tyrant_anvil"
+display_name = "The Tyrant's Anvil"
+item_class = "shield"
+slot = "offhand"
+footprint = Vector2i(2, 3)
+required_level = 18
+drop_level = 19
+tags = PackedStringArray("armour", "shield", "str", "unique")
+icon_glyph = "O"
+icon_color = Color(0.95, 0.55, 0.25, 1.0)
+base_stats = {"armor": 190.0, "block": 26.0, "life": 45.0, "res_fire": 25.0}
+legendary_effects = PackedStringArray("tyrant_anvil")
+boss_drop = "anvilheart"
+boss_drop_chance = 0.2
+flavor = "Every blow it took, it gave back hotter."

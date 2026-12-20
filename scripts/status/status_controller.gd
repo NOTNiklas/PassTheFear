@@ -22,6 +22,8 @@ func apply(status_id: String, magnitude: float = -1.0, duration: float = -1.0, s
 	var def := DB.status(status_id)
 	if def == null or owner.dead or owner.immune_statuses.has(status_id):
 		return false
+	if LegendaryEffects.blocks_status(owner, status_id):  # FP-11h Crown of the Devoured Sun: no Sand-Blinded
+		return false
 	var mag := magnitude if magnitude >= 0.0 else def.default_magnitude
 	var t := duration if duration >= 0.0 else def.default_duration
 	if def.is_debuff and source != null and is_instance_valid(source) and source != owner:

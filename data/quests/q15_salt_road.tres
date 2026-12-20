@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q15_salt_road"
+kind = "main"
+display_name = "The Salt Road"
+description = "The sea breathes again, but the southern sky has burned orange since the night of the Ashfall. Oriel says the tide-mages traded with a forge city across the sands, and a salt road still runs from Saltmere to Emberrest, a caravanserai at the edge of the waste. Its Forge-Speaker keeps the last fire of the Concord."
+prerequisites = PackedStringArray("q14_drowned_emperor")
+giver = "oriel"
+turn_in = "idris"
+objectives = [{"id": "enter", "text": "Follow the salt road to Emberrest", "type": "enter", "target": "emberrest", "count": 1}, {"id": "talk", "text": "Speak with Forge-Speaker Idris", "type": "talk", "target": "idris", "count": 1}]
+reward_xp = 3000.0
+reward_items = PackedStringArray("life_flask", "mana_flask")

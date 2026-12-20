@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/status/status_effect_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+status_id = "anvil_heat"
+display_name = "Anvil Heat"
+description = "The Tyrant's Anvil: a blocked hit heats your next attack, which deals added fire damage."
+tags = PackedStringArray("aura")
+stack_rule = "strongest"
+max_stacks = 1
+default_duration = 4.0
+magnitude_kind = "none"
+icon_glyph = "A"
+color = Color(1.0, 0.55, 0.2, 1.0)
+default_magnitude = 40.0
+is_debuff = false

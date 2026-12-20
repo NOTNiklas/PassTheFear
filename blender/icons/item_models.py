@@ -599,6 +599,65 @@ def coral_bulwark():
     return p, {"rot": (0, 0, YAW)}
 
 
+# FP-11h: the Ember Waste uniques
+def sun_crown():
+    p = [dc.lathe("Band", [(0.1, 0.0), (0.104, 0.01), (0.104, 0.045), (0.1, 0.055)], M["bronze_dark"], segments=48)]
+    for z in (0.004, 0.052):
+        p.append(torus("Edge", 0.105, 0.005, M["gold"], (0, 0, z), seg=48))
+    for k in range(16):
+        a = k * 2 * math.pi / 16
+        h = 0.11 if k % 2 == 0 else 0.06
+        base = Vector((math.cos(a) * 0.1, math.sin(a) * 0.1, 0.05))
+        tip = Vector((math.cos(a) * 0.135, math.sin(a) * 0.135, 0.05 + h))
+        p.append(dc.tube("Ray", [base, (base + tip) / 2, tip], [0.012, 0.008, 0.0015],
+                         M["gold"] if k % 2 == 0 else M["bronze"], sides=4))
+    front = Vector((0, -0.11, 0.03))
+    p.append(xf(dc.lathe("Disc", [(0.0, 0.006), (0.034, 0.004), (0.036, -0.004), (0.0, -0.004)], M["gold"], segments=24),
+                tuple(front), (90 * DEG, 0, 0)))
+    p.append(dc.sphere("Sun", 0.022, tuple(front + Vector((0, -0.008, 0))), M["ember"], segs=14, rings=8))
+    p.append(dc.lathe("Void", [(0.0, 0.0), (0.097, 0.0)], M["dark"], segments=24))
+    return p, {"rot": (22 * DEG, 0, YAW)}
+
+
+def dawnbreaker():
+    p = [dc.tube("Haft", [(0, 0, 0), (0, 0, 1.15)], [0.021, 0.019], M["iron_dark"], sides=10)]
+    for z in (0.3, 0.62, 0.95):
+        p.append(dc.tube("Band", [(0, 0, z), (0, 0, z + 0.03)], [0.024, 0.024], M["gold"], sides=10))
+    p.append(wrap("Grip", 0.04, 0.28, 0.024, M["leather_red"]))
+    p.append(dc.sphere("Knob", 0.032, (0, 0, 0.0), M["bronze"], segs=10, rings=6))
+    head = dc.lathe("Head", [(0.0, -0.12), (0.07, -0.11), (0.11, -0.05), (0.12, 0.0), (0.11, 0.05), (0.07, 0.11),
+                             (0.0, 0.12)], M["bronze_dark"], segments=24)
+    p.append(xf(head, (0, 0, 1.25), (90 * DEG, 0, 0), (1.0, 1.0, 0.75)))
+    p.append(xf(torus("Ring", 0.118, 0.012, M["gold"], seg=40), (0, 0, 1.25), (90 * DEG, 0, 0)))
+    for k in range(12):
+        a = k * 2 * math.pi / 12
+        c, s = math.cos(a), math.sin(a)
+        p.append(xf(dc.cone("Flange", 0.03, 0.0, 0.09, (0, 0, 0), M["gold"] if k % 2 == 0 else M["bronze"], segs=4),
+                    (c * 0.12, 0, 1.25 + s * 0.12), (0, math.atan2(c, s), 0)))
+    p.append(dc.sphere("Core", 0.05, (0, -0.07, 1.25), M["ember"], segs=16, rings=10))
+    p.append(dc.cone("Spike", 0.035, 0.0, 0.12, (0, 0, 1.37), M["gold"], segs=6))
+    return p, {"rot": (0, -4 * DEG, YAW)}
+
+
+def tyrant_anvil():
+    face = dc.lathe("Face", [(0.0, 0.035), (0.15, 0.028), (0.3, 0.0), (0.3, -0.012), (0.0, -0.012)], M["stone_dark"],
+                    segments=40)
+    p = [xf(face, rot=(90 * DEG, 0, 0))]
+    p.append(torus("Rim", 0.3, 0.018, M["bronze_dark"], rot=(90 * DEG, 0, 0), seg=48))
+    y = -0.06
+    p.append(dc.box("Top", (0.28, 0.06, 0.05), (-0.02, y, 0.07), M["silver"], bevel=0.008))
+    p.append(xf(dc.cone("Horn", 0.03, 0.004, 0.12, (0, 0, 0), M["silver"], segs=10), (0.12, y, 0.07), (0, 90 * DEG, 0)))
+    p.append(dc.box("Waist", (0.1, 0.05, 0.11), (-0.03, y, -0.01), M["steel"], bevel=0.006))
+    p.append(dc.box("Foot", (0.22, 0.06, 0.04), (-0.03, y, -0.08), M["steel"], bevel=0.008))
+    p.append(dc.box("Glow", (0.26, 0.01, 0.012), (-0.02, y - 0.032, 0.088), M["ember"], bevel=0.002))
+    for k in range(5):
+        x = -0.12 + k * 0.06
+        p.append(dc.sphere("Spark", 0.009, (x, -0.06, 0.15 + 0.03 * math.sin(k * 1.7)), M["ember"], segs=8, rings=5))
+    p += rivets("R", [(0.27 * math.cos(a), -0.012, 0.27 * math.sin(a)) for a in [i * math.pi / 6 for i in range(12)]],
+                0.012, M["bronze"])
+    return p, {"rot": (0, 0, YAW)}
+
+
 def torso(mat, keel=0.0, h=1.0):
     prof = [(0.17, 0.0), (0.165, 0.1), (0.19, 0.28), (0.215, 0.42), (0.21, 0.5), (0.17, 0.56), (0.1, 0.6), (0.075, 0.62)]
     o = dc.lathe("Torso", [(r, z * h) for r, z in prof], mat, segments=40, scale=(1, 0.66, 1))
@@ -1043,6 +1102,8 @@ BESPOKE = {
     "unique_hollow_crown": lambda b: hollow_crown(),
     "unique_tidebound_diadem": lambda b: tide_diadem(), "unique_undertow": lambda b: undertow_staff(),
     "unique_vaultwarden_bulwark": lambda b: coral_bulwark(),
+    "unique_crown_devoured_sun": lambda b: sun_crown(), "unique_dawnbreaker": lambda b: dawnbreaker(),
+    "unique_tyrant_anvil": lambda b: tyrant_anvil(),
     "plate_cuirass": lambda b: body_armour("plate"), "chain_vest": lambda b: body_armour("chain"),
     "leather_jerkin": lambda b: body_armour("leather"), "silk_robe": lambda b: body_armour("robe"),
     "iron_gauntlets": lambda b: glove(True), "leather_gloves": lambda b: glove(False),

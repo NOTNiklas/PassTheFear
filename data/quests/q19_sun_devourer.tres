@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q19_sun_devourer"
+kind = "main"
+display_name = "The Sun-Devourer"
+description = "Gear and ingot: the Sun Gate will open to both. Beyond it, under the broken dome, the brass god the last high smith was casting woke with the fourth shard of the burning sky in its crucible heart. It swallows the heat of the waste, its breath is the red wind, and it is still hungry."
+prerequisites = PackedStringArray("q17_gears_of_the_concord", "q18_heart_ingot")
+giver = "idris"
+turn_in = "idris"
+objectives = [{"id": "enter", "text": "Enter the Sun Temple", "type": "enter", "target": "sun_temple", "count": 1}, {"id": "boss", "text": "Defeat the Sunswallower", "type": "kill_boss", "target": "sunswallower", "count": 1}]
+reward_xp = 5500.0
+reward_items = PackedStringArray("unique_crown_devoured_sun")
+reward_passive_points = 1
