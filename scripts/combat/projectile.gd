@@ -69,6 +69,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if homing > 0.0:
 		_steer(delta)
+	# FP-13a: gravity wells (Hazard "gravity_well") bend a projectile towards their eye as it flies through
+	var bent := Hazard.bend(global_position, direction, speed, delta)
+	if bent != direction:
+		direction = bent
+		look_at(global_position + direction, Vector3.UP)
 	# FP-12a: stilled time (Hazard "time_slow") makes a projectile crawl while it flies through
 	var step := speed * delta * Hazard.time_scale_at(global_position)
 	var from := global_position

@@ -247,6 +247,39 @@ const PIECES := {
 	"Echo_Fountain": {"col": {"r": 2.4, "h": 1.0}, "occluder": false},
 	"Echo_Rubble": {"col": {}, "occluder": false},
 	"Echo_Time_Rift": {"col": {}, "occluder": false},
+	# FP-13b, the Rift (REGION_THE_RIFT.md §8.1): the large island, the wall and the alien spire block and fade; the
+	# bridges, the impossible arch and the portal block only at their parapets, piers and side stones; floating
+	# things above head height, the fractured platform and the gravity well are walk-through
+	"Rift_Island_Large": {"col": {"r": 1.2, "h": 3.0}, "occluder": true},
+	"Rift_Island_Small": {"col": {}, "occluder": false},
+	"Rift_Rock": {"col": {"r": 1.3, "h": 2.0}, "occluder": false},
+	"Rift_Wall": {"col": {"box": Vector3(6.0, 5.0, 1.8)}, "occluder": true},
+	"Rift_Debris": {"col": {}, "occluder": false},
+	"Rift_Crystal_Cluster": {"col": {"r": 0.9, "h": 2.0}, "occluder": false},
+	"Rift_Crystal_Spire": {"col": {"r": 0.85, "h": 5.0}, "occluder": false},
+	"Rift_Obelisk": {"col": {"box": Vector3(2.2, 4.2, 2.2)}, "occluder": false},
+	"Rift_Spire_Alien": {"col": {"r": 1.1, "h": 7.4}, "occluder": true},
+	"Rift_Tendrils": {"col": {"r": 0.9, "h": 2.4}, "occluder": false},
+	"Rift_Bridge": {"col": {"shapes": [
+		{"box": Vector3(0.5, 1.3, 9.0), "at": Vector3(-1.7, 0.65, 0)},
+		{"box": Vector3(0.5, 1.3, 9.0), "at": Vector3(1.7, 0.65, 0)}]}, "occluder": false},
+	"Rift_Bridge_Broken": {"col": {"shapes": [
+		{"box": Vector3(0.5, 1.3, 9.0), "at": Vector3(-1.7, 0.65, 0)},
+		{"box": Vector3(0.5, 1.3, 9.0), "at": Vector3(1.7, 0.65, 0)},
+		{"box": Vector3(2.9, 2.0, 2.4), "at": Vector3(0, 1.0, 0)}]}, "occluder": false},
+	"Rift_Arch_Impossible": {"col": {"shapes": [
+		{"box": Vector3(1.6, 5.2, 1.6), "at": Vector3(-2.8, 2.6, 0)},
+		{"box": Vector3(1.6, 5.2, 1.6), "at": Vector3(2.8, 2.6, 0)}]}, "occluder": false},
+	"Rift_Stairs": {"col": {"box": Vector3(3.2, 1.5, 3.0)}, "occluder": false},
+	"Rift_Platform_Fractured": {"col": {}, "occluder": false},
+	"Rift_Portal": {"col": {"shapes": [
+		{"box": Vector3(0.8, 4.6, 1.2), "at": Vector3(-2.0, 2.3, 0)},
+		{"box": Vector3(0.8, 4.6, 1.2), "at": Vector3(2.0, 2.3, 0)}]}, "occluder": false},
+	"Rift_Anchor": {"col": {"r": 0.7, "h": 3.4}, "occluder": false},
+	"Rift_Orrery": {"col": {"r": 1.4, "h": 4.6}, "occluder": false},
+	"Rift_Beacon": {"col": {"r": 0.45, "h": 3.6}, "occluder": false},
+	"Rift_Gravity_Well": {"col": {}, "occluder": false},
+	"Rift_Column_Ruin": {"col": {"r": 0.6, "h": 2.0}, "occluder": false},
 }
 
 

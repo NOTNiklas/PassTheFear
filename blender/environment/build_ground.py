@@ -28,6 +28,14 @@ The Ember Waste (FP-11b, REGION_EMBER_WASTE.md §8.1):
     dunesand   wind-rippled ochre dune sand with darker grit in the troughs
     basalt     dark volcanic rock, cracked into hexagonal column tops, dusted with sand
     lavacrust  cracked black lava crust with glowing seams (has an emission map)
+The City of Echoes (FP-12b, REGION_CITY_OF_ECHOES.md §8.1):
+    citycobble granite street setts in bent running bond
+    marble     veined marble slabs with slate corner squares
+    dust       grey settled dust with half-buried pages
+The Rift (FP-13b, REGION_THE_RIFT.md §8.1):
+    voidrock    blue-black rock plates split by fissures, a few lit by violet light from below (emission map)
+    riftcrystal void rock studded with magenta and ice-blue crystal facets (emission map)
+    starfield   the abyss edge: black depth with drifting nebula and stars (emission map)
 With arguments, only the named grounds are written:  build_ground.py moss bog
 """
 import math
@@ -576,10 +584,82 @@ def dust():
     write("dust", c, h, 6.0)
 
 
+def voidrock():
+    """The Rift's ground: blue-black rock broken into plates, each tilted and ridged on its own, fissures between
+    them, a few fissures lit violet from the void below."""
+    f1, f2, cid = voronoi(301, 5, 0.9)
+    edge = f2 - f1
+    plate = np.clip(edge * 5.0, 0, 1) ** 0.6
+    rng = np.random.default_rng(302)
+    tint = rng.uniform(0.7, 1.15, 25)[cid]
+    lit = (rng.random(25) < 0.2)[cid].astype(float)
+    g1, g2, _ = voronoi(308, 13, 1.0)  # finer cracks across the plates
+    crack = np.clip(1.0 - (g2 - g1) / 0.025, 0, 1) * np.clip((fbm(309, 1.4) - 0.45) * 3.0, 0, 1)
+    ridged = 1.0 - np.abs(fbm(303, 1.5) - 0.5) * 2.0
+    strata = fbm(304, 1.5, (0.3, 2.5))
+    fine = fbm(305, 0.8)
+    grit = speckle(306, 160, 1.4)
+    h = plate * (0.45 + 0.2 * ridged + 0.15 * strata) + 0.06 * fine + 0.06 * grit - 0.12 * crack
+    c = lerp(col((0.028, 0.028, 0.04)), col((0.07, 0.07, 0.095)), np.clip(ridged * 0.6 + strata * 0.5, 0, 1)) * tint[..., None]
+    c *= (0.75 + 0.4 * fine)[..., None]
+    c = lerp(c, col((0.11, 0.11, 0.14)), np.clip(grit * 1.2, 0, 1) * 0.4)
+    seam = np.clip(1.0 - edge / 0.05, 0, 1)
+    c = lerp(c, col((0.008, 0.007, 0.015)), np.clip(seam * 0.9 + crack * 0.6, 0, 1))
+    glow = np.clip(1.0 - edge / 0.022, 0, 1) ** 1.5 * lit * np.clip((fbm(307, 1.8, lo=1) - 0.35) * 3, 0, 1)
+    c = lerp(c, col((0.25, 0.07, 0.35)), glow * 0.5)
+    e = col((0.75, 0.18, 1.0)) * (glow * 0.7)[..., None]
+    write("voidrock", c, h, 10.0, e)
+
+
+def riftcrystal():
+    """Void rock grown through with crystal: angular facets of magenta and ice-blue, each lit from within and
+    brightest along its ridge, set in dark rock and grit."""
+    f1, f2, cid = voronoi(311, 8, 1.0)
+    edge = f2 - f1
+    rng = np.random.default_rng(312)
+    clump = np.clip((fbm(315, 1.9, lo=1) - 0.5) * 5.0, 0, 1)  # crystal grows in veins, not everywhere
+    is_cry = (rng.random(64) < 0.5)[cid].astype(float) * clump
+    blue = (rng.random(64) < 0.35)[cid].astype(float)
+    facet = rng.uniform(0.5, 1.0, 64)[cid]
+    ang = rng.uniform(0, np.pi, 64)[cid]
+    yy, xx = np.mgrid[0:N, 0:N] / N * 8
+    ridge = np.clip(0.5 + 0.5 * np.sin((xx * np.cos(ang) + yy * np.sin(ang)) * 9.0), 0, 1) * np.clip(edge * 6.0, 0, 1)
+    plate = np.clip(edge * 8.0, 0, 1)
+    fine = fbm(313, 0.8)
+    low = fbm(314, 1.8, lo=2)
+    h = plate * (0.35 + 0.4 * is_cry * ridge + 0.1 * low) + 0.05 * fine
+    rockc = lerp(col((0.03, 0.028, 0.045)), col((0.07, 0.065, 0.1)), low) * (0.85 + 0.3 * fine)[..., None]
+    cry = lerp(col((0.32, 0.05, 0.42)), col((0.08, 0.2, 0.5)), blue) * (facet * (0.55 + 0.6 * ridge))[..., None]
+    c = lerp(rockc, cry, is_cry * plate)
+    c = lerp(c, col((0.01, 0.01, 0.02)), np.clip(1.0 - edge / 0.04, 0, 1) * 0.8)
+    ecol = lerp(col((0.85, 0.18, 1.0)), col((0.25, 0.5, 1.0)), blue)
+    e = ecol * (is_cry * plate * (0.25 + 0.75 * ridge ** 2) * facet * 0.5)[..., None]
+    write("riftcrystal", c, h, 9.0, e)
+
+
+def starfield():
+    """The abyss edge: the ground falls away into the void. Near-black depth, slow clouds of violet and blue
+    nebula, a sprinkle of faint and bright stars, all self-lit (emission map) so the void glows under any light."""
+    neb1 = fbm(321, 2.0, lo=2)
+    neb2 = fbm(322, 1.9, lo=3)
+    wisps = np.clip(1.0 - np.abs(fbm(323, 1.6, lo=2) - 0.5) * 4.0, 0, 1)
+    stars = speckle(324, 260, 0.9, soft=True)
+    bright = speckle(325, 22, 1.6, soft=True)
+    v1 = np.clip((neb1 - 0.5) * 2.0, 0, 1) ** 1.5
+    v2 = np.clip((neb2 - 0.55) * 2.2, 0, 1) ** 1.5
+    h = 0.5 + 0.02 * neb1
+    base = col((0.004, 0.004, 0.012))
+    c = base + col((0.05, 0.012, 0.08)) * (v1 * (0.5 + 0.5 * wisps))[..., None] + col((0.012, 0.03, 0.08)) * v2[..., None]
+    c += col((0.5, 0.5, 0.6)) * (stars * 0.35)[..., None] + col((0.9, 0.85, 1.0)) * (bright * 0.8)[..., None]
+    e = col((0.16, 0.035, 0.26)) * (v1 * (0.4 + 0.6 * wisps))[..., None] + col((0.03, 0.08, 0.24)) * (v2 * 0.8)[..., None]
+    e += col((0.8, 0.8, 1.0)) * (stars * 0.6 + bright)[..., None]
+    write("starfield", c, h, 1.0, e)
+
+
 def build(names=()):
     os.makedirs(OUT, exist_ok=True)
     for g in (ash, scorch, dirt, cobble, embers, gravel, macro, moss, bloodsoil, bog, sap, flesh, wetstone, tidesand,
-              kelpmat, shallows, dunesand, basalt, lavacrust, citycobble, marble, dust):
+              kelpmat, shallows, dunesand, basalt, lavacrust, citycobble, marble, dust, voidrock, riftcrystal, starfield):
         if not names or g.__name__ in names:
             g()
 

@@ -81,6 +81,23 @@ const ECHOES := {
 const MEMORY := Color(0.62, 0.45, 1.0)
 ## The lamplighters' cool white street lamps.
 const LAMPLIGHT := Color(0.78, 0.84, 1.0)
+## FP-13b, the Rift look (REGION_THE_RIFT.md §8.1): a foreign sky of deep blue-black, a pale blue-violet light
+## from no sun at all (it comes from the same side as the other regions, a little higher), blue-violet ambient off
+## the void, a thin indigo haze. Magenta and ice-blue crystal light do the rest.
+const RIFT := {
+	"background_color": Color(0.015, 0.015, 0.04),
+	"fog_color": Color(0.05, 0.04, 0.11),
+	"fog_density": 0.012,
+	"ambient_color": Color(0.28, 0.28, 0.4),
+	"ambient_energy": 0.42,
+	"sun_color": Color(0.78, 0.78, 1.0),
+	"sun_energy": 0.8,
+	"sun_rotation": Vector3(-46, -50, 0),
+}
+## Crystals, wells, runes and the void: the Rift's magenta light colour.
+const VOIDLIGHT := Color(0.92, 0.32, 1.0)
+## Ice-blue crystal, anchors and the Wayfinders' beacons.
+const RIFTBLUE := Color(0.38, 0.6, 1.0)
 
 var c: LayoutComposer
 

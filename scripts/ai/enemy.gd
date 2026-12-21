@@ -400,7 +400,7 @@ func _fade_echo() -> void:
 
 
 ## Sporebloat & co: the body bursts into a lingering hazard (a spore cloud; FP-10: a Brine Bloat's whirlpool;
-## FP-11a: a Cinder Husk's pool of burning slag).
+## FP-11a: a Cinder Husk's pool of burning slag; FP-13a: a Collapsar's gravity well).
 func _death_hazard() -> void:
 	var area: AreaBase = null
 	var n: Node = get_parent()
@@ -415,6 +415,8 @@ func _death_hazard() -> void:
 	var col := Color(0.5, 0.85, 1.0, 0.6) if def.death_hazard in Hazard.WATER_KINDS else Color(0.45, 0.8, 0.25, 0.6)
 	if def.death_hazard == "burn" or def.death_hazard == "heat_vent":  # FP-11a: a Cinder Husk's slag
 		col = Color(1.0, 0.5, 0.15, 0.7)
+	elif def.death_hazard == "gravity_well":  # FP-13a: a Collapsar falls in on itself
+		col = Color(0.8, 0.3, 1.0, 0.7)
 	Vfx.flash(area, global_position + Vector3(0, 0.8, 0), def.death_hazard_radius, col, 0.4)
 
 

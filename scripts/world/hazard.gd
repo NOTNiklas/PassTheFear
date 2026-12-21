@@ -23,6 +23,15 @@ extends Node3D
 ## ordinary enemy inside are Time-Slowed (status `timeslow`, TIMESLOW, refreshed every tick), and projectiles
 ## flying through it crawl at PROJECTILE_TIME of their speed (`time_scale_at`, read by Projectile). Bosses
 ## are not slowed. A restarted clock (`off_flag`) lets time run on.
+## FP-13a (the Rift): `kind` "gravity_well" is a knot of torn space that pulls the player and every ordinary
+## enemy towards its eye like a whirlpool, harder the nearer they come (WELL_EDGE × flow at the rim up to
+## WELL_EYE × flow near the eye); the player in its crushing core (CORE of the radius) takes chaos damage each
+## tick, and projectiles flying through it bend towards the eye (`bend`, read by Projectile). Bosses stand
+## fast. "crumble" is unstable ground: solid for `period` s, then its cracks glow for CRUMBLE_WARN s (the
+## telegraph), then it falls into the void for `open_time` s and reforms. The player standing on it (or
+## stepping onto the open void) falls: FALL_DAMAGE of their life and back up at the nearest rim (or the rim
+## towards `return_point`). Enemies drift over the void and are never moved (safe for the AI). A rift anchor
+## (`off_flag`) stabilises it for good.
 
 const TICK := 0.5
 
@@ -30,7 +39,7 @@ var size := Vector2(4, 4)  # x/z extent; a circle when `circle` is set (size.x =
 var circle := true
 var dps := 6.0
 var off_flag := ""
-var kind := "burn"  # burn | blight | current | whirlpool | sandstorm | heat_vent | time_slow
+var kind := "burn"  # burn | blight | current | whirlpool | sandstorm | heat_vent | time_slow | gravity_well | crumble
 ## FP-10: speed (m/s) a current carries bodies at, or a whirlpool pulls them in at.
 var flow := 3.0
 var active := true
@@ -66,12 +75,17 @@ const LOOKS := {
 		"mote": Color(0.32, 0.28, 0.26), "rise": 0.9, "blend_add": true},
 	"time_slow": {"glow": Color(0.34, 0.3, 0.62, 0.26), "light": Color(0.6, 0.55, 1.0), "energy": 0.5,
 		"mote": Color(0.78, 0.76, 1.0), "rise": 0.03, "blend_add": true},
+	"gravity_well": {"glow": Color(0.42, 0.12, 0.62, 0.3), "light": Color(0.85, 0.3, 1.0), "energy": 0.8,
+		"mote": Color(0.95, 0.6, 1.0), "rise": 0.0, "blend_add": true},
+	"crumble": {"glow": Color(0.0, 0.0, 0.01, 0.97), "light": Color(0.95, 0.25, 0.85), "energy": 0.0,
+		"mote": Color(0.75, 0.55, 1.0), "rise": -1.5, "blend_add": false},
 }
 const WATER_KINDS := ["current", "whirlpool"]
 ## FP-11a: kinds that move bodies (the water kinds and the sandstorm).
-const PUSH_KINDS := ["current", "whirlpool", "sandstorm"]
+## FP-13a: and the gravity well.
+const PUSH_KINDS := ["current", "whirlpool", "sandstorm", "gravity_well"]
 ## Speeds a pushing hazard gets when none is given (`AreaBase.hazard` with flow NAN).
-const DEFAULT_FLOW := {"current": 3.0, "whirlpool": 2.4, "sandstorm": 2.0}
+const DEFAULT_FLOW := {"current": 3.0, "whirlpool": 2.4, "sandstorm": 2.0, "gravity_well": 2.0}
 ## FP-11a heat vent: the telegraph before an eruption (s) and the eruption's hit (× dps, fire).
 const WARN := 1.2
 const ERUPT_MULT := 2.5
@@ -84,6 +98,30 @@ const TIMESLOW := 0.4
 const PROJECTILE_TIME := 0.35
 ## Live stilled-time hazards (Projectile asks `time_scale_at` every frame: no group scan).
 static var _time_fields: Array[Hazard] = []
+## FP-13a gravity well: the pull at the rim and near the eye (× flow), the crushing core (part of the radius,
+## chaos damage × dps per second to the player) and how hard projectiles bend inside (m/s² per m/s of flow).
+const WELL_EDGE := 0.5
+const WELL_EYE := 1.5
+const CORE := 0.3
+const PROJECTILE_BEND := 4.5
+## FP-13a crumbling ground: the telegraph (s), the fall's damage (part of max life), how far beyond the rim
+## a fallen player comes back up (m), and the default seconds open.
+const CRUMBLE_WARN := 1.4
+const FALL_DAMAGE := 0.12
+const RIM_MARGIN := 0.8
+const OPEN_TIME := 3.0
+## Live gravity wells and crumbling tiles (Projectile and the walk check ask every frame: no group scan).
+static var _wells: Array[Hazard] = []
+static var _crumbles: Array[Hazard] = []
+## FP-13a crumbling ground: seconds open per cycle; "solid" | "warn" | "open"; where a fallen player comes
+## back up (global; INF = the rim nearest to where they fell); falls so far (tests, region drivers).
+var open_time := OPEN_TIME
+var crumble_state := "solid"
+var return_point := Vector3.INF
+var falls := 0
+var _crumble_t := 0.0
+var _slab: MeshInstance3D
+var _cracks: MeshInstance3D
 var _dial: Node3D
 var _glow: MeshInstance3D
 var _light: OmniLight3D
@@ -187,6 +225,32 @@ func build() -> void:
 		_embers.initial_velocity_min = 0.02
 		_embers.initial_velocity_max = 0.12
 		mote = 0.45
+	elif kind == "gravity_well":  # motes spiral in towards the eye
+		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 1.1, 14.0, 70.0)))
+		_embers.lifetime = 1.8
+		_embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		_embers.emission_ring_axis = Vector3.UP
+		_embers.emission_ring_radius = size.x * 0.48
+		_embers.emission_ring_inner_radius = size.x * 0.3
+		_embers.emission_ring_height = 0.6
+		_embers.position.y = 0.5
+		_embers.spread = 0.0
+		_embers.initial_velocity_min = 0.0
+		_embers.initial_velocity_max = 0.1
+		_embers.radial_accel_min = -flow * 1.4
+		_embers.radial_accel_max = -flow * 0.9
+		_embers.tangential_accel_min = flow * 1.2
+		_embers.tangential_accel_max = flow * 1.8
+		mote = 0.16
+	elif kind == "crumble":  # grit falls into the open void
+		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 0.7, 8.0, 40.0)))
+		_embers.lifetime = 1.2
+		_embers.emitting = false
+		_embers.position.y = 0.2
+		_embers.spread = 30.0
+		_embers.initial_velocity_min = 0.1
+		_embers.initial_velocity_max = 0.4
+		mote = 0.12
 	elif kind == "heat_vent":  # smoke curls up from the vent between eruptions
 		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 1.2, 10.0, 40.0)))
 		_embers.lifetime = 2.2
@@ -217,6 +281,15 @@ func build() -> void:
 		_build_dial()
 		_time_fields.append(self)
 		tree_exiting.connect(func(): _time_fields.erase(self))
+	if kind == "gravity_well":
+		_build_swirl()
+		_wells.append(self)
+		tree_exiting.connect(func(): _wells.erase(self))
+	if kind == "crumble":
+		_build_crumble()
+		_crumble_t = period - fposmod(phase, period)
+		_crumbles.append(self)
+		tree_exiting.connect(func(): _crumbles.erase(self))
 	if off_flag != "" and GameState.has_flag(off_flag):
 		extinguish(true)
 	EventBus.world_flag_changed.connect(_on_world_changed)
@@ -248,6 +321,10 @@ func _physics_process(delta: float) -> void:
 	if kind == "heat_vent":
 		if active and area != null:
 			vent_step(delta)
+		return
+	if kind == "crumble":
+		if active:
+			crumble_step(delta)
 		return
 	if not active or area == null or area.player == null:
 		return
@@ -281,6 +358,8 @@ func flow_at(pos: Vector3) -> Vector3:
 	inward.y = 0.0
 	if inward.length() < 0.35:  # the eye: no pull, so bodies do not jitter on the centre
 		return Vector3.ZERO
+	if kind == "gravity_well":  # FP-13a: the pull grows towards the eye
+		return inward.normalized() * flow * well_strength(inward.length())
 	return inward.normalized() * flow
 
 
@@ -311,6 +390,10 @@ func carry_all(delta: float) -> void:
 			moved = flow_at(b.global_position)  # FP-10h Tidebound Diadem: in the water, but not carried
 		else:
 			moved = carry(b, delta)
+		if kind == "gravity_well":
+			if soak and b == area.player:
+				crush(area.player)
+			continue
 		if moved != Vector3.ZERO and soak:
 			var c: Combatant = b.get("combatant")
 			if c == null:
@@ -356,6 +439,270 @@ static func time_scale_at(pos: Vector3) -> float:
 		if is_instance_valid(h) and h.active and h.is_inside_tree() and h.covers(pos):
 			return PROJECTILE_TIME
 	return 1.0
+
+
+# ----------------------------------------------------------------- FP-13a gravity wells
+## The pull's factor (× flow) at `dist` m from the eye: WELL_EDGE at the rim, rising to WELL_EYE at the eye.
+func well_strength(dist: float) -> float:
+	var r := maxf(size.x * 0.5, 0.01)
+	return lerpf(WELL_EYE, WELL_EDGE, clampf(dist / r, 0.0, 1.0))
+
+
+## The crushing core: the player inside CORE of the radius takes dps × TICK chaos damage (less their chaos
+## resistance). Returns true when it bit.
+func crush(p: Node3D) -> bool:
+	var c: Combatant = p.get("combatant")
+	if c == null or c.dead or c.invulnerable:
+		return false
+	var d := p.global_position - global_position
+	d.y = 0.0
+	if d.length() > size.x * 0.5 * CORE:
+		return false
+	c.apply_damage(dps * TICK * DamageService.resist_mult(c.stats.get_stat("res_chaos")) * c.damage_taken_mult("chaos"),
+		"chaos", null)
+	return true
+
+
+## A projectile's new direction after `delta` s at `pos` (global) flying `dir` at `speed`: every active gravity
+## well it is inside bends it towards that well's eye (PROJECTILE_BEND × flow m/s², stronger near the eye).
+static func bend(pos: Vector3, dir: Vector3, speed: float, delta: float) -> Vector3:
+	if _wells.is_empty() or speed <= 0.0:
+		return dir
+	var v := dir * speed
+	var bent := false
+	for h in _wells:
+		if not is_instance_valid(h) or not h.active or not h.is_inside_tree() or not h.covers(pos):
+			continue
+		var inward := h.global_position - pos
+		inward.y = 0.0
+		if inward.length() < 0.2:
+			continue
+		v += inward.normalized() * PROJECTILE_BEND * h.flow * h.well_strength(inward.length()) * delta
+		bent = true
+	if not bent or v.length() < 0.001:
+		return dir
+	return v.normalized()
+
+
+## The gravity well's swirl: two rings of streaks round the eye that turn fast, the inner one faster.
+func _build_swirl() -> void:
+	_dial = Node3D.new()
+	_dial.name = "Swirl"
+	_dial.position.y = 0.06
+	add_child(_dial)
+	var r := size.x * 0.5
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(0.9, 0.45, 1.0, 0.55)
+	for ring in 2:
+		var holder := Node3D.new()
+		_dial.add_child(holder)
+		var rr := r * (0.78 if ring == 0 else 0.42)
+		var streak := BoxMesh.new()
+		streak.size = Vector3(0.07, 0.01, minf(1.2, rr * 0.7))
+		streak.material = m
+		for k in 6:
+			var mi := MeshInstance3D.new()
+			mi.mesh = streak
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var a := TAU * k / 6.0 + ring * 0.5
+			mi.position = Vector3(cos(a), 0, sin(a)) * rr
+			mi.rotation.y = -a + 0.35  # leaning in: a spiral, not a ring
+			holder.add_child(mi)
+		var tw := holder.create_tween().set_loops()
+		tw.tween_property(holder, "rotation:y", TAU, 5.0 if ring == 0 else 2.6).from(0.0)
+	var eye := MeshInstance3D.new()
+	eye.name = "Eye"
+	var sm := SphereMesh.new()
+	sm.radius = clampf(r * 0.12, 0.15, 0.4)
+	sm.height = sm.radius * 2.0
+	sm.radial_segments = 12
+	sm.rings = 6
+	eye.mesh = sm
+	var em := StandardMaterial3D.new()
+	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	em.albedo_color = Color(0.02, 0.0, 0.04)
+	eye.material_override = em
+	eye.position.y = 0.9
+	eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dial.add_child(eye)
+
+
+# ----------------------------------------------------------------- FP-13a crumbling ground
+## The tile: a slab of void rock over the ground with crack lines (lit during the telegraph); the generic
+## glow disc is the void under it, shown while the tile is open.
+func _build_crumble() -> void:
+	_glow.visible = false
+	var tile_w := size.x
+	var tile_d := size.x if circle else size.y
+	_slab = MeshInstance3D.new()
+	_slab.name = "Slab"
+	if circle:
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = tile_w * 0.5
+		cyl.bottom_radius = tile_w * 0.5 * 0.96
+		cyl.height = 0.08
+		cyl.radial_segments = 20
+		cyl.rings = 1
+		_slab.mesh = cyl
+	else:
+		var bm := BoxMesh.new()
+		bm.size = Vector3(tile_w, 0.08, tile_d)
+		_slab.mesh = bm
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color(0.1, 0.085, 0.13)
+	sm.roughness = 0.85
+	_slab.material_override = sm
+	_slab.position.y = 0.04
+	add_child(_slab)
+	_cracks = MeshInstance3D.new()
+	_cracks.name = "Cracks"
+	var im := ImmediateMesh.new()
+	var cm := StandardMaterial3D.new()
+	cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	cm.albedo_color = Color(1.0, 0.3, 0.9, 0.18)
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, cm)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2(tile_w, tile_d)) + 13
+	for k in 7:  # crack lines from near the centre out to the rim, a little jagged
+		var a := TAU * k / 7.0 + rng.randf_range(-0.3, 0.3)
+		var p := Vector3(cos(a), 0, sin(a)) * 0.15
+		for seg in 3:
+			a += rng.randf_range(-0.45, 0.45)
+			var q := p + Vector3(cos(a), 0, sin(a)) * minf(tile_w, tile_d) * 0.16
+			var side := Vector3(-sin(a), 0, cos(a)) * 0.045
+			for v: Vector3 in [p - side, p + side, q + side, p - side, q + side, q - side]:
+				im.surface_add_vertex(v + Vector3(0, 0.09, 0))
+			p = q
+	im.surface_end()
+	_cracks.mesh = im
+	_cracks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_cracks)
+	_light.light_energy = 0.0
+
+
+## True while the tile's collapse is telegraphed (its cracks glow).
+func crumble_warning() -> bool:
+	return kind == "crumble" and crumble_state == "warn"
+
+
+## True while the tile is open over the void.
+func is_open() -> bool:
+	return kind == "crumble" and active and crumble_state == "open"
+
+
+## True when `pos` (global) is over open void (an open crumbling tile): a walk check for brains and tools.
+static func void_at(pos: Vector3) -> bool:
+	for h in _crumbles:
+		if is_instance_valid(h) and h.is_inside_tree() and h.is_open() and h.covers(pos):
+			return true
+	return false
+
+
+## One physics step of crumbling ground: solid → warn (CRUMBLE_WARN s) → open (`open_time` s) → solid. While
+## open, the player standing on it falls.
+func crumble_step(delta: float) -> void:
+	_crumble_t -= delta
+	if crumble_state == "solid" and _crumble_t <= CRUMBLE_WARN:
+		_set_crumble("warn")
+	if crumble_state == "warn":
+		var k := clampf(1.0 - _crumble_t / CRUMBLE_WARN, 0.0, 1.0)
+		(_cracks.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color.a = 0.18 + 0.8 * k
+		_light.light_energy = 2.2 * k
+		_slab.position.x = sin(_crumble_t * 70.0) * 0.03 * k  # it shudders
+		if _crumble_t <= 0.0:
+			_set_crumble("open")
+			_crumble_t = open_time
+	elif crumble_state == "open":
+		if _crumble_t <= 0.0:
+			_set_crumble("solid")
+			_crumble_t = period
+	if crumble_state == "open" and area != null and area.player != null:
+		fall_check(area.player)
+
+
+func _set_crumble(st: String) -> void:
+	crumble_state = st
+	if _slab == null:
+		return
+	var cm := _cracks.mesh.surface_get_material(0) as StandardMaterial3D
+	_slab.position.x = 0.0
+	match st:
+		"solid":
+			_slab.visible = true
+			_cracks.visible = true
+			_glow.visible = false
+			_embers.emitting = false
+			cm.albedo_color.a = 0.18
+			_light.light_energy = 0.0
+			if is_inside_tree():
+				_slab.scale = Vector3(0.6, 1, 0.6)
+				_slab.create_tween().tween_property(_slab, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK)
+		"warn":
+			if is_inside_tree():
+				Sfx.play("telegraph", global_position, -8.0)
+		"open":
+			_slab.visible = false
+			_cracks.visible = false
+			_glow.visible = true
+			_embers.emitting = true
+			_light.light_energy = 1.2
+			if is_inside_tree():
+				Sfx.play("slam", global_position, -6.0)
+				Vfx.flash(get_parent(), global_position + Vector3(0, 0.3, 0), maxf(size.x, size.y) * 0.45,
+					Color(0.8, 0.3, 1.0, 0.5), 0.35)
+
+
+## The player on the open void falls: FALL_DAMAGE of their life (physical; not while invulnerable) and they
+## come back up just beyond the rim. Returns true when they fell.
+func fall_check(p: Node3D) -> bool:
+	if not is_open() or not covers(p.global_position):
+		return false
+	var c: Combatant = p.get("combatant")
+	if c == null or c.dead:
+		return false
+	falls += 1
+	var to := rim_point(p.global_position)
+	if not c.invulnerable:
+		c.apply_damage(c.max_life() * FALL_DAMAGE, "physical", null)
+	p.global_position = to
+	if p is CharacterBody3D:
+		(p as CharacterBody3D).velocity = Vector3.ZERO
+	if is_inside_tree():
+		Vfx.ring(get_parent(), to + Vector3(0, 0.1, 0), 1.2, Color(0.8, 0.35, 1.0), 0.4)
+		EventBus.message.emit("You fall through the void.", Color(0.85, 0.6, 1.0))
+	return true
+
+
+## Where a body that fell at `pos` comes back up (global): RIM_MARGIN beyond the tile's rim, on the side
+## towards `return_point` when one is set, else the side nearest to `pos`.
+func rim_point(pos: Vector3) -> Vector3:
+	var l := to_local(return_point if return_point != Vector3.INF else pos)
+	l.y = 0.0
+	var out := Vector3.ZERO
+	if circle:
+		var d := l.normalized() if l.length() > 0.05 else Vector3(0, 0, 1)
+		out = d * (size.x * 0.5 + RIM_MARGIN)
+	else:
+		var hx := size.x * 0.5
+		var hz := size.y * 0.5
+		if return_point != Vector3.INF:  # leave on the side the point lies beyond, level with where they fell
+			var lp := to_local(pos)
+			if absf(l.x) / hx >= absf(l.z) / hz:
+				out = Vector3((1.0 if l.x >= 0.0 else -1.0) * (hx + RIM_MARGIN), 0, clampf(lp.z, -hz, hz))
+			else:
+				out = Vector3(clampf(lp.x, -hx, hx), 0, (1.0 if l.z >= 0.0 else -1.0) * (hz + RIM_MARGIN))
+		elif hx - absf(l.x) <= hz - absf(l.z):  # the nearest side
+			out = Vector3((1.0 if l.x >= 0.0 else -1.0) * (hx + RIM_MARGIN), 0, l.z)
+		else:
+			out = Vector3(l.x, 0, (1.0 if l.z >= 0.0 else -1.0) * (hz + RIM_MARGIN))
+	var g := to_global(out)
+	g.y = global_position.y + 0.05
+	return g
 
 
 ## FP-12a: stilled time's dial – a faint ring of twelve hour marks that turns very slowly.
@@ -455,6 +802,15 @@ func erupt() -> bool:
 
 func extinguish(instant: bool = false) -> void:
 	active = false
+	if kind == "crumble":  # FP-13a: a rift anchor holds the ground: it stays (or comes back) solid
+		if crumble_state != "solid":
+			_set_crumble("solid")
+		if _cracks != null:
+			_cracks.visible = false
+		if not instant and is_inside_tree():
+			Vfx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), maxf(size.x, size.y) * 0.5,
+				Color(0.55, 0.75, 1.0), 0.6)
+		return
 	if _ring != null:
 		_ring.visible = false
 	if _dial != null:
@@ -472,7 +828,7 @@ func extinguish(instant: bool = false) -> void:
 	if kind in WATER_KINDS:
 		Vfx.flash(get_parent(), global_position + Vector3(0, 0.3, 0), maxf(size.x, size.y) * 0.4,
 			Color(0.6, 0.9, 1.0, 0.45), 0.5)
-	elif kind in TIME_KINDS:  # time runs on: a pale ripple
+	elif kind in TIME_KINDS or kind == "gravity_well":  # time runs on, space mends: a pale ripple
 		Vfx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), maxf(size.x, size.y) * 0.5,
 			Color(0.75, 0.72, 1.0), 0.6)
 	elif kind == "sandstorm" or kind == "heat_vent":
