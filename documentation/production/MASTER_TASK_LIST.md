@@ -260,8 +260,8 @@ production plan.
 | FP-12c | Clock and mirror switch styles, the Archive Gate, hub shrine on the fountain | COMPLETED |
 | FP-12d | Hub Lampwick Gate, north road from Emberrest, Lamplighter Maren, Pell the bookbinder | COMPLETED |
 | FP-12e | Areas: the Hollow Boulevards (the Last Parade event), the Stopped Quarter (Bellwarden Ossory → Hour Key); ambience | COMPLETED |
-| FP-12f | The Mirror Galleries and the Hall of Reflections (mirror locks) + Selvane, the Mirrored Duke (→ Silvered Eye); Meshy models for the placeholder enemies | NOT STARTED |
-| FP-12g | The Great Archive + the Nameless Archivist (Meshy, 3 phases: volley, stilled pools and echo summons, still margin) | NOT STARTED |
+| FP-12f | The Mirror Galleries and the Hall of Reflections (mirror locks) + Selvane, the Mirrored Duke (→ Silvered Eye); Meshy models for the placeholder enemies | COMPLETED (Meshy part PENDING: Selvane plays on the Ashbound Knight HQ rig, silver and half-translucent; see REGION_CITY_OF_ECHOES §14) |
+| FP-12g | The Great Archive + the Nameless Archivist (Meshy, 3 phases: volley, stilled pools and echo summons, still margin) | COMPLETED (Meshy part PENDING: the Archivist plays on the Tidecaller HQ rig ×4.4, pale violet and half-translucent; see REGION_CITY_OF_ECHOES §14) |
 | FP-12h | Quests Q20–Q24, S5, NPC lines, uniques; region driver and save round trip | NOT STARTED |
 | FP-13 | Region VI | NOT STARTED |
 | FP-14 | Region VII | NOT STARTED |

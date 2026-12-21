@@ -173,12 +173,13 @@ Packs of mirror shades, memory weavers and echo scribes. One S5 alcove. Ground: 
 A round hall of tall mirrors. **Selvane, the Mirrored Duke** (`selvane`, mini-boss, two phases): P1 `cleave`,
 `slam`, `leap`; P2 splits: three Mirror Shade echoes (`summon_echo_time` 10 s) and stilled-time pools under the
 player (`pool_kind = "time_slow"`). Drops **the Silvered Eye** (quest item). Placeholder model until its Meshy
-model exists (the Ashbound Knight HQ rig ×1.5, silver tint).
+model exists (the Ashbound Knight HQ rig ×2.1, silver tint, half-translucent; as built, §14).
 
 ### 4.6 The Great Archive (boss, level 25)
 The domed archive under the broken roof: ring after ring of archive shelves, a reading floor of marble, a
 great clock face fallen from the dome. The approach: two packs, a waypoint, the shelves. The entry is the
-**Archive Gate** (`Echo_Arch`): it needs **the Hour Key** (flag) **and** **the Silvered Eye** (item).
+**Archive Gate** (`Echo_Arch`): it needs **the Hour Key** (item, from Bellwarden Ossory) **and** **the Silvered Eye** (item, from Selvane):
+`required_item = "hour_key,silvered_eye"` (as built, §14).
 
 **The Nameless Archivist** (`nameless_archivist`, boss, own model, accent colour pale violet):
 
@@ -206,7 +207,7 @@ great clock face fallen from the dome. The approach: two packs, a waypoint, the 
 | `mirror_shade` | Mirror Shade | melee (fast) | a silvered reflection that stepped out of a mirror; always leaves an **echo** (100 %) | reuse: Skeleton HQ ×1.0, silver tint — placeholder, own Meshy model pending |
 | `echo_scribe` | Echo Scribe | support | a Recorder still writing; mends (20 %) and wards its kind | reuse: Cultist (procedural), ink-violet tint |
 | `selvane` | Selvane, the Mirrored Duke | boss (mini) | §4.5 | placeholder reuse, own Meshy model pending (FP-12f) |
-| `nameless_archivist` | The Nameless Archivist | boss | §4.6 | new (Meshy, FP-12g) |
+| `nameless_archivist` | The Nameless Archivist | boss | §4.6 | placeholder reuse (Tidecaller HQ ×4.4, pale violet, half-translucent), own Meshy model pending (FP-12g) |
 
 **FP-12a implementation:** data in `data/enemies/<id>.tres`. No new models were generated (the brief
 forbids Meshy in FP-12a/b): every regular enemy reuses a rigged model with `model_tint` and `model_scale`.
@@ -269,7 +270,7 @@ the per-level growth. Echo-bearers keep a little less life, because each fights 
 | Street-lamp switch | a dark `Echo_Street_Lamp` the player lights (warm flame) | `LayoutPoint.SwitchStyle.LAMP` | done (FP-12c) |
 | Archive gate | the archive gate opens on flag + item | `LayoutDoor.Model.ARCHIVE` on `Echo_Arch`, `Door._build_archive` | done (FP-12c) |
 | Player-only hazard | a stilling hazard that slows the player but not enemies (Ossory's aura) | `Hazard.player_only` | done (FP-12e) |
-| Ambience and music | "city", "clocks" (done, FP-12e); "archive" | `MusicDirector.AMBIENCE` | FP-12e / FP-12g |
+| Ambience and music | "city", "clocks" (FP-12e); "mirrors" (Galleries, Hall), "stacks" (Great Archive; "archive" is the Tide Archive's bed) (FP-12f/g) | `MusicDirector.AMBIENCE` | done (FP-12e/f/g) |
 
 ## 8. Assets
 
@@ -355,7 +356,7 @@ still margin's 18 pieces exist only during phase 3 of the boss fight). Lamps and
 materials; at most 12 dynamic lights per area.
 
 ## 11. Acceptance
-- [ ] All six areas authored as layouts; the marker tests pass; every area passes the perf driver.
+- [x] All six areas authored as layouts; the marker tests pass; every area passes the perf driver.
 - [ ] The main line Q20–Q24 can be completed by the region driver from a character who has beaten the
   Sunswallower, for every class.
 - [x] Echoes (death echo, life, damage, time, no rewards, lightning rule, echo summons) and stilled time
@@ -363,8 +364,8 @@ materials; at most 12 dynamic lights per area.
 - [x] The six regular enemies exist as data with region resistances and play on reused rigged models.
 - [x] The City of Echoes kit (21 pieces), its materials, ground types and light preset are built, baked,
   tested and rendered.
-- [ ] The dungeon plays through: mirror locks, Selvane, the Silvered Eye.
-- [ ] The boss fight works: three phases, seal, reward, return.
+- [x] The dungeon plays through: mirror locks, Selvane, the Silvered Eye.
+- [x] The boss fight works: three phases, seal, reward, return.
 - [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
 - [ ] Every area has been rendered and checked by eye; no critical bugs are open.
 
@@ -519,3 +520,71 @@ materials; at most 12 dynamic lights per area.
 - Tests: `test_echo_areas` (8).
 - Not in FP-12c/d/e: Selvane, the Nameless Archivist, the Mirror Galleries, the Hall of Reflections, the
   Great Archive, quests Q20–Q24 and S5's quest text.
+
+## 14. As built (FP-12f/g, 2026-12-20)
+
+**Shared.** `tools/layout/echo_halls.gd` (extends `forge_dungeon.gd`): indoor Echo rooms walled with
+`Echo_Facade` and `Echo_Column_Broken` corners; `lamp` (an `Echo_Street_Lamp`, lit ones carry a warm
+`ECHO_LAMP_WARM` light), `stilled` (a time rift, a dust patch and a `time_slow` field with an optional
+`off_flag`), `wall_mirror` (decor) and `mirror_switch` (`SwitchStyle.MIRROR`). Look: `ECHOES` with indoor
+ambient 0.72 and sun 0.45, violet memory lights on the crystals, warm lamps at every landing.
+
+**FP-12f – the Mirror Galleries** (`mirror_galleries`, level 23, 100 × 128 m, 315 markers).
+- Rooms (screen north = up): stair foot (the way in from the Boulevards), portrait hall, west and east
+  galleries, the reflecting gallery behind the **Portrait Door**, the scriptorium west of it, the reliquary
+  east of it (S5), the glass stair behind the **Glass Door**.
+- Four mirror switches: `mirror_galleries_mirror_west`, `_east` (the Portrait Door), `_scriptorium`, `_north`
+  (the Glass Door). Each mirror's turn also lets the stilled field guarding it run on (`off_flag`).
+  Both doors are `ARCHIVE` gates on their two mirror flags. The area script sets
+  `mirror_galleries_lock_portrait` / `mirror_galleries_lock_glass` when both mirrors of a lock are turned, on
+  entry as well, with a message.
+- S5 alcove: a small hidden mirror in the scriptorium's shelves (`mirror_galleries_alcove`) opens the
+  reliquary's iron door: two chests.
+- 10 stilled fields, 12 dynamic lights, 9 packs (43 monsters: mirror shades, memory weavers, echo scribes,
+  hollow citizens, archive wardens). Waypoint at the stair foot.
+- Exits: up to the Hollow Boulevards (`hollow_boulevards`/`from_galleries`; spawns here `default`,
+  `from_boulevards`), down the glass stair to the Hall (`hall_of_reflections`/`from_galleries`; spawn here
+  `from_hall`). The Boulevards' north sign at (0, 58.5) is now that portal.
+
+**FP-12f – the Hall of Reflections** (`hall_of_reflections`, level 24).
+- An entry room (spawns `default`, `from_galleries`, waypoint, fountain shrine, a pack) and a round hall
+  (radius 17.5) of 18 fronts with a tall mirror (`Echo_Mirror` ×1.35) before every other one, memory
+  crystals, a statue, lamps; marble floor.
+- **Selvane, the Mirrored Duke** (`selvane`; `data/enemies`, `data/bosses`, `data/boss_phases/selvane_p1–2`),
+  level + 1, seals the hall mouth. P1 `cleave`, `slam`, `leap`. P2 (50 %): three Mirror Shade echoes (r 4.5,
+  `summon_echo_time` 10 s), stilled pools under the player (`pool_kind "time_slow"`, every 6 s, r 2.2, 8 s),
+  speed ×0.85. Immune to taunt and Time-Slowed.
+- The area script makes him silver and half-translucent (`set_ghost(Color(1.2, 1.28, 1.45), 0.72)`).
+- Defeat: `selvane_defeated`, the **Silvered Eye** (`silvered_eye`, new quest item), a guaranteed rare, the
+  portal to `lampwick`/`default`. Placeholder model: the Ashbound Knight HQ rig ×2.1, silver tint
+  (`assets/asset_registry.json` target `enemy:selvane`, "placeholder, own Meshy model pending").
+
+**FP-12g – the Great Archive** (`great_archive`, level 25, 64 × 100 m).
+- The approach from the Stopped Quarter (spawns `default`, `from_quarter`, waypoint, a fountain shrine):
+  four rows of archive shelves, lecterns, lamps, two packs (`stacks_low`, `stacks_high`). The Quarter's archive
+  road sign at (0, 53) is now the portal here (spawn there `from_archive`, with a lit lamp).
+- The **Archive Gate** (`ARCHIVE` on `Echo_Arch`), `required_item = "hour_key,silvered_eye"`: both items are
+  needed; either alone leaves it shut. `GreatArchive.gate_ready()` reports it.
+- The hall: radius 20, 20 fronts (every fourth a ruin with rubble and a shelf behind it), shelves round the
+  rim, clock gears, lecterns, crystals, a time rift at the centre, marble floor; 9 dynamic lights.
+- **The Nameless Archivist** (`nameless_archivist`, phases `nameless_archivist_p1–3`) as in §4.6:
+  P2 (66 %) two Archive Warden echoes (14 s) and stilled pools (7 s, r 2.2, 9 s); P3 (33 %) three Mirror Shade
+  echoes, the nova (10 s, r 7) and the still margin (`edge_kind "time_slow"`, `edge_radius` 12, 18 pieces).
+  Immune to taunt, Time-Slowed and chill. The area script makes it pale violet and half-translucent.
+- Defeat: `nameless_archivist_defeated`, the boss loot (8 rolls, guaranteed rare), the portal to
+  `lampwick`/`default`. Placeholder model: the Tidecaller HQ rig ×4.4, pale violet (target
+  `enemy:nameless_archivist`). The Q24 unique is FP-12h.
+
+**Routing, sound, art.** `SceneRouter.AREAS`: `mirror_galleries` (23), `hall_of_reflections` (24),
+`great_archive` (25), all `"hub": "lampwick"`. Ambience `mirrors` (a glassy shimmer, a far crack of glass, the hush of a long hall) for
+the Galleries and the Hall, `stacks` (a deep slow clock, pages turning, a choir-like drone) for the Archive. Loading art for
+all three (`assets/ui/loading/`).
+
+**Checked.** Every area rendered with `area_shots` (game camera and top view) and checked by eye; fixes made:
+marble corridor floors instead of flagstone, marble centres in both round halls, more shelves and cobble on
+the archive approach, Selvane's silver lifted so he reads as a mirror ghost, both bosses scaled up, a lamp on
+the Quarter's archive road, the hidden mirror moved clear of a shelf. Tests: `test_mirror_galleries` (6),
+`test_great_archive` (4); `test_echo_areas` updated for the new Quarter portal.
+
+**Not in FP-12f/g:** own Meshy models for Selvane and the Archivist; quests Q20–Q24, S5's quest text, the
+NPC lines and the uniques (FP-12h).

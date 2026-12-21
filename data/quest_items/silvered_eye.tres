@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "silvered_eye"
+display_name = "The Silvered Eye"
+description = "A lens of mirror-glass the size of a palm, set in a bronze lid like an eyelid. Whatever it looks at, it shows as it was. Selvane wore it in place of the eye the mirrors took. The other half of what the Archive Gate asks for."
+color = Color(0.82, 0.88, 1, 1)
+model = "Sigil"

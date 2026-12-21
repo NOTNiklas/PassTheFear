@@ -23,7 +23,9 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	"emberrest": "dunes", "glass_dunes": "dunes", "brass_graveyard": "forge",
 	"underforge": "forge", "crucible_deep": "forge", "sun_temple": "forge",
 	# Region V, the City of Echoes (FP-12e): wind in empty streets and a far bell; the clockmakers' stopped ticking
-	"lampwick": "city", "hollow_boulevards": "city", "stopped_quarter": "clocks"}
+	"lampwick": "city", "hollow_boulevards": "city", "stopped_quarter": "clocks",
+	# FP-12f/g: glass that hums and rings in the galleries; the Great Archive's paper hush under a vast slow clock
+	"mirror_galleries": "mirrors", "hall_of_reflections": "mirrors", "great_archive": "stacks"}
 
 var state := "explore"
 var area := ""
@@ -314,6 +316,23 @@ func _make(id: String) -> AudioStreamWAV:
 				var tock := sin(TAU * 900.0 * t) * exp(-tk2 * 45.0) * 0.05
 				var drone2 := (sin(TAU * 49.0 * t) + sin(TAU * 73.5 * t) * 0.5 + sin(TAU * 98.3 * t) * 0.25) * (0.09 + 0.03 * sin(TAU * k))
 				v = drone2 + lp2 * 2.4 + tick2 + tock
+			"amb_mirrors":  # the Mirror Galleries (FP-12f): a glassy two-voice shimmer that beats slowly, a far crack of
+				# glass, the hush of a long hall
+				lp2 += 0.006 * (noise - lp2)
+				var shim := (sin(TAU * 660.0 * t) + sin(TAU * 662.5 * t) + sin(TAU * 990.0 * t) * 0.4) * (0.012 + 0.01 * sin(TAU * 2.0 * k))
+				var hum2 := (sin(TAU * 82.4 * t) + sin(TAU * 123.6 * t) * 0.4) * 0.07
+				var cr := fmod(k + 0.55, 1.0) * LOOP_SECONDS  # one crack of glass per loop
+				var crack := (sin(TAU * 3300.0 * t) + sin(TAU * 4700.0 * t) * 0.7) * exp(-cr * 18.0) * 0.06 * (0.6 + 0.4 * noise)
+				v = shim + hum2 + lp2 * 2.0 + crack
+			"amb_stacks":  # the Great Archive (FP-12g): a deep slow clock under the dome, pages turning, a choir-like drone
+				lp += 0.05 * (noise - lp)
+				lp2 += 0.003 * (noise - lp2)
+				var tk3 := fmod(t * 0.5, 1.0)
+				var clock := sin(TAU * 420.0 * t) * exp(-tk3 * 25.0) * 0.07
+				var pg := fmod(k * 3.0 + 0.2, 1.0) * LOOP_SECONDS / 3.0  # a page turns three times a loop
+				var page := lp * (exp(-pg * 6.0) * 0.6 if pg < 0.6 else 0.0)
+				var choir := (sin(TAU * 110.0 * t) + sin(TAU * 164.8 * t) * 0.6 + sin(TAU * 220.4 * t) * 0.3) * (0.05 + 0.03 * sin(TAU * k))
+				v = choir + clock + page + lp2 * 2.2
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS

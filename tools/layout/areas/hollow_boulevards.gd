@@ -10,7 +10,7 @@ extends "res://tools/layout/echo_city.gd"
 ##   crossroads  stilled time where the ring road crosses the avenues: south and north for good, west until its
 ##               street lamp is lit (`hollow_boulevards_west_lamp`)
 ##   north       the dry river and its stone bridge; beyond, the stair down under a facade to the Mirror Galleries
-##               (a sign until FP-12f)
+##               (FP-12f)
 ##   east        the avenue's end: the way into the Stopped Quarter
 ##   north-west  the hidden alcove (S5): an iron gate a turned mirror opens (`hollow_boulevards_alcove`)
 ## About fifty echo citizens, wardens, weavers, hounds, shades and scribes in twelve packs, plus the parade's waves.
@@ -198,9 +198,9 @@ func _galleries() -> void:
 	c.prop("Echo_Stairs", S(GALLERIES.x, GALLERIES.y + 2.0), UP + 180.0, 0.9, {"none": true}, 0.0)
 	for s in [-1.0, 1.0]:
 		c.prop("Echo_Mirror_Shards", S(GALLERIES.x + s * 4.5, GALLERIES.y + 1.0), c.rng.randf() * 360.0, 0.9, {"none": true}, 0.0)
-	# FP-12f replaces this sign with the portal down into the Mirror Galleries
-	c.point(LayoutPoint.Kind.SIGN, S(GALLERIES.x, GALLERIES.y + 0.5), DOWN, {"label": "Look down the stair",
-		"text": "The stair runs down under the facade into a hall of mirrors. Every one of them shows you standing here – and in every one, you have already gone down. Not yet."})
+	# FP-12f: the stair down into the Mirror Galleries
+	c.point(LayoutPoint.Kind.PORTAL, S(GALLERIES.x, GALLERIES.y + 0.5), DOWN, {"target_area": "mirror_galleries",
+		"target_spawn": "from_boulevards", "label": "The Mirror Galleries (the stair down)", "model": "none"})
 	c.spawn("from_galleries", S(GALLERIES.x, GALLERIES.y - 4.0), DOWN)
 	c.light(g + Vector3(0, 2.0, 1.0), 1.0, 6.0, MEMORY, false)
 	c.occupy(g, 5.0)
