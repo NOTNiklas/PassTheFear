@@ -116,6 +116,22 @@ more during the Red Wind; the Graveyard has 11 (4 sandstorms, 6 vents, 1 lava ch
 aura. Each hazard carries one OmniLight, so these areas sit closer to the light cap than Region III.
 The Red Wind's 9 waves are not counted in the start-of-area figures, and they stay under the 60-enemy cap.
 
+### Region V dungeon and boss areas (FP-12f/g, 2026-12-20)
+`PERF=1 PERF_AREAS=mirror_galleries,hall_of_reflections,great_archive` headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| mirror_galleries (FP-12f) | 43 | 0.55 | 2.56 | 2.13 | 3 431 | 9 ms | PASS |
+| hall_of_reflections (FP-12f) | 5 + Selvane | 0.08 | 1.23 | 1.02 | 1 023 | 9 ms | PASS |
+| great_archive (FP-12g) | 11 + the Nameless Archivist | 0.23 | 1.70 | 1.65 | 1 799 | 9 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`. The Galleries have 10 stilled fields (each with its OmniLight) and 12 layout
+lights; the static batcher flattens 180 occluding fronts. The Hall has 8 lights; Selvane's phase 2 adds 3 Mirror
+Shade echoes and stilled pools (each lives 8 s on a 6 s beat, so at most two at once). The Archive has 9 lights
+(119 fronts flattened); the fight adds 2 Archive Warden echoes and stilled pools in phase 2, then 3 Mirror Shade
+echoes and the still margin's 18 stilled-time pieces in phase 3 – above the 12-per-area guideline at the peak,
+which §10 of REGION_CITY_OF_ECHOES.md allows for the boss arena. Draw calls were not measured (headless).
+
 ### Region V hub and first areas (FP-12d/e, 2026-12-20)
 `PERF=1 PERF_AREAS=lampwick,hollow_boulevards,stopped_quarter` headless, same driver, single run.
 

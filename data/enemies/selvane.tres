@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "selvane"
+display_name = "Selvane, the Mirrored Duke"
+model_path = "res://assets/enemies/ENM_Skeleton.glb"
+model_scale = 2.1
+model_tint = Color(1.45, 1.5, 1.65, 1.0)
+archetype = "boss"
+base_life = 1000.0
+life_per_level = 135.0
+base_damage = 16.5
+damage_per_level = 3.2
+damage_type = "physical"
+move_speed = 3.6
+attack_range = 3.4
+attack_windup = 0.8
+attack_recover = 0.75
+attack_cooldown = 1.25
+attack_shape = "cone"
+attack_radius = 4.2
+xp = 640.0
+armor = 180.0
+resistances = {"chaos": 50.0, "cold": 25.0, "lightning": -25.0}
+status_effect = "bleed"
+status_chance = 25.0
+body_radius = 1.0
+stagger_threshold = 0.5
+loot_chance = 1.0

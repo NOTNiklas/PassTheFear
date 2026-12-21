@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "selvane_p2"
+boss_id = "selvane"
+phase_index = 2
+life_threshold = 0.5
+patterns = PackedStringArray("cleave", "slam", "leap")
+ranged_pattern = "leap"
+speed_mult = 0.85
+gap_close_chance = 0.015
+gap_close_range = 14.0
+summon_enemy_id = "mirror_shade"
+summon_count = 3
+summon_radius = 4.5
+summon_echo_time = 10.0
+message = "Selvane steps into the mirrors – and steps out three times over! Under your feet, the hall's time sticks."
+pool_interval = 6.0
+pool_radius = 2.2
+pool_time = 8.0
+pool_kind = "time_slow"

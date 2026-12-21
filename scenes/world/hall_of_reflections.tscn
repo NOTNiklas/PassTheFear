@@ -1,0 +1,730 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/hall_of_reflections.gd" id="1_7qgkn"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_rrtbm"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="3_v1nh7"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="4_m2ogg"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="5_wg2qe"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_encounter.gd" id="6_rk04g"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_boss.gd" id="7_t4qg5"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="8_cgypw"]
+
+[node name="HallOfReflections" type="Node3D" unique_id=1076709245]
+script = ExtResource("1_7qgkn")
+
+[node name="Layout" type="Node3D" parent="." unique_id=666562767]
+script = ExtResource("2_rrtbm")
+background_color = Color(0.02, 0.02, 0.035, 1)
+fog_color = Color(0.09, 0.085, 0.14, 1)
+fog_density = 0.015
+ambient_color = Color(0.48, 0.46, 0.6, 1)
+ambient_energy = 0.74
+sun_color = Color(0.84, 0.86, 1, 1)
+sun_energy = 0.5
+sun_rotation = Vector3(-62, -40, 0)
+ground_size = Vector2(72, 92)
+ground_center = Vector3(-18.384777, 0, -18.384777)
+ground_yaw = 45.0
+bounds = Rect2(-48.384777, -58.384777, 60, 80)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=1731583549]
+
+[node name="Structure" type="Node3D" parent="Layout/Composed" unique_id=221566375]
+
+[node name="Echo_Facade_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=1872130769]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -1.0783379, 0, 11.826361)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=2105066981]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 1.5733125, 0, 9.17471)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=822969167]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 9.17471, 0, 1.5733125)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=1016849067]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 11.826361, 0, -1.0783379)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=2027694232]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -11.826361, 0, 1.0783379)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=389159272]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -9.17471, 0, -1.5733125)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=1040009556]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -1.5733125, 0, -9.17471)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=2101389756]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.0783379, 0, -11.826361)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=2142900729]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -4.9026074, 0, 11.502271)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=603099043]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -8.202439, 0, 8.202439)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=1271701632]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -11.50227, 0, 4.902608)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=358836539]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 11.502271, 0, -4.9026074)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=1439136748]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 8.202439, 0, -8.202439)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_14" type="Node3D" parent="Layout/Composed/Structure" unique_id=1444789590]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, 4.902608, 0, -11.50227)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_1" type="Node3D" parent="Layout/Composed/Structure" unique_id=679254187]
+transform = Transform3D(0.8701642, 0, 0.49276188, 0, 1, 0, -0.49276188, 0, 0.8701642, -2.828427, 0, 13.152186)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_2" type="Node3D" parent="Layout/Composed/Structure" unique_id=1651534252]
+transform = Transform3D(0.8726451, 0, -0.48835498, 0, 1, 0, 0.48835498, 0, 0.8726451, -13.152186, 0, 2.828427)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_3" type="Node3D" parent="Layout/Composed/Structure" unique_id=784408379]
+transform = Transform3D(0.99338955, 0, 0.11479179, 0, 1, 0, -0.11479179, 0, 0.99338955, 13.152186, 0, -2.828427)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_4" type="Node3D" parent="Layout/Composed/Structure" unique_id=457170785]
+transform = Transform3D(-0.036698844, 0, 0.99932635, 0, 1, 0, -0.99932635, 0, -0.036698844, 2.828427, 0, -13.152186)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_15" type="Node3D" parent="Layout/Composed/Structure" unique_id=1782802038]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 9.6166525, 0, 3.8183768)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_16" type="Node3D" parent="Layout/Composed/Structure" unique_id=176609318]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 3.8183768, 0, 9.6166525)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 0.918
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_17" type="Node3D" parent="Layout/Composed/Structure" unique_id=1754427718]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -9.970205, 0, -4.17193)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_18" type="Node3D" parent="Layout/Composed/Structure" unique_id=1656349390]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -14.212846, 0, -8.414571)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_19" type="Node3D" parent="Layout/Composed/Structure" unique_id=1550786335]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -4.17193, 0, -9.970205)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_20" type="Node3D" parent="Layout/Composed/Structure" unique_id=1841447217]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -8.414571, 0, -14.212846)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+model_scale = 1.02
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_21" type="Node3D" parent="Layout/Composed/Structure" unique_id=328144872]
+transform = Transform3D(-0.42261833, 0, -0.90630776, 0, 1, 0, 0.90630776, 0, -0.42261833, -9.595458, 0, -18.060024)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_5" type="Node3D" parent="Layout/Composed/Structure" unique_id=1705775615]
+transform = Transform3D(-0.99728066, 0, 0.0736976, 0, 1, 0, -0.0736976, 0, -0.99728066, -9.131698, 0, -21.081802)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_22" type="Node3D" parent="Layout/Composed/Structure" unique_id=1720681865]
+transform = Transform3D(-0.08715577, 0, -0.9961947, 0, 1, 0, 0.9961947, 0, -0.08715577, -8.022437, 0, -23.930618)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_23" type="Node3D" parent="Layout/Composed/Structure" unique_id=1224124581]
+transform = Transform3D(0.25881907, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, 0.25881907, -8.552142, 0, -29.985178)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_6" type="Node3D" parent="Layout/Composed/Structure" unique_id=543906102]
+transform = Transform3D(0.5140341, 0, 0.8577698, 0, 1, 0, -0.8577698, 0, 0.5140341, -10.139242, 0, -32.59809)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_24" type="Node3D" parent="Layout/Composed/Structure" unique_id=1129737510]
+transform = Transform3D(0.57357633, 0, -0.8191521, 0, 1, 0, 0.8191521, 0, 0.57357633, -11.120684, 0, -35.49343)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_25" type="Node3D" parent="Layout/Composed/Structure" unique_id=1030273111]
+transform = Transform3D(0.819152, 0, -0.5735765, 0, 1, 0, 0.5735765, 0, 0.819152, -15.418257, 0, -39.791004)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_7" type="Node3D" parent="Layout/Composed/Structure" unique_id=1120913802]
+transform = Transform3D(-0.78292274, 0, 0.62211895, 0, 1, 0, -0.62211895, 0, -0.78292274, -18.313595, 0, -40.772446)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_26" type="Node3D" parent="Layout/Composed/Structure" unique_id=1968209497]
+transform = Transform3D(0.9659258, 0, -0.25881913, 0, 1, 0, 0.25881913, 0, 0.9659258, -20.92651, 0, -42.359547)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_27" type="Node3D" parent="Layout/Composed/Structure" unique_id=1903843501]
+transform = Transform3D(0.9961947, 0, 0.08715569, 0, 1, 0, -0.08715569, 0, 0.9961947, -26.98107, 0, -42.88925)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_8" type="Node3D" parent="Layout/Composed/Structure" unique_id=1522882780]
+transform = Transform3D(0.9919312, 0, -0.12677728, 0, 1, 0, 0.12677728, 0, 0.9919312, -29.829885, 0, -41.77999)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_28" type="Node3D" parent="Layout/Composed/Structure" unique_id=500396274]
+transform = Transform3D(0.90630776, 0, 0.42261833, 0, 1, 0, -0.42261833, 0, 0.90630776, -32.851665, 0, -41.31623)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_29" type="Node3D" parent="Layout/Composed/Structure" unique_id=28248426]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -37.83021, 0, -37.83021)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_9" type="Node3D" parent="Layout/Composed/Structure" unique_id=1946664277]
+transform = Transform3D(0.7095789, 0, 0.704626, 0, 1, 0, -0.704626, 0, 0.7095789, -39.299515, 0, -35.149284)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_30" type="Node3D" parent="Layout/Composed/Structure" unique_id=652709963]
+transform = Transform3D(0.42261836, 0, 0.90630776, 0, 1, 0, -0.90630776, 0, 0.42261836, -41.31623, 0, -32.851665)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_31" type="Node3D" parent="Layout/Composed/Structure" unique_id=160847369]
+transform = Transform3D(0.087155685, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, 0.087155685, -42.88925, 0, -26.98107)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_10" type="Node3D" parent="Layout/Composed/Structure" unique_id=1656456221]
+transform = Transform3D(-0.50816005, 0, 0.8612626, 0, 1, 0, -0.8612626, 0, -0.50816005, -42.291534, 0, -23.982912)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_32" type="Node3D" parent="Layout/Composed/Structure" unique_id=810480632]
+transform = Transform3D(-0.25881916, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881916, -42.359547, 0, -20.92651)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_33" type="Node3D" parent="Layout/Composed/Structure" unique_id=188402836]
+transform = Transform3D(-0.57357645, 0, 0.819152, 0, 1, 0, -0.819152, 0, -0.57357645, -39.791004, 0, -15.418257)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_11" type="Node3D" parent="Layout/Composed/Structure" unique_id=125297124]
+transform = Transform3D(-0.52061546, 0, -0.8537913, 0, 1, 0, 0.8537913, 0, -0.52061546, -37.40595, 0, -13.505739)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_34" type="Node3D" parent="Layout/Composed/Structure" unique_id=981346955]
+transform = Transform3D(-0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, -0.81915206, -35.49343, 0, -11.120684)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_35" type="Node3D" parent="Layout/Composed/Structure" unique_id=639367502]
+transform = Transform3D(-0.9659258, 0, 0.25881913, 0, 1, 0, -0.25881913, 0, -0.9659258, -29.985178, 0, -8.552142)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_12" type="Node3D" parent="Layout/Composed/Structure" unique_id=1881966738]
+transform = Transform3D(-0.4682666, 0, 0.88358724, 0, 1, 0, -0.88358724, 0, -0.4682666, -26.928776, 0, -8.620153)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Echo_Facade_36" type="Node3D" parent="Layout/Composed/Structure" unique_id=1701773138]
+transform = Transform3D(-0.99619466, 0, -0.08715588, 0, 1, 0, 0.08715588, 0, -0.99619466, -23.930618, 0, -8.022437)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Facade_37" type="Node3D" parent="Layout/Composed/Structure" unique_id=176022643]
+transform = Transform3D(-0.90630776, 0, -0.42261833, 0, 1, 0, 0.42261833, 0, -0.90630776, -18.060024, 0, -9.595458)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Facade"
+collider = 3
+occluder = true
+
+[node name="Echo_Column_Broken_13" type="Node3D" parent="Layout/Composed/Structure" unique_id=1940903958]
+transform = Transform3D(-0.99763733, 0, -0.06870013, 0, 1, 0, 0.06870013, 0, -0.99763733, -15.762403, 0, -11.612175)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Column_Broken"
+model_scale = 0.9
+collider = 3
+
+[node name="Entry" type="Node3D" parent="Layout/Composed" unique_id=160220223]
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=943304372]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 2.4748738, 0, 2.4748738)
+script = ExtResource("4_m2ogg")
+
+[node name="Spawn_from_galleries_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1810850278]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 2.4748738, 0, 2.4748738)
+script = ExtResource("4_m2ogg")
+spawn_name = "from_galleries"
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1634129557]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.071068, 0, 7.071068)
+script = ExtResource("4_m2ogg")
+kind = 1
+target_area = "mirror_galleries"
+target_spawn = "from_hall"
+label = "The Mirror Galleries (the glass stair)"
+model = "none"
+
+[node name="Echo_Stairs_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1882282813]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 6.7175145, 0, 6.7175145)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Stairs"
+model_scale = 1.1
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1985742033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.363961, 3, 6.363961)
+script = ExtResource("5_wg2qe")
+energy = 1.0
+color = Color(0.78, 0.84, 1, 1)
+flicker = false
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1690133078]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -3.8890872, 0, 6.7175145)
+script = ExtResource("4_m2ogg")
+kind = 7
+
+[node name="Shrine_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=596913633]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 3.1819806, 0, -6.7175145)
+script = ExtResource("4_m2ogg")
+kind = 3
+model = "Echo_Fountain"
+
+[node name="Sign_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=1007395726]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -8.131728, 0, 2.4748738)
+script = ExtResource("4_m2ogg")
+kind = 10
+label = "Read the plaque"
+text = "THE DUKE OF SELVANE, WHO LOOKED SO LONG HE BECAME THE LOOKING. – A brass plaque under an empty frame. Scratched into the frame: he has my eye. he has everyone's."
+
+[node name="Echo_Street_Lamp_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=712669648]
+transform = Transform3D(-0.96152395, 0, -0.27472118, 0, 1, 0, 0.27472118, 0, -0.96152395, 9.899495, 0, -2.828427)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Street_Lamp"
+collider = 3
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/Entry" unique_id=1168575526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.30335, 3.2, -2.6581)
+script = ExtResource("5_wg2qe")
+light_range = 9.0
+color = Color(1, 0.74, 0.46, 1)
+
+[node name="Pack_stair_guard_1" type="Node3D" parent="Layout/Composed/Entry" unique_id=72591580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.545941, 0, -10.9601555)
+script = ExtResource("6_rk04g")
+mode = 1
+encounter_id = "stair_guard"
+enemies = Array[String](["mirror_shade", "archive_warden", "memory_weaver"])
+count = 5
+spread = Vector2(2.5, 2.5)
+rare_chance = 0.2
+min_magic = 1
+
+[node name="Hall" type="Node3D" parent="Layout/Composed" unique_id=553042983]
+
+[node name="Echo_Mirror_1" type="Node3D" parent="Layout/Composed/Hall" unique_id=717217837]
+transform = Transform3D(-0.08715577, 0, -0.9961947, 0, 1, 0, 0.9961947, 0, -0.08715577, -10.014826, 0, -24.10493)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Mirror_2" type="Node3D" parent="Layout/Composed/Hall" unique_id=1731480993]
+transform = Transform3D(0.5735764, 0, -0.81915206, 0, 1, 0, 0.81915206, 0, 0.5735764, -12.758987, 0, -34.34628)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Mirror_3" type="Node3D" parent="Layout/Composed/Hall" unique_id=252998177]
+transform = Transform3D(0.9659258, 0, -0.25881907, 0, 1, 0, 0.25881907, 0, 0.9659258, -21.444149, 0, -40.427696)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Mirror_4" type="Node3D" parent="Layout/Composed/Hall" unique_id=1976118381]
+transform = Transform3D(0.9063078, 0, 0.42261824, 0, 1, 0, -0.42261824, 0, 0.9063078, -32.006428, 0, -39.503616)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Mirror_5" type="Node3D" parent="Layout/Composed/Hall" unique_id=575700668]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -39.503616, 0, -32.006428)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Mirror_6" type="Node3D" parent="Layout/Composed/Hall" unique_id=778118302]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, -40.427696, 0, -21.444149)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Mirror_7" type="Node3D" parent="Layout/Composed/Hall" unique_id=1714136977]
+transform = Transform3D(-0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, -0.81915206, -34.34628, 0, -12.758987)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Mirror_8" type="Node3D" parent="Layout/Composed/Hall" unique_id=1721776515]
+transform = Transform3D(-0.9961947, 0, -0.08715564, 0, 1, 0, 0.08715564, 0, -0.9961947, -24.10493, 0, -10.014826)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror"
+model_scale = 1.35
+collider = 3
+
+[node name="Echo_Memory_Crystal_1" type="Node3D" parent="Layout/Composed/Hall" unique_id=338604673]
+transform = Transform3D(0.84062886, 0, 0.5416116, 0, 1, 0, -0.5416116, 0, 0.84062886, -22.479425, 0, -36.56399)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Memory_Crystal"
+model_scale = 0.85
+
+[node name="Echo_Mirror_Shards_1" type="Node3D" parent="Layout/Composed/Hall" unique_id=1292742093]
+transform = Transform3D(0.4792887, 0, -0.8776573, 0, 1, 0, 0.8776573, 0, 0.4792887, -28.044035, 0, -35.1151)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror_Shards"
+
+[node name="Echo_Memory_Crystal_2" type="Node3D" parent="Layout/Composed/Hall" unique_id=880708973]
+transform = Transform3D(0.84255266, 0, -0.538614, 0, 1, 0, 0.538614, 0, 0.84255266, -33.58757, 0, -33.58757)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Memory_Crystal"
+model_scale = 0.85
+
+[node name="Echo_Mirror_Shards_2" type="Node3D" parent="Layout/Composed/Hall" unique_id=165271674]
+transform = Transform3D(0.9883672, 0, -0.1520863, 0, 1, 0, 0.1520863, 0, 0.9883672, -35.1151, 0, -28.044035)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror_Shards"
+
+[node name="Echo_Memory_Crystal_3" type="Node3D" parent="Layout/Composed/Hall" unique_id=1920181121]
+transform = Transform3D(0.18965816, 0, 0.9818502, 0, 1, 0, -0.9818502, 0, 0.18965816, -36.56399, 0, -22.479425)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Memory_Crystal"
+model_scale = 0.85
+
+[node name="Echo_Mirror_Shards_3" type="Node3D" parent="Layout/Composed/Hall" unique_id=1210386977]
+transform = Transform3D(0.42951196, 0, 0.90306115, 0, 1, 0, -0.90306115, 0, 0.42951196, -32.526913, 0, -18.384777)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror_Shards"
+
+[node name="Echo_Memory_Crystal_4" type="Node3D" parent="Layout/Composed/Hall" unique_id=262371119]
+transform = Transform3D(-0.07555382, 0, -0.9971417, 0, 1, 0, 0.9971417, 0, -0.07555382, -28.432262, 0, -14.347697)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Memory_Crystal"
+model_scale = 0.85
+
+[node name="Echo_Mirror_Shards_4" type="Node3D" parent="Layout/Composed/Hall" unique_id=1374567361]
+transform = Transform3D(-0.975351, 0, -0.22065909, 0, 1, 0, 0.22065909, 0, -0.975351, -22.867653, 0, -15.796586)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror_Shards"
+
+[node name="Echo_Memory_Crystal_5" type="Node3D" parent="Layout/Composed/Hall" unique_id=943402792]
+transform = Transform3D(0.9999645, 0, -0.008431637, 0, 1, 0, 0.008431637, 0, 0.9999645, -17.324116, 0, -17.324116)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Memory_Crystal"
+model_scale = 0.85
+
+[node name="Echo_Mirror_Shards_5" type="Node3D" parent="Layout/Composed/Hall" unique_id=658768115]
+transform = Transform3D(0.6754008, 0, -0.7374509, 0, 1, 0, 0.7374509, 0, 0.6754008, -15.796586, 0, -22.867653)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror_Shards"
+
+[node name="Echo_Memory_Crystal_6" type="Node3D" parent="Layout/Composed/Hall" unique_id=879522949]
+transform = Transform3D(-0.8361952, 0, 0.54843193, 0, 1, 0, -0.54843193, 0, -0.8361952, -14.347697, 0, -28.432262)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Memory_Crystal"
+model_scale = 0.85
+
+[node name="Echo_Mirror_Shards_6" type="Node3D" parent="Layout/Composed/Hall" unique_id=1740097599]
+transform = Transform3D(0.5949313, 0, 0.80377656, 0, 1, 0, -0.80377656, 0, 0.5949313, -18.384777, 0, -32.526913)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Mirror_Shards"
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Hall" unique_id=23812057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.58757, 2, -33.58757)
+script = ExtResource("5_wg2qe")
+energy = 1.4
+light_range = 9.0
+color = Color(0.62, 0.45, 1, 1)
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Hall" unique_id=1020622066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.432262, 2, -14.347697)
+script = ExtResource("5_wg2qe")
+energy = 1.4
+light_range = 9.0
+color = Color(0.62, 0.45, 1, 1)
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Hall" unique_id=2072429032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.347697, 2, -28.432262)
+script = ExtResource("5_wg2qe")
+energy = 1.4
+light_range = 9.0
+color = Color(0.62, 0.45, 1, 1)
+
+[node name="Echo_Statue_1" type="Node3D" parent="Layout/Composed/Hall" unique_id=1288663185]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -35.35534, 0, -35.35534)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Statue"
+model_scale = 1.1
+collider = 3
+
+[node name="Echo_Street_Lamp_2" type="Node3D" parent="Layout/Composed/Hall" unique_id=1616460086]
+transform = Transform3D(0.32556814, 0, -0.94551855, 0, 1, 0, 0.94551855, 0, 0.32556814, -30.013798, 0, -38.693104)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Street_Lamp"
+model_scale = 1.15
+collider = 3
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/Hall" unique_id=1476050829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.781668, 3.68, -38.018948)
+script = ExtResource("5_wg2qe")
+energy = 2.2
+light_range = 10.0
+color = Color(1, 0.74, 0.46, 1)
+
+[node name="Echo_Street_Lamp_3" type="Node3D" parent="Layout/Composed/Hall" unique_id=216801275]
+transform = Transform3D(0.9455186, 0, -0.3255681, 0, 1, 0, 0.3255681, 0, 0.9455186, -38.693104, 0, -30.013798)
+script = ExtResource("3_v1nh7")
+env_name = "Echo_Street_Lamp"
+model_scale = 1.15
+collider = 3
+
+[node name="Light_7" type="Node3D" parent="Layout/Composed/Hall" unique_id=1792472793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.018948, 3.68, -29.781668)
+script = ExtResource("5_wg2qe")
+energy = 2.2
+light_range = 10.0
+color = Color(1, 0.74, 0.46, 1)
+
+[node name="Light_8" type="Node3D" parent="Layout/Composed/Hall" unique_id=1800345097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.455845, 6.5, -25.455845)
+script = ExtResource("5_wg2qe")
+energy = 1.6
+light_range = 18.0
+color = Color(0.78, 0.84, 1, 1)
+flicker = false
+
+[node name="Boss_Selvane_1" type="Node3D" parent="Layout/Composed/Hall" unique_id=1143135553]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -26.870058, 0, -26.870058)
+script = ExtResource("7_t4qg5")
+enemy_id = "selvane"
+seal_point = Vector3(-13.081475, 0, -13.081475)
+seal_width = 8.0
+seal_yaw = 45.0
+return_target = "lampwick"
+return_label = "Return to Lampwick Gate"
+return_point = Vector3(-21.652279, 0, -17.299074)
+drop_quest_item = "silvered_eye"
+defeat_flag = "selvane_defeated"
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=1500598660]
+
+[node name="Ground_echo_dust_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1407729755]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -18.384777, 0, -18.384777)
+script = ExtResource("8_cgypw")
+ground = "echo_dust"
+size = Vector2(76, 96)
+
+[node name="Ground_echo_marble_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=2147471029]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("8_cgypw")
+ground = "echo_marble"
+size = Vector2(23, 15)
+layer = 1
+edge = 0.8
+
+[node name="Ground_echo_marble_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=975599475]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -3.0052042, 0, -3.0052042)
+script = ExtResource("8_cgypw")
+ground = "echo_marble"
+size = Vector2(7, 36)
+layer = 1
+edge = 0.4
+
+[node name="Ground_echo_marble_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1642796792]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -25.455845, 0, -25.455845)
+script = ExtResource("8_cgypw")
+ground = "echo_marble"
+size = Vector2(33.25, 33.25)
+layer = 1
+edge = 2.0
+
+[node name="Ground_echo_marble_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=412997140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.455845, 0, -25.455845)
+script = ExtResource("8_cgypw")
+ground = "echo_marble"
+size = Vector2(13, 13)
+layer = 2
+edge = 0.4
+
+[node name="Ground_echo_dust_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=980739395]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -25.455845, 0, -25.455845)
+script = ExtResource("8_cgypw")
+ground = "echo_dust"
+size = Vector2(5, 5)
+layer = 3
+edge = 1.5
