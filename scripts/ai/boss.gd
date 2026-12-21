@@ -7,7 +7,8 @@ extends Enemy
 ## may add a timed nova and a burning arena edge (BossPhaseData "Arena"), spreading blight pools and a blight
 ## edge (BossPhaseData "Bloodwood"), (FP-10) whirlpool pools (`pool_kind`) and the maelstrom edge, and
 ## (FP-11a) heat-vent pools and the sandstorm edge that drives the player in towards the boss, and (FP-12a)
-## stilled-time pools, the still-margin edge and echo summons.
+## stilled-time pools, the still-margin edge and echo summons, and (FP-13a) gravity-well and crumbling pools
+## and the Unmaking edge (the arena's rim crumbles into the void in turns).
 ## documentation/gameplay/BOSSES_AND_ELITES.md
 
 var boss_data: BossData
@@ -29,6 +30,12 @@ const WHIRLPOOL_PULL := 2.6
 ## FP-11a: the beat of a heat-vent pool (s between eruptions) and the inward push of the sandstorm edge (m/s).
 const VENT_PERIOD := 3.0
 const STORM_PUSH := 2.4
+## FP-13a: the pull of a gravity-well pool (m/s); the Unmaking edge's beat (each piece is solid this many
+## seconds, then falls open for UNMAKING_OPEN s; neighbours take turns in EDGE_TURNS groups).
+const WELL_PULL := 2.2
+const UNMAKING_PERIOD := 6.0
+const UNMAKING_OPEN := 2.5
+const EDGE_TURNS := 3
 
 
 func _ready() -> void:
@@ -113,6 +120,8 @@ func spread_pool(at: Vector3, ph: BossPhaseData) -> void:
 		col = Color(1.0, 0.5, 0.12, 0.5)
 	elif ph.pool_kind == "time_slow":
 		col = Color(0.6, 0.55, 1.0, 0.5)
+	elif ph.pool_kind == "gravity_well" or ph.pool_kind == "crumble":
+		col = Color(0.85, 0.3, 1.0, 0.5)
 	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", 1.0, {"radius": ph.pool_radius, "color": col})
 	t.resolved.connect(func(ts: Array):
 		_hit_all(ts, 0.6, "rift", at)
@@ -135,6 +144,16 @@ func spawn_pool(scene: Node, at: Vector3, ph: BossPhaseData) -> Hazard:
 		h._vent_t = VENT_PERIOD
 	elif ph.pool_kind == "time_slow":  # FP-12a: a pool of stilled time
 		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "time_slow")
+	elif ph.pool_kind == "gravity_well":  # FP-13a: a knot of torn space that pulls and bends bolts
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "gravity_well", WELL_PULL)
+	elif ph.pool_kind == "crumble":
+		# FP-13a: the ground under the player cracks: it falls open after the crumble telegraph, then keeps a beat
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "crumble")
+		h.period = UNMAKING_PERIOD
+		h.open_time = UNMAKING_OPEN
+		h._crumble_t = Hazard.CRUMBLE_WARN
+		if arena_center != Vector3.INF:
+			h.return_point = arena_center
 	else:
 		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "blight")
 	h.lifetime = ph.pool_time
@@ -422,6 +441,16 @@ func build_edge(scene: Node, ph: BossPhaseData) -> void:
 			var st: Hazard = scene.hazard(scene.to_local(p), Vector2(4.8, 4.8), true, "", PI / 2.0 - a, "sandstorm",
 				STORM_PUSH)
 			_edge_decals.append(st)
+		elif ph.edge_kind == "crumble" and scene.has_method("hazard"):
+			# FP-13a: the Void Architect's Unmaking – the rim of the arena crumbles into the void in turns; who
+			# falls comes back up on the inner side (towards the centre)
+			var cr: Hazard = scene.hazard(scene.to_local(p), Vector2(4.6, 4.6), true, "", 0.0, "crumble")
+			cr.period = UNMAKING_PERIOD
+			cr.open_time = UNMAKING_OPEN
+			cr.phase = UNMAKING_PERIOD * float(i % EDGE_TURNS) / float(EDGE_TURNS)
+			cr._crumble_t = UNMAKING_PERIOD - fposmod(cr.phase, UNMAKING_PERIOD)
+			cr.return_point = arena_center
+			_edge_decals.append(cr)
 		elif ph.edge_kind == "time_slow" and scene.has_method("hazard"):
 			# FP-12a: the Archivist's still margin – a ring of stilled time where the player crawls
 			var ts: Hazard = scene.hazard(scene.to_local(p), Vector2(4.6, 4.6), true, "", 0.0, "time_slow")

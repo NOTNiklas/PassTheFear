@@ -19,7 +19,11 @@ extends LayoutNode
 ## FP-11a: sandstorm (driven sand: pushes along −Z at `flow`, Sand-Blinds) | heat_vent (erupts every
 ## `period` s after a telegraph; `phase` offsets it so a row of vents takes turns).
 ## FP-12a: time_slow (stilled time: Time-Slows bodies and slows projectiles inside; no damage).
-@export_enum("burn", "blight", "current", "whirlpool", "sandstorm", "heat_vent", "time_slow") var kind := "burn":
+## FP-13a: gravity_well (pulls bodies to its eye at `flow` m/s, harder near it; crushes the player in its
+## core; bends projectiles) | crumble (unstable ground: solid `period` s, a telegraph, open over the void for
+## `open_time` s; the player on it falls and comes back up at the rim; `phase` offsets it).
+@export_enum("burn", "blight", "current", "whirlpool", "sandstorm", "heat_vent", "time_slow", "gravity_well",
+	"crumble") var kind := "burn":
 	set(v):
 		kind = v
 		refresh_preview()
@@ -30,9 +34,12 @@ extends LayoutNode
 		refresh_preview()
 
 
-## FP-11a: heat vent beat (s between eruptions) and offset (s).
+## FP-11a: heat vent beat (s between eruptions) and offset (s). FP-13a: crumbling ground's solid time (s,
+## telegraph included) and offset (s).
 @export var period := 4.0
 @export var phase := 0.0
+## FP-13a: crumbling ground's seconds open over the void.
+@export var open_time := Hazard.OPEN_TIME
 
 
 func apply(area: AreaBase) -> Hazard:
@@ -42,6 +49,11 @@ func apply(area: AreaBase) -> Hazard:
 		h.period = period
 		h.phase = phase
 		h._vent_t = period - fposmod(phase, period)
+	elif kind == "crumble":
+		h.period = period
+		h.phase = phase
+		h.open_time = open_time
+		h._crumble_t = period - fposmod(phase, period)
 	return h
 
 
@@ -53,6 +65,10 @@ func _build_preview(root: Node3D) -> void:
 		col = Color(0.85, 0.65, 0.35, 0.4)
 	elif kind == "time_slow":
 		col = Color(0.6, 0.55, 1.0, 0.4)
+	elif kind == "gravity_well":
+		col = Color(0.75, 0.3, 1.0, 0.4)
+	elif kind == "crumble":
+		col = Color(0.15, 0.05, 0.25, 0.6)
 	if circle:
 		LayoutNode.preview_disc(root, size.x * 0.5, col)
 	else:
@@ -80,6 +96,7 @@ func _build_preview(root: Node3D) -> void:
 		arrow.material_override = am
 		root.add_child(arrow)
 	var names := {"blight": "spore ground", "current": "current %.1f m/s" % flow, "whirlpool": "whirlpool %.1f m/s" % flow,
-		"sandstorm": "sandstorm %.1f m/s" % flow, "heat_vent": "heat vent every %.1f s" % period, "time_slow": "stilled time"}
+		"sandstorm": "sandstorm %.1f m/s" % flow, "heat_vent": "heat vent every %.1f s" % period, "time_slow": "stilled time",
+		"gravity_well": "gravity well %.1f m/s" % flow, "crumble": "crumbling ground %.1f s / %.1f s open" % [period, open_time]}
 	LayoutNode.preview_label(root, str(names.get(kind, "burning ground")) + (" (off: %s)" % off_flag if off_flag != "" else ""),
 		Color(1.0, 0.5, 0.2), 1.2)

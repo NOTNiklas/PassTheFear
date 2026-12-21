@@ -66,6 +66,13 @@ const MATERIALS := {
 	"echo_marble": {"texture": "marble", "tile": 8.0, "tint": Color(1, 1, 1), "roughness": 0.35, "normal": 0.8},
 	"echo_dust": {"texture": "dust", "tile": 8.0, "tint": Color(1, 1, 1), "roughness": 0.95},
 	"echo_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(0.78, 0.8, 0.92), "normal": 1.1, "roughness": 0.85},
+	# FP-13b, the Rift (REGION_THE_RIFT.md §8.1): blue-black void rock with violet-lit fissures, crystal-studded rock,
+	# the abyss edge (a starfield that glows on its own: lay it where the ground falls away), and the Meridian
+	# observatory's old paving in a cold blue-grey
+	"rift_rock": {"texture": "voidrock", "tile": 7.0, "tint": Color(1, 1, 1), "normal": 1.1, "roughness": 0.75, "emission": 0.9, "pulse": 0.25},
+	"rift_crystal": {"texture": "riftcrystal", "tile": 6.0, "tint": Color(1, 1, 1), "roughness": 0.35, "emission": 1.3, "pulse": 0.3},
+	"rift_abyss": {"texture": "starfield", "tile": 12.0, "tint": Color(1, 1, 1), "roughness": 0.25, "normal": 0.2, "emission": 1.2, "pulse": 0.12},
+	"rift_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(0.68, 0.7, 0.92), "normal": 1.1, "roughness": 0.85},
 }
 
 static var _cache: Dictionary = {}

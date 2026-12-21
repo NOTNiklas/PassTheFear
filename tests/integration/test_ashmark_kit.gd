@@ -46,7 +46,7 @@ func _kit_files() -> Array:
 		if f.ends_with(".glb") and (f.begins_with("ENV_Village_") or f.begins_with("ENV_Fort_")
 				or f.begins_with("ENV_Mine_") or f.begins_with("ENV_Nature_")
 				or f.begins_with("ENV_Blood_") or f.begins_with("ENV_Root_") or f.begins_with("ENV_Sunk_")
-				or f.begins_with("ENV_Waste_") or f.begins_with("ENV_Echo_")):
+				or f.begins_with("ENV_Waste_") or f.begins_with("ENV_Echo_") or f.begins_with("ENV_Rift_")):
 			out.append(f.trim_prefix("ENV_").trim_suffix(".glb"))
 	return out
 
@@ -78,8 +78,9 @@ func test_every_piece_is_catalogued_and_imported_with_library_materials() -> voi
 					foreign.append(m.resource_name if m else "<none>")
 		runner.check(foreign.is_empty(), "%s uses only library materials %s" % [p, str(foreign)])
 		var tris := _triangles(scene)
-		# FP-11b/FP-12b: the Ember Waste and City of Echoes props follow the environment standard's 5k (ASSET_STANDARDS §1)
-		var budget := 20000 if BIG.has(p) else (5000 if p.begins_with("Waste_") or p.begins_with("Echo_") else 3000)
+		# FP-11b/FP-12b/FP-13b: the Ember Waste, City of Echoes and Rift props follow the environment standard's 5k
+		# (ASSET_STANDARDS §1)
+		var budget := 20000 if BIG.has(p) else (5000 if p.begins_with("Waste_") or p.begins_with("Echo_") or p.begins_with("Rift_") else 3000)
 		runner.check(tris > 0 and tris <= budget, "%s triangles %d <= %d" % [p, tris, budget])
 		scene.free()
 		runner.check(not FileAccess.file_exists(ENV + "ENV_%s_T_stone_0_C.png" % p), "%s has no extracted per-model textures" % p)

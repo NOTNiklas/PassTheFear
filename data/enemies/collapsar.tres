@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "collapsar"
+display_name = "Collapsar"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 1.25
+model_tint = Color(0.46, 0.3, 0.75, 1.0)
+archetype = "melee"
+base_life = 82.0
+life_per_level = 19.0
+base_damage = 9.0
+damage_per_level = 2.3
+damage_type = "chaos"
+move_speed = 2.3
+attack_range = 1.9
+attack_windup = 0.8
+attack_recover = 0.8
+attack_cooldown = 1.6
+attack_shape = "circle"
+attack_radius = 2.4
+xp = 21.0
+armor = 25.0
+resistances = {"chaos": 70.0, "cold": 20.0, "fire": -30.0}
+body_radius = 0.62
+stagger_threshold = 0.25
+loot_chance = 0.4
+death_hazard = "gravity_well"
+death_hazard_radius = 3.5
+death_hazard_time = 5.0
