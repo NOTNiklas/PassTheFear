@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "void_seer"
+display_name = "Void Seer"
+model_path = "res://assets/enemies/ENM_Cultist.glb"
+model_scale = 1.9
+model_tint = Color(0.48, 0.44, 0.98, 1.0)
+archetype = "ranged"
+base_life = 42.0
+life_per_level = 12.0
+base_damage = 11.0
+damage_per_level = 2.6
+damage_type = "chaos"
+move_speed = 3.1
+attack_range = 11.0
+attack_windup = 0.75
+attack_recover = 0.6
+attack_cooldown = 1.9
+attack_shape = "projectile"
+projectile_speed = 11.0
+projectile_color = Color(0.92, 0.35, 1.0, 1.0)
+xp = 20.0
+armor = 10.0
+resistances = {"chaos": 60.0, "cold": 30.0, "fire": -25.0}
+status_effect = "poison"
+status_chance = 30.0
+body_radius = 0.48
+loot_chance = 0.4

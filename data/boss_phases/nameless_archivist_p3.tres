@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "nameless_archivist_p3"
+boss_id = "nameless_archivist"
+phase_index = 3
+life_threshold = 0.33
+patterns = PackedStringArray("cleave", "slam", "volley", "rifts")
+ranged_pattern = "leap"
+speed_mult = 0.75
+rift_count = 6
+summon_enemy_id = "mirror_shade"
+summon_count = 3
+summon_radius = 5.0
+summon_echo_time = 14.0
+message = "The Archive forgets! Time stills at the margins of the floor – there is nowhere left to stand but near the Archivist."
+nova_interval = 10.0
+nova_radius = 7.0
+edge_radius = 12.0
+edge_damage = 0.15
+volley_count = 11
+volley_spread = 100.0
+edge_kind = "time_slow"

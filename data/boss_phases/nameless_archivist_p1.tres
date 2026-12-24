@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "nameless_archivist_p1"
+boss_id = "nameless_archivist"
+phase_index = 1
+life_threshold = 1.0
+patterns = PackedStringArray("cleave", "cleave", "slam")
+ranged_pattern = "volley"
+speed_mult = 1.0
+volley_count = 7
+volley_spread = 60.0

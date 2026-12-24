@@ -38,6 +38,9 @@ const AREAS := {
 	"lampwick": {"scene": "res://scenes/world/lampwick.tscn", "name": "Lampwick Gate", "level": 21, "hub": "lampwick"},
 	"hollow_boulevards": {"scene": "res://scenes/world/hollow_boulevards.tscn", "name": "The Hollow Boulevards", "level": 21, "hub": "lampwick"},
 	"stopped_quarter": {"scene": "res://scenes/world/stopped_quarter.tscn", "name": "The Stopped Quarter", "level": 22, "hub": "lampwick"},
+	"mirror_galleries": {"scene": "res://scenes/world/mirror_galleries.tscn", "name": "The Mirror Galleries", "level": 23, "hub": "lampwick"},
+	"hall_of_reflections": {"scene": "res://scenes/world/hall_of_reflections.tscn", "name": "The Hall of Reflections", "level": 24, "hub": "lampwick"},
+	"great_archive": {"scene": "res://scenes/world/great_archive.tscn", "name": "The Great Archive", "level": 25, "hub": "lampwick"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

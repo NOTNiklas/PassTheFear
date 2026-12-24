@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "voidspawn"
+display_name = "Voidspawn"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 1.0
+model_tint = Color(0.58, 0.42, 0.95, 1.0)
+archetype = "melee"
+base_life = 40.0
+life_per_level = 11.0
+base_damage = 8.0
+damage_per_level = 2.1
+move_speed = 4.6
+attack_range = 1.9
+attack_windup = 0.45
+attack_recover = 0.5
+attack_cooldown = 1.0
+attack_shape = "cone"
+attack_radius = 2.2
+xp = 13.0
+armor = 15.0
+resistances = {"chaos": 50.0, "cold": 20.0, "fire": -30.0}
+status_effect = "bleed"
+status_chance = 20.0
+body_radius = 0.45
+loot_chance = 0.3

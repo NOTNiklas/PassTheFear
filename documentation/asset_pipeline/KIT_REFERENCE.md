@@ -362,6 +362,44 @@ haze; `MEMORY` is the crystal, echo and stilled-time light colour, `LAMPLIGHT` t
 
 ![City of Echoes kit under the Echoes light](img/echo_kit.jpg)
 
+## 2e. The Rift kit (FP-13b)
+
+`blender/environment/build_rift_kit.py` builds Region VI's pieces (REGION_THE_RIFT.md §8.1) the same way:
+Ashmark helpers and conventions, `AM_*` library materials, post-import swap, bake. `test_ashmark_kit` lists
+the `ENV_Rift_*` files with the others (prop budget 5k triangles for `Rift_`); `test_rift_kit` checks the
+set, its materials, colliders, passages, ground ids and the light preset.
+
+```bash
+.tools/bvenv/bin/python blender/environment/build_rift_kit.py [prefix ...]   # 21 pieces
+```
+
+| Piece | Triangles | Collider (KitCatalog) | Notes |
+|---|---|---|---|
+| Rift_Island_Large, Rift_Island_Small | 4.8k / 1.0k | cylinder r 1.2 under the root (fades) / none | domed displaced rock cap on a twisted root, hanging crystals, chains to the ground; a small drifting shard |
+| Rift_Rock, Rift_Wall, Rift_Debris | 2.0k / 3.9k / 1.2k | cylinder r 1.3 / box 6 × 5 × 1.8 (fades) / none | void rock with lit fissures; a broken cliff face; floating shards |
+| Rift_Crystal_Cluster, Rift_Crystal_Spire | 0.5k / 0.4k | cylinder r 0.9 / r 0.85 | magenta and blue faceted crystal (RiftCrystal, RiftCrystalBlue) |
+| Rift_Obelisk, Rift_Spire_Alien, Rift_Tendrils | 1.5k / 1.3k / 1.2k | box 2.2 × 4.2 × 2.2 / cylinder r 1.1 (fades) / cylinder r 0.9 | rune-cut obelisk with a floating cap; a twisted spire with glowing veins; tendrils from a crack |
+| Rift_Bridge, Rift_Bridge_Broken | 5.0k / 2.1k | the two parapets only (deck walkable) / parapets + a box over the 2.4 m gap | 9 m along Godot Z, 3.2 m deck between the parapets |
+| Rift_Arch_Impossible, Rift_Stairs | 1.9k / 0.9k | pier boxes at ±2.8, passage open / box 3.2 × 1.5 × 3 | the arch twists through itself, keystone floating; stairs that end in the air |
+| Rift_Platform_Fractured, Rift_Gravity_Well | 1.0k / 2.3k | none | dressing under `crumble` and `gravity_well` hazards |
+| Rift_Portal | 1.8k | frame boxes at ±2.0, ring open | obsidian and bronze ring, swirling void membrane (RiftVoid); the Rift Gate model (FP-13c) |
+| Rift_Anchor, Rift_Beacon | 3.9k / 0.5k | cylinder r 0.7 / r 0.45 | the Wayfinders' iron anchor (switch, FP-13c); an open cage burning blue (hub shrine) |
+| Rift_Orrery, Rift_Column_Ruin | 2.4k / 1.3k | cylinder r 1.4 / r 0.6 | brass rings round a crystal sun (the Bound Orbit); a broken column with a lathe capital |
+
+**New library materials:** RiftRock and RiftRockDark (512 px), RiftStone (512 px plaster-cut), RiftObsidian,
+RiftIron, RiftBronze, RiftTendril; emissive RiftCrystal (magenta), RiftCrystalBlue, RiftVoid and RiftRune.
+
+**Ground** (`build_ground.py` + `GroundKit`, each with an emission map): `rift_rock` (void-rock plates, some
+seams lit magenta), `rift_crystal` (rock with crystal clumps), `rift_abyss` (a dark star-field for the void
+beyond the islands; vivid up close, keep it out of the play space), `rift_flagstone` (the cobble in cold
+blue-grey).
+
+**The Rift light** (`RegionComposition.RIFT`): a cold blue-white starlight, deep blue ambient, near-black
+background, thin violet fog; `VOIDLIGHT` (magenta) is the crystal, well and rune light colour, `RIFTBLUE` the
+anchors' and beacons'. `kit_gallery.gd` renders with it under `LIGHT=rift`, on `rift_rock`.
+
+![Rift kit under the Rift light](img/rift_kit.jpg)
+
 ## 3. Lighting: the Ashmark look
 
 The default AreaBase sun (rotation −52°, 35°, 0) shines from almost the camera direction (camera pitch −55°,

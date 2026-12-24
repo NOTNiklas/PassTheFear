@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "selvane"
+engage_range = 13.0
+immune_statuses = PackedStringArray("taunted", "timeslow")
+loot_rolls = 5
+guaranteed_rare = 1
+loot_rarity_bonus = 320.0
+defeat_message = "Selvane shatters into a thousand reflections, and every one of them falls still. Among the shards, one piece of glass still looks back: the Silvered Eye."
+accent_color = Color(0.82, 0.88, 1.0, 1)

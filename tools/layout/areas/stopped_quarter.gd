@@ -13,7 +13,7 @@ extends "res://tools/layout/echo_city.gd"
 ##   east        the street's end; stilled time, the east tower's court south of it (`stopped_quarter_hand_east`)
 ##   north       the archive gate into the bell court (needs all three hands): stilled time until the quarter
 ##               restarts (`stopped_quarter_time_restarted`), Bellwarden Ossory and his wardens; beyond the court the
-##               road to the Great Archive (a sign until FP-12g)
+##               road to the Great Archive (FP-12g)
 ## About fifty clockwork hounds, wardens, scribes, citizens and shades in twelve packs, plus Ossory's crew.
 
 const SCENE := "res://scenes/world/stopped_quarter.tscn"
@@ -189,10 +189,11 @@ func _archive_road() -> void:
 	c.begin("ArchiveRoad")
 	var a := S(ARCHIVE.x, ARCHIVE.y)
 	c.prop("Echo_Arch", S(ARCHIVE.x, ARCHIVE.y + 1.5), DOWN, 0.85, {"fade": true})
-	# FP-12g replaces this sign with the portal to the Great Archive
-	c.point(LayoutPoint.Kind.SIGN, a, DOWN, {"label": "Look up the archive road",
-		"text": "Past the bell court the road climbs to a door of bronze shelves as tall as the towers: the Great Archive. It has two locks. One is shaped like an hour; the other like an eye."})
+	# FP-12g: the road on to the Great Archive (its gate, inside, asks for the Hour Key and the Silvered Eye)
+	c.point(LayoutPoint.Kind.PORTAL, a, DOWN, {"target_area": "great_archive", "target_spawn": "from_quarter",
+		"label": "The Great Archive (the archive road)", "model": "none"})
 	c.spawn("from_archive", S(ARCHIVE.x, ARCHIVE.y - 4.0), DOWN)
+	lamp(S(ARCHIVE.x - 2.9, ARCHIVE.y - 3.0), S(ARCHIVE.x, ARCHIVE.y - 3.0), true, 0.9)  # FP-12g: a lamp lights the road on
 	c.ground("echo_flagstone", S(ARCHIVE.x, (COURT.end.y + AREA.end.y) * 0.5), Vector2(7.0, AREA.end.y - COURT.end.y + 2.0), DOWN, 2, 0.6)
 	c.occupy(a, 3.0)
 

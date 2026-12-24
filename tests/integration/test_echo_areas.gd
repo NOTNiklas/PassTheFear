@@ -403,7 +403,8 @@ func test_stopped_quarter_hands_and_ossory() -> void:
 	var p: Array = []
 	for x in _interactables(a, "portal"):
 		p.append([x.target_area, x.target_spawn])
-	runner.check(p == [["hollow_boulevards", "from_quarter"]], "the way back to the Hollow Boulevards %s" % str(p))
+	runner.check(p.has(["hollow_boulevards", "from_quarter"]) and p.has(["great_archive", "from_quarter"]) and p.size() == 2,
+		"back to the Hollow Boulevards, on to the Great Archive (FP-12g) %s" % str(p))
 	var n := _count_enemies(res)
 	runner.check(n >= 40 and n <= 60, "about fifty monsters (%d)" % n)
 	runner.check(_has_echoes(res), "monsters that rise as echoes")

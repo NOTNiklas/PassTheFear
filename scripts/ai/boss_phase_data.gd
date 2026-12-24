@@ -48,9 +48,12 @@ extends Resource
 ## the player to its eye (Hazard kind "whirlpool", pull WHIRLPOOL_PULL m/s, `pool_time` seconds).
 ## FP-11a: "heat_vent" = a forge vent that erupts every Boss.VENT_PERIOD s (Hazard kind "heat_vent").
 ## FP-12a: "time_slow" = a pool of stilled time (Hazard kind "time_slow": Time-Slows, slows projectiles).
+## FP-13a: "gravity_well" = a gravity well that pulls the player to its eye and bends projectiles (Boss.WELL_PULL);
+## "crumble" = the ground under the player cracks and falls open into the void (Hazard kind "crumble").
 @export var pool_kind: String = ""
 ## "" = the arena edge burns (decals); "blight" = the edge becomes a ring of blight mire.
 ## FP-10: "current" = the edge becomes a maelstrom, a ring of current that sweeps the player round.
 ## FP-11a: "sandstorm" = the edge becomes a dust wall, a ring of sandstorm that drives the player inwards.
 ## FP-12a: "time_slow" = the still margin, a ring of stilled time: out at the edge the player crawls.
+## FP-13a: "crumble" = the Unmaking, a ring of crumbling ground that falls open in turns (Boss.EDGE_TURNS).
 @export var edge_kind: String = ""

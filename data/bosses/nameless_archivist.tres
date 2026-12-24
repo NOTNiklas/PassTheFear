@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "nameless_archivist"
+engage_range = 15.0
+immune_statuses = PackedStringArray("taunted", "timeslow", "chill")
+loot_rolls = 8
+guaranteed_rare = 1
+loot_rarity_bonus = 420.0
+defeat_message = "The Archivist's last page tears free. For a moment a name hangs in the air in violet ink – then the dust falls, and every clock in Ostravel ticks once."
+accent_color = Color(0.78, 0.66, 1.0, 1)

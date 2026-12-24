@@ -290,11 +290,23 @@
     {
       "time": "2026-12-20 15:45 UTC",
       "msg": "Merged lamps FP-12c/d/e (Lampwick, Hollow Boulevards, Stopped Quarter); suite 452/452"
+    },
+    {
+      "time": "2026-12-21 06:56 UTC",
+      "msg": "Merged mirrors FP-12f/g (Mirror Galleries, Hall of Reflections/Selvane, Great Archive/Nameless Archivist); suite 462/462"
+    },
+    {
+      "time": "2026-12-21 07:43 UTC",
+      "msg": "Merged rift FP-13a/b (Region VI plan, gravity wells, crumbling ground, enemies, Rift kit); suite 474/474"
+    },
+    {
+      "time": "2026-12-24 20:01 UTC",
+      "msg": "Weekly limit reset: resumed sunquest (FP-11h) and voidwalk (FP-13c/d/e)"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-20 15:45 UTC"
+  "updated": "2026-12-24 20:01 UTC"
 }

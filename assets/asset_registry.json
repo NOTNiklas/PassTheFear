@@ -653,7 +653,9 @@
         "enemy:ashbound_knight",
         "enemy:crownguard",
         "enemy:brass_sentinel",
-        "enemy:archive_warden"
+        "enemy:archive_warden",
+        "enemy:selvane",
+        "enemy:shard_sentinel"
       ],
       "fallback": "res://assets/enemies/ENM_Skeleton.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; held weapons stripped) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.1 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 2.0; sword and shield as attachments",
@@ -731,7 +733,9 @@
       "import_status": "imported, validated",
       "target_notes": {
         "enemy:brass_sentinel": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Ashbound Knight with a brass model_tint",
-        "enemy:archive_warden": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)"
+        "enemy:archive_warden": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)",
+        "enemy:selvane": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2): the Ashbound Knight played at model_scale 2.1 with a bright silver model_tint",
+        "enemy:shard_sentinel": "placeholder, own Meshy model pending (REGION_THE_RIFT 8.2)"
       }
     },
     {
@@ -1154,7 +1158,8 @@
       "path": "res://assets/enemies/meshy/ENM_Thornling_HQ.glb",
       "targets": [
         "enemy:thornling",
-        "enemy:briar_spitter"
+        "enemy:briar_spitter",
+        "enemy:voidspawn"
       ],
       "fallback": "res://assets/enemies/ENM_Ghoul.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death",
@@ -1192,7 +1197,10 @@
       "lod": "Godot generated",
       "rigging": "rigged: 28-bone Mixamo-style biped (rig_model)",
       "animation": "complete: 6/6 clips",
-      "import_status": "imported, validated"
+      "import_status": "imported, validated",
+      "target_notes": {
+        "enemy:voidspawn": "placeholder, own Meshy model pending (REGION_THE_RIFT 8.2)"
+      }
     },
     {
       "id": "enm_blood_ravager_hq",
@@ -1258,7 +1266,8 @@
       "targets": [
         "enemy:sporebloat",
         "enemy:brine_bloat",
-        "enemy:cinder_husk"
+        "enemy:cinder_husk",
+        "enemy:collapsar"
       ],
       "fallback": "res://assets/enemies/ENM_Ghoul.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> check_rigging -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death --emissive 1.5",
@@ -1506,7 +1515,9 @@
       "targets": [
         "enemy:tidecaller",
         "enemy:sun_acolyte",
-        "enemy:memory_weaver"
+        "enemy:memory_weaver",
+        "enemy:nameless_archivist",
+        "enemy:void_seer"
       ],
       "fallback": "res://assets/enemies/ENM_Cultist.glb",
       "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 1.9",
@@ -1548,7 +1559,9 @@
       "model_scale": 1.9,
       "target_notes": {
         "enemy:sun_acolyte": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Tidecaller with a sun-orange model_tint",
-        "enemy:memory_weaver": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)"
+        "enemy:memory_weaver": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2)",
+        "enemy:nameless_archivist": "placeholder, own Meshy model pending (REGION_CITY_OF_ECHOES 8.2): the Tidecaller played at model_scale 4.4 with a pale-violet model_tint, half-translucent (CharacterVisual.set_ghost)",
+        "enemy:void_seer": "placeholder, own Meshy model pending (REGION_THE_RIFT 8.2)"
       }
     },
     {
@@ -1563,7 +1576,8 @@
       "targets": [
         "enemy:reef_stalker",
         "enemy:dune_stalker",
-        "enemy:clockwork_hound"
+        "enemy:clockwork_hound",
+        "enemy:rift_stalker"
       ],
       "fallback": "res://assets/enemies/ENM_Ghoul.glb",
       "pipeline": "text_to_image nano-banana-2 (T-pose reference) -> image_to_3d (meshy-t2.5 smart topology, target 12000, t-pose, texture meshy-n1 from the reference) -> rig_model (biped) -> animate_model per clip + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 1024 --keep-root Death; model is ~0.95 m tall, played at EnemyDefinition.model_scale 2.0",
