@@ -70,7 +70,7 @@ func _structure() -> void:
 	corridor(Vector2(-17, 72), Vector2(-25, 72))
 	room(BELLOWS, {"E": [0.0]})
 	corridor(Vector2(17, 72), Vector2(23, 72))
-	room(CACHE, {}, ["W"])
+	room(CACHE, {"W": [0.0]})  # walled either side of the corridor mouth
 	corridor(Vector2(0, 86), Vector2(0, 96))
 	room(DEEP, {"S": [0.0]})
 

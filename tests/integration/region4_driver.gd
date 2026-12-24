@@ -197,6 +197,30 @@ func _play(cid: String) -> void:
 	print("  %s boss time per boss: %s" % [cid, r["bosses"]])
 
 
+var _trace_t := 0.0
+var _trace := OS.get_environment("R4_TRACE") != ""
+
+
+## R4_TRACE=1: every 20 game seconds, where the bot is (finding a stall).
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if not _trace or gt - _trace_t < 20.0:
+		return
+	_trace_t = gt
+	var a := _area()
+	if a != null and a.player != null:
+		var pp := a.player.global_position
+		var near := ""
+		for n in get_tree().get_nodes_in_group("enemy"):
+			var e := n as Enemy
+			if e != null and not e.combatant.dead and e.global_position.distance_to(pp) < 12.0:
+				var ep := e.global_position
+				near += " %s(%.1f, %.1f y%.1f %s %.0f)" % [e.def.enemy_id, (ep.x - ep.z) / 1.4142, -(ep.x + ep.z) / 1.4142,
+					ep.y, e.state, e.combatant.life]
+		print("  trace %.0f %s screen (%.1f, %.1f) life %.0f dead %s route %s near%s" % [gt, a.area_id,
+			(pp.x - pp.z) / 1.4142, -(pp.x + pp.z) / 1.4142, a.player.combatant.life, a.player.is_dead(), _route, near])
+
+
 ## Region IV save slot (REGION_SLOT, default 9).
 func _slot_id() -> int:
 	var e := OS.get_environment("REGION_SLOT")

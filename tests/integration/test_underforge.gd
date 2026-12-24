@@ -165,6 +165,27 @@ func test_markers_routing_and_budgets() -> void:
 	runner.check(SceneRouter.area_level("underforge") == 18 and SceneRouter.area_level("crucible_deep") == 19, "levels 18 and 19")
 
 
+## Regression (FP-11h): the glass cache once left its whole west side unwalled; only the 7 m corridor mouth
+## closed it, so a player could step out of the room into the rock either side of the door.
+func test_glass_cache_west_wall_is_closed() -> void:
+	var lay := _layout_of("underforge")
+	var u = load("res://tools/layout/areas/underforge.gd")
+	var cen: Vector2 = u.CACHE[0]
+	var west: float = cen.x - u.CACHE[1].x * 0.5
+	var north := false
+	var south := false
+	for m in lay.markers():
+		if m is LayoutProp and m.env_name == "Waste_Temple_Wall":
+			var p: Vector3 = (m as Node3D).position
+			var sx := (p.x - p.z) / 1.41421356
+			var sy := (-p.x - p.z) / 1.41421356
+			if absf(sx - west) < 1.0:
+				north = north or (sy > cen.y + 2.0 and sy < cen.y + 7.0)
+				south = south or (sy < cen.y - 2.0 and sy > cen.y - 7.0)
+	lay.free()
+	runner.check(north and south, "the glass cache is walled either side of its corridor mouth")
+
+
 func test_portal_chain() -> void:
 	var gd := _layout_of("glass_dunes")
 	var down := false
