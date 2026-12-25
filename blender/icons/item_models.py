@@ -658,6 +658,67 @@ def tyrant_anvil():
     return p, {"rot": (0, 0, YAW)}
 
 
+# FP-12h: the City of Echoes uniques
+def unwritten_locket():
+    """The Unwritten Name: an empty silver locket, open, a violet memory where the portrait should be."""
+    p = [torus("Chain", 0.045, 0.0026, M["silver"], (0, 0, 0.055), (90 * DEG, 0, 0), seg=36, scale=(0.85, 1, 1))]
+    case = dc.lathe("Case", [(0.0, 0.006), (0.026, 0.005), (0.03, 0.0), (0.026, -0.005), (0.0, -0.006)], M["silver"],
+                    segments=32)
+    p.append(xf(case, (0, 0, 0.0), (90 * DEG, 0, 0), (1.0, 1.0, 1.12)))
+    p.append(xf(torus("Bezel", 0.027, 0.0025, M["gold"], seg=32), (0, -0.006, 0.0), (90 * DEG, 0, 0), (1.0, 1.0, 1.12)))
+    p.append(xf(dc.lathe("Glass", [(0.0, 0.002), (0.023, 0.001), (0.0, 0.0)], M["chaos"], segments=24),
+                (0, -0.006, 0.0), (90 * DEG, 0, 0), (1.0, 1.0, 1.12)))
+    lid = dc.lathe("Lid", [(0.0, 0.004), (0.026, 0.003), (0.028, 0.0), (0.0, 0.0)], M["silver"], segments=32)
+    p.append(xf(lid, (-0.036, -0.016, 0.0), (90 * DEG, 0, -55 * DEG), (1.0, 1.0, 1.12)))
+    p.append(dc.sphere("Bail", 0.006, (0, 0, 0.033), M["silver"], segs=8, rings=5))
+    for k in range(5):
+        a = k * 1.3
+        p.append(dc.sphere("Mote", 0.0035, (0.01 * math.cos(a), -0.012 - 0.004 * k, 0.012 * math.sin(a)), M["soul"],
+                           segs=6, rings=4))
+    return p, {"rot": (0, 0, -18 * DEG), "margin": 0.08}
+
+
+def last_page():
+    """Last Page: a silver rod with a scroll of parchment wound round its head and a cold crystal tip."""
+    zs = [i * 0.034 for i in range(11)]
+    p = [dc.tube("Rod", [(0, 0, z) for z in zs], [0.01] * len(zs), M["silver"], sides=10)]
+    p.append(wrap("Grip", -0.005, 0.1, 0.0128, M["leather_dark"]))
+    p.append(dc.sphere("Pommel", 0.015, (0, 0, -0.012), M["silver"], segs=12, rings=8))
+    scroll = dc.lathe("Scroll", [(0.012, 0.18), (0.032, 0.185), (0.034, 0.3), (0.012, 0.305)], M["parchment"],
+                      segments=28)
+    p.append(scroll)
+    p.append(dc.box("Edge", (0.05, 0.002, 0.11), (0.024, -0.03, 0.245), M["parchment"], bevel=0.001))
+    for z in (0.2, 0.232, 0.264):
+        p.append(dc.box("Line", (0.036, 0.0025, 0.0028), (0.022, -0.0325, z), M["dark"], bevel=0.0))
+    for z in (0.178, 0.307):
+        p.append(torus("Band", 0.035, 0.003, M["gold"], loc=(0, 0, z)))
+    top = zs[-1]
+    p.append(dc.sphere("Cap", 0.015, (0, 0, top), M["silver"], segs=12, rings=8))
+    p.append(crystal("Gem", 0.017, 0.055, 0.012, M["cold"], loc=(0, 0, top + 0.02)))
+    return p, {"rot": (0, 10 * DEG, YAW)}
+
+
+def dukes_reflection():
+    """The Duke's Reflection: a small round buckler faced with mirror-glass in a silver rim."""
+    face = dc.lathe("Face", [(0.0, 0.026), (0.12, 0.02), (0.24, 0.0), (0.24, -0.012), (0.0, -0.012)], M["silver"],
+                    segments=40)
+    p = [xf(face, rot=(90 * DEG, 0, 0))]
+    glass = dc.lathe("Mirror", [(0.0, 0.03), (0.2, 0.022), (0.2, 0.018), (0.0, 0.026)], M["glass"], segments=40)
+    p.append(xf(glass, rot=(90 * DEG, 0, 0)))
+    p.append(torus("Rim", 0.24, 0.014, M["silver"], rot=(90 * DEG, 0, 0), seg=48))
+    p.append(torus("Inner", 0.2, 0.006, M["gold"], loc=(0, -0.022, 0), rot=(90 * DEG, 0, 0), seg=48))
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        c, s = math.cos(a), math.sin(a)
+        p.append(dc.tube("Crack", [(c * 0.03, -0.031, s * 0.03), (c * 0.09 + s * 0.02, -0.03, s * 0.09 - c * 0.02),
+                                   (c * 0.16, -0.026, s * 0.16)], [0.002, 0.0015, 0.001], M["pale_glow"], sides=4))
+    p.append(dc.sphere("Eye", 0.03, (0, -0.03, 0), M["pale_glow"], scale=(1.4, 0.5, 0.8), segs=16, rings=10))
+    p.append(dc.sphere("Pupil", 0.012, (0, -0.044, 0), M["dark"], scale=(1, 0.5, 1), segs=10, rings=6))
+    p += rivets("R", [(0.215 * math.cos(a), -0.014, 0.215 * math.sin(a)) for a in [i * math.pi / 4 for i in range(8)]],
+                0.009, M["gold"])
+    return p, {"rot": (0, 0, YAW)}
+
+
 def torso(mat, keel=0.0, h=1.0):
     prof = [(0.17, 0.0), (0.165, 0.1), (0.19, 0.28), (0.215, 0.42), (0.21, 0.5), (0.17, 0.56), (0.1, 0.6), (0.075, 0.62)]
     o = dc.lathe("Torso", [(r, z * h) for r, z in prof], mat, segments=40, scale=(1, 0.66, 1))
@@ -1104,6 +1165,8 @@ BESPOKE = {
     "unique_vaultwarden_bulwark": lambda b: coral_bulwark(),
     "unique_crown_devoured_sun": lambda b: sun_crown(), "unique_dawnbreaker": lambda b: dawnbreaker(),
     "unique_tyrant_anvil": lambda b: tyrant_anvil(),
+    "unique_unwritten_name": lambda b: unwritten_locket(), "unique_last_page": lambda b: last_page(),
+    "unique_dukes_reflection": lambda b: dukes_reflection(),
     "plate_cuirass": lambda b: body_armour("plate"), "chain_vest": lambda b: body_armour("chain"),
     "leather_jerkin": lambda b: body_armour("leather"), "silk_robe": lambda b: body_armour("robe"),
     "iron_gauntlets": lambda b: glove(True), "leather_gloves": lambda b: glove(False),

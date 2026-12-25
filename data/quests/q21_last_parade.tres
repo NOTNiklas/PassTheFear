@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q21_last_parade"
+kind = "main"
+display_name = "The Last Parade"
+description = "Every evening for eleven years Ostravel has held the same parade on the Hollow Boulevards, and every evening it ends where it began. Maren says the parade's lamp on the plaza was the first her order ever lit. Break the parade when it marches, then light the lamp, so the boulevards remember what light looks like."
+prerequisites = PackedStringArray("q20_remembering_city")
+giver = "maren"
+turn_in = "maren"
+objectives = [{"id": "enter", "text": "Go out onto the Hollow Boulevards", "type": "enter", "target": "hollow_boulevards", "count": 1}, {"id": "parade", "text": "Survive the Last Parade on the plaza", "type": "event", "target": "hollow_boulevards_last_parade", "count": 1}, {"id": "lamp", "text": "Light the parade lamp", "type": "interact", "target": "hollow_boulevards_parade_lamp", "count": 1}]
+reward_xp = 3850.0
+reward_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard", "ash_shard")

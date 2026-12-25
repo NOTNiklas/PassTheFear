@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q23_through_the_glass"
+kind = "main"
+display_name = "Through the Glass"
+description = "The gate's second lock is round and blind, like an eye. Under the boulevards lie the Recorders' portrait galleries, where every portrait is a mirror and two mirror locks bar the stair down. At its foot waits the Duke of Selvane, who looked into the glass so long he became the looking. He carries the Silvered Eye."
+prerequisites = PackedStringArray("q21_last_parade")
+giver = "maren"
+turn_in = "maren"
+objectives = [{"id": "enter", "text": "Go down into the Mirror Galleries", "type": "enter", "target": "mirror_galleries", "count": 1}, {"id": "portrait", "text": "Open the Portrait Door", "type": "interact", "target": "mirror_galleries_lock_portrait", "count": 1}, {"id": "glass", "text": "Open the Glass Door", "type": "interact", "target": "mirror_galleries_lock_glass", "count": 1}, {"id": "selvane", "text": "Defeat Selvane, the Mirrored Duke", "type": "event", "target": "selvane_defeated", "count": 1}, {"id": "eye", "text": "Take the Silvered Eye", "type": "item", "target": "silvered_eye", "count": 1}]
+reward_xp = 4600.0
+reward_recipes = PackedStringArray("smith_mirrorcast")

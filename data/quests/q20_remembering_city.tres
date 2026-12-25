@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q20_remembering_city"
+kind = "main"
+display_name = "The Remembering City"
+description = "The waste is only a desert now, and Idris has listened to its wind all day. North of Emberrest an old caravan road climbs out of the sand into grey haze, to a city the caravans stopped visiting long before the Ashfall. Something there still lights its lamps. Idris asks you to find whoever tends them."
+prerequisites = PackedStringArray("q19_sun_devourer")
+giver = "idris"
+turn_in = "maren"
+objectives = [{"id": "enter", "text": "Follow the north road to Lampwick Gate", "type": "enter", "target": "lampwick", "count": 1}, {"id": "talk", "text": "Speak with Lamplighter Maren", "type": "talk", "target": "maren", "count": 1}]
+reward_xp = 3450.0
+reward_items = PackedStringArray("life_flask", "mana_flask")

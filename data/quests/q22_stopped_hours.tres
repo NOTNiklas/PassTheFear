@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q22_stopped_hours"
+kind = "main"
+display_name = "The Stopped Hours"
+description = "The Great Archive's gate has two locks. One is cut like the hands of a dial, and its key hangs from the belt of Bellwarden Ossory, who still keeps the bell court of the clockmakers' quarter east of the boulevards. The court is sealed until the quarter's three tower clocks run again: west, south and east."
+prerequisites = PackedStringArray("q21_last_parade")
+giver = "maren"
+turn_in = "maren"
+objectives = [{"id": "west", "text": "Restart the west tower's clock", "type": "interact", "target": "stopped_quarter_hand_west", "count": 1}, {"id": "south", "text": "Restart the south tower's clock", "type": "interact", "target": "stopped_quarter_hand_south", "count": 1}, {"id": "east", "text": "Restart the east tower's clock", "type": "interact", "target": "stopped_quarter_hand_east", "count": 1}, {"id": "ossory", "text": "Defeat Bellwarden Ossory", "type": "event", "target": "stopped_quarter_ossory_defeated", "count": 1}, {"id": "key", "text": "Take the Hour Key", "type": "item", "target": "hour_key", "count": 1}]
+reward_xp = 4250.0
+reward_passive_points = 1
