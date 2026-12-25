@@ -269,8 +269,8 @@ production plan.
 | FP-13c | Anchor switch style, the Rift Gate, hub shrine on the beacon | COMPLETED |
 | FP-13d | Hub Meridian Watch, road from Lampwick Gate, Wayfinder Sabeth, Corwen the chain-wright | COMPLETED |
 | FP-13e | Areas: the Shattered Approach (the Unmooring event), the Drifting Isles (three anchors, Kessra the Unmoored → Lodestone); ambience | COMPLETED |
-| FP-13f | The Inverted Spire and the Bound Orbit (crumbling floors) + Vharos, the Bound Orbit (→ Star-Chart); Meshy models for the placeholder enemies | NOT STARTED |
-| FP-13g | The Void Heart + the Void Architect (Meshy, 3 phases: volley, well pools and stalker summons, the Unmaking) | NOT STARTED |
+| FP-13f | The Inverted Spire and the Bound Orbit (crumbling floors) + Vharos, the Bound Orbit (→ Star-Chart); Meshy models for the placeholder enemies | COMPLETED (areas, Vharos on a placeholder reuse, the Star-Chart; Meshy models for Vharos and the three placeholder enemies PENDING) |
+| FP-13g | The Void Heart + the Void Architect (Meshy, 3 phases: volley, well pools and stalker summons, the Unmaking) | COMPLETED (area, Rift Gate on the Lodestone + Star-Chart, 3-phase fight on a placeholder reuse; Meshy model PENDING) |
 | FP-13h | Quests Q25–Q29, S6, NPC lines, uniques; region driver and save round trip | NOT STARTED |
 | FP-14 | Region VII | NOT STARTED |
 | FP-15 | Story campaign integration | NOT STARTED |

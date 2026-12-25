@@ -45,6 +45,9 @@ const AREAS := {
 	"meridian_watch": {"scene": "res://scenes/world/meridian_watch.tscn", "name": "Meridian Watch", "level": 26, "hub": "meridian_watch"},
 	"shattered_approach": {"scene": "res://scenes/world/shattered_approach.tscn", "name": "The Shattered Approach", "level": 26, "hub": "meridian_watch"},
 	"drifting_isles": {"scene": "res://scenes/world/drifting_isles.tscn", "name": "The Drifting Isles", "level": 27, "hub": "meridian_watch"},
+	"inverted_spire": {"scene": "res://scenes/world/inverted_spire.tscn", "name": "The Inverted Spire", "level": 28, "hub": "meridian_watch"},
+	"bound_orbit": {"scene": "res://scenes/world/bound_orbit.tscn", "name": "The Bound Orbit", "level": 29, "hub": "meridian_watch"},
+	"void_heart": {"scene": "res://scenes/world/void_heart.tscn", "name": "The Void Heart", "level": 30, "hub": "meridian_watch"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

@@ -751,7 +751,8 @@
         "boss:slag_overseer",
         "enemy:slag_overseer",
         "enemy:corallith",
-        "enemy:cinder_construct"
+        "enemy:cinder_construct",
+        "enemy:vharos"
       ],
       "fallback": "res://assets/enemies/BOS_HollowKing.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.6 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 2048 --keep-root Death --emissive 2.0; sledgehammer as attachment",
@@ -814,7 +815,8 @@
       "import_status": "imported, validated",
       "notes": "FP-10f: also stands in for Corallith, the Vault Warden (enemy:corallith: EnemyDefinition model_scale 1.2, coral model_tint) until its own Meshy model is made.",
       "target_notes": {
-        "enemy:cinder_construct": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Slag Overseer played at model_scale 0.75 with an ember model_tint"
+        "enemy:cinder_construct": "placeholder, own Meshy model pending (REGION_EMBER_WASTE 8.2): the Slag Overseer played at model_scale 0.75 with an ember model_tint",
+        "enemy:vharos": "placeholder, own Meshy model pending (REGION_THE_RIFT 8.2): the Slag Overseer played at model_scale 1.25 with a cold blue-brass model_tint"
       }
     },
     {
@@ -829,10 +831,12 @@
       "targets": [
         "boss:ash_king",
         "enemy:ash_king",
-        "enemy:drowned_emperor"
+        "enemy:drowned_emperor",
+        "enemy:void_architect"
       ],
       "target_notes": {
-        "enemy:drowned_emperor": "placeholder, own Meshy model pending (REGION_SUNKEN_CROWN 8.2): the Ash King played at model_scale 1.3 with a turquoise model_tint"
+        "enemy:drowned_emperor": "placeholder, own Meshy model pending (REGION_SUNKEN_CROWN 8.2): the Ash King played at model_scale 1.3 with a turquoise model_tint",
+        "enemy:void_architect": "placeholder, own Meshy model pending (REGION_THE_RIFT 8.2): the Ash King played at model_scale 1.55 with a magenta void model_tint"
       },
       "fallback": "res://assets/enemies/BOS_HollowKing.glb",
       "pipeline": "text_to_image (reference) -> image_to_3d (meshy-t2.5 smart topology, t-pose; meshy-7.1 not needed) -> texture_model (meshy-n1 from the reference) -> check_rigging -> rig_model (biped, 2.8 m) -> animate_model x6 + rig running/walking -> blender/meshy/merge_meshy_clips.py --texture 2048 --keep-root Death --emissive 2.0; greatsword as attachment",

@@ -6,7 +6,7 @@ extends RiftArea
 ## beside it. With all three driven the isles are chained still (`drifting_isles_anchored`) and the three crushing wells
 ## round the central isle collapse. On the central isle waits Kessra the Unmoored (a named rare Rift Stalker with more
 ## life who leaves a gravity well wherever her leaps land); she drops the Lodestone.
-## Exits: the Shattered Approach (south), the Void Heart road (north; FP-13g, a placeholder sign for now).
+## Exits: the Shattered Approach (south), the hanging ring on to the Void Heart (north; FP-13g).
 ## Authored in scenes/world/drifting_isles.tscn, composed by tools/layout/areas/drifting_isles.gd.
 ## documentation/gameplay/REGION_THE_RIFT.md §4.3
 

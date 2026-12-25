@@ -298,3 +298,18 @@ The throne, the old worst case, is now at 22 % of the 2 000 draw-call budget.
 - The island rims are many small debris colliders and props: the static batcher instances 199 (Approach) and 170 (Isles) models into 88 and 68 multimeshes.
 - Draw calls were not measured (headless).
 
+### Region VI depths (FP-13f/g, 2026-12-25)
+`PERF=1 PERF_AREAS=inverted_spire,bound_orbit,void_heart`, headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| inverted_spire | 47 | 0.47 | 2.90 | 2.53 | 2 671 | 10 ms | PASS |
+| bound_orbit (mini-boss) | 6 incl. Vharos | 0.08 | 0.78 | 0.71 | 1 006 | 8 ms | PASS |
+| void_heart (boss) | 13 incl. the Void Architect | 0.14 | 0.94 | 0.86 | 1 317 | 8 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`.
+- Layout lights: the Spire 7, the Orbit 5, the Heart 6 (cap 12).
+- The Spire has 4 wells and 14 crumbling slabs (cap 10 / 24); the Orbit and the Heart none in the layout.
+- The fights add at runtime: Vharos 3 voidspawn and short-lived wells; the Architect 2 rift stalkers, 3 voidspawn, wells, crumbling pools and the Unmaking's 18 tiles in phase 3. That is at most about 20 enemies in the Heart.
+- Draw calls were not measured (headless).
+

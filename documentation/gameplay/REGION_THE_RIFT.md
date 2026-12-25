@@ -204,8 +204,8 @@ anchors and bridges overhead. The approach: two packs, a waypoint. The entry is 
 | `collapsar` | Collapsar | melee (slow, area) | a swollen knot of folded space; slow circle slam; **leaves a gravity well** when it dies (r 3.5, 5 s) | reuse: Sporebloat HQ ×1.25, deep violet tint |
 | `rift_weaver` | Rift Weaver | support | a Wayfinder lost to the Rift, weaving space for its kind; mends (20 %) and wards | reuse: Cultist (procedural), violet tint |
 | `kessra` | Kessra the Unmoored | named rare | §4.3 (a Rift Stalker with modifiers, FP-13e) | – |
-| `vharos` | Vharos, the Bound Orbit | boss (mini) | §4.5 | placeholder reuse, own Meshy model pending (FP-13f) |
-| `void_architect` | The Void Architect | boss | §4.6 | own Meshy model (FP-13g) |
+| `vharos` | Vharos, the Bound Orbit | boss (mini) | §4.5 | reuse: Slag Overseer HQ ×1.25, cold blue-brass tint — placeholder, own Meshy model pending (FP-13f, §14) |
+| `void_architect` | The Void Architect | boss | §4.6 | reuse: Ash King HQ ×1.55, magenta tint — placeholder, own Meshy model pending (FP-13g, §14) |
 
 **FP-13a implementation:** data in `data/enemies/<id>.tres`. No new models were generated (the brief
 forbids Meshy in FP-13a/b): every regular enemy reuses a rigged model with `model_tint` and `model_scale`.
@@ -305,8 +305,8 @@ the per-level growth.
 | Voidspawn | enemy | text-to-image reference → image_to_3d t2.5 (t-pose, 12k) → texture n1 → rig → 4 clips | ~38 (pending; placeholder reuse) |
 | Void Seer | enemy | same (`Attack` = charged cast) | ~38 (pending; placeholder reuse) |
 | Shard Sentinel | enemy | same | ~41 (pending; placeholder reuse) |
-| Vharos | mini-boss | same, 6 clips | ~44 (pending) |
-| The Void Architect | boss | same, 6 clips | ~44 (pending) |
+| Vharos | mini-boss | same, 6 clips | ~44 (pending; placeholder reuse, FP-13f) |
+| The Void Architect | boss | same, 6 clips | ~44 (pending; placeholder reuse, FP-13g) |
 | Wayfinder Sabeth | NPC (idle, talk) | same, 2 clips | ~27 (optional) |
 | Ability, status and item icons | 2D | image-to-image | ~15 |
 | **Region total** | | | **~250–280** |
@@ -355,8 +355,8 @@ the portal use emissive materials; at most 12 dynamic lights per area.
 - [x] The six regular enemies exist as data with region resistances and play on reused rigged models.
 - [x] The Rift kit (21 pieces), its materials, ground types and light preset are built, baked, tested and
   rendered.
-- [ ] The dungeon plays through: crumbling floors, Vharos, the Star-Chart.
-- [ ] The boss fight works: three phases, seal, reward, return.
+- [x] The dungeon plays through: crumbling floors, Vharos, the Star-Chart (FP-13f; the full play-through by the region driver is FP-13h).
+- [x] The boss fight works: three phases, seal, reward, return (FP-13g; the Q29 unique is FP-13h).
 - [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
 - [ ] Every area has been rendered and checked by eye; no critical bugs are open.
 
@@ -500,3 +500,108 @@ the portal use emissive materials; at most 12 dynamic lights per area.
 - Wells and slabs in the layout: 0/0, 5/7 and 6/18. The Unmooring adds 2 wells and 8 slabs at runtime.
 - `tests/integration/test_rift_areas.gd` (6 tests) covers all of the above.
 
+## 14. As built (FP-13f/g, 2026-12-25)
+
+No Meshy calls were made. Both bosses play reused rigged models (registry `target_notes`: "placeholder, own Meshy
+model pending"); the three placeholder regular enemies of §5 keep their reuses too. FP-13f/g did not touch
+`data/quests`, NPC lines or uniques (FP-13h).
+
+**Connections.**
+- *The Shattered Approach:* the north isle's stair (screen (0, 50)) is now a PORTAL to `inverted_spire/from_approach`;
+  the placeholder sign is gone. Spawn `from_spire` is unchanged.
+- *The Drifting Isles:* the hanging ring on the north isle (screen (-3, 45.2), `Rift_Portal`) is now a PORTAL to
+  `void_heart/from_isles`; the placeholder sign is gone. Spawn `from_void_heart` is unchanged. The ring itself is
+  open; the Lodestone and the Star-Chart are asked for by the Rift Gate inside the Void Heart (§4.6).
+- Both areas were recomposed with `--fresh`.
+
+**Shared helper.** `tools/layout/rift_halls.gd` (extends `forge_dungeon.gd`): rooms and corridors walled with
+`Rift_Wall` and `Rift_Column_Ruin`, `well()`, `slab()` (a rectangular crumbling slab lined up with the screen, dressed
+with `Rift_Platform_Fractured`), `crystal()`. All three areas run on `RiftArea`.
+
+**The Inverted Spire** (`inverted_spire`, level 28, hub `meridian_watch`, ambience `void`; 84 × 130 m).
+- Five rooms one under the other (`InvertedSpire.ROOMS`): the stair foot (south), the Upturned Nave, the hidden
+  ledge (west of the nave), the Stairwell Hall, the Orrery Stair (north).
+- The stair foot: portal up to `shattered_approach/from_spire`, waypoint, beacon shrine (`Rift_Beacon`), a chalk
+  sign, a small voidspawn pack.
+- Crumbling floors: 14 slabs. The nave has a 3 × 2 checker of 5 m slabs on alternating beats; the side passage to
+  the ledge is two slabs that cover the whole corridor; the Stairwell Hall has 4 and the Orrery Stair 2.
+  `populate()` points every slab's `return_point` at its nearest room centre (`steady_falls`).
+- Gravity wells: one in each of the three stairwells between the floors (4.5 m) and one in the heart of the
+  Stairwell Hall (6 m).
+- The hidden ledge (S6): a chest behind the crumbling passage, a 3-monster guard (weavers and seers, at least magic).
+- 47 monsters in 10 packs: shard sentinels, void seers, rift weavers and voidspawn. None stand on a slab.
+- The Orrery Stair: portal down to `bound_orbit/from_spire`.
+- Spawns: `default`, `from_approach`, `from_orbit`; waypoint.
+
+**The Bound Orbit** (`bound_orbit`, level 29; 60 × 82 m).
+- South: the orrery stair back up to `inverted_spire/from_orbit`, waypoint, beacon shrine, a brass plate (sign), a
+  5-monster pack at the hall's mouth.
+- North: a ring of 17 `Rift_Wall` pieces (r 18) round the duel floor, the great `Rift_Orrery` (×1.8) at the north
+  wall, two small orreries, two crystal spires, two anchors at the mouth.
+- **Vharos, the Bound Orbit** (`vharos`, level 29 + 1):
+  - Placeholder model: the Slag Overseer HQ (`bos_slag_overseer_hq`) at `model_scale` 1.25, cold blue-brass tint.
+  - Stats: life 1150 + 150/level, physical, armour 220, chaos 50, cold 30, lightning 10, fire −25; bleeds.
+  - Boss data: 5 loot rolls, a guaranteed rare, accent blue.
+  - P1 (`vharos_p1`): `cleave`, `slam`, `leap`; `leap` at range.
+  - P2 (`vharos_p2`, < 50 %): `cleave`, `slam`, `volley` (7, 60°); `volley` at range; speed 0.85; summons 3 voidspawn
+    (r 4.5, real bodies, not echoes); `pool_kind "gravity_well"` every 6.5 s (r 2.4, 7 s).
+  - Engaging seals the hall's mouth. The defeat sets **`vharos_defeated`**, drops **`star_chart`** (new quest item
+    "The Star-Chart") and opens a portal to `meridian_watch/default` ("Return to Meridian Watch").
+- Spawns: `default`, `from_spire`; waypoint.
+
+**The Void Heart** (`void_heart`, level 30; 112 × 120 m; three islands, `VoidHeart.ISLES`/`RADII`).
+- The entry isle: the hanging ring back to `drifting_isles/from_void_heart` (a `Rift_Portal` prop), the waypoint.
+- The bridge to the approach isle carries a gravity well (5.5 m).
+- The approach isle: beacon shrine, the Wayfinders' last marker (sign), two packs of 6 (sentinels, seers, weavers;
+  stalkers, collapsars, voidspawn).
+- The heart: a 21 m platform. **The Rift Gate** (`LayoutDoor.Model.RIFT`) stands on its south rim where the bridge
+  lands: `required_item = "lodestone,star_chart"`, no flags. `VoidHeart.gate_ready()` is true with both items.
+- Round the duel floor: four anchors (the Architect's frame), two crystal spires, the tear (a `Rift_Portal` ×1.5) at
+  the north rim. Broken bridges and small islands float round it at 2.5–4 m height, with no colliders.
+- **The Void Architect** (`void_architect`, level 30 + 1):
+  - Placeholder model: the Ash King HQ (`bos_ash_king_hq`) at `model_scale` 1.55, magenta tint.
+  - Stats: life 1650 + 185/level, chaos damage, armour 160, chaos 60, cold 35, lightning 10, fire −30; poisons.
+  - Boss data: 9 loot rolls, a guaranteed rare, accent magenta.
+  - Phases follow the §4.6 table exactly:
+    - `void_architect_p1`: `cleave`, `cleave`, `slam`; volley 7 / 60° at range.
+    - `void_architect_p2` (< 66 %): `cleave`, `slam`, `volley`, `rifts` (4); leap at range; speed 0.9; 2 rift
+      stalkers at r 6; gravity-well pools every 7 s (r 2.4, 7 s).
+    - `void_architect_p3` (< 33 %): `cleave`, `slam`, `volley` (11, 100°), `rifts` (6); leap at range; speed 0.75;
+      nova every 10 s (r 7); 3 voidspawn; `edge_kind "crumble"` at `edge_radius` 12 (the Unmaking: 18 tiles at
+      13.6 m, all on the platform, each returning inward); `pool_kind "crumble"` every 7 s (r 2.2, 6 s).
+  - Engaging seals the gate. The defeat sets **`void_architect_defeated`** and opens a portal to
+    `meridian_watch/default`. The Q29 unique is FP-13h.
+- Spawns: `default`, `from_isles`; waypoint.
+
+**Routing and look.**
+- `SceneRouter.AREAS`: all three have `"hub": "meridian_watch"`. The loading screen's region line comes from the hub
+  ("Region VI · The Rift").
+- `Music.AMBIENCE`: `void` for all three.
+- Loading art: `assets/ui/loading/inverted_spire.jpg`, `bound_orbit.jpg`, `void_heart.jpg`.
+- Renders reviewed (game shots, arena stills, loading art). Fixed: a huge fractured platform under each boss read as
+  a crumbling slab (removed); the first loading stills looked into the back of the entry arch (re-aimed).
+
+**Ids for FP-13h.**
+- Flags: `vharos_defeated`, `void_architect_defeated`.
+- `boss_defeated` events: `vharos`, `void_architect`.
+- Quest items: `star_chart` (new), `lodestone` (FP-13e).
+- Spawns:
+  - inverted_spire: `default`, `from_approach`, `from_orbit`
+  - bound_orbit: `default`, `from_spire`
+  - void_heart: `default`, `from_isles`
+  - shattered_approach `from_spire` and drifting_isles `from_void_heart` (unchanged)
+- Waypoints in all three areas. S6 ledge chest: in the Inverted Spire (screen (-33.5, 31.5)).
+
+**Budgets.** Lights 7 / 5 / 6. Wells and slabs in the layouts: 4 / 14 (Spire), 0 / 0, 1 / 0. Enemies 47, 6 and 13
+(plus fight summons). Perf rows in PERFORMANCE_BUDGETS.md.
+
+**Tests.** `tests/integration/test_rift_depths.gd` (7 tests). `test_rift_areas.gd` now expects the two new portals
+instead of the placeholder signs.
+
+**Still open.**
+- Own Meshy models for Vharos and the Void Architect (and for voidspawn, the void seer and the shard sentinel) are
+  pending.
+- The tower is not drawn upside down: "stairs on the ceiling" are hinted by broken `Rift_Stairs` flights only (props
+  cannot be rolled).
+- A crumbling slab still reads as a flat dark square under a round fractured platform until it falls (the FP-13a
+  visual).

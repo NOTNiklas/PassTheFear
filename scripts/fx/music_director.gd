@@ -28,7 +28,9 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	"mirror_galleries": "mirrors", "hall_of_reflections": "mirrors", "great_archive": "stacks",
 	# Region VI, the Rift (FP-13e): no wind at all over the starless deep, a sub-drone, crystal chimes, a far groan of
 	# drifting stone; on the camp's cliff the same hush under the Wayfinders' chains
-	"meridian_watch": "void", "shattered_approach": "void", "drifting_isles": "void"}
+	"meridian_watch": "void", "shattered_approach": "void", "drifting_isles": "void",
+	# FP-13f/g: the tower, the orrery hall and the crater hum with the same deep
+	"inverted_spire": "void", "bound_orbit": "void", "void_heart": "void"}
 
 var state := "explore"
 var area := ""

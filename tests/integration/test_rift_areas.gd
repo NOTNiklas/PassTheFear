@@ -308,9 +308,9 @@ func test_shattered_approach_unmooring_and_anchor() -> void:
 	a.layout_result = res
 	a.populate()
 	var p := _portals(a)
-	runner.check(p.has(["meridian_watch", "from_approach"]) and p.has(["drifting_isles", "from_approach"]) and p.size() == 2,
-		"back to Meridian Watch, on to the Drifting Isles %s" % str(p))
-	runner.check(_interactables(a, "sign").size() >= 1, "the Inverted Spire's stair is signposted (FP-13f)")
+	runner.check(p.has(["meridian_watch", "from_approach"]) and p.has(["drifting_isles", "from_approach"])
+		and p.has(["inverted_spire", "from_approach"]) and p.size() == 3,
+		"back to Meridian Watch, on to the Drifting Isles and down the Inverted Spire's stair (FP-13f) %s" % str(p))
 	runner.check(_interactables(a, "chest").size() >= 1, "the hidden ledge's chest")
 	var n := _count_enemies(res)
 	runner.check(n >= 40 and n <= 60, "about fifty monsters (%d)" % n)
@@ -358,8 +358,9 @@ func test_drifting_isles_anchors_and_kessra() -> void:
 	a.layout_result = res
 	a.populate()
 	var p := _portals(a)
-	runner.check(p.has(["shattered_approach", "from_isles"]) and p.size() == 1, "back to the Shattered Approach %s" % str(p))
-	runner.check(_interactables(a, "sign").size() >= 2, "the Wayfinders' marker and the Void Heart ring (FP-13g)")
+	runner.check(p.has(["shattered_approach", "from_isles"]) and p.has(["void_heart", "from_isles"]) and p.size() == 2,
+		"back to the Shattered Approach, through the hanging ring to the Void Heart (FP-13g) %s" % str(p))
+	runner.check(_interactables(a, "sign").size() >= 1, "the Wayfinders' marker")
 	runner.check(_interactables(a, "chest").size() >= 1, "the hidden ledge's chest")
 	var n := _count_enemies(res)
 	runner.check(n >= 40 and n <= 60, "about fifty monsters (%d)" % n)

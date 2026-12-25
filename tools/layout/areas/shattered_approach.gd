@@ -11,7 +11,7 @@ extends "res://tools/layout/rift_isles.gd"
 ##   west        island C; beyond a short bridge the hidden ledge (S6) with a chest
 ##   east        island D and the road off its east rim to the Drifting Isles
 ##   north       the north island: a stair that runs down onto the underside of an island – the Inverted Spire
-##               (FP-13f, a placeholder sign for now)
+##               (FP-13f)
 ## About fifty voidspawn, rift stalkers, void seers, sentinels, collapsars and weavers in twelve packs, plus the waves.
 
 const SCENE := "res://scenes/world/shattered_approach.tscn"
@@ -153,15 +153,15 @@ func _exit() -> void:
 	c.path("rift_crystal", S(EXIT_A.x - 2.0, EXIT_A.y), S(EXIT_B.x + 1.0, EXIT_B.y), 3.0, 2, 1.0)
 
 
-# ----------------------------------------------------------------- north: the stair down to the Inverted Spire (FP-13f placeholder)
+# ----------------------------------------------------------------- north: the stair down to the Inverted Spire (FP-13f)
 func _spire_stair() -> void:
 	c.begin("SpireStair")
 	var n := q(NORTH)
 	var top := Vector2(n.x, n.y + 7.0)
 	c.prop("Rift_Stairs", S(top.x, top.y + 1.0), DOWN, 1.1)
 	c.prop("Rift_Arch_Impossible", S(top.x, top.y - 0.6), DOWN, 1.0)
-	c.point(LayoutPoint.Kind.SIGN, S(top.x + 2.6, top.y - 1.5), DOWN, {"label": "Look down the stair",
-		"text": "The stair runs down off the island's edge, turns over in the air and goes on up the underside, to a tower hanging head-down beneath. The Inverted Spire. The Wayfinders have not chained it yet; the steps shift when you look away."})
+	c.point(LayoutPoint.Kind.PORTAL, S(top.x, top.y - 1.0), UP, {"target_area": "inverted_spire",
+		"target_spawn": "from_approach", "label": "The Inverted Spire (the stair down)", "model": "none"})
 	c.spawn("from_spire", S(n.x, n.y + 2.0), DOWN)
 	c.light(S(top.x, top.y) + Vector3(0, 3.0, 0), 1.0, 6.0, VOIDLIGHT, false)
 	c.occupy(S(top.x, top.y), 3.5)
