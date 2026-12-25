@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q29_the_architect"
+kind = "main"
+display_name = "The Architect"
+description = "Lodestone and Star-Chart: the Rift Gate in the Void Heart will turn to both. Beyond it, in the crater where the sixth fragment struck, the master surveyor is still building the frame that holds the broken land in a shape only they can read. Whoever told them to build it, the Void Architect does not stop on their own."
+prerequisites = PackedStringArray("q27_chain_the_isles", "q28_the_upside_down_stair")
+giver = "sabeth"
+turn_in = "sabeth"
+objectives = [{"id": "enter", "text": "Pass the hanging ring into the Void Heart", "type": "enter", "target": "void_heart", "count": 1}, {"id": "boss", "text": "Defeat the Void Architect", "type": "kill_boss", "target": "void_architect", "count": 1}]
+reward_xp = 7275.0
+reward_items = PackedStringArray("unique_architects_plumb")
+reward_passive_points = 1

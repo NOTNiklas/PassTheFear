@@ -27,6 +27,10 @@ const EDGE_PERIOD := 5.0
 var event: AreaEvent
 var unmoored: Array[Hazard] = []
 
+## FP-13h: the hidden ledge's chest holds one of Corwen's anchor links (S6); opening it sets this flag.
+const LINK_FLAG := "shattered_approach_link"
+const LINK_CHEST := Vector2(-55.0, 29.5)
+
 
 func _init() -> void:
 	area_id = "shattered_approach"
@@ -34,6 +38,7 @@ func _init() -> void:
 
 func populate() -> void:
 	steady_falls(ISLES)
+	link_chest(LINK_FLAG, LINK_CHEST)
 	event = layout_result.get("events", {}).get(EVENT) as AreaEvent
 	if event != null:
 		event.wave_started.connect(_on_wave)

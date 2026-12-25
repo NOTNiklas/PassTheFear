@@ -719,6 +719,74 @@ def dukes_reflection():
     return p, {"rot": (0, 0, YAW)}
 
 
+
+# FP-13h: the Rift uniques
+def architects_plumb():
+    """The Architect's Plumb: a dark-brass surveyor's plumb-bob on a fine chain, hanging askew, a void eye in its body."""
+    p = [torus("Chain", 0.045, 0.0024, M["bronze_dark"], (0, 0, 0.07), (90 * DEG, 0, 0), seg=36, scale=(0.85, 1, 1))]
+    tilt = (0, 14 * DEG, 0)
+    bob = dc.lathe("Bob", [(0.0, 0.03), (0.006, 0.03), (0.012, 0.02), (0.022, 0.0), (0.02, -0.02), (0.012, -0.04),
+                           (0.004, -0.058), (0.0, -0.066)], M["bronze_dark"], segments=32)
+    p.append(xf(bob, (0.006, 0, 0.0), tilt))
+    p.append(xf(torus("Band", 0.0222, 0.0022, M["gold"], seg=32), (0.006, 0, 0.0), tilt))
+    p.append(xf(dc.tube("Stem", [(0, 0, 0.03), (0, 0, 0.045)], [0.004, 0.004], M["bronze"], sides=8), (0.006, 0, 0.0), tilt))
+    p.append(dc.sphere("Bail", 0.0055, (0.0, 0, 0.048), M["gold"], segs=8, rings=5))
+    p.append(dc.sphere("Eye", 0.009, (0.004, -0.02, -0.012), M["chaos"], scale=(1, 0.5, 1), segs=14, rings=8))
+    p.append(dc.sphere("Pupil", 0.004, (0.004, -0.025, -0.012), M["dark"], scale=(1, 0.5, 1), segs=8, rings=5))
+    for k in range(6):
+        a = k * 1.05
+        r = 0.03 + 0.004 * k
+        p.append(dc.sphere("Mote", 0.0028, (0.004 + r * math.cos(a), -0.012, -0.012 + r * math.sin(a) * 0.7), M["chaos"],
+                           segs=6, rings=4))
+    return p, {"rot": (0, 0, -18 * DEG), "margin": 0.08}
+
+
+def meridian_staff():
+    """Meridian: an observatory sighting-rod of brass and dark wood, a lens of the deep at its head in a ring."""
+    pts = [(0.004 * math.sin(i * 1.3), 0.003 * math.cos(i * 1.1), -0.85 + 1.6 * i / 14) for i in range(15)]
+    p = [dc.tube("Shaft", pts, [0.018] * 15, M["wood_char"], sides=10)]
+    for z in (-0.55, -0.2, 0.15, 0.5):
+        p.append(dc.tube("Band", [(0, 0, z), (0, 0, z + 0.03)], [0.021, 0.021], M["bronze"], sides=10))
+    p.append(wrap("Grip", -0.1, 0.1, 0.02, M["leather_dark"]))
+    top = Vector(pts[-1])
+    p.append(dc.tube("Collar", [top - Vector((0, 0, 0.04)), top + Vector((0, 0, 0.03))], [0.026, 0.03], M["bronze"],
+                     sides=12))
+    ctr = top + Vector((0, 0, 0.13))
+    p.append(xf(torus("Ring", 0.085, 0.009, M["bronze"], seg=48), tuple(ctr), (90 * DEG, 0, 0)))
+    p.append(xf(torus("Scale", 0.072, 0.003, M["gold"], seg=48), tuple(ctr + Vector((0, -0.006, 0))), (90 * DEG, 0, 0)))
+    for k in range(12):
+        a = k * math.pi / 6
+        p.append(dc.box("Tick", (0.004, 0.004, 0.014), tuple(ctr + Vector((0.078 * math.cos(a), -0.01, 0.078 * math.sin(a)))),
+                        M["gold"], rot=(0, -a + math.pi / 2, 0)))
+    p.append(xf(dc.lathe("Lens", [(0.0, 0.008), (0.066, 0.003), (0.066, -0.003), (0.0, -0.008)], M["chaos"], segments=32),
+                tuple(ctr), (90 * DEG, 0, 0)))
+    p.append(dc.sphere("Eye", 0.022, tuple(ctr + Vector((0, -0.01, 0))), M["dark"], scale=(1, 0.4, 1), segs=16, rings=8))
+    p.append(dc.tube("Neck", [top + Vector((0, 0, 0.03)), ctr - Vector((0, 0, 0.085))], [0.012, 0.01], M["bronze"], sides=8))
+    for sx in (-1, 1):
+        p.append(dc.tube("Arm", [ctr + Vector((sx * 0.094, 0, 0)), ctr + Vector((sx * 0.12, 0, 0.03)),
+                                 ctr + Vector((sx * 0.105, 0, 0.07))], [0.006, 0.004, 0.002], M["bronze"], sides=6))
+    p.append(crystal("Tip", 0.012, 0.05, 0.01, M["chaos"], loc=tuple(ctr + Vector((0, 0, 0.1)))))
+    return p, {"rot": (0, 4 * DEG, YAW)}
+
+
+def bound_orbit_ring():
+    """Bound Orbit: a brass orrery ring with three blue shards circling it on a fine wire."""
+    prof = [(0.0095, -0.0035), (0.0125, -0.0035), (0.013, 0.0), (0.0125, 0.0035), (0.0095, 0.0035), (0.0095, -0.0035)]
+    p = [xf(dc.lathe("Band", prof, M["bronze"], segments=32), rot=(90 * DEG, 0, 0))]
+    p.append(xf(dc.lathe("Inlay", [(0.0131, -0.001), (0.0134, 0.0), (0.0131, 0.001)], M["gold"], segments=32),
+                rot=(90 * DEG, 0, 0)))
+    p.append(dc.sphere("Sun", 0.0042, (0, 0, 0.0158), M["cold"], segs=12, rings=8))
+    p.append(xf(torus("Bezel", 0.005, 0.0011, M["gold"], seg=20), (0, 0, 0.0158), (0, 0, 0)))
+    orbit = (0, 0, 0.0158)
+    p.append(xf(torus("Wire", 0.016, 0.0005, M["silver"], seg=48), orbit, (70 * DEG, 0, 20 * DEG)))
+    tilt = Euler((70 * DEG, 0, 20 * DEG), "XYZ").to_matrix()
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + 0.4
+        local = tilt @ Vector((0.016 * math.cos(a), 0.016 * math.sin(a), 0))
+        p.append(crystal("Shard", 0.0022, 0.0045, 0.0035, M["cold"], sides=5, loc=tuple(Vector(orbit) + local),
+                         rot=(0.3 * k, 0.8, a)))
+    return p, {"rot": (28 * DEG, 0, -38 * DEG), "margin": 0.1}
+
 def torso(mat, keel=0.0, h=1.0):
     prof = [(0.17, 0.0), (0.165, 0.1), (0.19, 0.28), (0.215, 0.42), (0.21, 0.5), (0.17, 0.56), (0.1, 0.6), (0.075, 0.62)]
     o = dc.lathe("Torso", [(r, z * h) for r, z in prof], mat, segments=40, scale=(1, 0.66, 1))
@@ -1167,6 +1235,8 @@ BESPOKE = {
     "unique_tyrant_anvil": lambda b: tyrant_anvil(),
     "unique_unwritten_name": lambda b: unwritten_locket(), "unique_last_page": lambda b: last_page(),
     "unique_dukes_reflection": lambda b: dukes_reflection(),
+    "unique_architects_plumb": lambda b: architects_plumb(), "unique_meridian": lambda b: meridian_staff(),
+    "unique_bound_orbit": lambda b: bound_orbit_ring(),
     "plate_cuirass": lambda b: body_armour("plate"), "chain_vest": lambda b: body_armour("chain"),
     "leather_jerkin": lambda b: body_armour("leather"), "silk_robe": lambda b: body_armour("robe"),
     "iron_gauntlets": lambda b: glove(True), "leather_gloves": lambda b: glove(False),

@@ -71,6 +71,8 @@ func _physics_process(delta: float) -> void:
 		_steer(delta)
 	# FP-13a: gravity wells (Hazard "gravity_well") bend a projectile towards their eye as it flies through
 	var bent := Hazard.bend(global_position, direction, speed, delta)
+	if target_group == "enemy":  # FP-13h Meridian: the player's projectiles fall towards the nearest enemy
+		bent = LegendaryEffects.meridian_bend(self, bent, speed, delta)
 	if bent != direction:
 		direction = bent
 		look_at(global_position + direction, Vector3.UP)

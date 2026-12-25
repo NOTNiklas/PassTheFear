@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "s6_broken_links"
+kind = "side"
+display_name = "Broken Links"
+description = "Corwen the chain-wright marks every link he forges. Three crossings went bad, and three of his anchor links were carried off by whoever, or whatever, came out of the deep: one to a ledge off the Shattered Approach's west island, one to a ledge off the Drifting Isles' north-west isle, and one to a ledge beside the Inverted Spire's nave. He wants them back."
+prerequisites = PackedStringArray("q25_where_the_sky_broke")
+giver = "corwen"
+turn_in = "corwen"
+objectives = [{"id": "approach", "text": "Recover the anchor link on the Shattered Approach", "type": "interact", "target": "shattered_approach_link", "count": 1}, {"id": "isles", "text": "Recover the anchor link in the Drifting Isles", "type": "interact", "target": "drifting_isles_link", "count": 1}, {"id": "spire", "text": "Recover the anchor link in the Inverted Spire", "type": "interact", "target": "inverted_spire_link", "count": 1}]
+reward_xp = 2300.0
+reward_items = PackedStringArray("shard_fortune", "shard_fortune", "shard_fortune", "shard_ascension", "shard_ascension", "shard_ascension")
+reward_gems = PackedStringArray("wandering_rift")
+reward_rare_items = PackedStringArray("leather_belt")

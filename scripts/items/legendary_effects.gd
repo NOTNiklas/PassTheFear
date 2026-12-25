@@ -37,6 +37,13 @@ extends Node
 ##   dukes_reflection – (FP-12h, The Duke's Reflection) blocking a hit sends its reflection back: the attacker takes
 ##                 DUKE_REFLECT of the blocked hit's damage as physical, and enemies within DUKE_RADIUS m are Taunted
 ##                 onto the player for DUKE_TAUNT_TIME s.
+##   architects_plumb – (FP-13h, The Architect's Plumb) gravity wells cannot pull the wearer (Hazard.carry_all asks
+##                 well_fast(); their crushing core still bites); once every PLUMB_EVERY s of game time a hit the wearer
+##                 takes opens a small void well (a ReactionZone, chaos) at the attacker's feet that hurts enemies only.
+##   meridian    – (FP-13h, Meridian) the player's projectiles curve towards the nearest enemy within MERIDIAN_RANGE m
+##                 as if it were a gravity well (Projectile asks meridian_bend()).
+##   orbit_shards – (FP-13h, Bound Orbit) ORBIT_COUNT shards circle the wearer at ORBIT_R m; an enemy a shard touches
+##                 takes ORBIT_BASE + ORBIT_PER_LEVEL × level physical damage (once per ORBIT_REHIT s per enemy).
 
 const EFFECTS := {
 	"ember_heart": "Killing a Burning enemy spreads Burn to enemies within 4 m and leaves burning ground for 3 seconds.",
@@ -52,6 +59,9 @@ const EFFECTS := {
 	"unwritten_name": "You cannot be Time-Slowed. Once every 6 seconds, a kill raises the slain as an echo that fights for you for 4 seconds.",
 	"last_page": "Every fourth spell hit is written again: the target takes 50% of the hit's damage once more as cold.",
 	"dukes_reflection": "Blocking a hit shows the attacker its reflection: it takes the blocked blow back as physical damage, and enemies within 4 m are Taunted for 2 seconds.",
+	"architects_plumb": "Gravity wells cannot pull you. Once every 8 seconds, a hit you take opens a small void well at the attacker's feet that deals chaos damage to enemies.",
+	"meridian": "Your projectiles curve towards the nearest enemy within 8 m, as if it were a gravity well.",
+	"orbit_shards": "Three shards circle you and strike enemies they touch for physical damage (12 + 3 per level).",
 }
 const SPREAD_RADIUS := 4.0
 const BONE_PACT_LEECH := 0.08
@@ -83,6 +93,21 @@ const PAGE_MULT := 0.5
 const DUKE_REFLECT := 1.0
 const DUKE_RADIUS := 4.0
 const DUKE_TAUNT_TIME := 2.0
+const PLUMB_EVERY := 8.0
+const PLUMB_RADIUS := 2.2
+const PLUMB_TIME := 3.0
+const MERIDIAN_RANGE := 8.0
+## Turn towards the nearest enemy (m/s² of sideways pull, as Hazard.PROJECTILE_BEND × flow).
+const MERIDIAN_PULL := 26.0
+const ORBIT_COUNT := 3
+const ORBIT_R := 2.0
+const ORBIT_HIT_R := 0.9
+const ORBIT_SPEED := 3.2  # radians per second
+const ORBIT_REHIT := 0.6
+const ORBIT_BASE := 12.0
+const ORBIT_PER_LEVEL := 3.0
+## How often the cached "is it worn" answers for the per-frame effects (meridian, orbit_shards) are refreshed.
+const WORN_REFRESH := 0.25
 
 var spread_count := 0
 var zones_spawned := 0
@@ -101,12 +126,42 @@ var name_ready_at := 0.0
 var page_hits := 0
 var page_echoes := 0
 var reflections := 0
+var plumb_wells := 0
+## architects_plumb: game time (s) at which the next hit taken may open a well.
+var plumb_ready_at := 0.0
+var meridian_bends := 0
+var orbit_strikes := 0
+## orbit_shards: the shards' angle (radians) and when each enemy (instance id) may be struck again.
+var orbit_angle := 0.0
+var _orbit_next: Dictionary = {}
+var _orbit_view: Node3D
+var _meridian_on := false
+var _orbit_on := false
+var _worn_t := 0.0
 var _clock := 0.0
 var _fire_ground: ReactionData
+var _void_well: ReactionData
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_worn_t -= delta
+	if _worn_t <= 0.0:
+		refresh_worn()
+
+
+func _physics_process(delta: float) -> void:
+	if _orbit_on:
+		orbit_step(delta)
+	elif _orbit_view != null:
+		_drop_orbit_view()
+
+
+## Re-reads whether Meridian and Bound Orbit are worn (cached: projectiles and the orbit ask every frame).
+func refresh_worn() -> void:
+	_worn_t = WORN_REFRESH
+	_meridian_on = active("meridian")
+	_orbit_on = active("orbit_shards")
 
 
 func _ready() -> void:
@@ -125,6 +180,17 @@ func _ready() -> void:
 	_fire_ground.zone_tick = 0.5
 	_fire_ground.cooldown = 0.0
 	_fire_ground.color = Color(1.0, 0.45, 0.1)
+	_void_well = ReactionData.new()
+	_void_well.reaction_id = "architects_plumb_well"
+	_void_well.display_name = "The Architect's Plumb"
+	_void_well.effect = "zone"
+	_void_well.damage_type = "chaos"
+	_void_well.flat_damage = 7.0
+	_void_well.radius = PLUMB_RADIUS
+	_void_well.zone_duration = PLUMB_TIME
+	_void_well.zone_tick = 0.5
+	_void_well.cooldown = 0.0
+	_void_well.color = Color(0.8, 0.3, 1.0)
 
 
 static func describe(effect_id: String) -> String:
@@ -200,6 +266,7 @@ func _on_hit(ctx: Dictionary) -> void:
 	_undertow(ctx)
 	_dawnbreaker(ctx)
 	_last_page(ctx)
+	_plumb(ctx)
 	var src = ctx.get("source")
 	if src == null or not is_instance_valid(src) or not src.is_minion or src.team != "player":
 		return
@@ -453,3 +520,131 @@ func _reflect(target: Combatant, src, hit: HitData) -> void:
 		var c: Combatant = hb.actor.get("combatant")
 		if c != null and not c.dead:
 			c.apply_status("taunted", 1.0, DUKE_TAUNT_TIME, target)
+
+
+# ----------------------------------------------------------------- FP-13h: the Rift's uniques
+## architects_plumb: true when gravity wells cannot pull `c` (the player wearing the Architect's Plumb).
+func well_fast(c: Combatant) -> bool:
+	return c != null and c.team == "player" and not c.is_minion and active("architects_plumb")
+
+
+## architects_plumb: a hit on the wearer opens a void well at the attacker's feet (once every PLUMB_EVERY s).
+func _plumb(ctx: Dictionary) -> void:
+	var target = ctx.get("target")
+	var src = ctx.get("source")
+	if target == null or not is_instance_valid(target) or target.team != "player" or target.is_minion or target.dead:
+		return
+	if src == null or not is_instance_valid(src) or src.team == "player" or src.dead or _clock < plumb_ready_at:
+		return
+	if not active("architects_plumb"):
+		return
+	var foe: Node3D = src.actor()
+	if foe == null or not foe.is_inside_tree():
+		return
+	plumb_ready_at = _clock + PLUMB_EVERY
+	plumb_wells += 1
+	var pos := foe.global_position
+	var zone := ReactionZone.new()
+	zone.setup(_void_well, target, src, 0.0, Hurtbox.layer_for("enemy"))
+	Vfx._world(foe).add_child(zone)
+	zone.global_position = pos
+	Vfx.ground_decal(foe, pos, PLUMB_RADIUS, Color(0.55, 0.15, 0.8, 0.45), PLUMB_TIME)
+	Vfx.ring(foe, pos + Vector3(0, 0.15, 0), PLUMB_RADIUS, Color(0.85, 0.35, 1.0), 0.5)
+
+
+## meridian: a player projectile's new direction after `delta` s at `pos` flying `dir` at `speed`: pulled towards
+## the nearest enemy within MERIDIAN_RANGE m, harder the nearer it is (as a gravity well bends it).
+func meridian_bend(from: Node3D, dir: Vector3, speed: float, delta: float) -> Vector3:
+	if not _meridian_on or speed <= 0.0 or from == null or not from.is_inside_tree():
+		return dir
+	var pos := from.global_position
+	var best: Node3D = null
+	var bd := MERIDIAN_RANGE
+	for hb in HitQuery.hurtboxes_in_radius(from, pos, MERIDIAN_RANGE, Hurtbox.layer_for("enemy")):
+		var a := hb.actor
+		if a == null or not is_instance_valid(a):
+			continue
+		var d := Vector2(a.global_position.x - pos.x, a.global_position.z - pos.z).length()
+		if d < bd and d > 0.2:
+			bd = d
+			best = a
+	if best == null:
+		return dir
+	var inward := best.global_position - pos
+	inward.y = 0.0
+	var strength := lerpf(1.5, 0.5, clampf(bd / MERIDIAN_RANGE, 0.0, 1.0))
+	var v := dir * speed + inward.normalized() * MERIDIAN_PULL * strength * delta
+	meridian_bends += 1
+	return v.normalized() if v.length() > 0.001 else dir
+
+
+## orbit_shards: where shard `i` circles the player now (global).
+func orbit_point(p: Node3D, i: int) -> Vector3:
+	var a := orbit_angle + TAU * float(i) / float(ORBIT_COUNT)
+	return p.global_position + Vector3(cos(a) * ORBIT_R, 1.0, sin(a) * ORBIT_R)
+
+
+## orbit_shards: one physics step of the shards: they turn round the player and strike the enemies they touch.
+## Returns how many enemies were struck (tests).
+func orbit_step(delta: float) -> int:
+	var p := get_tree().get_first_node_in_group("player") as Node3D
+	var pc: Combatant = p.get("combatant") if p != null else null
+	if p == null or not p.is_inside_tree() or pc == null or pc.dead:
+		_drop_orbit_view()
+		return 0
+	orbit_angle = fposmod(orbit_angle + ORBIT_SPEED * delta, TAU)
+	_show_orbit(p)
+	var n := 0
+	for i in ORBIT_COUNT:
+		var at := orbit_point(p, i)
+		for hb in HitQuery.hurtboxes_in_radius(p, at, ORBIT_HIT_R, Hurtbox.layer_for("enemy")):
+			var c: Combatant = hb.actor.get("combatant") if hb.actor != null else null
+			if c == null or c.dead:
+				continue
+			var key := c.get_instance_id()
+			if _clock < float(_orbit_next.get(key, 0.0)):
+				continue
+			_orbit_next[key] = _clock + ORBIT_REHIT
+			var h := HitData.new()
+			h.source = pc
+			h.skill_id = "orbit_shards"
+			h.tags = PackedStringArray(["orbit_shards", "physical"])
+			h.damage = {"physical": ORBIT_BASE + ORBIT_PER_LEVEL * float(pc.level)}
+			h.can_be_evaded = false
+			h.attacker_level = pc.level
+			DamageService.apply_hit(h, c)
+			Vfx.sparks(p, at, Color(0.6, 0.75, 1.0), 6, 2.5, 0.25)
+			orbit_strikes += 1
+			n += 1
+	if _orbit_next.size() > 64:
+		for k in _orbit_next.keys():
+			if float(_orbit_next[k]) < _clock:
+				_orbit_next.erase(k)
+	return n
+
+
+func _show_orbit(p: Node3D) -> void:
+	if _orbit_view == null or not is_instance_valid(_orbit_view) or _orbit_view.get_parent() != p:
+		_drop_orbit_view()
+		_orbit_view = Node3D.new()
+		_orbit_view.name = "OrbitShards"
+		var m := Vfx.mat(Color(0.55, 0.7, 1.0, 0.9), true)
+		for i in ORBIT_COUNT:
+			var mi := MeshInstance3D.new()
+			var pm := PrismMesh.new()
+			pm.size = Vector3(0.18, 0.42, 0.18)
+			mi.mesh = pm
+			mi.material_override = m
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_orbit_view.add_child(mi)
+		p.add_child(_orbit_view)
+	for i in ORBIT_COUNT:
+		var mi := _orbit_view.get_child(i) as Node3D
+		mi.global_position = orbit_point(p, i)
+		mi.rotation.y = orbit_angle * 2.0 + float(i)
+
+
+func _drop_orbit_view() -> void:
+	if _orbit_view != null and is_instance_valid(_orbit_view):
+		_orbit_view.queue_free()
+	_orbit_view = null

@@ -263,7 +263,7 @@ production plan.
 | FP-12f | The Mirror Galleries and the Hall of Reflections (mirror locks) + Selvane, the Mirrored Duke (→ Silvered Eye); Meshy models for the placeholder enemies | COMPLETED (Meshy part PENDING: Selvane plays on the Ashbound Knight HQ rig, silver and half-translucent; see REGION_CITY_OF_ECHOES §14) |
 | FP-12g | The Great Archive + the Nameless Archivist (Meshy, 3 phases: volley, stilled pools and echo summons, still margin) | COMPLETED (Meshy part PENDING: the Archivist plays on the Tidecaller HQ rig ×4.4, pale violet and half-translucent; see REGION_CITY_OF_ECHOES §14) |
 | FP-12h | Quests Q20–Q24, S5, NPC lines, uniques; region driver and save round trip | COMPLETED (warden + 2 classes at 0 failures, see REGION_CITY_OF_ECHOES §15) |
-| FP-13 | Region VI – The Rift (production plan: gameplay/REGION_THE_RIFT.md) | IN PROGRESS |
+| FP-13 | Region VI – The Rift (production plan: gameplay/REGION_THE_RIFT.md) | COMPLETED (Meshy model part PENDING: Vharos, the Void Architect and three placeholder enemies still play tinted reuses) |
 | FP-13a | Region VI plan; gravity wells (`gravity_well` hazard: pull toward the eye, chaos crush at the core, projectiles bend, enemies and bosses unmoved, `off_flag`), crumbling ground (`crumble` hazard: solid → warn → open beat; the player falls for 12 % life and returns to the rim, enemies never fall), boss `edge_kind "crumble"` (the Unmaking) and `pool_kind "gravity_well"`/`"crumble"`; enemies Voidspawn, Rift Stalker, Void Seer, Shard Sentinel, Collapsar (leaves a well), Rift Weaver (tinted reuses; own Meshy models pending for three) | COMPLETED |
 | FP-13b | Rift kit (Blender): 21 pieces (large and small island, rock, wall, debris, crystal cluster and spire, obelisk, alien spire, tendrils, bridge and broken bridge, impossible arch, stairs, fractured platform, portal, anchor, orrery, beacon, gravity well, column ruin), 11 library materials, ground types (void rock, rift crystal, abyss, flagstone), RIFT light preset, catalog colliders, bake, gallery | COMPLETED |
 | FP-13c | Anchor switch style, the Rift Gate, hub shrine on the beacon | COMPLETED |
@@ -271,7 +271,7 @@ production plan.
 | FP-13e | Areas: the Shattered Approach (the Unmooring event), the Drifting Isles (three anchors, Kessra the Unmoored → Lodestone); ambience | COMPLETED |
 | FP-13f | The Inverted Spire and the Bound Orbit (crumbling floors) + Vharos, the Bound Orbit (→ Star-Chart); Meshy models for the placeholder enemies | COMPLETED (areas, Vharos on a placeholder reuse, the Star-Chart; Meshy models for Vharos and the three placeholder enemies PENDING) |
 | FP-13g | The Void Heart + the Void Architect (Meshy, 3 phases: volley, well pools and stalker summons, the Unmaking) | COMPLETED (area, Rift Gate on the Lodestone + Star-Chart, 3-phase fight on a placeholder reuse; Meshy model PENDING) |
-| FP-13h | Quests Q25–Q29, S6, NPC lines, uniques; region driver and save round trip | NOT STARTED |
+| FP-13h | Quests Q25–Q29, S6, NPC lines, uniques; region driver and save round trip | COMPLETED (warden, warrior, runeknight at 0 failures; arcanist, ranger, monk over 3 deaths, see REGION_THE_RIFT §15) |
 | FP-14 | Region VII | NOT STARTED |
 | FP-15 | Story campaign integration | NOT STARTED |
 | FP-16 | Endgame | NOT STARTED |

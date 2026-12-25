@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q25_where_the_sky_broke"
+kind = "main"
+display_name = "Where the Sky Broke"
+description = "The last page in the Great Archive is a star-chart, with a line drawn from Ostravel to the Meridian Stair and a surveyor's mark beside it. A lamplighters' road leaves Lampwick Gate east, to the camp of the Wayfinders who chain the drifting land down. Maren asks you to follow it and find their leader."
+prerequisites = PackedStringArray("q24_the_nameless")
+giver = "maren"
+turn_in = "sabeth"
+objectives = [{"id": "enter", "text": "Follow the lamplit road to Meridian Watch", "type": "enter", "target": "meridian_watch", "count": 1}, {"id": "talk", "text": "Speak with Wayfinder Sabeth", "type": "talk", "target": "sabeth", "count": 1}]
+reward_xp = 3970.0
+reward_items = PackedStringArray("life_flask", "mana_flask")

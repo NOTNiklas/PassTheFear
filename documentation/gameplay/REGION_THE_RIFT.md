@@ -605,3 +605,123 @@ instead of the placeholder signs.
   cannot be rolled).
 - A crumbling slab still reads as a flat dark square under a round fractured platform until it falls (the FP-13a
   visual).
+
+## 15. As built (FP-13h, 2026-12-25)
+
+**Quests** (`data/quests/`). Region V's progression × 1.15; the plan's "gold" is paid in shards (the game has no
+gold). As in Regions IV and V, Q27 and Q28 both follow Q26 and Q29 waits for both (the Rift Gate needs both items,
+so either may come first).
+
+| id | Giver → turn-in | Objectives (type:target) | Reward |
+|---|---|---|---|
+| `q25_where_the_sky_broke` | maren (after `q24_the_nameless`) → sabeth | enter:meridian_watch, talk:sabeth | 3 970 xp, life + mana flask |
+| `q26_the_unmooring` | sabeth | enter:shattered_approach, event:shattered_approach_unmooring, interact:shattered_approach_anchor | 4 430 xp, 5 ash shards |
+| `q27_chain_the_isles` | sabeth (after Q26) | interact:drifting_isles_anchor_east/north/west, event:drifting_isles_kessra_defeated, item:lodestone | 4 890 xp, 1 passive point |
+| `q28_the_upside_down_stair` | sabeth (after Q26) | enter:inverted_spire, event:vharos_defeated, item:star_chart | 5 290 xp, recipe `smith_starcast` |
+| `q29_the_architect` | sabeth (after Q27 + Q28) | enter:void_heart, kill_boss:void_architect | 7 275 xp, 1 passive point, `unique_architects_plumb` |
+| `s6_broken_links` | corwen (after Q25) | interact:shattered_approach_link, drifting_isles_link, inverted_spire_link | 2 300 xp, 3 Shards of Fortune + 3 of Ascension, support gem Wandering Rift, a rare Leather Belt |
+
+Every flag of §13/§14 is used as the area scripts set it, unchanged. S6 needed three new flags: the hidden ledges'
+chests (§13/§14) had none. `RiftArea.link_chest(flag, at)` finds the layout's chest nearest the screen point (within
+4 m), and opening it sets the flag and says "Among the hoard lies a length of anchor chain, a link stamped with
+Corwen's mark." It is called from `populate()` in `shattered_approach.gd` (`shattered_approach_link`, the west
+ledge), `drifting_isles.gd` (`drifting_isles_link`) and `inverted_spire.gd` (`inverted_spire_link`). No layout was
+recomposed.
+
+**NPCs:**
+- Maren: only the Q25 lines (the Archive's last page is a star-chart with a line to the Meridian Stair; find the
+  Wayfinders' leader). Nothing else of Region V was touched.
+- Sabeth: the Q25 hand-in, every role of Q26–Q29, and greetings after `vharos_defeated` and
+  `void_architect_defeated`.
+- Corwen: the S6 lines and a greeting after the Architect.
+
+**Recipe:** `smith_starcast` ("Starcast", locked, taught by Q28): +18 item levels, then rerolls values. It takes Rare
+or Epic items and costs 3 primal fragments and 3 elemental cores.
+
+**Uniques.** Original names and effects, wired in `LegendaryEffects`; icons rendered with
+`blender/icons/render_item_icons.py` from new builders in `item_models.py` (`architects_plumb`, `meridian_staff`,
+`bound_orbit_ring`).
+
+| id | Slot | Effect | Source |
+|---|---|---|---|
+| `unique_architects_plumb` | amulet (35 % chaos res, 55 life) | `architects_plumb`: gravity wells cannot pull you (`Hazard.carry_all` asks `well_fast`; the crush still bites); once every 8 s a hit you take opens a small void well at the attacker's feet (a player-side chaos `ReactionZone`, 2.2 m, 3 s, 7 a tick) | Q29 |
+| `unique_meridian` | staff (14–26 phys, 40 % inc. spell, 50 % inc. chaos, 15 % chaos res) | `meridian`: your projectiles curve towards the nearest enemy within 8 m as if it were a well (`Projectile` asks `meridian_bend` after `Hazard.bend`) | the Void Architect, 20 % |
+| `unique_bound_orbit` | ring (12 % attack speed, 4–9 added phys) | `orbit_shards`: three shards circle you at 2 m; an enemy one touches takes 12 + 3 per level physical damage (each enemy at most every 0.6 s) | Vharos, 20 % |
+
+**Tests:** `tests/integration/test_rift_quests.gd` (12 tests) covers:
+- the quest data, its real ids, the as-built flags and the 1.15 × XP;
+- the chain Q25–Q29 with its gating;
+- S6, the link chests setting their flags, and the Starcast recipe;
+- the NPC lines and greetings;
+- the unique data and drop rates;
+- each of the three effects.
+
+**Region driver:** `tests/integration/region6_driver.gd` (`REGION=6`; `REGION_LEVEL` 25, `REGION_SLOT` 11), wired
+in `tests/smoke_boot.gd`. It extends the Region V driver.
+- Start state:
+  - Q1–Q24 and S3–S5 are done, with the earlier regions' flags (`nameless_archivist_defeated` among them), quest
+    items and waypoints;
+  - the kit is the best of 40 item-level-24 rares and the Unwritten Name, plus 4 life and 4 mana flasks.
+- The route:
+  - Lampwick (Q25) → the lamplit road → Meridian Watch (Q25 in, Q26; S6 from Corwen);
+  - the Shattered Approach: the Unmooring, the anchor, the reward chest; the west ledge's chest;
+  - Meridian (Q26 in, Q27, Q28);
+  - the Approach's waypoint → the Drifting Isles: the east anchor, the causeway to the north-east isle, the north
+    anchor, the causeway to the north-west isle, the ledge's chest, the west anchor, the causeway to the south isle,
+    Kessra, the Lodestone; Meridian (Q27 in);
+  - the Approach's waypoint → the north isle's stair → the Inverted Spire: the ledge passage there and back, the
+    floors down → the Bound Orbit: Vharos, the Star-Chart, home (Q28 and S6 in, Q29);
+  - the Isles' waypoint → round the anchored ring → the Void Heart: the Rift Gate, the Void Architect, home (Q29 in).
+- Every boss and named fight has a respawn route, and boss time is logged per boss (Vharos, the Architect).
+- The final checks:
+  - the Architect's Plumb, the rare belt and the Starcast recipe are received;
+  - the run ends between level 27 and 31;
+  - save/load gives a `SaveSnapshot` diff of "" with no repair notes;
+  - after the load: 12 world flags, 6 quests, 6 waypoints, both quest items, the Plumb and the recipe.
+- Crumbling ground and falls. The bot never walks a causeway before its anchor holds it. The Spire's ledge passage
+  (two slabs that fill the corridor) is crossed by `_cross()`: it waits for the beat on which every slab on the line
+  stays whole until the bot is past it, then walks straight. A fall brings the player up beyond the slab's rim; on the
+  far side the crossing counts as made, on the near side it waits for the next beat. Falls are counted (`falls`), not
+  failures. The Architect's Unmaking (phase 3) drops players by design, and most falls come from there.
+- Driver walking on islands. The rims are walls except where a crossing lands, so:
+  - the Isles' routes run along the centre lines between isle centres (`_line`);
+  - each step is tested against the world and stops at a rim, a causeway wall or a bridge parapet. The loop bot
+    sets its position outright, and at `LOOP_SPEED=4` it could otherwise come out on the void beyond a rim;
+  - after three walks that gain nothing, `_fight_to` goes back to the route's previous point and heads on;
+  - chests pick up only what lies near them (loot from a fight on another isle is no straight walk away);
+  - the Void Heart's bridge well is crossed without stopping to fight (in its pull the bot fought at the crushing
+    core, and its shots bent into the well), then the approach's packs are fought on solid rock.
+
+**Loop results** (assisted, `LOOP_SPEED=4`, level 25 →):
+
+| Class | Result | Deaths | Assists | Vharos | Architect | Kills | End level | Falls | Route |
+|---|---|---|---|---|---|---|---|---|---|
+| warden | 0 failures | 0 | 26 | 49.5 s | 71.3 s | 218 | 28 | 18 | 1 391 s |
+| warrior | 0 failures | 0 | 14 | 88.7 s | 106.0 s | 217 | 28 | 43 | 1 159 s |
+| runeknight | 0 failures | 0 | 14 | 68.6 s | 18.9 s | 218 | 28 | 27 | 1 127 s |
+| arcanist | failed (over 3 deaths) | 4+ | – | – | – | – | – | – | – |
+| ranger | failed (over 3 deaths) | 4+ | – | – | – | – | – | – | – |
+| monk | failed (over 3 deaths) | 4+ | – | – | – | – | – | – | – |
+
+- Every row is from the final driver. Every class that finished went from level 25 to 28, inside the planned band,
+  so the quest XP needed no cut.
+- Earlier versions of the driver also passed with 0 failures:
+  - the arcanist, with 3 deaths, before the stuck-walk rescue;
+  - the ranger, with 0 deaths and 42 assists, when the bot's step also stopped at monsters.
+  Neither class finished on the final driver. Their deaths are in fights: low life (324–370) against the Approach's
+  and the Isles' packs, and standing at the crushing core of a well on the Approach's central island (a run of
+  `chaos 20–24` ticks with no other hits).
+- Every falls count is a non-failure. Most come from the Architect's Unmaking.
+- No blocked path, unreachable switch, wrong flag, lost reward or softlock was found in the game. The only game code
+  changed is the three effects (`LegendaryEffects`, plus the hooks in `Hazard.carry_all` and `Projectile`) and
+  `RiftArea.link_chest`.
+
+**Open:**
+- The Meshy models (Vharos, the Void Architect, three placeholder enemies) are still pending. FP-13 is marked
+  COMPLETED with that part PENDING.
+- Ranged and low-life classes (arcanist, ranger, monk) die more than three times on the assisted loop. A bot that
+  stands its ground in a well's pull takes the crush every tick. A player would walk out; the bot's fight logic
+  does not.
+- The loop prints a death over and over once a run passes MAX_DEATHS. `loop_driver._clear` returns at once, and a
+  caller looping on it spins without game time passing. This is pre-existing. `region6_driver._fight_to` guards
+  against it, but other callers do not.

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q26_the_unmooring"
+kind = "main"
+display_name = "The Unmooring"
+description = "Beyond the anchor bridge the Meridian spur lies in pieces. Its great central island is tearing at its moorings, and whatever lives in the deep comes over the bridges whenever it does. Sabeth wants it anchored before it drifts off for good: hold the island while it heaves, then drive its anchor."
+prerequisites = PackedStringArray("q25_where_the_sky_broke")
+giver = "sabeth"
+turn_in = "sabeth"
+objectives = [{"id": "enter", "text": "Cross onto the Shattered Approach", "type": "enter", "target": "shattered_approach", "count": 1}, {"id": "unmooring", "text": "Survive the Unmooring on the central island", "type": "event", "target": "shattered_approach_unmooring", "count": 1}, {"id": "anchor", "text": "Drive the island's anchor", "type": "interact", "target": "shattered_approach_anchor", "count": 1}]
+reward_xp = 4430.0
+reward_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard", "ash_shard", "ash_shard")

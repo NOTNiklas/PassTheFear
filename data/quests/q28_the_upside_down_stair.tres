@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q28_the_upside_down_stair"
+kind = "main"
+display_name = "The Upside-Down Stair"
+description = "The Meridian Stair's tower still stands, head down under the Approach's north island. At its foot the observatory's orrery hall keeps turning, and Vharos, who was bound to it, keeps it turning. The surveyors' Star-Chart lies with him: the map that tells the Rift where to go."
+prerequisites = PackedStringArray("q26_the_unmooring")
+giver = "sabeth"
+turn_in = "sabeth"
+objectives = [{"id": "enter", "text": "Go down the stair into the Inverted Spire", "type": "enter", "target": "inverted_spire", "count": 1}, {"id": "vharos", "text": "Defeat Vharos, the Bound Orbit", "type": "event", "target": "vharos_defeated", "count": 1}, {"id": "chart", "text": "Take the Star-Chart", "type": "item", "target": "star_chart", "count": 1}]
+reward_xp = 5290.0
+reward_recipes = PackedStringArray("smith_starcast")
