@@ -3548,3 +3548,12 @@ with the EXE in the repository root.
 - **Driver fix:** after the Galleries' reliquary the bot no longer chases loose loot across the area. It now picks up only what the hidden-room chests drop.
 - Suite 501/501, smoke 0. Region V (FP-12) is complete, except the own Meshy models.
 - Next: FP-13f/g (Inverted Spire, Void Heart and the Region VI bosses).
+
+### Merge – FP-13f/g (spire agent) (2026-12-25)
+- **New areas:**
+  - The Inverted Spire (level 28): crumbling floors, gravity wells, the S6 ledge chest.
+  - The Bound Orbit: Vharos, 2 phases, drops the Star-Chart.
+  - The Void Heart: a Rift Gate needing the Lodestone and the Star-Chart, and the Void Architect in 3 phases ending in the Unmaking.
+- **Portals:** the placeholder signs in the Shattered Approach and the Drifting Isles are now real portals.
+- **Checks:** suite 508/508, smoke 0, perf 0 budget warnings.
+- **Next:** FP-13h, the Region VI quests Q25–Q29, S6 and the REGION=6 driver.

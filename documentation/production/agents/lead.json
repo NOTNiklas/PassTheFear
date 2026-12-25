@@ -314,11 +314,15 @@
     {
       "time": "2026-12-25 17:49 UTC",
       "msg": "echoquest merged (FP-12h); Region V complete"
+    },
+    {
+      "time": "2026-12-25 18:30 UTC",
+      "msg": "spire merged (FP-13f/g)"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-25 17:49 UTC"
+  "updated": "2026-12-25 18:30 UTC"
 }
