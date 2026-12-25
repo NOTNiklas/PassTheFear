@@ -71,7 +71,7 @@ const MATERIALS := {
 	# observatory's old paving in a cold blue-grey
 	"rift_rock": {"texture": "voidrock", "tile": 7.0, "tint": Color(1, 1, 1), "normal": 1.1, "roughness": 0.75, "emission": 0.9, "pulse": 0.25},
 	"rift_crystal": {"texture": "riftcrystal", "tile": 6.0, "tint": Color(1, 1, 1), "roughness": 0.35, "emission": 1.3, "pulse": 0.3},
-	"rift_abyss": {"texture": "starfield", "tile": 12.0, "tint": Color(1, 1, 1), "roughness": 0.25, "normal": 0.2, "emission": 1.2, "pulse": 0.12},
+	"rift_abyss": {"texture": "starfield", "tile": 12.0, "tint": Color(0.55, 0.55, 0.68), "roughness": 0.25, "normal": 0.2, "emission": 0.75, "pulse": 0.12},
 	"rift_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(0.68, 0.7, 0.92), "normal": 1.1, "roughness": 0.85},
 }
 

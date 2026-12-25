@@ -1,0 +1,1064 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/meridian_watch.gd" id="1_2l2o5"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_0gt7m"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="3_0ayin"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="4_gkgp4"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="5_12ddb"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="6_f8ud1"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_npc.gd" id="7_4xp55"]
+
+[node name="MeridianWatch" type="Node3D" unique_id=1407342590]
+script = ExtResource("1_2l2o5")
+
+[node name="Layout" type="Node3D" parent="." unique_id=1230463452]
+script = ExtResource("2_0gt7m")
+background_color = Color(0.015, 0.015, 0.04, 1)
+fog_color = Color(0.05, 0.04, 0.11, 1)
+fog_density = 0.01
+ambient_color = Color(0.28, 0.28, 0.4, 1)
+ambient_energy = 0.48
+sun_color = Color(0.78, 0.78, 1, 1)
+sun_energy = 0.8
+sun_rotation = Vector3(-46, -50, 0)
+ground_size = Vector2(124, 124)
+ground_yaw = 45.0
+bounds = Rect2(-32, -32, 64, 64)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=1579844621]
+
+[node name="Isles" type="Node3D" parent="Layout/Composed" unique_id=209581055]
+
+[node name="Ground_rift_rock_1" type="Node3D" parent="Layout/Composed/Isles" unique_id=335340811]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.4142135, 0, 1.4142135)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(39.4, 39.4)
+layer = 1
+edge = 2.5
+
+[node name="Ground_rift_rock_2" type="Node3D" parent="Layout/Composed/Isles" unique_id=1020260993]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, 1.4142135, 0, 1.4142135)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(39.4, 39.4)
+layer = 1
+edge = 2.5
+
+[node name="Ground_rift_rock_3" type="Node3D" parent="Layout/Composed/Isles" unique_id=1398898903]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, 1.4142135, 0, 1.4142135)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(39.4, 39.4)
+layer = 1
+edge = 2.5
+
+[node name="Ground_rift_rock_4" type="Node3D" parent="Layout/Composed/Isles" unique_id=1339257723]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -2.828427, 0, 16.970562)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(21.4, 21.4)
+layer = 1
+edge = 2.5
+
+[node name="Ground_rift_rock_5" type="Node3D" parent="Layout/Composed/Isles" unique_id=1440713672]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, -2.828427, 0, 16.970562)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(21.4, 21.4)
+layer = 1
+edge = 2.5
+
+[node name="Ground_rift_rock_6" type="Node3D" parent="Layout/Composed/Isles" unique_id=666216450]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, -2.828427, 0, 16.970562)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(21.4, 21.4)
+layer = 1
+edge = 2.5
+
+[node name="Ground_rift_rock_7" type="Node3D" parent="Layout/Composed/Isles" unique_id=867413913]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 16.970562, 0, 8.485281)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(19.4, 19.4)
+layer = 1
+edge = 2.25
+
+[node name="Ground_rift_rock_8" type="Node3D" parent="Layout/Composed/Isles" unique_id=1428030243]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, 16.970562, 0, 8.485281)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(19.4, 19.4)
+layer = 1
+edge = 2.25
+
+[node name="Ground_rift_rock_9" type="Node3D" parent="Layout/Composed/Isles" unique_id=1426490356]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, 16.970562, 0, 8.485281)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(19.4, 19.4)
+layer = 1
+edge = 2.25
+
+[node name="Ground_rift_rock_10" type="Node3D" parent="Layout/Composed/Isles" unique_id=551843187]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.4142135, 0, -31.53696)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(15.4, 15.4)
+layer = 1
+edge = 1.75
+
+[node name="Ground_rift_rock_11" type="Node3D" parent="Layout/Composed/Isles" unique_id=114110032]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, 1.4142135, 0, -31.53696)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(15.4, 15.4)
+layer = 1
+edge = 1.75
+
+[node name="Ground_rift_rock_12" type="Node3D" parent="Layout/Composed/Isles" unique_id=1363621467]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, 1.4142135, 0, -31.53696)
+script = ExtResource("3_0ayin")
+ground = "rift_rock"
+size = Vector2(15.4, 15.4)
+layer = 1
+edge = 1.75
+
+[node name="Beacon" type="Node3D" parent="Layout/Composed" unique_id=2102944214]
+
+[node name="Shrine_1" type="Node3D" parent="Layout/Composed/Beacon" unique_id=167420015]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -1.4142135, 0, -1.4142135)
+script = ExtResource("4_gkgp4")
+kind = 3
+model = "Rift_Beacon"
+
+[node name="Village_Campfire_1" type="Node3D" parent="Layout/Composed/Beacon" unique_id=1657223727]
+transform = Transform3D(0.7479771, 0, 0.66372454, 0, 1, 0, -0.66372454, 0, 0.7479771, -7.7781744, 0, 2.1213202)
+script = ExtResource("5_12ddb")
+env_name = "Village_Campfire"
+model_scale = 0.9
+collider = 3
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/Beacon" unique_id=2117524896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7781744, 1, 2.1213202)
+script = ExtResource("6_f8ud1")
+energy = 2.3400000000000003
+light_range = 8.1
+
+[node name="Nature_Log_1" type="Node3D" parent="Layout/Composed/Beacon" unique_id=1137989457]
+transform = Transform3D(-0.12747371, 0, 0.991842, 0, 1, 0, -0.991842, 0, -0.12747371, -5.903593, 0, 1.880395)
+script = ExtResource("5_12ddb")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Nature_Log_2" type="Node3D" parent="Layout/Composed/Beacon" unique_id=1752089311]
+transform = Transform3D(0.69437104, 0, -0.7196172, 0, 1, 0, 0.7196172, 0, 0.69437104, -9.13825, 0, 3.4336815)
+script = ExtResource("5_12ddb")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Nature_Log_3" type="Node3D" parent="Layout/Composed/Beacon" unique_id=190809268]
+transform = Transform3D(-0.790456, 0, -0.61251885, 0, 1, 0, 0.61251885, 0, -0.790456, -8.935835, 0, 0.62735856)
+script = ExtResource("5_12ddb")
+env_name = "Nature_Log"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.2, 0.6, 0.6)
+box_y = 0.3
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Beacon" unique_id=40306756]
+transform = Transform3D(-0.82219213, 0, -0.56921, 0, 1, 0, 0.56921, 0, -0.82219213, 4.9497476, 0, 7.7781744)
+script = ExtResource("4_gkgp4")
+kind = 7
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Beacon" unique_id=448116579]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 5.656854, 0, 11.313708)
+script = ExtResource("4_gkgp4")
+
+[node name="Sign_1" type="Node3D" parent="Layout/Composed/Beacon" unique_id=476373067]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 2.9698484, 0, -1.555635)
+script = ExtResource("4_gkgp4")
+kind = 10
+label = "Read the Wayfinders' slate"
+text = "CROSSINGS THIS WATCH: 3 OUT, 2 BACK. Under it, in another hand: the third is not lost, she is just further. Under that, in Sabeth's: anchor before you trust a stair."
+
+[node name="BridgeHead" type="Node3D" parent="Layout/Composed" unique_id=387506750]
+
+[node name="Rift_Anchor_1" type="Node3D" parent="Layout/Composed/BridgeHead" unique_id=1784629243]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -2.1213202, 0, -10.964465)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Anchor"
+model_scale = 1.5
+collider = 3
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/BridgeHead" unique_id=1492869282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1213202, 3, -10.964465)
+script = ExtResource("6_f8ud1")
+energy = 1.4
+color = Color(0.38, 0.6, 1, 1)
+flicker = false
+
+[node name="NPC_sabeth_1" type="Node3D" parent="Layout/Composed/BridgeHead" unique_id=549708382]
+transform = Transform3D(0.9816275, 0, -0.19080739, 0, 1, 0, 0.19080739, 0, 0.9816275, 3.8890872, 0, -11.318019)
+script = ExtResource("7_4xp55")
+npc_id = "sabeth"
+
+[node name="Rift_Beacon_1" type="Node3D" parent="Layout/Composed/BridgeHead" unique_id=989347882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.091169, 0, -13.934314)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Beacon"
+model_scale = 0.8
+collider = 3
+
+[node name="Rift_Bridge_1" type="Node3D" parent="Layout/Composed/BridgeHead" unique_id=1159902581]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.4142135, 0, -21.061373)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Bridge"
+model_scale = 1.0390194786919489
+collider = 3
+
+[node name="Spawn_from_first_isle_1" type="Node3D" parent="Layout/Composed/BridgeHead" unique_id=1638125343]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.4142135, 0, -11.671573)
+script = ExtResource("4_gkgp4")
+spawn_name = "from_first_isle"
+
+[node name="FirstIsle" type="Node3D" parent="Layout/Composed" unique_id=1427977863]
+
+[node name="Rift_Arch_Impossible_1" type="Node3D" parent="Layout/Composed/FirstIsle" unique_id=859797879]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.4142135, 0, -35.33696)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Arch_Impossible"
+collider = 3
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/FirstIsle" unique_id=858140077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4142135, 0, -35.33696)
+script = ExtResource("4_gkgp4")
+kind = 1
+target_area = "shattered_approach"
+target_spawn = "from_watch"
+label = "The Shattered Approach"
+model = "none"
+
+[node name="Spawn_from_approach_1" type="Node3D" parent="Layout/Composed/FirstIsle" unique_id=940816140]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1.4142135, 0, -28.708534)
+script = ExtResource("4_gkgp4")
+spawn_name = "from_approach"
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/FirstIsle" unique_id=2126381764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4142135, 3.5, -35.33696)
+script = ExtResource("6_f8ud1")
+energy = 1.3
+color = Color(0.92, 0.32, 1, 1)
+flicker = false
+
+[node name="Rift_Crystal_Cluster_1" type="Node3D" parent="Layout/Composed/FirstIsle" unique_id=1619831233]
+transform = Transform3D(0.19564411, 0, -0.980675, 0, 1, 0, 0.980675, 0, 0.19564411, -2.9857879, 0, -31.53696)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Crystal_Cluster"
+model_scale = 0.8
+collider = 3
+
+[node name="Rift_Crystal_Cluster_2" type="Node3D" parent="Layout/Composed/FirstIsle" unique_id=656498677]
+transform = Transform3D(0.6034001, 0, -0.7974386, 0, 1, 0, 0.7974386, 0, 0.6034001, 5.814215, 0, -31.53696)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Crystal_Cluster"
+model_scale = 0.8
+collider = 3
+
+[node name="Forge" type="Node3D" parent="Layout/Composed" unique_id=1635404953]
+
+[node name="Village_Smithy_1" type="Node3D" parent="Layout/Composed/Forge" unique_id=1533056511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.253048, 0, 8.838835)
+script = ExtResource("5_12ddb")
+env_name = "Village_Smithy"
+collider = 3
+
+[node name="Smithy_1" type="Node3D" parent="Layout/Composed/Forge" unique_id=103623159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.003048, 0, 11.588835)
+script = ExtResource("4_gkgp4")
+kind = 6
+model = "none"
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Forge" unique_id=80754463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.803048, 1.25, 7.838835)
+script = ExtResource("6_f8ud1")
+
+[node name="NPC_corwen_1" type="Node3D" parent="Layout/Composed/Forge" unique_id=555081442]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -12.453048, 0, 11.438835)
+script = ExtResource("7_4xp55")
+npc_id = "corwen"
+
+[node name="Rift_Anchor_2" type="Node3D" parent="Layout/Composed/Forge" unique_id=162826950]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -14.853048, 0, 9.238834)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Anchor"
+model_scale = 0.7
+collider = 3
+
+[node name="Village_Barrel_1" type="Node3D" parent="Layout/Composed/Forge" unique_id=349709594]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -6.253048, 0, 10.038835)
+script = ExtResource("5_12ddb")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Trader" type="Node3D" parent="Layout/Composed" unique_id=282423901]
+
+[node name="Village_Wagon_Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=345150454]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 4.9497476, 0, 16.970562)
+script = ExtResource("5_12ddb")
+env_name = "Village_Wagon_Trader"
+collider = 3
+
+[node name="Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=2104120277]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 6.7175145, 0, 15.202795)
+script = ExtResource("4_gkgp4")
+kind = 5
+model = "none"
+
+[node name="NPC_tamsin_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=259959087]
+transform = Transform3D(-0.42261833, 0, 0.90630776, 0, 1, 0, -0.90630776, 0, -0.42261833, 7.566043, 0, 17.111984)
+script = ExtResource("7_4xp55")
+npc_id = "tamsin"
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Trader" unique_id=1730835790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.646804, 1.9, 17.324116)
+script = ExtResource("6_f8ud1")
+energy = 1.2
+light_range = 5.5
+color = Color(1, 0.72, 0.42, 1)
+flicker = false
+
+[node name="Village_Sacks_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=2083547189]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 1.9798992, 0, 17.67767)
+script = ExtResource("5_12ddb")
+env_name = "Village_Sacks"
+collider = 3
+
+[node name="Stash" type="Node3D" parent="Layout/Composed" unique_id=263245122]
+
+[node name="Stash_1" type="Node3D" parent="Layout/Composed/Stash" unique_id=15200432]
+transform = Transform3D(-0.17888542, 0, -0.9838699, 0, 1, 0, 0.9838699, 0, -0.17888542, 14.142136, 0, 1.4142135)
+script = ExtResource("4_gkgp4")
+kind = 4
+
+[node name="Village_Barrel_2" type="Node3D" parent="Layout/Composed/Stash" unique_id=1324953887]
+transform = Transform3D(0.8266623, 0, 0.56269836, 0, 1, 0, -0.56269836, 0, 0.8266623, 17.324116, 0, 1.0606601)
+script = ExtResource("5_12ddb")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Village_Barrel_3" type="Node3D" parent="Layout/Composed/Stash" unique_id=409255795]
+transform = Transform3D(0.93529546, 0, -0.35386777, 0, 1, 0, 0.35386777, 0, 0.93529546, 16.68772, 0, -0.848528)
+script = ExtResource("5_12ddb")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Village_Barrel_4" type="Node3D" parent="Layout/Composed/Stash" unique_id=1577221424]
+transform = Transform3D(0.9729967, 0, 0.23081905, 0, 1, 0, -0.23081905, 0, 0.9729967, 14.849242, 0, 4.9497476)
+script = ExtResource("5_12ddb")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Village_Cart_1" type="Node3D" parent="Layout/Composed/Stash" unique_id=925745786]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 20.85965, 0, 2.4748738)
+script = ExtResource("5_12ddb")
+env_name = "Village_Cart"
+collider = 3
+
+[node name="LampwickRoad" type="Node3D" parent="Layout/Composed" unique_id=338335901]
+
+[node name="Portal_2" type="Node3D" parent="Layout/Composed/LampwickRoad" unique_id=148998826]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, -2.828427, 0, 33.23402)
+script = ExtResource("4_gkgp4")
+kind = 1
+target_area = "lampwick"
+target_spawn = "from_meridian"
+label = "Lampwick Gate (the lamplit road)"
+model = "none"
+
+[node name="Spawn_from_lampwick_1" type="Node3D" parent="Layout/Composed/LampwickRoad" unique_id=168389296]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.828427, 0, 19.79899)
+script = ExtResource("4_gkgp4")
+spawn_name = "from_lampwick"
+
+[node name="Echo_Street_Lamp_1" type="Node3D" parent="Layout/Composed/LampwickRoad" unique_id=66105854]
+transform = Transform3D(-0.9877629, 0, 0.15596293, 0, 1, 0, -0.15596293, 0, -0.9877629, -0.14142136, 0, 25.173002)
+script = ExtResource("5_12ddb")
+env_name = "Echo_Street_Lamp"
+model_scale = 0.9
+collider = 3
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/LampwickRoad" unique_id=1743160922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14142136, 2.9, 25.173002)
+script = ExtResource("6_f8ud1")
+energy = 1.0
+light_range = 6.0
+color = Color(1, 0.74, 0.46, 1)
+
+[node name="Village_Signpost_1" type="Node3D" parent="Layout/Composed/LampwickRoad" unique_id=2042067752]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -2.5455844, 0, 21.354626)
+script = ExtResource("5_12ddb")
+env_name = "Village_Signpost"
+model_scale = 0.9
+collider = 3
+
+[node name="Tents" type="Node3D" parent="Layout/Composed" unique_id=2016246017]
+
+[node name="Village_Tent_Command_1" type="Node3D" parent="Layout/Composed/Tents" unique_id=1628109751]
+transform = Transform3D(0.19611609, 0, 0.9805807, 0, 1, 0, -0.9805807, 0, 0.19611609, -12.020815, 0, -3.535534)
+script = ExtResource("5_12ddb")
+env_name = "Village_Tent_Command"
+collider = 3
+
+[node name="Village_Tent_1" type="Node3D" parent="Layout/Composed/Tents" unique_id=437440762]
+transform = Transform3D(0.85165834, 0, 0.5240974, 0, 1, 0, -0.5240974, 0, 0.85165834, -7.071068, 0, -10.606602)
+script = ExtResource("5_12ddb")
+env_name = "Village_Tent"
+collider = 3
+
+[node name="Village_Tent_2" type="Node3D" parent="Layout/Composed/Tents" unique_id=1487727842]
+transform = Transform3D(-0.25912854, 0, 0.96584284, 0, 1, 0, -0.96584284, 0, -0.25912854, -15.909903, 0, 2.4748738)
+script = ExtResource("5_12ddb")
+env_name = "Village_Tent"
+collider = 3
+
+[node name="Rift_Anchor_3" type="Node3D" parent="Layout/Composed/Tents" unique_id=1115946349]
+transform = Transform3D(-0.052563913, 0, 0.9986176, 0, 1, 0, -0.9986176, 0, -0.052563913, -12.34754, 0, -8.22187)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Anchor"
+model_scale = 0.6
+collider = 3
+
+[node name="Rift_Anchor_4" type="Node3D" parent="Layout/Composed/Tents" unique_id=1642847909]
+transform = Transform3D(-0.94765717, 0, -0.3192897, 0, 1, 0, 0.3192897, 0, -0.94765717, 8.5142, 0, -13.811757)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Anchor"
+model_scale = 0.6
+collider = 3
+
+[node name="Rift_Anchor_5" type="Node3D" parent="Layout/Composed/Tents" unique_id=660114990]
+transform = Transform3D(0.53892225, 0, -0.8423555, 0, 1, 0, 0.8423555, 0, 0.53892225, 16.640184, 0, -5.685773)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Anchor"
+model_scale = 0.6
+collider = 3
+
+[node name="Village_Woodpile_1" type="Node3D" parent="Layout/Composed/Tents" unique_id=472433259]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -16.263456, 0, -3.535534)
+script = ExtResource("5_12ddb")
+env_name = "Village_Woodpile"
+collider = 3
+
+[node name="Rift_Crystal_Spire_1" type="Node3D" parent="Layout/Composed/Tents" unique_id=545318342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.374369, 0, -9.545941)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Crystal_Spire"
+model_scale = 0.9
+collider = 3
+
+[node name="Light_7" type="Node3D" parent="Layout/Composed/Tents" unique_id=2087538471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.374369, 2.5, -9.545941)
+script = ExtResource("6_f8ud1")
+energy = 0.9
+light_range = 6.0
+color = Color(0.38, 0.6, 1, 1)
+flicker = false
+
+[node name="Rift_Column_Ruin_1" type="Node3D" parent="Layout/Composed/Tents" unique_id=453005787]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -11.667262, 0, -10.253048)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Column_Ruin"
+collider = 3
+
+[node name="Rims" type="Node3D" parent="Layout/Composed" unique_id=1129328441]
+
+[node name="Rift_Debris_1" type="Node3D" parent="Layout/Composed/Rims" unique_id=958264390]
+transform = Transform3D(0.97440296, 0, 0.22480859, 0, 1, 0, -0.22480859, 0, 0.97440296, -3.0403166, 0, -17.893337)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.7973343
+collider = 2
+box_size = Vector3(6.355729, 3.7625372, 1.5050149)
+box_y = 1.5
+
+[node name="Rift_Debris_2" type="Node3D" parent="Layout/Composed/Rims" unique_id=642995635]
+transform = Transform3D(-0.8945592, 0, -0.44694948, 0, 1, 0, 0.44694948, 0, -0.8945592, -7.441975, 0, -16.311258)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.79216343
+collider = 2
+box_size = Vector3(6.3972163, 3.7870972, 1.5148389)
+box_y = 1.5
+
+[node name="Rift_Crystal_Cluster_3" type="Node3D" parent="Layout/Composed/Rims" unique_id=380872054]
+transform = Transform3D(-0.76486987, 0, -0.6441848, 0, 1, 0, 0.6441848, 0, -0.76486987, -11.350153, 0, -13.741488)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Crystal_Cluster"
+model_scale = 0.7716812
+collider = 2
+box_size = Vector3(6.567014, 3.887616, 1.5550464)
+box_y = 1.5
+
+[node name="Rift_Rock_1" type="Node3D" parent="Layout/Composed/Rims" unique_id=3468218]
+transform = Transform3D(0.5925602, 0, 0.8055262, 0, 1, 0, -0.8055262, 0, 0.5925602, -14.547086, 0, -10.327224)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.56215286
+collider = 2
+box_size = Vector3(9.014704, 5.3366265, 2.1346507)
+box_y = 1.5
+
+[node name="Rift_Debris_3" type="Node3D" parent="Layout/Composed/Rims" unique_id=237762787]
+transform = Transform3D(0.38723308, 0, 0.9219819, 0, 1, 0, -0.9219819, 0, 0.38723308, -16.854631, 0, -6.2587094)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.883644
+collider = 2
+box_size = Vector3(5.7349343, 3.3950324, 1.358013)
+box_y = 1.5
+
+[node name="Rift_Debris_4" type="Node3D" parent="Layout/Composed/Rims" unique_id=296246847]
+transform = Transform3D(-0.16032788, 0, -0.9870638, 0, 1, 0, 0.9870638, 0, -0.16032788, -18.14421, 0, -1.7626486)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.76198405
+collider = 2
+box_size = Vector3(6.650587, 3.9370904, 1.5748361)
+box_y = 1.5
+
+[node name="Rift_Debris_5" type="Node3D" parent="Layout/Composed/Rims" unique_id=1913137075]
+transform = Transform3D(0.07551004, 0, -0.99714506, 0, 1, 0, 0.99714506, 0, 0.07551004, -18.343967, 0, 2.9104314)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.8973069
+collider = 2
+box_size = Vector3(5.6476116, 3.3433375, 1.3373351)
+box_y = 1.5
+
+[node name="Rift_Debris_6" type="Node3D" parent="Layout/Composed/Rims" unique_id=1548294644]
+transform = Transform3D(0.30714124, 0, -0.9516639, 0, 1, 0, 0.9516639, 0, 0.30714124, -17.442772, 0, 7.50014)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.967401
+collider = 2
+box_size = Vector3(5.238408, 3.1010923, 1.240437)
+box_y = 1.5
+
+[node name="Rift_Debris_7" type="Node3D" parent="Layout/Composed/Rims" unique_id=573592902]
+transform = Transform3D(0.52165765, 0, -0.8531549, 0, 1, 0, 0.8531549, 0, 0.52165765, -15.49084, 0, 11.750733)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.7986785
+collider = 2
+box_size = Vector3(6.345032, 3.7562046, 1.5024819)
+box_y = 1.5
+
+[node name="Rift_Wall_1" type="Node3D" parent="Layout/Composed/Rims" unique_id=1391108588]
+transform = Transform3D(0.6591398, 0, -0.7520204, 0, 1, 0, 0.7520204, 0, 0.6591398, -14.621311, 0, 15.469224)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.619812, 4.285714, 1.7142859)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_2" type="Node3D" parent="Layout/Composed/Rims" unique_id=419948068]
+transform = Transform3D(-0.9219819, 0, -0.38723308, 0, 1, 0, 0.38723308, 0, -0.9219819, 9.629262, 0, 20.973833)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.8446067174275717
+collider = 2
+box_size = Vector3(6, 3.551949, 1.4207797)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_3" type="Node3D" parent="Layout/Composed/Rims" unique_id=236565066]
+transform = Transform3D(0.83555466, 0, 0.5494073, 0, 1, 0, -0.5494073, 0, 0.83555466, 13.121106, 0, 19.2184)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(4.345252, 4.285714, 1.7142859)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Rock_2" type="Node3D" parent="Layout/Composed/Rims" unique_id=13030666]
+transform = Transform3D(-0.16681196, 0, 0.98598874, 0, 1, 0, -0.98598874, 0, -0.16681196, 20.951336, 0, -1.891123)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.59006274
+collider = 2
+box_size = Vector3(8.588308, 5.084205, 2.033682)
+box_y = 1.5
+
+[node name="Rift_Debris_8" type="Node3D" parent="Layout/Composed/Rims" unique_id=65479604]
+transform = Transform3D(-0.39328423, 0, 0.91941696, 0, 1, 0, -0.91941696, 0, -0.39328423, 19.632235, 0, -6.3786125)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.8444667
+collider = 2
+box_size = Vector3(6.0009956, 3.552538, 1.4210153)
+box_y = 1.5
+
+[node name="Rift_Debris_9" type="Node3D" parent="Layout/Composed/Rims" unique_id=1518787340]
+transform = Transform3D(-0.59784144, 0, 0.80161434, 0, 1, 0, -0.80161434, 0, -0.59784144, 17.297998, 0, -10.431871)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.76337534
+collider = 2
+box_size = Vector3(6.638466, 3.9299147, 1.5719659)
+box_y = 1.5
+
+[node name="Rift_Rock_3" type="Node3D" parent="Layout/Composed/Rims" unique_id=339134317]
+transform = Transform3D(-0.7690871, 0, 0.63914406, 0, 1, 0, -0.63914406, 0, -0.7690871, 14.078696, 0, -13.825052)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.6042832
+collider = 2
+box_size = Vector3(8.386202, 4.9645596, 1.9858239)
+box_y = 1.5
+
+[node name="Rift_Debris_10" type="Node3D" parent="Layout/Composed/Rims" unique_id=1908594499]
+transform = Transform3D(-0.8974776, 0, 0.44105998, 0, 1, 0, -0.44105998, 0, -0.8974776, 10.153713, 0, -16.369081)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.99983907
+collider = 2
+box_size = Vector3(5.068457, 3.0004828, 1.2001932)
+box_y = 1.5
+
+[node name="Rift_Rock_4" type="Node3D" parent="Layout/Composed/Rims" unique_id=464258131]
+transform = Transform3D(-0.9758593, 0, 0.2184001, 0, 1, 0, -0.2184001, 0, -0.9758593, 5.7417517, 0, -17.922197)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.63131773
+collider = 2
+box_size = Vector3(8.027085, 4.7519655, 1.9007862)
+box_y = 1.5
+
+[node name="Rift_Rock_5" type="Node3D" parent="Layout/Composed/Rims" unique_id=93938933]
+transform = Transform3D(0.037391365, 0, 0.9993007, 0, 1, 0, -0.9993007, 0, 0.037391365, -13.511455, 0, 16.570831)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.5789256
+collider = 2
+box_size = Vector3(8.820103, 5.182013, 2.0728052)
+box_y = 1.5
+
+[node name="Rift_Debris_11" type="Node3D" parent="Layout/Composed/Rims" unique_id=1036599241]
+transform = Transform3D(0.39989218, 0, -0.9165622, 0, 1, 0, 0.9165622, 0, 0.39989218, -12.626939, 0, 21.245611)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.99357444
+collider = 2
+box_size = Vector3(5.139206, 3.0194013, 1.2077606)
+box_y = 1.5
+
+[node name="Rift_Wall_4" type="Node3D" parent="Layout/Composed/Rims" unique_id=610485067]
+transform = Transform3D(0.7579715, 0, -0.65228766, 0, 1, 0, 0.65228766, 0, 0.7579715, -10.7149105, 0, 26.134823)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.8510306
+collider = 2
+box_size = Vector3(6, 3.5251377, 1.4100552)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_5" type="Node3D" parent="Layout/Composed/Rims" unique_id=622201451]
+transform = Transform3D(-0.9262469, 0, 0.37691736, 0, 1, 0, -0.37691736, 0, -0.9262469, -7.4639707, 0, 28.362076)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(3.658648, 4.285714, 1.7142859)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_6" type="Node3D" parent="Layout/Composed/Rims" unique_id=697628403]
+transform = Transform3D(0.88411546, 0, 0.46726853, 0, 1, 0, -0.46726853, 0, 0.88411546, 2.8210862, 0, 27.659966)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.851030429204305
+collider = 2
+box_size = Vector3(6, 3.5251384, 1.4100554)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_7" type="Node3D" parent="Layout/Composed/Rims" unique_id=1593608180]
+transform = Transform3D(-0.59382015, 0, -0.8045978, 0, 1, 0, 0.8045978, 0, -0.59382015, 6.8995657, 0, 24.150148)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.8510306
+collider = 2
+box_size = Vector3(6, 3.5251377, 1.4100552)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_8" type="Node3D" parent="Layout/Composed/Rims" unique_id=920898362]
+transform = Transform3D(-0.33027872, 0, -0.9438834, 0, 1, 0, 0.9438834, 0, -0.33027872, 8.801215, 0, 21.039951)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.7
+collider = 2
+box_size = Vector3(2.9241617, 4.285714, 1.7142859)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_9" type="Node3D" parent="Layout/Composed/Rims" unique_id=1866742960]
+transform = Transform3D(0.97871685, 0, -0.20521536, 0, 1, 0, 0.20521536, 0, 0.97871685, 14.700081, 0, 19.313698)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.8484297593434652
+collider = 2
+box_size = Vector3(6, 3.535944, 1.4143777)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_10" type="Node3D" parent="Layout/Composed/Rims" unique_id=617641210]
+transform = Transform3D(0.9584274, 0, 0.28533632, 0, 1, 0, -0.28533632, 0, 0.9584274, 20.127491, 0, 19.08922)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.8484297593434652
+collider = 2
+box_size = Vector3(6, 3.535944, 1.4143777)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_11" type="Node3D" parent="Layout/Composed/Rims" unique_id=1080101937]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 24.793917, 0, 16.308634)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.8484297
+collider = 2
+box_size = Vector3(6, 3.5359442, 1.4143777)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Wall_12" type="Node3D" parent="Layout/Composed/Rims" unique_id=1376925105]
+transform = Transform3D(0.28533626, 0, 0.9584275, 0, 1, 0, -0.9584275, 0, 0.28533626, 27.574501, 0, 11.64221)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 0.8484297593434652
+collider = 2
+box_size = Vector3(6, 3.535944, 1.4143777)
+box_y = 1.5
+occluder = true
+
+[node name="Rift_Debris_12" type="Node3D" parent="Layout/Composed/Rims" unique_id=2100970897]
+transform = Transform3D(-0.20521529, 0, 0.97871685, 0, 1, 0, -0.97871685, 0, -0.20521529, 26.428778, 0, 6.5021024)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.75878066
+collider = 2
+box_size = Vector3(6.7088943, 3.9537117, 1.5814848)
+box_y = 1.5
+
+[node name="Rift_Rock_6" type="Node3D" parent="Layout/Composed/Rims" unique_id=1343783891]
+transform = Transform3D(0.64629906, 0, -0.7630842, 0, 1, 0, 0.7630842, 0, 0.64629906, 24.344925, 0, 2.2395136)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.46232578
+collider = 2
+box_size = Vector3(11.010805, 6.4889307, 2.5955725)
+box_y = 1.5
+
+[node name="Rift_Rock_7" type="Node3D" parent="Layout/Composed/Rims" unique_id=752252427]
+transform = Transform3D(0.8728325, 0, -0.48801997, 0, 1, 0, 0.48801997, 0, 0.8728325, 21.798668, 0, -0.14987083)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.64085144
+collider = 2
+box_size = Vector3(3.9902446, 4.681272, 1.8725089)
+box_y = 1.5
+
+[node name="Rift_Debris_13" type="Node3D" parent="Layout/Composed/Rims" unique_id=1159108858]
+transform = Transform3D(-0.8214207, 0, -0.5703227, 0, 1, 0, 0.5703227, 0, -0.8214207, 5.7337646, 0, -25.315628)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.85375494
+collider = 2
+box_size = Vector3(6.0231037, 3.5138888, 1.4055556)
+box_y = 1.5
+
+[node name="Rift_Rock_8" type="Node3D" parent="Layout/Composed/Rims" unique_id=1063173869]
+transform = Transform3D(-0.31579942, 0, -0.94882596, 0, 1, 0, 0.94882596, 0, -0.31579942, 8.600498, 0, -29.145136)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.5380893
+collider = 2
+box_size = Vector3(9.556506, 5.575283, 2.2301133)
+box_y = 1.5
+
+[node name="Rift_Debris_14" type="Node3D" parent="Layout/Composed/Rims" unique_id=338394600]
+transform = Transform3D(0.31579944, 0, -0.94882596, 0, 1, 0, 0.94882596, 0, 0.31579944, 8.600498, 0, -33.928787)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.9194616
+collider = 2
+box_size = Vector3(5.5926795, 3.262779, 1.3051116)
+box_y = 1.5
+
+[node name="Rift_Rock_9" type="Node3D" parent="Layout/Composed/Rims" unique_id=524705992]
+transform = Transform3D(0.8214207, 0, -0.57032263, 0, 1, 0, 0.57032263, 0, 0.8214207, 5.733765, 0, -37.758293)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.57762814
+collider = 2
+box_size = Vector3(8.902362, 5.1936526, 2.0774612)
+box_y = 1.5
+
+[node name="Rift_Rock_10" type="Node3D" parent="Layout/Composed/Rims" unique_id=1197991306]
+transform = Transform3D(0.9993628, 0, 0.035692386, 0, 1, 0, -0.035692386, 0, 0.9993628, 1.1438857, 0, -39.106007)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.49264294
+collider = 2
+box_size = Vector3(10.438094, 6.089603, 2.4358413)
+box_y = 1.5
+
+[node name="Rift_Debris_15" type="Node3D" parent="Layout/Composed/Rims" unique_id=1375514967]
+transform = Transform3D(-0.7786416, 0, -0.627469, 0, 1, 0, 0.627469, 0, -0.7786416, -3.3381557, 0, -37.43429)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.84011483
+collider = 2
+box_size = Vector3(6.1208944, 3.5709405, 1.4283762)
+box_y = 1.5
+
+[node name="Rift_Debris_16" type="Node3D" parent="Layout/Composed/Rims" unique_id=380393430]
+transform = Transform3D(-0.24730663, 0, -0.9689373, 0, 1, 0, 0.9689373, 0, -0.24730663, -5.9243917, 0, -33.410027)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.88847214
+collider = 2
+box_size = Vector3(5.78775, 3.376583, 1.3506333)
+box_y = 1.5
+
+[node name="Rift_Debris_17" type="Node3D" parent="Layout/Composed/Rims" unique_id=348890842]
+transform = Transform3D(0.38268355, 0, -0.9238795, 0, 1, 0, 0.9238795, 0, 0.38268355, -5.5831304, 0, -28.638567)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.89324385
+collider = 2
+box_size = Vector3(5.7568307, 3.3585453, 1.3434182)
+box_y = 1.5
+
+[node name="Rift_Debris_18" type="Node3D" parent="Layout/Composed/Rims" unique_id=1036070796]
+transform = Transform3D(0.84125346, 0, -0.5406409, 0, 1, 0, 0.5406409, 0, 0.84125346, -2.7229183, 0, -25.099459)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 0.8248868
+collider = 2
+box_size = Vector3(5.6267953, 3.6368628, 1.4547452)
+box_y = 1.5
+
+[node name="Rift_Rock_11" type="Node3D" parent="Layout/Composed/Rims" unique_id=795994636]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.37157202, 0, 28.74181)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.56092715
+collider = 2
+box_size = Vector3(9.789763, 5.348288, 2.1393154)
+box_y = 1.5
+
+[node name="Rift_Rock_12" type="Node3D" parent="Layout/Composed/Rims" unique_id=1074556225]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.37157202, 0, 32.23575)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.476901
+collider = 2
+box_size = Vector3(5.234915, 6.2906137, 2.5162456)
+box_y = 1.5
+
+[node name="Rift_Rock_13" type="Node3D" parent="Layout/Composed/Rims" unique_id=56042635]
+transform = Transform3D(1.9470718e-07, 0, -1, 0, 1, 0, 1, 0, 1.9470718e-07, -6.028426, 0, 28.74181)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.49839112
+collider = 2
+box_size = Vector3(11.018143, 6.0193686, 2.4077477)
+box_y = 1.5
+
+[node name="Rift_Rock_14" type="Node3D" parent="Layout/Composed/Rims" unique_id=866655847]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.028426, 0, 32.23575)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Rock"
+model_scale = 0.55273783
+collider = 2
+box_size = Vector3(4.516673, 5.427528, 2.1710112)
+box_y = 1.5
+
+[node name="Outside" type="Node3D" parent="Layout/Composed" unique_id=1089158499]
+
+[node name="Rift_Island_Small_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=10896981]
+transform = Transform3D(0.13004324, 0, -0.9915083, 0, 1, 0, 0.9915083, 0, 0.13004324, 27.577164, 0, -16.263456)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Island_Small"
+model_scale = 1.5022929
+
+[node name="Rift_Debris_19" type="Node3D" parent="Layout/Composed/Outside" unique_id=964570782]
+transform = Transform3D(-0.9287749, 0, -0.37064433, 0, 1, 0, 0.37064433, 0, -0.9287749, -34.64823, 0, -3.535534)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 1.083071
+
+[node name="Rift_Island_Small_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=786932804]
+transform = Transform3D(-0.15297572, 0, -0.98822993, 0, 1, 0, 0.98822993, 0, -0.15297572, -15.556349, 0, -26.870058)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Island_Small"
+model_scale = 1.2053163
+
+[node name="Rift_Island_Small_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=1092392287]
+transform = Transform3D(-0.22070014, 0, -0.9753417, 0, 1, 0, 0.9753417, 0, -0.22070014, 19.091883, 0, -30.405592)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Island_Small"
+model_scale = 1.353068
+
+[node name="Rift_Island_Large_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1286555874]
+transform = Transform3D(-0.83726984, 0, 0.54678994, 0, 1, 0, -0.54678994, 0, -0.83726984, -30.405592, 0, 13.435029)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Island_Large"
+model_scale = 0.9588373
+
+[node name="Rift_Island_Large_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=977660288]
+transform = Transform3D(-0.17666116, 0, -0.9842717, 0, 1, 0, 0.9842717, 0, -0.17666116, 36.769554, 0, 0)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Island_Large"
+model_scale = 1.5190244
+
+[node name="Rift_Debris_20" type="Node3D" parent="Layout/Composed/Outside" unique_id=2127956896]
+transform = Transform3D(0.9709856, 0, 0.2391379, 0, 1, 0, -0.2391379, 0, 0.9709856, 5.656854, 0, -48.08326)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Debris"
+model_scale = 1.0072633
+
+[node name="Rift_Island_Large_3" type="Node3D" parent="Layout/Composed/Outside" unique_id=705215891]
+transform = Transform3D(-0.42514336, 0, -0.90512604, 0, 1, 0, 0.90512604, 0, -0.42514336, -31.112698, 0, -25.455845)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Island_Large"
+model_scale = 1.2348516
+
+[node name="Rift_Spire_Alien_1" type="Node3D" parent="Layout/Composed/Outside" unique_id=1271020415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56.568542)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Spire_Alien"
+model_scale = 1.8
+
+[node name="Rift_Spire_Alien_2" type="Node3D" parent="Layout/Composed/Outside" unique_id=1744955887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.08326, 0, 0)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Spire_Alien"
+model_scale = 1.4
+
+[node name="Rift_Wall_13" type="Node3D" parent="Layout/Composed/Outside" unique_id=1686772734]
+transform = Transform3D(-0.8320503, 0, 0.5547002, 0, 1, 0, -0.5547002, 0, -0.8320503, -16.970562, 0, 25.455845)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 1.4
+
+[node name="Rift_Wall_14" type="Node3D" parent="Layout/Composed/Outside" unique_id=1924917551]
+transform = Transform3D(-0.9974587, 0, -0.07124715, 0, 1, 0, 0.07124715, 0, -0.9974587, 2.828427, 0, 39.59798)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 1.4
+
+[node name="Rift_Wall_15" type="Node3D" parent="Layout/Composed/Outside" unique_id=929474801]
+transform = Transform3D(-0.81923187, 0, -0.5734624, 0, 1, 0, 0.5734624, 0, -0.81923187, 19.79899, 0, 28.284271)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 1.4
+
+[node name="Rift_Wall_16" type="Node3D" parent="Layout/Composed/Outside" unique_id=305914103]
+transform = Transform3D(-0.31622776, 0, -0.9486833, 0, 1, 0, 0.9486833, 0, -0.31622776, 33.941124, 0, 11.313708)
+script = ExtResource("5_12ddb")
+env_name = "Rift_Wall"
+model_scale = 1.4
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=161236562]
+
+[node name="Ground_rift_abyss_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1559126350]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("3_0ayin")
+ground = "rift_abyss"
+size = Vector2(140, 140)
+
+[node name="Ground_rift_flagstone_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1613712028]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0.70710677, 0, -0.70710677)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(22, 22)
+layer = 2
+edge = 2.5
+
+[node name="Ground_rift_flagstone_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1322061016]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, 0.70710677, 0, -0.70710677)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(22, 22)
+layer = 2
+edge = 2.5
+
+[node name="Ground_rift_flagstone_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1979640366]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, 0.70710677, 0, -0.70710677)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(22, 22)
+layer = 2
+edge = 2.5
+
+[node name="Ground_rift_flagstone_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=1897555076]
+transform = Transform3D(0.87885344, 0, -0.47709188, 0, 1, 0, 0.47709188, 0, 0.87885344, -4.7729707, 0, 4.772971)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(3.2, 15.680128)
+layer = 3
+edge = 1.0
+
+[node name="Ground_rift_flagstone_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=1698822944]
+transform = Transform3D(0.971399, 0, 0.23745309, 0, 1, 0, -0.23745309, 0, 0.971399, 0.5303301, 0, 6.540738)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(3.2, 17.97834)
+layer = 3
+edge = 1.0
+
+[node name="Ground_rift_flagstone_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1312968938]
+transform = Transform3D(0.17888546, 0, 0.9838699, 0, 1, 0, -0.9838699, 0, 0.17888546, 6.363961, 0, 0)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(3.2, 17.411388)
+layer = 3
+edge = 1.0
+
+[node name="Ground_rift_flagstone_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=668472616]
+transform = Transform3D(-0.9684929, 0, 0.24904113, 0, 1, 0, -0.24904113, 0, -0.9684929, 0.1767767, 0, -7.6013975)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(3.2, 14.376933)
+layer = 3
+edge = 1.0
+
+[node name="Ground_rift_flagstone_8" type="Node3D" parent="Layout/Composed/Ground" unique_id=1371454041]
+transform = Transform3D(0.9980526, 0, -0.062378287, 0, 1, 0, 0.062378287, 0, 0.9980526, -2.1213202, 0, 9.899495)
+script = ExtResource("3_0ayin")
+ground = "rift_flagstone"
+size = Vector2(3.2, 24.271566)
+layer = 3
+edge = 1.0
+
+[node name="Ground_rift_crystal_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=884571738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.828427, 0, 27.577166)
+script = ExtResource("3_0ayin")
+ground = "rift_crystal"
+size = Vector2(4.5, 13.563709)
+layer = 3
+edge = 1.2

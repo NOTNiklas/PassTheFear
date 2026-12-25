@@ -881,3 +881,56 @@ ground = "echo_cobble"
 size = Vector2(6, 13)
 layer = 1
 edge = 1.5
+
+[node name="MeridianRoad" type="Node3D" parent="Layout/Composed" unique_id=87333889]
+
+
+[node name="Portal_3" type="Node3D" parent="Layout/Composed/MeridianRoad" unique_id=1468159761]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 24.395184, 0, 10.9601555)
+script = ExtResource("3_qkkfe")
+kind = 1
+target_area = "meridian_watch"
+target_spawn = "from_lampwick"
+label = "Meridian Watch (the lamplit road east)"
+requires_flag = "nameless_archivist_defeated"
+locked_text = "The road east folds back on itself while the Archivist still writes."
+model = "none"
+
+
+[node name="Echo_Street_Lamp_13" type="Node3D" parent="Layout/Composed/MeridianRoad" unique_id=1220305466]
+transform = Transform3D(0.9883717, 0, 0.15205719, 0, 1, 0, -0.15205719, 0, 0.9883717, 20.71823, 0, 11.525841)
+script = ExtResource("4_30na7")
+env_name = "Echo_Street_Lamp"
+model_scale = 0.9
+collider = 3
+
+
+[node name="Light_11" type="Node3D" parent="Layout/Composed/MeridianRoad" unique_id=415786387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.269741, 2.88, 11.440993)
+script = ExtResource("5_a7lok")
+energy = 2.3
+light_range = 9.0
+color = Color(1, 0.74, 0.46, 1)
+
+
+[node name="Village_Signpost_2" type="Node3D" parent="Layout/Composed/MeridianRoad" unique_id=185873484]
+transform = Transform3D(-0.90630776, 0, 0.42261833, 0, 1, 0, -0.42261833, 0, -0.90630776, 22.98097, 0, 15.202796)
+script = ExtResource("4_30na7")
+env_name = "Village_Signpost"
+model_scale = 0.85
+collider = 3
+
+
+[node name="Ground_echo_cobble_4" type="Node3D" parent="Layout/Composed/MeridianRoad" unique_id=225216268]
+transform = Transform3D(-0.62469506, 0, 0.7808688, 0, 1, 0, -0.7808688, 0, -0.62469506, 22.273863, 0, 13.081475)
+script = ExtResource("7_q4pkl")
+ground = "echo_cobble"
+size = Vector2(4.5, 11.305386)
+layer = 2
+edge = 1.5
+
+
+[node name="Spawn_from_meridian_1" type="Node3D" parent="Layout/Composed/MeridianRoad" unique_id=1000462872]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 18.031223, 0, 14.495689)
+script = ExtResource("3_qkkfe")
+spawn_name = "from_meridian"

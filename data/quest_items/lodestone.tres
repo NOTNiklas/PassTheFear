@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "lodestone"
+display_name = "The Lodestone"
+description = "A fist of blue-black stone that pulls at everything round it, faintly, like a held breath. Kessra carried it for her leaps: wherever she landed, the ground came to meet her. Half of what the Rift Gate asks for."
+color = Color(0.45, 0.6, 1, 1)
+model = "Sigil"

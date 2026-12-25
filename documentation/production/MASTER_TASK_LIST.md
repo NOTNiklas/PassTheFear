@@ -266,9 +266,9 @@ production plan.
 | FP-13 | Region VI – The Rift (production plan: gameplay/REGION_THE_RIFT.md) | IN PROGRESS |
 | FP-13a | Region VI plan; gravity wells (`gravity_well` hazard: pull toward the eye, chaos crush at the core, projectiles bend, enemies and bosses unmoved, `off_flag`), crumbling ground (`crumble` hazard: solid → warn → open beat; the player falls for 12 % life and returns to the rim, enemies never fall), boss `edge_kind "crumble"` (the Unmaking) and `pool_kind "gravity_well"`/`"crumble"`; enemies Voidspawn, Rift Stalker, Void Seer, Shard Sentinel, Collapsar (leaves a well), Rift Weaver (tinted reuses; own Meshy models pending for three) | COMPLETED |
 | FP-13b | Rift kit (Blender): 21 pieces (large and small island, rock, wall, debris, crystal cluster and spire, obelisk, alien spire, tendrils, bridge and broken bridge, impossible arch, stairs, fractured platform, portal, anchor, orrery, beacon, gravity well, column ruin), 11 library materials, ground types (void rock, rift crystal, abyss, flagstone), RIFT light preset, catalog colliders, bake, gallery | COMPLETED |
-| FP-13c | Anchor switch style, the Rift Gate, hub shrine on the beacon | NOT STARTED |
-| FP-13d | Hub Meridian Watch, road from Lampwick Gate, Wayfinder Sabeth, Corwen the chain-wright | NOT STARTED |
-| FP-13e | Areas: the Shattered Approach (the Unmooring event), the Drifting Isles (three anchors, Kessra the Unmoored → Lodestone); ambience | NOT STARTED |
+| FP-13c | Anchor switch style, the Rift Gate, hub shrine on the beacon | COMPLETED |
+| FP-13d | Hub Meridian Watch, road from Lampwick Gate, Wayfinder Sabeth, Corwen the chain-wright | COMPLETED |
+| FP-13e | Areas: the Shattered Approach (the Unmooring event), the Drifting Isles (three anchors, Kessra the Unmoored → Lodestone); ambience | COMPLETED |
 | FP-13f | The Inverted Spire and the Bound Orbit (crumbling floors) + Vharos, the Bound Orbit (→ Star-Chart); Meshy models for the placeholder enemies | NOT STARTED |
 | FP-13g | The Void Heart + the Void Architect (Meshy, 3 phases: volley, well pools and stalker summons, the Unmaking) | NOT STARTED |
 | FP-13h | Quests Q25–Q29, S6, NPC lines, uniques; region driver and save round trip | NOT STARTED |

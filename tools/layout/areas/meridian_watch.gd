@@ -104,7 +104,7 @@ func _first_isle() -> void:
 	c.spawn("from_approach", S(FIRST.x - 2.0, FIRST.y - 2.0), DOWN)
 	c.light(fp + Vector3(0, 3.5, 0), 1.3, 7.0, VOIDLIGHT, false)
 	for s in [-1.0, 1.0]:
-		var q := FIRST + Vector2(1, -1).normalized() * s * 4.4
+		var q: Vector2 = FIRST + Vector2(1, -1).normalized() * s * 4.4
 		c.prop("Rift_Crystal_Cluster", S(q.x, q.y), c.rng.randf() * 360.0, 0.8)
 	c.occupy(S(FIRST.x, FIRST.y), 4.0)
 
