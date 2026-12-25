@@ -662,3 +662,28 @@ in `tests/smoke_boot.gd`. It extends the Region IV driver.
   - the run ends between level 23 and 27;
   - save/load gives a `SaveSnapshot` diff of "" with no repair notes;
   - after the load: 18 world flags, 6 quests, 5 waypoints, both quest items, the Unwritten Name and the recipe.
+
+**Loop results** (assisted, `LOOP_SPEED=4`, level 21 →):
+
+| Class | Result | Deaths | Assists | Ossory | Selvane | Archivist | Kills | End level | Route |
+|---|---|---|---|---|---|---|---|---|---|
+| warden | 0 failures | 0 | 1 | 25.3 s | 38.9 s | 23.9 s | 214 | 25 | 999 s |
+| arcanist ¹ | 0 failures | 1 | 14 | 18.7 s | 23.7 s | 18.0 s | 219 | 25 | 2 040 s |
+| ranger ¹ | 0 failures | 0 | 21 | 50.3 s | 21.2 s | 29.4 s | 219 | 25 | 2 240 s |
+
+¹ Before the driver's loot fix below (the warden's first run was the same: 0 failures, 2 223 s).
+
+- Every class ends at level 25 from 21, as planned, so the quest XP needed no cut.
+- **Driver fix: the walk to far loot.** After the Mirror Galleries' reliquary, `_open_chests_near` picks up every
+  item lying anywhere in the area, and the bot's straight walk to loot left in the portrait hall pressed it into
+  walls for about 400 game seconds (20 s per item). `_loot_memory` now opens the hidden room's chests and picks up
+  only what lies within 6 m of them; the warden's route fell from 2 223 s to 999 s.
+- No blocked path, unreachable switch, wrong flag, lost reward or softlock was found. The arcanist's one death
+  (life 307) was early on the Boulevards and the run went on from the respawn route.
+- No game code was changed apart from the three effects in `LegendaryEffects`.
+
+**Open:**
+- The Meshy models (Selvane, the Nameless Archivist, three placeholder enemies) are still pending; FP-12 is marked
+  COMPLETED with that part PENDING.
+- Only three of the classes were looped (the brief asked for the warden and two more).
+- The arcanist and the ranger lean on assists (14 and 21 refills).
