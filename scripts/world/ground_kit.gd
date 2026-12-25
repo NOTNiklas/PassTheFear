@@ -73,6 +73,12 @@ const MATERIALS := {
 	"rift_crystal": {"texture": "riftcrystal", "tile": 6.0, "tint": Color(1, 1, 1), "roughness": 0.35, "emission": 1.3, "pulse": 0.3},
 	"rift_abyss": {"texture": "starfield", "tile": 12.0, "tint": Color(0.55, 0.55, 0.68), "roughness": 0.25, "normal": 0.2, "emission": 0.75, "pulse": 0.12},
 	"rift_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(0.68, 0.7, 0.92), "normal": 1.1, "roughness": 0.85},
+	# FP-14b, the Heart Beneath the World (REGION_HEART_BENEATH.md §8.1): primeval stone with ash-blood veins glowing
+	# through (a slow heartbeat pulse), the fossil strata of the bone chambers, and the Hearthbound's paving in a
+	# warm ash-brown
+	"heart_ashvein": {"texture": "ashvein", "tile": 8.0, "tint": Color(1, 1, 1), "normal": 1.1, "roughness": 0.8, "emission": 1.1, "pulse": 0.35},
+	"heart_fossil": {"texture": "fossilbed", "tile": 7.0, "tint": Color(1, 1, 1), "normal": 1.0, "roughness": 0.85},
+	"heart_flagstone": {"texture": "cobble", "tile": 6.0, "tint": Color(0.86, 0.74, 0.66), "normal": 1.1, "roughness": 0.85},
 }
 
 static var _cache: Dictionary = {}

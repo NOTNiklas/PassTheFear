@@ -400,6 +400,44 @@ anchors' and beacons'. `kit_gallery.gd` renders with it under `LIGHT=rift`, on `
 
 ![Rift kit under the Rift light](img/rift_kit.jpg)
 
+## 2f. The Heart kit (FP-14b)
+
+`blender/environment/build_heart_kit.py` builds Region VII's pieces (REGION_HEART_BENEATH.md §8.1) the same
+way: Ashmark helpers and conventions, `AM_*` library materials, post-import swap, bake. `test_ashmark_kit`
+lists the `ENV_Heart_*` files with the others (prop budget 5k triangles for `Heart_`); `test_heart_kit` checks
+the set, its materials, colliders, passages, ground ids and the light preset.
+
+```bash
+.tools/bvenv/bin/python blender/environment/build_heart_kit.py [prefix ...]   # 20 pieces
+```
+
+| Piece | Triangles | Collider (KitCatalog) | Notes |
+|---|---|---|---|
+| Heart_Rock, Heart_Wall | 2.3k / 4.9k | cylinder r 1.3 / box 6 × 5 × 1.8 (fades) | primeval boulder with vein cracks; strata cliff with a vein seam and a fossil rib |
+| Heart_Chamber_Wall | 2.2k | box 6 × 6 × 1.8 (fades) | sinew ridges over stone, glowing veins in the furrows, curves in at both ends (ring it round `Heart_Core`) |
+| Heart_Rib, Heart_Ribcage | 1.7k / 1.7k | root box at Godot x −2.5 only / four foot boxes at (±2.55, ±1.3), path open | a 6.6 m arch out of the ash; a 4.4 m-wide rib passage with a spine on top |
+| Heart_Spine, Heart_Skull, Heart_Fossil_Shell | 1.0k / 1.3k / 0.9k | box 7 × 1.4 × 1.4 / cranium + snout boxes (fades) / box 3.2 × 3 × 1.4 | 7 m along X; snout faces +Z; the shell stands on its edge across X |
+| Heart_Vein_Pillar, Heart_Ember_Crystal, Heart_Pod | 1.3k / 0.4k / 1.3k | cylinder r 0.95 / r 0.9 / r 1.0 | spiralling veins; ember and blood-red crystal; sinew pods |
+| Heart_Vein_Root, Heart_Ash_Mound, Heart_Inversion | 1.6k / 0.4k / 2.2k | none | dressing under `heart_vein` hazards; ash heap; dressing under `inversion` hazards (the stones repeat upside down 3.6 m up) |
+| Heart_Vein_Clamp | 0.9k | box 2.8 × 2.4 × 1.2 | the Hearthbound gilt clamp with a screw wheel (clamp switch, FP-14c) |
+| Heart_Obelisk, Heart_Altar | 0.5k / 1.1k | box 2 × 4.6 × 1.4 / cylinder r 1.3 | standing stone with the glowing sigil; the vigil altar (hub shrine; put a `HEARTGLOW` light over its bowl) |
+| Heart_Gate, Heart_Stairs | 0.9k / 0.8k | pier boxes at ±2.45, passage open / box 3.2 × 1.5 × 3 | two ribs into a pointed arch, two-sided sinew membrane (the Heart Gate, FP-14c); stairs rising along +Z |
+| Heart_Core | 4.6k | cylinder r 2.2 h 5.6 (fades) | the god's heart, the final arena's centrepiece |
+
+**New library materials:** HeartStone, HeartStoneDark and HeartBone (512 px), HeartAsh, HeartBasalt,
+HeartSinew, HeartGilt (metal); emissive HeartEmber (orange), HeartCore (blood-red) and HeartPale (pale gold).
+
+**Ground** (`build_ground.py` + `GroundKit`): `heart_ashvein` (dark stone plates, ash drifts, a few runs of
+glowing veins; emission map, slow pulse), `heart_fossil` (fossil strata with bones and shells pressed flat),
+`heart_flagstone` (the cobble in warm ash-brown).
+
+**The Heart light** (`RegionComposition.HEARTDEEP`): no sky, a dim ember key light, warm ambient off the ash,
+near-black background, thin red-brown fog; `HEARTGLOW` (ember-red) is the vein, ember and heart light colour,
+`FOLDLIGHT` (pale gold) the inversions' and the gilt's. `kit_gallery.gd` renders with it under `LIGHT=heart`,
+on `heart_ashvein`.
+
+![Heart kit under the Heart light](img/heart_kit.jpg)
+
 ## 3. Lighting: the Ashmark look
 
 The default AreaBase sun (rotation −52°, 35°, 0) shines from almost the camera direction (camera pitch −55°,

@@ -8,7 +8,8 @@ extends Enemy
 ## edge (BossPhaseData "Bloodwood"), (FP-10) whirlpool pools (`pool_kind`) and the maelstrom edge, and
 ## (FP-11a) heat-vent pools and the sandstorm edge that drives the player in towards the boss, and (FP-12a)
 ## stilled-time pools, the still-margin edge and echo summons, and (FP-13a) gravity-well and crumbling pools
-## and the Unmaking edge (the arena's rim crumbles into the void in turns).
+## and the Unmaking edge (the arena's rim crumbles into the void in turns), and (FP-14a) heart-vein and
+## inversion pools and the Heartwall edge (a ring of veins that beat in turns and throw the player inward).
 ## documentation/gameplay/BOSSES_AND_ELITES.md
 
 var boss_data: BossData
@@ -36,6 +37,10 @@ const WELL_PULL := 2.2
 const UNMAKING_PERIOD := 6.0
 const UNMAKING_OPEN := 2.5
 const EDGE_TURNS := 3
+## FP-14a: the beat of a heart-vein pool and of the Heartwall's veins (s), and of an inversion pool's folds (s).
+const VEIN_PERIOD := 3.0
+const HEARTWALL_PERIOD := 4.5
+const FOLD_PERIOD := 4.0
 
 
 func _ready() -> void:
@@ -122,6 +127,10 @@ func spread_pool(at: Vector3, ph: BossPhaseData) -> void:
 		col = Color(0.6, 0.55, 1.0, 0.5)
 	elif ph.pool_kind == "gravity_well" or ph.pool_kind == "crumble":
 		col = Color(0.85, 0.3, 1.0, 0.5)
+	elif ph.pool_kind == "heart_vein":
+		col = Color(1.0, 0.3, 0.1, 0.5)
+	elif ph.pool_kind == "inversion":
+		col = Color(1.0, 0.92, 0.7, 0.5)
 	var t := Telegraph.spawn(scene, at, Vector3.FORWARD, "circle", 1.0, {"radius": ph.pool_radius, "color": col})
 	t.resolved.connect(func(ts: Array):
 		_hit_all(ts, 0.6, "rift", at)
@@ -154,6 +163,16 @@ func spawn_pool(scene: Node, at: Vector3, ph: BossPhaseData) -> Hazard:
 		h._crumble_t = Hazard.CRUMBLE_WARN
 		if arena_center != Vector3.INF:
 			h.return_point = arena_center
+	elif ph.pool_kind == "heart_vein":
+		# FP-14a: a vein of ash-blood opens under the player: it beats right after its swell, then keeps a beat
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "heart_vein")
+		h.period = VEIN_PERIOD
+		h._beat_t = Hazard.VEIN_WARN
+	elif ph.pool_kind == "inversion":
+		# FP-14a: reality turns inside out under the player: it folds right after its telegraph, then keeps a beat
+		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "inversion")
+		h.period = FOLD_PERIOD
+		h._fold_t = Hazard.FOLD_WARN
 	else:
 		h = scene.hazard(scene.to_local(at), d, true, "", 0.0, "blight")
 	h.lifetime = ph.pool_time
@@ -451,6 +470,15 @@ func build_edge(scene: Node, ph: BossPhaseData) -> void:
 			cr._crumble_t = UNMAKING_PERIOD - fposmod(cr.phase, UNMAKING_PERIOD)
 			cr.return_point = arena_center
 			_edge_decals.append(cr)
+		elif ph.edge_kind == "heart_vein" and scene.has_method("hazard"):
+			# FP-14a: the Heartwall – the arena's rim is a ring of veins that beat in turns; a beat throws the player
+			# standing on it back in towards the centre
+			var hv: Hazard = scene.hazard(scene.to_local(p), Vector2(4.6, 4.6), true, "", 0.0, "heart_vein")
+			hv.period = HEARTWALL_PERIOD
+			hv.phase = HEARTWALL_PERIOD * float(i % EDGE_TURNS) / float(EDGE_TURNS)
+			hv._beat_t = HEARTWALL_PERIOD - fposmod(hv.phase, HEARTWALL_PERIOD)
+			hv.return_point = arena_center
+			_edge_decals.append(hv)
 		elif ph.edge_kind == "time_slow" and scene.has_method("hazard"):
 			# FP-12a: the Archivist's still margin – a ring of stilled time where the player crawls
 			var ts: Hazard = scene.hazard(scene.to_local(p), Vector2(4.6, 4.6), true, "", 0.0, "time_slow")

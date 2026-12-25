@@ -39,6 +39,7 @@ static func spawn(parent: Node, from: Vector3, dir: Vector3, p_speed: float, p_r
 
 
 func _ready() -> void:
+	add_to_group("projectile")  # FP-14a: an inversion's fold mirrors the projectiles inside it
 	var mi := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.16 * size

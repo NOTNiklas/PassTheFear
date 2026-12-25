@@ -280,6 +280,37 @@ const PIECES := {
 	"Rift_Beacon": {"col": {"r": 0.45, "h": 3.6}, "occluder": false},
 	"Rift_Gravity_Well": {"col": {}, "occluder": false},
 	"Rift_Column_Ruin": {"col": {"r": 0.6, "h": 2.0}, "occluder": false},
+	# FP-14b, the Heart Beneath the World (REGION_HEART_BENEATH.md §8.1): the wall, the chamber wall, the skull and the
+	# heart block and fade; the single rib blocks only at its root, the rib cage at its four feet and the Heart Gate
+	# at its piers (the passages stay open); the vein roots, the ash mound and the inversion ring are walk-through
+	"Heart_Rock": {"col": {"r": 1.3, "h": 2.0}, "occluder": false},
+	"Heart_Wall": {"col": {"box": Vector3(6.0, 5.0, 1.8)}, "occluder": true},
+	"Heart_Chamber_Wall": {"col": {"box": Vector3(6.0, 6.0, 1.8)}, "occluder": true},
+	"Heart_Rib": {"col": {"shapes": [{"box": Vector3(1.3, 3.0, 1.1), "at": Vector3(-2.5, 1.5, 0)}]}, "occluder": false},
+	"Heart_Ribcage": {"col": {"shapes": [
+		{"box": Vector3(0.9, 2.6, 0.9), "at": Vector3(-2.55, 1.3, -1.3)},
+		{"box": Vector3(0.9, 2.6, 0.9), "at": Vector3(2.55, 1.3, -1.3)},
+		{"box": Vector3(0.9, 2.6, 0.9), "at": Vector3(-2.55, 1.3, 1.3)},
+		{"box": Vector3(0.9, 2.6, 0.9), "at": Vector3(2.55, 1.3, 1.3)}]}, "occluder": false},
+	"Heart_Spine": {"col": {"box": Vector3(7.0, 1.4, 1.4)}, "occluder": false},
+	"Heart_Skull": {"col": {"shapes": [
+		{"box": Vector3(3.2, 3.2, 3.4), "at": Vector3(0, 1.6, -0.6)},
+		{"box": Vector3(1.9, 1.5, 2.1), "at": Vector3(0, 0.75, 1.8)}]}, "occluder": true},
+	"Heart_Fossil_Shell": {"col": {"box": Vector3(3.2, 3.0, 1.4)}, "occluder": false},
+	"Heart_Vein_Pillar": {"col": {"r": 0.95, "h": 6.6}, "occluder": false},
+	"Heart_Vein_Root": {"col": {}, "occluder": false},
+	"Heart_Vein_Clamp": {"col": {"box": Vector3(2.8, 2.4, 1.2)}, "occluder": false},
+	"Heart_Ember_Crystal": {"col": {"r": 0.9, "h": 2.0}, "occluder": false},
+	"Heart_Ash_Mound": {"col": {}, "occluder": false},
+	"Heart_Obelisk": {"col": {"box": Vector3(2.0, 4.6, 1.4)}, "occluder": false},
+	"Heart_Altar": {"col": {"r": 1.3, "h": 1.6}, "occluder": false},
+	"Heart_Gate": {"col": {"shapes": [
+		{"box": Vector3(1.3, 2.6, 1.5), "at": Vector3(-2.45, 1.3, 0)},
+		{"box": Vector3(1.3, 2.6, 1.5), "at": Vector3(2.45, 1.3, 0)}]}, "occluder": false},
+	"Heart_Stairs": {"col": {"box": Vector3(3.2, 1.5, 3.0)}, "occluder": false},
+	"Heart_Inversion": {"col": {}, "occluder": false},
+	"Heart_Pod": {"col": {"r": 1.0, "h": 1.8}, "occluder": false},
+	"Heart_Core": {"col": {"r": 2.2, "h": 5.6}, "occluder": true},
 }
 
 

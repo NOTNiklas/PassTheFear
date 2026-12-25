@@ -22,8 +22,11 @@ extends LayoutNode
 ## FP-13a: gravity_well (pulls bodies to its eye at `flow` m/s, harder near it; crushes the player in its
 ## core; bends projectiles) | crumble (unstable ground: solid `period` s, a telegraph, open over the void for
 ## `open_time` s; the player on it falls and comes back up at the rim; `phase` offsets it).
+## FP-14a: heart_vein (beats every `period` s after a swell: fire and a throw off the vein; mends between beats;
+## `phase` offsets it) | inversion (folds every `period` s after a telegraph: the player and projectiles inside come
+## out at their mirror point through the centre; `phase` offsets it).
 @export_enum("burn", "blight", "current", "whirlpool", "sandstorm", "heat_vent", "time_slow", "gravity_well",
-	"crumble") var kind := "burn":
+	"crumble", "heart_vein", "inversion") var kind := "burn":
 	set(v):
 		kind = v
 		refresh_preview()
@@ -54,6 +57,14 @@ func apply(area: AreaBase) -> Hazard:
 		h.phase = phase
 		h.open_time = open_time
 		h._crumble_t = period - fposmod(phase, period)
+	elif kind == "heart_vein":
+		h.period = period
+		h.phase = phase
+		h._beat_t = period - fposmod(phase, period)
+	elif kind == "inversion":
+		h.period = period
+		h.phase = phase
+		h._fold_t = period - fposmod(phase, period)
 	return h
 
 
@@ -69,6 +80,10 @@ func _build_preview(root: Node3D) -> void:
 		col = Color(0.75, 0.3, 1.0, 0.4)
 	elif kind == "crumble":
 		col = Color(0.15, 0.05, 0.25, 0.6)
+	elif kind == "heart_vein":
+		col = Color(0.9, 0.2, 0.08, 0.45)
+	elif kind == "inversion":
+		col = Color(0.95, 0.9, 0.7, 0.35)
 	if circle:
 		LayoutNode.preview_disc(root, size.x * 0.5, col)
 	else:
@@ -97,6 +112,7 @@ func _build_preview(root: Node3D) -> void:
 		root.add_child(arrow)
 	var names := {"blight": "spore ground", "current": "current %.1f m/s" % flow, "whirlpool": "whirlpool %.1f m/s" % flow,
 		"sandstorm": "sandstorm %.1f m/s" % flow, "heat_vent": "heat vent every %.1f s" % period, "time_slow": "stilled time",
-		"gravity_well": "gravity well %.1f m/s" % flow, "crumble": "crumbling ground %.1f s / %.1f s open" % [period, open_time]}
+		"gravity_well": "gravity well %.1f m/s" % flow, "crumble": "crumbling ground %.1f s / %.1f s open" % [period, open_time],
+		"heart_vein": "heart vein, beats every %.1f s" % period, "inversion": "inversion, folds every %.1f s" % period}
 	LayoutNode.preview_label(root, str(names.get(kind, "burning ground")) + (" (off: %s)" % off_flag if off_flag != "" else ""),
 		Color(1.0, 0.5, 0.2), 1.2)

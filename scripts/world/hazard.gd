@@ -32,6 +32,16 @@ extends Node3D
 ## stepping onto the open void) falls: FALL_DAMAGE of their life and back up at the nearest rim (or the rim
 ## towards `return_point`). Enemies drift over the void and are never moved (safe for the AI). A rift anchor
 ## (`off_flag`) stabilises it for good.
+## FP-14a (the Heart Beneath the World): `kind` "heart_vein" is a vein of the sleeping god's ash-blood in the
+## ground. It beats every `period` s (offset by `phase`): for VEIN_WARN s it swells and glows (the telegraph),
+## then it beats, hitting the player standing on it for BEAT_MULT × dps fire damage and throwing them VEIN_THROW m
+## off the vein (away from its centre, or towards `return_point` when set; walls stop them). Between beats the
+## vein mends: the player and every ordinary enemy on it heal VEIN_MEND of their life each tick (bosses take
+## nothing from it). "inversion" is a pocket of turned-out reality: every `period` s, after FOLD_WARN s of
+## telegraph, it folds through its centre: the player inside comes out at the mirror point (2 × centre − where
+## they stood; a wall on the way stops them short), and every projectile inside is mirrored too and flies back the
+## way it came. Enemies are never moved (safe for the AI). A vein clamp (`off_flag`) stills a vein, or sets an
+## inversion right for good.
 
 const TICK := 0.5
 
@@ -40,6 +50,7 @@ var circle := true
 var dps := 6.0
 var off_flag := ""
 var kind := "burn"  # burn | blight | current | whirlpool | sandstorm | heat_vent | time_slow | gravity_well | crumble
+#   | heart_vein | inversion
 ## FP-10: speed (m/s) a current carries bodies at, or a whirlpool pulls them in at.
 var flow := 3.0
 var active := true
@@ -79,6 +90,10 @@ const LOOKS := {
 		"mote": Color(0.95, 0.6, 1.0), "rise": 0.0, "blend_add": true},
 	"crumble": {"glow": Color(0.0, 0.0, 0.01, 0.97), "light": Color(0.95, 0.25, 0.85), "energy": 0.0,
 		"mote": Color(0.75, 0.55, 1.0), "rise": -1.5, "blend_add": false},
+	"heart_vein": {"glow": Color(0.5, 0.07, 0.03, 0.34), "light": Color(1.0, 0.32, 0.12), "energy": 0.55,
+		"mote": Color(1.0, 0.5, 0.25), "rise": 0.45, "blend_add": true},
+	"inversion": {"glow": Color(0.62, 0.58, 0.46, 0.16), "light": Color(0.95, 0.9, 0.74), "energy": 0.45,
+		"mote": Color(0.06, 0.05, 0.05), "rise": 0.35, "blend_add": false},
 }
 const WATER_KINDS := ["current", "whirlpool"]
 ## FP-11a: kinds that move bodies (the water kinds and the sandstorm).
@@ -121,6 +136,26 @@ var return_point := Vector3.INF
 var falls := 0
 var _crumble_t := 0.0
 var _slab: MeshInstance3D
+## FP-14a heart vein: the swell before a beat (s), the beat's hit (× dps, fire), how far it throws the player (m),
+## the mending between beats (part of max life per tick) and the veins' resting glow.
+const VEIN_WARN := 0.8
+const BEAT_MULT := 2.2
+const VEIN_THROW := 3.0
+const VEIN_MEND := 0.02
+const VEIN_REST := 0.22
+## FP-14a inversion: the telegraph before a fold (s) and how far short of a wall a folded player stops (m).
+const FOLD_WARN := 1.0
+const FOLD_CLEAR := 0.6
+## FP-14a: beats so far, the player hits they made, the life they mended (tests, region drivers); folds so far
+## and the times they turned the player over.
+var beats := 0
+var beat_hits := 0
+var mended := 0.0
+var folds := 0
+var player_folds := 0
+var _beat_t := 0.0
+var _fold_t := 0.0
+var _veins: MeshInstance3D
 var _cracks: MeshInstance3D
 var _dial: Node3D
 var _glow: MeshInstance3D
@@ -251,6 +286,21 @@ func build() -> void:
 		_embers.initial_velocity_min = 0.1
 		_embers.initial_velocity_max = 0.4
 		mote = 0.12
+	elif kind == "heart_vein":  # ash-sparks rise off the vein
+		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 0.6, 8.0, 40.0)))
+		_embers.lifetime = 1.8
+		_embers.emission_box_extents = Vector3(size.x * 0.36, 0.05, (size.x if circle else size.y) * 0.36)
+		_embers.initial_velocity_min = 0.2
+		_embers.initial_velocity_max = 0.6
+		mote = 0.08
+	elif kind == "inversion":  # dark motes fall upwards
+		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 0.7, 10.0, 50.0)))
+		_embers.lifetime = 2.6
+		_embers.emission_box_extents = Vector3(size.x * 0.4, 0.05, (size.x if circle else size.y) * 0.4)
+		_embers.spread = 5.0
+		_embers.initial_velocity_min = 0.1
+		_embers.initial_velocity_max = 0.3
+		mote = 0.1
 	elif kind == "heat_vent":  # smoke curls up from the vent between eruptions
 		_embers.amount = Vfx.amount(int(clampf(size.x * size.y * 1.2, 10.0, 40.0)))
 		_embers.lifetime = 2.2
@@ -290,6 +340,12 @@ func build() -> void:
 		_crumble_t = period - fposmod(phase, period)
 		_crumbles.append(self)
 		tree_exiting.connect(func(): _crumbles.erase(self))
+	if kind == "heart_vein":
+		_build_veins()
+		_beat_t = period - fposmod(phase, period)
+	if kind == "inversion":
+		_build_mirror()
+		_fold_t = period - fposmod(phase, period)
 	if off_flag != "" and GameState.has_flag(off_flag):
 		extinguish(true)
 	EventBus.world_flag_changed.connect(_on_world_changed)
@@ -325,6 +381,14 @@ func _physics_process(delta: float) -> void:
 	if kind == "crumble":
 		if active:
 			crumble_step(delta)
+		return
+	if kind == "heart_vein":
+		if active and area != null:
+			vein_step(delta)
+		return
+	if kind == "inversion":
+		if active and area != null:
+			fold_step(delta)
 		return
 	if not active or area == null or area.player == null:
 		return
@@ -707,6 +771,259 @@ func rim_point(pos: Vector3) -> Vector3:
 	return g
 
 
+# ----------------------------------------------------------------- FP-14a heart veins
+## The vein: a branching stain of ash-blood under the ground's skin (an additive line mesh that swells and
+## brightens before every beat).
+func _build_veins() -> void:
+	_veins = MeshInstance3D.new()
+	_veins.name = "Veins"
+	var im := ImmediateMesh.new()
+	var vm := StandardMaterial3D.new()
+	vm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	vm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	vm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	vm.albedo_color = Color(1.0, 0.28, 0.08, VEIN_REST)
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES, vm)
+	var hx := size.x * 0.5
+	var hz := (size.x if circle else size.y) * 0.5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2(hx, hz)) + 41
+	var branches: Array = []  # [start, angle, width, segments]
+	for k in 5:
+		branches.append([Vector3.ZERO, TAU * k / 5.0 + rng.randf_range(-0.35, 0.35), 0.16, 4])
+	while not branches.is_empty():
+		var b: Array = branches.pop_back()
+		var p: Vector3 = b[0]
+		var a: float = b[1]
+		var w: float = b[2]
+		for seg in int(b[3]):
+			a += rng.randf_range(-0.5, 0.5)
+			var q := p + Vector3(cos(a), 0, sin(a)) * minf(hx, hz) * 0.24
+			q.x = clampf(q.x, -hx * 0.95, hx * 0.95)
+			q.z = clampf(q.z, -hz * 0.95, hz * 0.95)
+			var side := Vector3(-sin(a), 0, cos(a)) * w * 0.5
+			var side2 := side * 0.7
+			for v: Vector3 in [p - side, p + side, q + side2, p - side, q + side2, q - side2]:
+				im.surface_add_vertex(v + Vector3(0, 0.05, 0))
+			if w > 0.08 and rng.randf() < 0.45:  # a thinner branch splits off
+				branches.append([q, a + rng.randf_range(0.6, 1.1) * (1.0 if rng.randf() < 0.5 else -1.0), w * 0.6, 2])
+			p = q
+			w *= 0.82
+	im.surface_end()
+	_veins.mesh = im
+	_veins.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_veins)
+
+
+## True while the vein swells towards its next beat.
+func vein_warning() -> bool:
+	return kind == "heart_vein" and active and _beat_t <= VEIN_WARN
+
+
+## One physics step of a heart vein: counts down, swells for VEIN_WARN s, beats; between beats it mends every tick.
+func vein_step(delta: float) -> void:
+	var was_warning := _beat_t <= VEIN_WARN
+	_beat_t -= delta
+	var k := clampf(1.0 - _beat_t / VEIN_WARN, 0.0, 1.0) if _beat_t <= VEIN_WARN else 0.0
+	if _veins != null:
+		(_veins.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color.a = VEIN_REST + 0.75 * k
+		_veins.scale = Vector3(1.0 + 0.08 * k, 1.0, 1.0 + 0.08 * k)
+	if _light != null:
+		_light.light_energy = LOOKS["heart_vein"]["energy"] + 2.4 * k
+	if not was_warning and _beat_t <= VEIN_WARN and is_inside_tree():
+		Sfx.play("telegraph", global_position, -9.0)
+	if _beat_t <= 0.0:
+		_beat_t += period
+		beat()
+	_t -= delta
+	if _t <= 0.0:
+		_t = TICK
+		if not vein_warning():
+			mend_all()
+
+
+## Between beats: the player and every ordinary enemy on the vein heal VEIN_MEND of their life. Returns how many
+## it mended.
+func mend_all() -> int:
+	var n := 0
+	for b in _bodies():
+		if not covers(b.global_position):
+			continue
+		var c: Combatant = b.get("combatant")
+		if c == null or c.life >= c.max_life():
+			continue
+		var before := c.life
+		c.heal(c.max_life() * VEIN_MEND)
+		mended += c.life - before
+		n += 1
+	return n
+
+
+## The beat: the vein throbs; the player standing on it takes BEAT_MULT × dps fire damage (less their fire
+## resistance; nothing while invulnerable) and is thrown off it. Returns true when the player was hit.
+func beat() -> bool:
+	beats += 1
+	if is_inside_tree():
+		Vfx.flash(get_parent(), global_position + Vector3(0, 0.3, 0), maxf(size.x, size.y) * 0.45,
+			Color(1.0, 0.3, 0.1, 0.55), 0.3)
+		Sfx.play("slam", global_position, -8.0)
+	if area == null or area.player == null:
+		return false
+	var p := area.player
+	var c := p.combatant
+	if c == null or c.dead or not covers(p.global_position):
+		return false
+	if not c.invulnerable:
+		c.apply_damage(dps * BEAT_MULT * DamageService.resist_mult(c.stats.get_stat("res_fire")) * c.damage_taken_mult("fire"),
+			"fire", null)
+	throw_off(p)
+	beat_hits += 1
+	return true
+
+
+## The way a beat throws a body standing at `pos` (global, flat, unit): towards `return_point` when one is set
+## (an arena's heartwall throws inward), else straight out from the vein's centre.
+func throw_dir(pos: Vector3) -> Vector3:
+	var d := (return_point - global_position) if return_point != Vector3.INF else (pos - global_position)
+	d.y = 0.0
+	if d.length() < 0.05:
+		d = -global_transform.basis.z
+		d.y = 0.0
+	return d.normalized()
+
+
+## Throws `p` VEIN_THROW m along `throw_dir` (walls stop a body).
+func throw_off(p: Node3D) -> void:
+	var v := throw_dir(p.global_position) * VEIN_THROW
+	if p is CharacterBody3D and p.is_inside_tree():
+		(p as CharacterBody3D).move_and_collide(v)
+		(p as CharacterBody3D).velocity = Vector3.ZERO
+	else:
+		p.global_position += v
+
+
+# ----------------------------------------------------------------- FP-14a inversions
+## The inversion: a pale rim, and slivers of stone hanging upside down over it that turn against each other.
+func _build_mirror() -> void:
+	_dial = Node3D.new()
+	_dial.name = "Mirror"
+	_dial.position.y = 0.05
+	add_child(_dial)
+	var r := (size.x if circle else minf(size.x, size.y)) * 0.5
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(1.0, 0.92, 0.7, 0.35)
+	var rim := MeshInstance3D.new()
+	rim.name = "Rim"
+	var tm := TorusMesh.new()
+	tm.inner_radius = maxf(r * 0.9 - 0.08, 0.1)
+	tm.outer_radius = r * 0.9
+	tm.rings = 28
+	tm.ring_segments = 4
+	rim.mesh = tm
+	rim.scale = Vector3(1, 0.05, 1)
+	rim.material_override = m
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dial.add_child(rim)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_color = Color(0.16, 0.14, 0.13)
+	sm.emission_enabled = true
+	sm.emission = Color(0.6, 0.55, 0.4)
+	sm.emission_energy_multiplier = 0.4
+	var sliver := PrismMesh.new()
+	sliver.size = Vector3(0.22, 0.6, 0.14)
+	sliver.material = sm
+	for ring in 2:
+		var holder := Node3D.new()
+		_dial.add_child(holder)
+		var rr := r * (0.62 if ring == 0 else 0.3)
+		for k in 6:
+			var mi := MeshInstance3D.new()
+			mi.mesh = sliver
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var a := TAU * k / 6.0 + ring * 0.5
+			mi.position = Vector3(cos(a) * rr, 1.6 + 0.25 * ring + 0.15 * sin(a * 3.0), sin(a) * rr)
+			mi.rotation = Vector3(PI, a, 0.2)  # point down: the ground hangs from the sky here
+			holder.add_child(mi)
+		var tw := holder.create_tween().set_loops()
+		tw.tween_property(holder, "rotation:y", TAU if ring == 0 else -TAU, 14.0 if ring == 0 else 9.0).from(0.0)
+
+
+## True while the inversion gathers to fold.
+func fold_warning() -> bool:
+	return kind == "inversion" and active and _fold_t <= FOLD_WARN
+
+
+## One physics step of an inversion: counts down, telegraphs for FOLD_WARN s (the rim tightens and brightens),
+## then folds.
+func fold_step(delta: float) -> void:
+	var was_warning := _fold_t <= FOLD_WARN
+	_fold_t -= delta
+	var k := clampf(1.0 - _fold_t / FOLD_WARN, 0.0, 1.0) if _fold_t <= FOLD_WARN else 0.0
+	if _dial != null:
+		var rim := _dial.get_node_or_null("Rim") as MeshInstance3D
+		if rim != null:
+			(rim.material_override as StandardMaterial3D).albedo_color.a = 0.35 + 0.6 * k
+			rim.scale = Vector3(1.0 - 0.2 * k, 0.05, 1.0 - 0.2 * k)
+	if _light != null:
+		_light.light_energy = LOOKS["inversion"]["energy"] + 2.0 * k
+	if not was_warning and _fold_t <= FOLD_WARN and is_inside_tree():
+		Sfx.play("telegraph", global_position, -9.0)
+	if _fold_t <= 0.0:
+		_fold_t += period
+		fold()
+
+
+## The fold: every projectile inside comes out at its mirror point flying the other way, and the player inside
+## comes out at theirs. Returns true when the player was turned over.
+func fold() -> bool:
+	folds += 1
+	if is_inside_tree():
+		Vfx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), maxf(size.x, size.y) * 0.5, Color(1.0, 0.92, 0.7), 0.4)
+		Sfx.play("cold", global_position, -8.0)
+		for n in get_tree().get_nodes_in_group("projectile"):
+			var pr := n as Projectile
+			if pr == null or not pr.is_inside_tree() or not covers(pr.global_position):
+				continue
+			pr.global_position = mirror_point(pr.global_position, false)
+			pr.direction = -pr.direction
+			pr.look_at(pr.global_position + pr.direction, Vector3.UP)
+	if area == null or area.player == null:
+		return false
+	var p := area.player
+	if p.combatant == null or p.combatant.dead or not covers(p.global_position):
+		return false
+	p.global_position = mirror_point(p.global_position)
+	p.velocity = Vector3.ZERO
+	player_folds += 1
+	if is_inside_tree():
+		Vfx.ring(get_parent(), p.global_position + Vector3(0, 0.1, 0), 1.0, Color(1.0, 0.92, 0.7), 0.35)
+		EventBus.message.emit("The world turns inside out.", Color(1.0, 0.92, 0.72))
+	return true
+
+
+## Where something at `pos` (global) comes out of a fold: its mirror point through the centre, at its own height.
+## With `safe`, a wall between the centre and that point stops it FOLD_CLEAR m short of the wall.
+func mirror_point(pos: Vector3, safe: bool = true) -> Vector3:
+	var c := global_position
+	var m := Vector3(2.0 * c.x - pos.x, pos.y, 2.0 * c.z - pos.z)
+	if not safe or not is_inside_tree():
+		return m
+	var from := Vector3(c.x, pos.y + 0.6, c.z)
+	var to := Vector3(m.x, pos.y + 0.6, m.z)
+	if from.distance_to(to) < 0.05:
+		return m
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	if hit.is_empty():
+		return m
+	var hp: Vector3 = hit["position"]
+	var back := (to - from).normalized()
+	var stop := Vector3(hp.x, pos.y, hp.z) - back * FOLD_CLEAR
+	return stop if (stop - from).dot(back) > 0.0 else Vector3(c.x, pos.y, c.z)
+
+
 ## FP-12a: stilled time's dial – a faint ring of twelve hour marks that turns very slowly.
 func _build_dial() -> void:
 	_dial = Node3D.new()
@@ -817,6 +1134,8 @@ func extinguish(instant: bool = false) -> void:
 		_ring.visible = false
 	if _dial != null:
 		_dial.visible = false
+	if _veins != null:  # FP-14a: a clamped vein goes still and dark
+		_veins.visible = false
 	if instant:
 		_glow.visible = false
 		_light.visible = false
@@ -830,12 +1149,15 @@ func extinguish(instant: bool = false) -> void:
 	if kind in WATER_KINDS:
 		Vfx.flash(get_parent(), global_position + Vector3(0, 0.3, 0), maxf(size.x, size.y) * 0.4,
 			Color(0.6, 0.9, 1.0, 0.45), 0.5)
-	elif kind in TIME_KINDS or kind == "gravity_well":  # time runs on, space mends: a pale ripple
+	elif kind in TIME_KINDS or kind == "gravity_well" or kind == "inversion":  # time runs on, space mends: a pale ripple
 		Vfx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), maxf(size.x, size.y) * 0.5,
 			Color(0.75, 0.72, 1.0), 0.6)
 	elif kind == "sandstorm" or kind == "heat_vent":
 		Vfx.flash(get_parent(), global_position + Vector3(0, 0.4, 0), maxf(size.x, size.y) * 0.35,
 			Color(0.9, 0.75, 0.5, 0.4), 0.5)
+	elif kind == "heart_vein":  # FP-14a: the vein falls still: a last grey breath of ash
+		Vfx.flash(get_parent(), global_position + Vector3(0, 0.3, 0), maxf(size.x, size.y) * 0.4,
+			Color(0.7, 0.62, 0.55, 0.4), 0.5)
 	elif kind == "blight":
 		Vfx.flash(get_parent(), global_position + Vector3(0, 0.4, 0), maxf(size.x, size.y) * 0.5,
 			Color(1.0, 0.85, 0.5, 0.6), 0.5)

@@ -98,6 +98,25 @@ const RIFT := {
 const VOIDLIGHT := Color(0.92, 0.32, 1.0)
 ## Ice-blue crystal, anchors and the Wayfinders' beacons.
 const RIFTBLUE := Color(0.38, 0.6, 1.0)
+## FP-14b, the Heart look (REGION_HEART_BENEATH.md §8.1; HEARTDEEP because `HEART` is an area's enum value): the
+## hollow under the world has no sky; a near-black, warm
+## dark behind everything, a dim ember-coloured key light from the usual side (the glow of the veins far off, a
+## little lower than a sun), a warm low ambient off the ash and a thin red-brown haze. The veins, embers and the
+## heart's own light do the rest.
+const HEARTDEEP := {
+	"background_color": Color(0.03, 0.012, 0.008),
+	"fog_color": Color(0.12, 0.05, 0.035),
+	"fog_density": 0.014,
+	"ambient_color": Color(0.4, 0.29, 0.25),
+	"ambient_energy": 0.42,
+	"sun_color": Color(1.0, 0.66, 0.46),
+	"sun_energy": 0.72,
+	"sun_rotation": Vector3(-42, -50, 0),
+}
+## Veins, embers and the heart: the ash-blood light colour.
+const HEARTGLOW := Color(1.0, 0.36, 0.12)
+## Inversions and the Hearthbound's gilt: the pale fold light.
+const FOLDLIGHT := Color(1.0, 0.9, 0.68)
 
 var c: LayoutComposer
 

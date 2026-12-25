@@ -1,0 +1,463 @@
+# Region VII – The Heart Beneath the World (FP-14)
+
+Master Plan §7 and §77 ("Region VII produzieren"). *Theme: the origin of the Ashfall. Primeval creatures,
+altered reality, multi-phase boss fights, endgame areas. Main boss: the First Deity.*
+
+This is the region's production plan, as §77 asks for every region:
+- area flow and layouts;
+- enemies and bosses;
+- dungeons, quests and NPCs;
+- the regional mechanics;
+- assets with sources and a credit budget;
+- the build order and acceptance checks.
+
+It follows the Rift plan (REGION_THE_RIFT.md) and reuses its systems: the layout composer, ground, packs,
+waypoints, switches, doors, events, hazards (now with heart veins and inversions), NPCs, quest objectives, the
+region driver, regional hub respawn and the data-driven boss controller (`pool_kind`, `edge_kind`). Levels
+31–35 (Region VI ends at level 30). This is the last campaign region: its final boss is the campaign's end.
+
+## 1. Story frame (original)
+
+Six fragments fell in the Ashfall, and each did something different to the land it struck: it burned, grew,
+drained, kindled, kept and tore. None of them was ever a star.
+
+- Under the world sleeps **Kaerunis, Firstborn of the Ash**, a god older than the land, who lay down in the
+  dark before there was a sky and let the world be built on its back. Its heart beats once in an age.
+- The **Ashfall was that beat**. The heart's first beat in an age cracked the crust and threw six pieces of
+  it up through the world and down onto it again as fire: the fragments are pieces of Kaerunis's heart. Each
+  one did to its land what a heart does to a body: it burned it, grew it, drained it, kindled it, kept it and
+  tore it open.
+- Everything "planted" across Regions II–VI, the voice the Bloodwood heard, the bargain the Drowned Queen
+  kept, the orders the Void Architect followed, was Kaerunis dreaming through its own pieces, calling them
+  home. The Architect was building it a stair.
+- The **Hearthbound**, an order older than any kingdom, kept the god's sleep for a thousand years: they bound
+  its veins with gilt clamps and sang over the wound so it would not wake. The Ashfall broke them. Their last
+  vigil is still lit at the bottom of the **Root Stair**, the way the Void Architect's frame opened down
+  through Meridian Watch's cliff.
+- Each fragment the player has broken or taken has gone back to the heart. With the Architect fallen, the
+  heart is nearly whole, and its second beat will be the last of the world.
+- **Keeper Yselde** is the last Hearthbound. She has kept the vigil alone since the Ashfall and is no longer
+  sure whether she is keeping Kaerunis asleep or keeping it company.
+
+## 2. Area flow
+
+```
+  Meridian Watch (Region VI hub) ── the Root Stair (after the Void Architect) ──┐
+                                                                                │
+                       ┌────────────────────────────────────────────────────────▼┐
+                       │          Hearthdeep (hub VII)                          │  lvl 31  waypoint · trader · smith ·
+                       │   the Hearthbound's last vigil in a hollow of stone     │          shrine · stash · Yselde · Brannoch
+                       └───────────────────┬─────────────────────────────────────┘
+                                           │ down through the fossil ribs
+                       ┌───────────────────▼────────────────────────────────┐
+                       │  The Ribwall Descent (outdoor)                     │  lvl 31–32  crawlers, veins,
+                       │  waypoint · event "The First Beat"                 │             rib passages
+                       └───────┬───────────────────────────────┬────────────┘
+                               │                               │
+            ┌──────────────────▼──────────┐   ┌────────────────▼─────────────────┐
+            │ The Unmade Shallows         │   │ The Marrow Vaults (dungeon)      │  lvl 33
+            │ (outdoor) lvl 32–33,        │   │ veins and inversions in bone     │
+            │ inversions, three vein      │   │ halls → The Cradle of Ash        │
+            │ clamps, named Ysolt the     │   │ (lvl 34) mini-boss Hesk the      │
+            │ Twice-Born → the Ember Caul │   │ Ribkeeper → the Marrow Seal      │
+            └──────────────────┬──────────┘   └────────────────┬─────────────────┘
+                               │  needs the Ember Caul + the Marrow Seal
+                       ┌───────▼───────────────────────────────▼────────────┐
+                       │ The Heart Chamber (final boss)                      │  lvl 35
+                       │ Kaerunis, Firstborn of the Ash (4 phases)           │
+                       └─────────────────────────────────────────────────────┘
+```
+
+**Area ids:** `hearthdeep`, `ribwall_descent`, `unmade_shallows`, `marrow_vaults`, `cradle_of_ash`,
+`heart_chamber`. `SceneRouter.AREAS` entries carry `"hub": "hearthdeep"` (regional respawn, as in Regions
+II–VI).
+
+**Way in:** Meridian Watch gets a portal marked "The Root Stair" (on a `Heart_Stairs` piece at the cliff
+foot). It needs the world flag `void_architect_defeated` and shows "The stair down is still being built."
+until then. It is composed last in the Meridian Watch area file (FP-14d), so the camp's other placements do
+not move (the FP-09e rule). FP-14a/b do not touch the Region VI area files.
+
+**Target time for a first play-through:** about 110–130 minutes.
+- Hearthdeep: 5 minutes;
+- the Ribwall Descent: 20;
+- the Unmade Shallows: 25;
+- the Marrow Vaults and the Cradle of Ash: 30;
+- the Heart Chamber: 25 (a four-phase fight).
+
+## 3. Regional mechanics
+
+Exactly two new mechanics: **heart veins** and **inversions**. Both are built in FP-14a. (Living walls that
+close, a heartbeat that slows time and ash that buries the player were considered and left out: two
+mechanics per region. The god's body is dressing, not a new system.)
+
+**Rule for both:** the god's body throws and turns the player, never an enemy. Enemies are not thrown by a
+beat and never folded; bosses stand fast. This keeps the AI, the pathing and the pack logic untouched.
+
+### 3.1 Heart veins — built (FP-14a)
+The god's ash-blood runs close under the stone. It feeds whatever stands on it, until the heart beats.
+- **Heart vein** (`Hazard.kind = "heart_vein"`, `LayoutHazard.kind = "heart_vein"`): a round or rectangular
+  patch of glowing, branching veins on a beat (`period`, `phase`):
+  - **between beats** it **mends** everyone standing on it, player and enemies alike: 2 % of maximum life per
+    tick (`VEIN_MEND`, `Hazard.mend_all`; the total is counted in `mended`). A pack on a vein outlasts a
+    player who does not pull it off;
+  - **the swell** (the last `VEIN_WARN` 0.8 s): the veins brighten, the light ramps up, a telegraph sound;
+    mending stops;
+  - **the beat**: the player standing on it takes `BEAT_MULT` 2.2 × `dps` **fire** damage (less fire
+    resistance; nothing while invulnerable) and is **thrown** `VEIN_THROW` 3 m off it (straight out from the
+    centre, or toward `return_point` if set; a wall stops the throw).
+- **Enemies are never thrown** (they keep mending between beats). `off_flag` clamps the vein for good: it
+  goes dark (a Hearthbound vein clamp, FP-14c).
+- **The Ash Clot** (`death_hazard = "heart_vein"`) bursts into a short-lived vein where it dies; its first
+  beat comes soon after (at most `VEIN_WARN` + 0.6 s).
+- **Look:** branching additive red-orange vein lines, rising embers, a warm red light that swells before the
+  beat.
+- **Design use:** a choice on a beat: stand on the vein to heal and step off before it beats; pull packs off
+  their veins; a vein across a corridor must be crossed between beats.
+
+### 3.2 Inversions — built (FP-14a)
+Where the god dreams, the world forgets which way it faces.
+- **Inversion** (`Hazard.kind = "inversion"`, `LayoutHazard.kind = "inversion"`): a pale circle on a beat
+  (`period`, `phase`):
+  - **the gathering** (the last `FOLD_WARN` 1 s): the rim tightens and brightens, a telegraph sound;
+  - **the fold**: the player inside comes out at their **mirror point** through the centre (`mirror_point`;
+    a wall on the way stops them `FOLD_CLEAR` 0.6 m short of it, so a fold never puts anyone inside a wall),
+    with "The world turns inside out."; every projectile inside is mirrored too and **turned back** (the
+    player's bolts and the enemies' alike).
+  - No damage: an inversion moves the fight, it does not hurt.
+- **Enemies are never folded**; bosses stand fast. `off_flag` closes it.
+- **Look:** a pale gold rim, two rings of stone slivers hanging point-down over it, turning against each
+  other, dark motes.
+- **Design use:** the player who stands in a fold is put on the far side of a pack or a caster; archers'
+  volleys come back at them; a kiting player has to read the beat.
+
+**Implementation:** `scripts/world/hazard.gd` (`heart_vein`, `inversion`, `vein_step`, `vein_warning`,
+`mend_all`, `beat`, `throw_dir`, `throw_off`, `fold_step`, `fold_warning`, `fold`, `mirror_point`),
+`scripts/combat/projectile.gd` (joins the "projectile" group), `LayoutHazard.kind` enum + preview,
+`Boss.build_edge` / `spawn_pool` for `"heart_vein"` and `"inversion"`, `Enemy._death_hazard` look.
+Tests: `tests/integration/test_heart_systems.gd`.
+
+### 3.3 Vein clamps (switch style, FP-14c)
+The Hearthbound's gilt clamps (`Heart_Vein_Clamp`): a switch style that turns the clamp's screw wheel down.
+Each clamped flag puts out the veins and closes the inversions that share it. No new door logic.
+
+### 3.4 The First Beat (event)
+The Ribwall Descent's rib hall wakes. Event `ribwall_descent_first_beat` (like the Unmooring): the hall's
+veins open and beat, two inversions open between the ribs, three waves of marrow crawlers, vein hounds and
+ashen augurs come up from below, then the switch "Clamp the vein" stills the hall and opens the reward chest.
+
+## 4. Areas
+
+### 4.1 Hearthdeep (hub VII, level 31)
+The Hearthbound's last vigil, in a hollow of primeval stone at the foot of the Root Stair: the vigil altar
+(`Heart_Altar`, hub shrine) burning in a ring of standing stones (`Heart_Obelisk`), clamped veins dark in the
+walls, fossil bones as benches. Waypoint, trader (Old Tamsin's caravan came down the stair), smith, shrine,
+stash, Keeper Yselde, Brannoch the bone-carver. Ground: `heart_flagstone` round the altar, `heart_fossil` and
+`heart_ashvein` beyond.
+
+### 4.2 The Ribwall Descent (outdoor, levels 31–32)
+A slope down through the ribs of a thing that walked before the world: rib passages (`Heart_Ribcage`), lone
+ribs, ash mounds, the first live veins. Waypoint, the First Beat. Two exits: the Unmade Shallows (east) and the
+Marrow Vaults (down through a skull, north). One hidden ledge for S7. Ground: `heart_ashvein`, `heart_fossil`.
+
+### 4.3 The Unmade Shallows (outdoor, levels 32–33)
+A flat of ash and standing stones where the god's dreaming is strongest: inversions in rings, veins between
+them, pods and ember crystals. Three **vein clamps** (switches, FP-14c clamp style) put out the veins round
+the central circle and close its inversions. **Ysolt the Twice-Born** (named rare Inverted Cantor, +life, an
+inversion opens under the player each time she mends) drops **the Ember Caul** (quest item). One S7 ledge.
+Ground: `heart_ashvein`, `heart_flagstone` round the clamps.
+
+### 4.4 The Marrow Vaults (dungeon, level 33)
+Halls hollowed out of a fossil spine: bone walls, veins in the floors, inversions in the junctions, stairs
+down into the marrow. Packs of rib wardens, ash clots and inverted cantors. One S7 ledge. Ground:
+`heart_fossil`, `heart_ashvein`.
+
+### 4.5 The Cradle of Ash (mini-boss, level 34)
+The vault's deepest hall, where the god's first creatures were born: pods along the walls, a great skull
+over the floor. **Hesk the Ribkeeper** (`hesk`, mini-boss, two phases): P1 `cleave`, `slam`, `leap`; P2:
+heart-vein pools under the player (`pool_kind = "heart_vein"`), summons 3 marrow crawlers, `volley` of 7
+bone shards. Drops **the Marrow Seal** (quest item). Placeholder model until its Meshy model exists.
+
+### 4.6 The Heart Chamber (final boss, level 35)
+The hollow round the god's heart (`Heart_Core`), walled by the chamber wall (`Heart_Chamber_Wall`), arteries
+rooting it into the floor. The approach: two packs, a waypoint. The entry is the **Heart Gate**
+(`Heart_Gate`): it needs **the Ember Caul** **and** **the Marrow Seal**:
+`required_item = "ember_caul,marrow_seal"`.
+
+**Kaerunis, Firstborn of the Ash** (`kaerunis`, boss, own model, accent colour ember-red):
+
+| Phase | Life | Patterns (existing) | Arena |
+|---|---|---|---|
+| 1 | 100–75 % | `cleave`, `cleave`, `slam`; `volley` (7 embers, 60°) at range | – |
+| 2 | 75–50 % | `cleave`, `slam`, `volley`, `rifts` (4); `leap` at range | summons 2 **Vein Hounds** at r 6; `pool_interval` 7 s: **heart-vein** pools under the player (`pool_kind = "heart_vein"`) |
+| 3 | 50–25 % | `cleave`, `slam`, `volley` (9, 80°), `rifts` (5); `leap` at range | `edge_kind = "heart_vein"`, `edge_radius` 12: **the Heartwall**, the arena's rim beats in three turns and throws the player inward; `pool_kind = "inversion"`: folds under the player; summons 3 marrow crawlers; `nova_interval` 10 s (r 7, "the heart beats") |
+| 4 | < 25 % | `cleave`, `slam`, `volley` (13, 120°), `rifts` (7); `leap`; `speed_mult` 0.7 | **the Unbeing**: `edge_kind = "crumble"` (reused from the Rift: the floor falls away into the dark under the world in turns); faster heart-vein pools (`pool_interval` 4.5 s); `nova_interval` 7 s |
+
+- Engaging seals the chamber. Defeat sets `kaerunis_defeated` (the campaign's end, FP-15 picks it up),
+  drops a guaranteed rare-or-better item and the unique of Q34, and opens the way back to Hearthdeep.
+- **The Heartwall and the heart-vein and inversion pools are built** (FP-14a):
+  `BossPhaseData.edge_kind = "heart_vein"` → `Boss.build_edge()` puts 18 veins (4.6 m) round the ring on
+  `EDGE_TURNS` (3) staggered beats (`HEARTWALL_PERIOD` 4.5 s), each throwing a player on it toward the arena
+  centre; `pool_kind = "heart_vein"` beats right after its swell, then every `VEIN_PERIOD` 3 s;
+  `pool_kind = "inversion"` folds right after its gathering, then every `FOLD_PERIOD` 4 s. Tested. The
+  phase-4 crumble edge is the Rift's, unchanged.
+- A four-phase `BossDefinition` needs no new code: the controller reads any number of `BossPhaseData`
+  (checked in FP-14g).
+
+## 5. Enemies
+
+| id | Name | Archetype | Notes | Model |
+|---|---|---|---|---|
+| `marrow_crawler` | Marrow Crawler | melee (fast) | a pale many-legged thing born in the marrow; swarms; bleeding bites | reuse: Thornling HQ ×1.0, bone tint — placeholder, own Meshy model pending |
+| `vein_hound` | Vein Hound | ravager (`RavagerBrain`) | a skinless hound with ash-blood in its veins; leaps at 6–10 m, burns | reuse: Blood Ravager HQ ×1.05, raw red tint — placeholder, own Meshy model pending |
+| `ashen_augur` | Ashen Augur | ranged | a hooded Hearthbound who listened too long; fire bolts that burn | reuse: Tidecaller HQ ×1.9, ash-orange tint — placeholder, own Meshy model pending |
+| `rib_warden` | Rib Warden | knight (`KnightBrain`) | a guardian grown from fossil bone; shield and charge; heavy armour | reuse: Ashbound Knight HQ ×1.15, bone tint — placeholder, own Meshy model pending |
+| `ash_clot` | Ash Clot | melee (slow, area) | a swollen clot of ash-blood; slow circle slam; **bursts into a heart vein** when it dies (r 3, 6 s) | reuse: Sporebloat HQ ×1.3, ember-red tint — placeholder, own Meshy model pending |
+| `inverted_cantor` | Inverted Cantor | support | a Hearthbound singer whose song turned inside out; chaos; mends (22 %) and wards | reuse: Drowned Courtier HQ ×1.95, pale tint — placeholder, own Meshy model pending |
+| `ysolt` | Ysolt the Twice-Born | named rare | §4.3 (an Inverted Cantor with modifiers, FP-14e) | – |
+| `hesk` | Hesk the Ribkeeper | boss (mini) | §4.5 | reuse (FP-14f) — placeholder, own Meshy model pending |
+| `kaerunis` | Kaerunis, Firstborn of the Ash | boss (final) | §4.6 | reuse (FP-14g) — placeholder, own Meshy model pending |
+
+**FP-14a implementation:** data in `data/enemies/<id>.tres`. No new models were generated (the brief forbids
+Meshy in FP-14a/b): every regular enemy reuses a rigged model with `model_tint` and `model_scale`. Their
+registry entries list the new ids as extra `targets` with the `target_notes` "placeholder, own Meshy model
+pending (REGION_HEART_BENEATH 8.2)": unlike the Rift, all six want their own model, because these are the
+campaign's last and strangest creatures. Tests: `tests/integration/test_heart_enemies.gd`.
+
+**Resistances** (things born of the god's ash-blood shrug off fire; cold stops their blood):
+- marrow crawlers: armour 20, fire 50, chaos 30, cold −25;
+- vein hounds: armour 100, fire 55, chaos 30, cold −25;
+- ashen augurs: armour 15, fire 60, chaos 30, cold −20;
+- rib wardens: armour 250, fire 45, chaos 35, cold −20;
+- ash clots: armour 30, fire 70, chaos 30, cold −30;
+- inverted cantors: armour 45, fire 45, chaos 40, cold −20.
+
+Stats are a step above their Rift counterparts (life and damage base higher, the per-level growth too).
+Fire builds that carried the player through the Rift meet a wall here; cold is the answer.
+
+## 6. Quests
+
+| Quest | Giver | Objectives | Reward |
+|---|---|---|---|
+| Q30 The Root Stair | Wayfinder Sabeth (after the Architect) | enter Hearthdeep; talk to Keeper Yselde | xp, flask |
+| Q31 The First Beat | Yselde | enter the Ribwall Descent; survive the First Beat and clamp the vein (event) | xp, ash shards |
+| Q32 Still the Dreaming | Yselde | clamp the three veins of the Unmade Shallows; defeat Ysolt the Twice-Born; hold the Ember Caul | xp, passive point |
+| Q33 The Cradle | Yselde | enter the Marrow Vaults; defeat Hesk the Ribkeeper; hold the Marrow Seal | xp, crafting recipe |
+| Q34 The Second Beat | Yselde | enter the Heart Chamber; defeat Kaerunis, Firstborn of the Ash | xp, passive point, unique item |
+| S7 The Bone Choir (side) | Brannoch the bone-carver | recover the three Hearthbound bone flutes (Descent, Shallows, Vaults) | gold, a support gem, a rare amulet |
+
+**NPCs:**
+- **Keeper Yselde** (`yselde`, new `NpcDefinition`): the last Hearthbound, a gilt clamp-key on a chain, ash in
+  her hair. Greeting, lore topics (the Hearthbound, the first beat, the fragments as pieces of the heart, the
+  dreaming that "planted" the other regions, whether she keeps the god asleep or keeps it company), quest
+  lines Q30–Q34.
+- **Brannoch the bone-carver** (`brannoch`): carves the order's flutes from fossil bone and gives S7.
+- **Old Tamsin** trades at Hearthdeep; **Sabeth** gets a farewell line pointing down the stair (Q30 giver).
+
+**New unique items:**
+- Q34 reward: **The Second Beat**, a body armour. Adds life and fire resistance; heart veins mend you twice
+  as much and their beat does not throw you.
+- Rare Kaerunis drop: **Firstborn's Ember**, a sceptre. Fire spell damage; every fourth cast beats: a ring of
+  fire round you that throws enemies back.
+- Rare Hesk drop: **Ribkeeper's Clasp**, a belt. Armour; when you are hit, a fossil rib rises at your feet and
+  blocks the next projectile.
+
+## 7. New systems and changes
+
+| System | Purpose | Where | Status |
+|---|---|---|---|
+| Heart veins | mend everyone on them between beats; the beat burns the player and throws them off; enemies never thrown; `off_flag` | `Hazard.kind` "heart_vein", `vein_step`/`mend_all`/`beat`/`throw_off`, `return_point`; `LayoutHazard.kind` | done (FP-14a) |
+| Inversions | fold the player through the centre on a beat (wall-safe) and turn projectiles back; enemies never folded; `off_flag` | `Hazard.kind` "inversion", `fold_step`/`fold`/`mirror_point`; `Projectile` group "projectile"; `LayoutHazard.kind` | done (FP-14a) |
+| Vein on death | the Ash Clot bursts into a heart vein | `EnemyDefinition.death_hazard = "heart_vein"` | done (FP-14a) |
+| The Heartwall | the boss arena rim is a ring of veins that beat on three staggered beats and throw the player inward | `BossPhaseData.edge_kind = "heart_vein"`, `Boss.build_edge()` | done (FP-14a) |
+| Vein and inversion pools | the boss's timed pools as veins or folds | `BossPhaseData.pool_kind = "heart_vein"` / `"inversion"`, `Boss.spawn_pool` | done (FP-14a) |
+| Region lighting preset | no sky; dim ember key light, warm ambient off the ash, red-brown haze | `RegionComposition.HEARTDEEP` (+ `HEARTGLOW`, `FOLDLIGHT`), `kit_gallery.gd` `LIGHT=heart` | done (FP-14b) |
+| Ground materials | primeval stone with glowing veins, fossil strata, warm flagstone | `GroundKit` ids, `build_ground.py` | done (FP-14b) |
+| Clamp switch | a switch style that screws a `Heart_Vein_Clamp` shut | `LayoutPoint.SwitchStyle`, `Interactable` | FP-14c |
+| Heart gate | the final gate opens on two items | `LayoutDoor.Model` on `Heart_Gate`, `Door` | FP-14c |
+| Four-phase boss | the controller with four `BossPhaseData` | data only | FP-14g |
+| Ambience and music | "hollow", "heartbeat" beds | `MusicDirector.AMBIENCE` | FP-14e / FP-14g |
+
+## 8. Assets
+
+### 8.1 Procedural (Blender scripts, free): `blender/environment/build_heart_kit.py` — built (FP-14b)
+
+20 pieces, each within the 5,000-triangle prop budget:
+
+| Piece | Description | Collision |
+|---|---|---|
+| `Heart_Rock`, `Heart_Wall` | a primeval boulder split by glowing veins, a fossil shell in its flank; a strata cliff with a vein seam and a fossil rib caught in it | blocks; blocks, occluder |
+| `Heart_Chamber_Wall` | the heart chamber's wall: stone overgrown by ridges of sinew, glowing veins in the furrows, a stone crust on top, curving in at both ends | blocks, occluder |
+| `Heart_Rib`, `Heart_Ribcage` | one fossil rib arching 6.6 m out of the ash; a rib-cage passage with a spine on top | blocks the root only; blocks the four feet, passage open |
+| `Heart_Spine`, `Heart_Skull`, `Heart_Fossil_Shell` | a fossil spine half sunk in the ash; a great primeval skull with embers in its sockets and swept horns; a giant spiral shell standing on its edge | blocks; blocks, occluder; blocks |
+| `Heart_Vein_Pillar` | a primeval column wrapped by four spiralling veins | blocks |
+| `Heart_Vein_Root` | a knot of veins crawling out of the stone (heart-vein dressing) | walk-through |
+| `Heart_Vein_Clamp` | a Hearthbound gilt clamp on a vein, a screw wheel on top (clamp switch, FP-14c) | blocks |
+| `Heart_Ember_Crystal` | a clutch of ember-orange and blood-red crystals on basalt | blocks |
+| `Heart_Ash_Mound` | a low heap of ash over embers and old bones | walk-through |
+| `Heart_Obelisk` | a Hearthbound standing stone with the order's glowing sigil and a gilt band | blocks |
+| `Heart_Altar` | the vigil altar: a gilt bowl of embers on a stepped dais, four posts (hub shrine) | blocks |
+| `Heart_Gate` | two great ribs leaning into a pointed arch, a sinew membrane with a glowing seam (the Heart Gate model) | blocks the piers |
+| `Heart_Stairs` | primeval stairs with a vein in every riser (the Root Stair) | blocks |
+| `Heart_Inversion` | a ring of standing stones round a pale circle, and the same ring hanging upside down 3.6 m above it (inversion dressing) | walk-through |
+| `Heart_Pod` | a clutch of sinew pods split by glowing slits | blocks |
+| `Heart_Core` | the god's heart: four sinew chambers armoured with stone plates, glowing cracks, a raw wound, arteries rooting it into the floor (the final arena's centrepiece) | blocks, occluder |
+
+- **Materials** (new library materials): HeartStone and HeartStoneDark (512 px rock), HeartBone (512 px),
+  HeartAsh, HeartBasalt, HeartSinew, HeartGilt (metal); emissive HeartEmber (orange), HeartCore (blood-red)
+  and HeartPale (pale gold).
+- **Ground** (`build_ground.py`): `ashvein` (with an emission map) and `fossilbed` are new; `GroundKit` ids
+  `heart_ashvein`, `heart_fossil`, `heart_flagstone`.
+- **Tests:** `tests/integration/test_heart_kit.gd`; the generic kit checks in `test_ashmark_kit.gd` include
+  `Heart_` with the 5k prop budget.
+
+### 8.2 Generated (Meshy) — none in FP-14a/b
+
+| Asset | Kind | Pipeline | Credits |
+|---|---|---|---|
+| Marrow Crawler | enemy | text-to-image reference → image_to_3d t2.5 (t-pose, 12k) → texture n1 → rig → 4 clips | ~38 (pending; placeholder reuse) |
+| Vein Hound | enemy (quadruped) | same, quadruped rig | ~38 (pending; placeholder reuse) |
+| Ashen Augur | enemy | same (`Attack` = charged cast) | ~38 (pending; placeholder reuse) |
+| Rib Warden | enemy | same | ~41 (pending; placeholder reuse) |
+| Ash Clot | enemy | same | ~38 (pending; placeholder reuse) |
+| Inverted Cantor | enemy | same | ~38 (pending; placeholder reuse) |
+| Hesk the Ribkeeper | mini-boss | same, 6 clips | ~44 (pending, FP-14f) |
+| Kaerunis, Firstborn of the Ash | final boss | same, 6 clips, 4 phase looks by tint and scale | ~50 (pending, FP-14g) |
+| Keeper Yselde | NPC (idle, talk) | same, 2 clips | ~27 (optional) |
+| Ability, status and item icons | 2D | image-to-image | ~15 |
+| **Region total** | | | **~370–400** |
+
+FP-14a/b spent no credits. The model step is the "Meshy model part" the Rift also left pending; it can run
+in any later block.
+
+## 9. Build order (FP-14 sub-blocks)
+
+1. **FP-14a:** this plan; heart veins (mend, swell, beat, throw), inversions (gather, fold, wall-safe mirror,
+   projectiles turned back); boss `edge_kind "heart_vein"` (the Heartwall), `pool_kind
+   "heart_vein"`/`"inversion"`; the six regular enemies (reuses, registry targets). Tests.
+2. **FP-14b:** the Heart kit (Blender, 20 pieces), the library materials, ground types, the light preset,
+   catalog colliders, bake, gallery, tests.
+3. **FP-14c:** the clamp switch style, the Heart Gate, the hub shrine on the altar.
+4. **FP-14d:** the hub Hearthdeep and the Root Stair from Meridian Watch; Yselde, Brannoch.
+5. **FP-14e:** the Ribwall Descent (the First Beat event) and the Unmade Shallows (three clamps, Ysolt → the
+   Ember Caul); ambience beds.
+6. **FP-14f:** the Marrow Vaults and the Cradle of Ash + Hesk (2 phases → the Marrow Seal); Meshy models for
+   the placeholder enemies.
+7. **FP-14g:** the Heart Chamber and Kaerunis (Meshy, 4 phases: volley; vein pools and hound summons; the
+   Heartwall and inversion pools; the Unbeing).
+8. **FP-14h:** quests Q30–Q34 and S7, NPC lines, the uniques. The region driver from Meridian Watch through
+   the Heart Chamber for every class. Perf, save round trip, renders, docs.
+
+## 10. Performance budget per area
+The Ashmark budget applies (REGION_ASHMARK.md §7):
+- at most 60 enemies at once (crawler swarms count);
+- at most 2,000 rendered draw calls and 5,000 nodes;
+- AI at most 2 ms per physics frame;
+- an area loads in at most 2 s headless.
+
+A heart vein's mend walks `_bodies()` once per tick (0.5 s) and its beat checks only the player; an
+inversion's fold walks the "projectile" group once per beat (not per frame). Keep at most 12 veins and 8
+inversions per area (the Heartwall's 18 veins exist only during phase 3 of the final fight, the Unbeing's 18
+tiles only in phase 4, never both). Each vein is one line mesh, one light and one ember emitter; each
+inversion a torus and 12 slivers. Veins, embers and the heart use emissive materials; at most 12 dynamic
+lights per area.
+
+## 11. Acceptance
+- [ ] All six areas authored as layouts; the marker tests pass; every area passes the perf driver.
+- [ ] The main line Q30–Q34 can be completed by the region driver from a character who has beaten the Void
+  Architect, for every class.
+- [x] Heart veins (mend, swell, beat damage, throw, return point, walls stop the throw, enemies never thrown,
+  `off_flag`) and inversions (gather, fold through the centre, wall-safe, projectiles turned back, enemies
+  never folded, `off_flag`, the Heartwall, vein and inversion pools) work and are tested.
+- [x] The six regular enemies exist as data with region resistances and play on reused rigged models.
+- [x] The Heart kit (20 pieces), its materials, ground types and light preset are built, baked, tested and
+  rendered.
+- [ ] The dungeon plays through: veins and inversions, Hesk, the Marrow Seal.
+- [ ] The final fight works: four phases, seal, reward, return, `kaerunis_defeated`.
+- [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
+- [ ] Every area has been rendered and checked by eye; no critical bugs are open.
+
+## 12. As built (FP-14a/b, 2026-12-25)
+
+**FP-14a – systems and enemies.**
+- **Heart veins** (`Hazard` kind `heart_vein`):
+  - `_build_veins` draws branching additive red-orange lines (an `ImmediateMesh` "Veins") over the patch;
+    embers rise, a warm light;
+  - `vein_step` counts down to the beat on `period`/`phase`; during the swell (`vein_warning()`, the last
+    `VEIN_WARN` 0.8 s) the veins and light ramp up and a "telegraph" sound plays; otherwise `mend_all()` runs
+    every tick and heals every body inside (`_bodies()`: the player and ordinary enemies) by 2 % of its max
+    life (`VEIN_MEND`, summed in `mended`);
+  - `beat()` (counted in `beats`/`beat_hits`): the player inside takes `dps × BEAT_MULT` (2.2) fire damage,
+    scaled by fire resistance and damage-taken, nothing while invulnerable, then `throw_off` moves them 3 m
+    (`VEIN_THROW`) with `move_and_collide` (walls stop it) along `throw_dir` (toward `return_point` if set,
+    else out from the centre) and zeroes velocity;
+  - enemies are healed but never damaged or thrown by the beat; `off_flag` hides the veins (a grey flash).
+- **Inversions** (`Hazard` kind `inversion`):
+  - `_build_mirror` builds a pale gold rim ("Rim" torus) and two counter-rotating rings of point-down stone
+    slivers ("Mirror");
+  - `fold_step` gathers for `FOLD_WARN` 1 s (rim tightens and brightens, light ramps, a "telegraph" sound),
+    then `fold()` (counted in `folds`/`player_folds`);
+  - `fold()` mirrors every node in the new "projectile" group that is inside (position through the centre,
+    direction reversed, mesh re-aimed), then the player inside to `mirror_point()` (2 × centre − position at
+    the same height; a mask-1 ray from the centre stops them `FOLD_CLEAR` 0.6 m short of a wall), zeroes
+    velocity and shows "The world turns inside out.";
+  - enemies are never folded; `off_flag` closes it with a ripple.
+- `Projectile` joins the group "projectile" in `_ready` (one group scan per fold, not per frame).
+- `LayoutHazard` gains the two kinds (period, phase and the first beat applied in `apply()`) and editor
+  previews ("heart vein", "inversion").
+- **Boss:**
+  - `pool_kind "heart_vein"` spawns a vein whose first beat follows its swell (`VEIN_PERIOD` 3 s after);
+    `pool_kind "inversion"` spawns an inversion that folds after its gathering (`FOLD_PERIOD` 4 s after);
+  - `edge_kind "heart_vein"` builds the Heartwall: 18 veins of 4.6 m round the ring, `HEARTWALL_PERIOD`
+    4.5 s, on `EDGE_TURNS` 3 staggered beats, each with `return_point = arena_center` (a beat throws inward);
+  - bosses are never thrown or folded.
+- **Enemies** (`data/enemies/`, table in §5): `marrow_crawler`, `vein_hound`, `ashen_augur`, `rib_warden`,
+  `ash_clot`, `inverted_cantor`.
+  - All resist fire (≥ 45 %) and chaos (≥ 30 %) and are weak to cold (≤ −20 %); all tints lean warm (red
+    over blue).
+  - The Ash Clot bursts into a 6 s heart vein (r 3) when it dies, its first beat within 1.4 s; the augur's
+    bolts burn; the hound burns; the cantor mends 22 % and wards.
+  - All play tinted reuses (`model_tint`/`model_scale`). The registry targets, each with the note
+    "placeholder, own Meshy model pending (REGION_HEART_BENEATH 8.2)", are:
+    - `enm_thornling_hq` → marrow crawler;
+    - `enm_blood_ravager_hq` → vein hound;
+    - `enm_tidecaller_hq` → ashen augur;
+    - `enm_ashbound_knight_hq` → rib warden;
+    - `enm_sporebloat_hq` → ash clot;
+    - `enm_drowned_courtier_hq` → inverted cantor.
+  - No Meshy calls were made.
+- Tests: `test_heart_systems` (5) and `test_heart_enemies` (4).
+
+**FP-14b – kit, ground, light.**
+- `blender/environment/build_heart_kit.py` builds:
+  - 20 `Heart_` pieces (§8.1, table in KIT_REFERENCE.md §2f), up to 4,916 triangles each (the wall), all
+    within the 5k prop budget;
+  - 10 library materials: HeartStone, HeartStoneDark and HeartBone (512 px), HeartAsh, HeartBasalt,
+    HeartSinew, HeartGilt, and emissive HeartEmber, HeartCore and HeartPale.
+- Colliders, walk-throughs (vein root, ash mound, inversion) and occluders (wall, chamber wall, skull, heart)
+  are in `KitCatalog`. The rib blocks only at its root, the rib cage at its four feet and the Heart Gate at
+  its piers; their passages stay open. The flat meshes were baked; the other regions' bakes are unchanged.
+- **Ground:**
+  - `build_ground.py` textures: `ashvein` (colour, normal and emission: dark primeval stone plates, ash
+    drifts, thin branching veins glowing through in a few places, dimmed under the ash) and `fossilbed`
+    (colour and normal: wavy fossil strata with ribs, spiral shells and vertebrae pressed flat, fine cracks);
+  - `GroundKit` ids: `heart_ashvein` (emissive, slow heartbeat pulse), `heart_fossil` and `heart_flagstone`
+    (the old cobble in warm ash-brown).
+- **Light:**
+  - `RegionComposition.HEARTDEEP` (not `HEART`: an existing area script uses `HEART` as an enum value, and
+    area scripts extend `RegionComposition`) is a dim ember key light at −42° (0.72), a warm ambient 0.42, a
+    near-black warm background and red-brown fog 0.014;
+  - `HEARTGLOW` (ember-red) and `FOLDLIGHT` (pale gold) are the light colours;
+  - `kit_gallery.gd` renders with it under `LIGHT=heart`, on `heart_ashvein`.
+- **Visual review** (contact sheet `documentation/asset_pipeline/img/heart_kit.jpg`, three rounds). Fixed:
+  - the ash-vein ground glowed like a lava net everywhere: the veins are thinner and masked to a few runs;
+  - the heart's arteries splayed out like spider legs: four thick, low arteries rooting it into the floor;
+  - the vein root read as a spider: five irregular veins that split and sink, under a crack of ash;
+  - the inversion's rings were thick white hoops and the upside-down stones were turned inside out (flipped
+    normals after a half-turn): thin rings with seams, only the stones mirrored, normals kept;
+  - the Heart Gate's membrane was one-sided (now two-sided), its ribs were thin;
+  - the pod's roots stuck out like spikes (shorter, lower); the ash mound was a flat disc (taller heap).
+
+  Still open:
+  - the bone material reads warm-grey under the ember light rather than pale; fine at play distance;
+  - the ground textures are tile-repetitive from high cameras (like the other regions').
+- Tests: `test_heart_kit` (3). `test_ashmark_kit` now includes `ENV_Heart_*` with the 5k budget.
