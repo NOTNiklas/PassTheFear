@@ -16,9 +16,12 @@ enum Kind { SPAWN, PORTAL, CHEST, SHRINE, STASH, TRADER, SMITHY, WAYPOINT, SWITC
 ## stilled time that shares its flag runs on), MIRROR (a gallery mirror on Echo_Mirror – turned to catch the
 ## lamplight, it throws a beam ahead; the mirror locks of doors wait on it) and LAMP (a lamplighters' street lamp
 ## on Echo_Street_Lamp – lit, its warm flame drives the stilled time back).
-enum SwitchStyle { LEVER, BELL, BEACON, LANTERN, SAC, SLUICE, RUNE, VALVE, CLOCK, MIRROR, LAMP }
+## FP-13c: ANCHOR (a Wayfinders' iron anchor on Rift_Anchor – driven, its slack chains draw taut and its lodestone
+## burns blue; the gravity wells and crumbling ground that share its flag collapse and steady).
+enum SwitchStyle { LEVER, BELL, BEACON, LANTERN, SAC, SLUICE, RUNE, VALVE, CLOCK, MIRROR, LAMP, ANCHOR }
 const SERVICE := {Kind.STASH: "stash", Kind.TRADER: "trader", Kind.SMITHY: "smithy"}
-const STYLES := ["lever", "bell", "beacon", "lantern", "sac", "sluice", "rune", "valve", "clock", "mirror", "lamp"]
+const STYLES := ["lever", "bell", "beacon", "lantern", "sac", "sluice", "rune", "valve", "clock", "mirror", "lamp",
+	"anchor"]
 const COLORS := [Color(0.4, 1.0, 0.5), Color(0.5, 0.7, 1.0), Color(1.0, 0.85, 0.3), Color(0.6, 0.9, 1.0),
 	Color(0.9, 0.8, 0.6), Color(0.9, 0.8, 0.6), Color(1.0, 0.6, 0.3), Color(0.45, 0.7, 1.0),
 	Color(1.0, 0.75, 0.4), Color(1.0, 0.75, 0.3), Color(0.85, 0.8, 0.7)]

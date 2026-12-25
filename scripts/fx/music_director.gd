@@ -25,7 +25,10 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	# Region V, the City of Echoes (FP-12e): wind in empty streets and a far bell; the clockmakers' stopped ticking
 	"lampwick": "city", "hollow_boulevards": "city", "stopped_quarter": "clocks",
 	# FP-12f/g: glass that hums and rings in the galleries; the Great Archive's paper hush under a vast slow clock
-	"mirror_galleries": "mirrors", "hall_of_reflections": "mirrors", "great_archive": "stacks"}
+	"mirror_galleries": "mirrors", "hall_of_reflections": "mirrors", "great_archive": "stacks",
+	# Region VI, the Rift (FP-13e): no wind at all over the starless deep, a sub-drone, crystal chimes, a far groan of
+	# drifting stone; on the camp's cliff the same hush under the Wayfinders' chains
+	"meridian_watch": "void", "shattered_approach": "void", "drifting_isles": "void"}
 
 var state := "explore"
 var area := ""
@@ -333,6 +336,14 @@ func _make(id: String) -> AudioStreamWAV:
 				var page := lp * (exp(-pg * 6.0) * 0.6 if pg < 0.6 else 0.0)
 				var choir := (sin(TAU * 110.0 * t) + sin(TAU * 164.8 * t) * 0.6 + sin(TAU * 220.4 * t) * 0.3) * (0.05 + 0.03 * sin(TAU * k))
 				v = choir + clock + page + lp2 * 2.2
+			"amb_void":  # the Rift (FP-13e): an airless hush, a beating sub-drone, glassy crystal chimes, a far groan of stone
+				lp2 += 0.002 * (noise - lp2)
+				var sub := (sin(TAU * 41.2 * t) + sin(TAU * 41.9 * t) + sin(TAU * 61.8 * t) * 0.4) * (0.07 + 0.03 * sin(TAU * k))
+				var ch := fmod(k * 5.0 + 0.1, 1.0) * LOOP_SECONDS / 5.0  # five chimes a loop
+				var chime := (sin(TAU * 1567.0 * t) + sin(TAU * 2349.0 * t) * 0.5 + sin(TAU * 3136.0 * t) * 0.25) * exp(-ch * 2.5) * 0.025
+				var gr := fmod(k + 0.35, 1.0) * LOOP_SECONDS  # one groan of drifting stone a loop
+				var groan := sin(TAU * (70.0 - gr * 6.0) * t) * exp(-gr * 0.8) * 0.06 * (0.7 + 0.3 * lp2 * 20.0)
+				v = sub + chime + groan + lp2 * 2.6
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "sabeth"
+display_name = "Wayfinder Sabeth"
+title = "Leader of the Wayfinders"
+greeting = "Feet on the iron, eyes on the next stone. Welcome to Meridian Watch, the last place in this country that stays where you leave it. That is not luck. That is chain."
+look_class = "warden"
+plate_color = Color(0.6, 0.75, 1, 1)
+greetings = [{"flag": "shattered_approach_anchor", "text": "You drove the anchor on the great island while it was tearing loose. I felt it from here, through the chain. Like a heartbeat that finally slowed."}, {"flag": "drifting_isles_kessra_defeated", "text": "Kessra is down. She was one of us, once, the best leaper we had. The Rift taught her to jump without landing. I am glad it was you and not me."}]
+topics = [{"text": "The master surveyor", "node": "surveyor"}, {"text": "The fall", "node": "fall"}, {"text": "The Architect's frame", "node": "frame"}, {"text": "The stairs you see", "node": "stairs"}, {"text": "The way across", "node": "way"}]
+dialogue = {"surveyor": {"text": "The Recorders measured the city. One of them measured the sky. They came up the Meridian Stair with brass and lenses to watch the last fragment fall, and they watched it land on them.", "options": [{"text": "Back", "next": ""}]}, "fall": {"text": "The mountain did not break, it came apart, the way a knot comes apart. Every piece kept going in its own direction a little. Between them there is nothing. Not dark. Nothing.", "options": [{"text": "Back", "next": ""}]}, "frame": {"text": "Out past the isles someone is building. Anchors we never forged, bridges we never laid, rings of stone that turn on nothing. It holds the pieces in a shape. I do not know whose shape it is, and that frightens me more than the deep does.", "options": [{"text": "Back", "next": ""}]}, "stairs": {"text": "Lately I see stairs where there are none. Steps of light going down off the edge. I have not tried one. When I do, you will know, because I will not be here to tell you.", "options": [{"text": "Back", "next": ""}]}, "way": {"text": "Over the anchor bridge is the first island; from there the Shattered Approach, big pieces of the spur and the bridges between them. The wells pull you in, the slabs drop out under you. Stand on stone that has an anchor in it and you will live.", "options": [{"text": "Back", "next": ""}]}}

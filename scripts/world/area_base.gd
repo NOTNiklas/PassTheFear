@@ -469,6 +469,9 @@ func service_point(kind: String, pos: Vector3, rot_y: float = 0.0, look: String 
 ## FP-12c: the lamplighters' warm flame (the hub fountain's lamp, a lit street-lamp switch) against the City of
 ## Echoes' violet memory light.
 const ECHO_LAMP_WARM := Color(1.0, 0.74, 0.46)
+## FP-13c: the Wayfinders' ice-blue (the beacon shrine, a driven anchor's lodestone) against the Rift's magenta.
+const RIFT_BLUE := Color(0.38, 0.6, 1.0)
+const RIFT_MAGENTA := Color(0.92, 0.32, 1.0)
 
 
 ## The save shrine. `look` (VS-01c): see _custom_look(); the Ashmark altar (Village_Shrine_Altar) gets a
@@ -514,6 +517,14 @@ func shrine(pos: Vector3, look: String = "") -> Interactable:
 		var tw3 := light.create_tween().set_loops()
 		tw3.tween_property(light, "light_energy", 1.6, 1.1).set_trans(Tween.TRANS_SINE)
 		tw3.tween_property(light, "light_energy", 2.0, 1.4).set_trans(Tween.TRANS_SINE)
+	elif look.begins_with("Rift_"):  # FP-13c: the Wayfinders' beacon burns ice-blue in its cage atop the mast
+		light.light_color = RIFT_BLUE
+		light.light_energy = 2.2
+		light.omni_range = 9.0
+		light.position = Vector3(0, 3.3, 0)
+		var tw4 := light.create_tween().set_loops()
+		tw4.tween_property(light, "light_energy", 1.8, 1.6).set_trans(Tween.TRANS_SINE)
+		tw4.tween_property(light, "light_energy", 2.4, 1.3).set_trans(Tween.TRANS_SINE)
 	it.add_child(light)
 	return it
 
@@ -657,9 +668,11 @@ func waypoint(pos: Vector3, rot_y: float = 0.0) -> Interactable:
 ## FP-12c: "clock" (the City of Echoes' great clockwork – restarted, its wheels turn and the stilled time that
 ## shares its flag runs on), "mirror" (a gallery mirror – turned upright to catch the lamplight, it throws a beam)
 ## and "lamp" (a lamplighters' street lamp – lit, its warm flame drives the stilled time back).
+## FP-13c: "anchor" (a Wayfinders' iron anchor – driven, its slack chains draw taut and its lodestone burns blue; the
+## gravity wells and crumbling ground that share its flag collapse and steady).
 const SWITCH_MODELS := {"lever": "Lever", "bell": "Bell", "beacon": "Beacon", "lantern": "Blood_Lantern",
 	"sac": "Root_Heart_Sac", "sluice": "Sunk_Sluice", "rune": "Sunk_Obelisk", "valve": "Waste_Valve",
-	"clock": "Echo_Clock_Gears", "mirror": "Echo_Mirror", "lamp": "Echo_Street_Lamp"}
+	"clock": "Echo_Clock_Gears", "mirror": "Echo_Mirror", "lamp": "Echo_Street_Lamp", "anchor": "Rift_Anchor"}
 
 
 func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label: String = "") -> Interactable:
@@ -671,7 +684,7 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 		"beacon": "Light the beacon", "lantern": "Light the lantern", "sac": "Burst the heart sac",
 		"sluice": "Turn the sluice wheel", "rune": "Wake the rune obelisk",
 		"valve": "Close the forge valve", "clock": "Restart the clockwork", "mirror": "Turn the mirror to the light",
-		"lamp": "Light the street lamp"}.get(style, "Use")
+		"lamp": "Light the street lamp", "anchor": "Drive the anchor"}.get(style, "Use")
 	props.add_child(it)
 	it.position = pos
 	it.rotation.y = rot_y
@@ -721,6 +734,9 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 		"lamp":
 			it.prepare_lamp()
 			it.add_child(_prop_body(KitCatalog.collider("Echo_Street_Lamp")))
+		"anchor":
+			it.prepare_anchor()
+			it.add_child(_prop_body(KitCatalog.collider("Rift_Anchor")))
 	if GameState.has_flag(flag):
 		it.show_switched(true)
 	return it

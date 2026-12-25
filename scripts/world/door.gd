@@ -56,6 +56,18 @@ const ARCHIVE_SLIDE := 2.1
 const ARCHIVE_TURNS := 3.0
 const ARCHIVE_CLOCK := Vector3(0, 8.32, 1.1)
 const ARCHIVE_VIOLET := Color(0.62, 0.45, 1.0)
+## FP-13c: the Rift Gate (ENV_Rift_Portal) – an oval of void membrane in a ring of hanging stones. Sealed, a dark
+## ward lies over the membrane (RIFT_WARD, translucent near-black with a magenta rim light, dim) and the swirl is
+## still. Opening, the ward fades, the membrane's swirl and eye (RPSwirl*, RPEye) start to turn about the oval's
+## centre (RIFT_CENTRE) and keep turning, and the gate lights magenta. The side stones get their kit colliders.
+var _ward: MeshInstance3D
+var _swirl: Node3D
+var _rift_light: OmniLight3D
+const RIFT_MODEL := "Rift_Portal"
+const RIFT_CENTRE := Vector3(0, 2.6, 0)
+const RIFT_OVAL := Vector2(1.45, 2.1)
+const RIFT_SPIN := 0.18
+const RIFT_WARD := Color(0.04, 0.02, 0.08, 0.88)
 
 
 ## Builds the gate from `model_name` (an ENV model with DoorL/DoorR). Call while the area is built
@@ -66,6 +78,8 @@ func setup(area: AreaBase, model_name: String) -> void:
 		_collect_disc(m)  # before the model enters the tree
 	elif model_name == ARCHIVE_MODEL:
 		_collect_clock_hands(m)
+	elif model_name == RIFT_MODEL:
+		_collect_swirl(m)
 	add_child(m)
 	for n in ["DoorL", "DoorR"]:
 		var leaf := m.find_child(n, true, false) as Node3D
@@ -75,6 +89,8 @@ func setup(area: AreaBase, model_name: String) -> void:
 		_build_grille(area)
 	elif model_name == ARCHIVE_MODEL:
 		_build_archive(area)
+	elif model_name == RIFT_MODEL:
+		_build_rift(area)
 	elif _leaves.is_empty() and _disc == null:
 		_collect_petals(m)
 	# the stone frame always blocks (two jambs)
@@ -168,6 +184,12 @@ func open(instant: bool = false) -> void:
 		Vfx.ring(self, global_position + Vector3(0, 0.2, 0.6), 5.0, ARCHIVE_VIOLET, 1.0)
 		Vfx.sparks(self, global_position + Vector3(0, 2.4, 0.2), Color(0.8, 0.72, 1.0), 50, 3.5, 1.4)
 		Vfx.sparks(self, global_position + ARCHIVE_CLOCK, AreaBase.ECHO_LAMP_WARM, 24, 2.0, 1.0)
+	elif _ward != null:
+		Sfx.play("gate", global_position, 2.0, 0.0)
+		Sfx.play("waypoint", global_position, -2.0)
+		Vfx.ring(self, global_position + Vector3(0, 0.2, 0.6), 5.0, AreaBase.RIFT_MAGENTA, 1.0)
+		Vfx.sparks(self, to_global(RIFT_CENTRE + Vector3(0, 0, 0.3)), AreaBase.RIFT_MAGENTA, 50, 3.5, 1.4)
+		Vfx.sparks(self, to_global(RIFT_CENTRE + Vector3(0, 0, 0.3)), AreaBase.RIFT_BLUE, 24, 2.0, 1.0)
 	elif _disc != null:
 		Sfx.play("gate", global_position, 2.0, 0.0)
 		Sfx.play("waypoint", global_position, -2.0)
@@ -178,7 +200,7 @@ func open(instant: bool = false) -> void:
 	if open_text != "":
 		EventBus.message.emit(open_text, Color(1.0, 0.8, 0.45))
 	var tw := create_tween().set_parallel(true)
-	if not _petals.is_empty() or _disc != null or _grille != null or _veil != null:
+	if not _petals.is_empty() or _disc != null or _grille != null or _veil != null or _ward != null:
 		tw.tween_method(_set_leaves, 0.0, 1.0, 2.2 if _petals.is_empty() else 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for leaf in _leaves:
 		var target := OPEN_ANGLE * (1.0 if leaf.name == "DoorL" else -1.0)
@@ -207,6 +229,12 @@ func _set_leaves(t: float) -> void:
 		if _clock_hands != null:
 			_clock_hands.rotation.z = -TAU * ARCHIVE_TURNS * t
 		_archive_light.light_energy = lerpf(0.2, 2.2, t)
+	if _ward != null:  # the ward fades off the membrane and the gate lights; once open the swirl turns for good
+		_ward.transparency = t
+		_ward.visible = t < 0.999
+		_rift_light.light_energy = lerpf(0.25, 2.4, t)
+		if t >= 0.999:
+			_spin_swirl()
 	if _disc != null:  # rolls to its right (+X) without slipping: turn = distance / radius
 		_disc.position = VAULT_CENTRE + Vector3(VAULT_ROLL * t, 0, 0)
 		_disc.rotation.z = -VAULT_ROLL * t / VAULT_RADIUS
@@ -334,6 +362,64 @@ func _build_archive(area: AreaBase) -> void:
 	_archive_light.omni_range = 9.0
 	_archive_light.position = ARCHIVE_CLOCK + Vector3(0, -0.6, 1.4)
 	add_child(_archive_light)
+
+
+## The Rift Gate: the membrane's swirl arms and dark eye under one pivot on the oval's centre (before the model
+## enters the tree), so they can turn once the gate opens.
+func _collect_swirl(m: Node3D) -> void:
+	_swirl = Node3D.new()
+	_swirl.name = "Swirl"
+	_swirl.position = RIFT_CENTRE
+	var parts: Array[Node] = []
+	for pre in ["RPSwirl", "RPEye"]:
+		parts.append_array(m.find_children(pre + "*", "MeshInstance3D", true, false))
+	m.add_child(_swirl)
+	for n in parts:
+		var mi := n as Node3D
+		var xf := Interactable._model_xf(m, mi)
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		_swirl.add_child(mi)
+		mi.transform = _swirl.transform.affine_inverse() * xf
+
+
+## The Rift Gate's seal: a dark oval ward over the membrane and the gate's light (dim magenta while sealed).
+func _build_rift(area: AreaBase) -> void:
+	add_child(area._prop_body(KitCatalog.collider(RIFT_MODEL)))
+	_ward = MeshInstance3D.new()
+	_ward.name = "Ward"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 1.0
+	cyl.bottom_radius = 1.0
+	cyl.height = 0.05
+	cyl.radial_segments = 28
+	_ward.mesh = cyl
+	_ward.material_override = Vfx.mat(RIFT_WARD)
+	_ward.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ward.rotation.x = PI * 0.5
+	_ward.scale = Vector3(RIFT_OVAL.x, 1.0, RIFT_OVAL.y)
+	_ward.position = RIFT_CENTRE + Vector3(0, 0, 0.12)
+	add_child(_ward)
+	_rift_light = OmniLight3D.new()
+	_rift_light.name = "RiftLight"
+	_rift_light.light_color = AreaBase.RIFT_MAGENTA
+	_rift_light.light_energy = 0.25
+	_rift_light.omni_range = 9.0
+	_rift_light.position = RIFT_CENTRE + Vector3(0, 0, 1.2)
+	add_child(_rift_light)
+
+
+## True while the open Rift Gate's swirl turns.
+func rift_spinning() -> bool:
+	return _swirl != null and _swirl.has_meta("spinning")
+
+
+func _spin_swirl() -> void:
+	if _swirl == null or _swirl.has_meta("spinning"):
+		return
+	_swirl.set_meta("spinning", true)
+	var tw := _swirl.create_tween().set_loops()
+	tw.tween_property(_swirl, "rotation:z", -TAU, 1.0 / RIFT_SPIN).as_relative()
 
 
 static func _bar(n: String, sz: Vector3, at: Vector3, m: Material) -> MeshInstance3D:

@@ -113,7 +113,8 @@ func interact(by: Node) -> void:
 				"valve": "The wheel screams round. Deep below, a forge valve slams shut and the hot wind dies.",
 				"clock": "The wheels shudder, catch and turn. For the first time in an age, the clock ticks.",
 				"mirror": "The mirror swings upright and catches the lamplight. A pale beam runs out across the floor.",
-				"lamp": "The wick takes the flame. Warm light spills over the stones, and the stilled air stirs."}.get(style, "Done.")
+				"lamp": "The wick takes the flame. Warm light spills over the stones, and the stilled air stirs.",
+				"anchor": "The anchor bites. Its chains draw taut with a crack like ice, and the ground round it stops drifting."}.get(style, "Done.")
 			EventBus.message.emit(line, Color(1.0, 0.8, 0.45))
 			SaveManager.save_game()
 		"sign":  # a gate that explains what it needs, a lore plaque
@@ -225,6 +226,8 @@ func show_switched(instant: bool) -> void:
 			_turn_mirror(instant)
 		"lamp":
 			_light_lamp(instant)
+		"anchor":
+			_drive_anchor(instant)
 
 
 ## FP-09c: a cleansing lantern – a pale, cold flame behind the glass and a steady light.
@@ -646,6 +649,90 @@ func _light_lamp(instant: bool) -> void:
 	Sfx.play("beacon", global_position, -4.0)
 	Vfx.sparks(self, global_position + LAMP_GLASS, AreaBase.ECHO_LAMP_WARM, 30, 3.0, 0.9)
 	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 8.0, AreaBase.ECHO_LAMP_WARM, 1.0)
+
+
+# ----------------------------------------------------------------- FP-13c the Rift's anchor
+## Wayfinder anchor (ENV_Rift_Anchor): four chains run from stakes in the ground up to the cage posts, one mesh per
+## link (RAnChain*). Unmoored, the chains hang slack (each link sags by ANCHOR_SAG × sin(π·t), t = its place
+## along the chain from stake to post) and the lodestone in the cage is dark, a faint magenta flicker of the void
+## round it. Driven, the links draw taut, the lodestone (RAnStone*) burns ice-blue and a steady blue light comes up.
+const ANCHOR_SAG := 0.55
+const ANCHOR_LOW := 0.43
+const ANCHOR_HIGH := 2.14
+const ANCHOR_DARK := Color(0.06, 0.07, 0.12)
+const ANCHOR_LIGHT_Y := 1.9
+
+
+func _anchor_links() -> Array[Node]:
+	var m := get_node_or_null("Model")
+	if m == null:
+		return []
+	return m.find_children("RAnChain*", "MeshInstance3D", true, false)
+
+
+## The sag of a link whose centre is at height `y` (model space).
+static func anchor_sag(y: float) -> float:
+	var t := clampf((y - ANCHOR_LOW) / (ANCHOR_HIGH - ANCHOR_LOW), 0.0, 1.0)
+	return ANCHOR_SAG * sin(PI * t)
+
+
+func prepare_anchor() -> void:
+	for n in _anchor_links():
+		var mi := n as MeshInstance3D
+		mi.position.y = -anchor_sag(mi.get_aabb().get_center().y)
+	var m := get_node_or_null("Model")
+	if m != null:
+		var dark := Vfx.mat(ANCHOR_DARK, false)
+		for g in m.find_children("RAnStone*", "MeshInstance3D", true, false):
+			(g as MeshInstance3D).material_override = dark
+	var l := OmniLight3D.new()
+	l.name = "AnchorLight"
+	l.light_color = AreaBase.RIFT_MAGENTA
+	l.light_energy = 0.35
+	l.omni_range = 4.0
+	l.position = Vector3(0, ANCHOR_LIGHT_Y, 0)
+	add_child(l)
+	var tw := l.create_tween().set_loops()
+	tw.tween_property(l, "light_energy", 0.15, 0.7).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(l, "light_energy", 0.4, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+## True once the anchor has been driven (its light burns blue).
+func anchor_driven() -> bool:
+	var l := get_node_or_null("AnchorLight") as OmniLight3D
+	return l != null and l.light_color == AreaBase.RIFT_BLUE
+
+
+## The chains draw taut, the lodestone lights ice-blue, the void's flicker gives way to a steady blue light.
+func _drive_anchor(instant: bool) -> void:
+	var m := get_node_or_null("Model")
+	if m != null:
+		var blue := Vfx.mat(AreaBase.RIFT_BLUE, false)
+		for g in m.find_children("RAnStone*", "MeshInstance3D", true, false):
+			(g as MeshInstance3D).material_override = blue
+	var old := get_node_or_null("AnchorLight") as OmniLight3D
+	if old != null:
+		old.name = "AnchorLightOld"
+		old.queue_free()
+	var l := OmniLight3D.new()
+	l.name = "AnchorLight"
+	l.light_color = AreaBase.RIFT_BLUE
+	l.light_energy = 1.6
+	l.omni_range = 7.0
+	l.position = Vector3(0, ANCHOR_LIGHT_Y, 0)
+	add_child(l)
+	var links := _anchor_links()
+	if instant:
+		for n in links:
+			(n as Node3D).position.y = 0.0
+		return
+	var tw := create_tween().set_parallel(true)
+	for n in links:
+		tw.tween_property(n, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sfx.play("lever", global_position, 0.0, 0.0)
+	Sfx.play("gate", global_position, -6.0)
+	Vfx.sparks(self, global_position + Vector3(0, ANCHOR_LIGHT_Y, 0), AreaBase.RIFT_BLUE, 34, 3.0, 0.9)
+	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 7.0, AreaBase.RIFT_BLUE, 1.0)
 
 
 ## Rune obelisk (ENV_Sunk_Obelisk): the glyph columns start dark (hidden: plain stone).
