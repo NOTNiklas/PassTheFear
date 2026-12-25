@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q18_heart_ingot"
+kind = "main"
+display_name = "The Heart Ingot"
+description = "The Sun Gate's second socket is a narrow slot that breathes heat: it wants the Heart Ingot, the first casting of the Concord's great crucible. The crucible lies under the Underforge, below the dunes' basalt stair, behind two forge locks. Anvilheart, the Forge Tyrant, still works it."
+prerequisites = PackedStringArray("q16_red_wind")
+giver = "idris"
+turn_in = "idris"
+objectives = [{"id": "enter", "text": "Enter the Underforge", "type": "enter", "target": "underforge", "count": 1}, {"id": "ember", "text": "Open the Ember Gate (its two forge valves)", "type": "interact", "target": "underforge_lock_ember", "count": 1}, {"id": "crucible", "text": "Open the Crucible Gate (its two forge valves)", "type": "interact", "target": "underforge_lock_crucible", "count": 1}, {"id": "anvilheart", "text": "Defeat Anvilheart, the Forge Tyrant", "type": "event", "target": "anvilheart_defeated", "count": 1}, {"id": "ingot", "text": "Take the Heart Ingot", "type": "item", "target": "heart_ingot", "count": 1}]
+reward_xp = 4000.0
+reward_recipes = PackedStringArray("smith_sunforge")

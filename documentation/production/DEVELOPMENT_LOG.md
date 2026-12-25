@@ -3509,3 +3509,23 @@ with the EXE in the repository root.
 - Suite 414/414, smoke 0, REGION=3 loop 0 failures (5 classes), pck probe OK, version 0.100018.
 - Next: FP-11c/d/e (dunes agent running: Emberrest, Glass Dunes, Brass Graveyard), then FP-11f–h.
 - Open: own Meshy models for Corallith, the Emperor and the Region IV placeholders. They are blocked while Meshy calls wait on permission prompts.
+
+## v0.100019 – Region IV complete (FP-11c–h), Region V groundwork and areas (FP-12a–g), Region VI groundwork (FP-13a/b) (2026-12-25)
+
+- **FP-11c–g (dunes, forge agents).** Emberrest, Glass Dunes, Brass Graveyard (Vask), Underforge (Anvilheart), Crucible Deep, Sun Temple (Sunswallower).
+- **FP-11h (sunquest agent).**
+  - Quests Q15–Q19 and S4; the Sunforge recipe; uniques Crown of the Devoured Sun, Dawnbreaker and Tyrant's Anvil.
+  - `tests/integration/region4_driver.gd` (`REGION=4`, slot 9).
+  - Fixed: the Underforge glass cache had no west wall, so the bot could walk out into the rock.
+  - Fixed: the shared loop driver spun forever inside one frame when an enemy stood on a ranged bot.
+- **FP-12a–g (echo, lamps, mirrors agents).**
+  - City of Echoes systems: echoes and time_slow.
+  - Lampwick, Hollow Boulevards, Stopped Quarter, Mirror Galleries, Hall of Reflections (Selvane), Great Archive (Nameless Archivist).
+- **FP-13a/b (rift agent).** The Rift's design doc, the gravity_well and crumble hazards, 6 enemies and 21 `Rift_` kit pieces.
+
+### DEVELOPMENT REPORT
+- Suite 485/485, smoke 0, pck probe OK, version 0.100019, EXE refreshed.
+- REGION=4 loop at 0 failures for 5 classes. Warden, arcanist and bloodbinder ran before the final frame-wait fix.
+- Work now runs at a reduced pace: one agent at a time, to stay inside the usage limits.
+- Next: FP-13c/d/e (voidwalk agent resumes), then FP-12h (Region V quests and the REGION=5 driver).
+- Open: own Meshy models for every placeholder boss and enemy.

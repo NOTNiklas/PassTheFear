@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q17_gears_of_the_concord"
+kind = "main"
+display_name = "Gears of the Concord"
+description = "The Sun Gate under the temple has two sockets. One is toothed like a great gear: the Sun Gear, which Foreman Vask still carries in the Brass Graveyard east of the dunes. A storm that never moves hides his yard. Three wind valves feed it – north, south and east."
+prerequisites = PackedStringArray("q16_red_wind")
+giver = "idris"
+turn_in = "idris"
+objectives = [{"id": "north", "text": "Close the north wind valve", "type": "interact", "target": "brass_valve_north", "count": 1}, {"id": "south", "text": "Close the south wind valve", "type": "interact", "target": "brass_valve_south", "count": 1}, {"id": "east", "text": "Close the east wind valve", "type": "interact", "target": "brass_valve_east", "count": 1}, {"id": "vask", "text": "Defeat Foreman Vask", "type": "event", "target": "brass_vask_defeated", "count": 1}, {"id": "gear", "text": "Take the Sun Gear", "type": "item", "target": "sun_gear", "count": 1}]
+reward_xp = 3700.0
+reward_passive_points = 1

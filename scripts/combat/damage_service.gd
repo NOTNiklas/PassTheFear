@@ -231,8 +231,14 @@ static func apply_hit(hit: HitData, target: Combatant) -> float:
 	var total := 0.0
 	# FP-09h legendary effects that scale a hit by the target's state (Rootsplitter)
 	var vs_more := LegendaryEffects.hit_more(hit.source, target) if is_instance_valid(hit.source) else 1.0
-	for dtype in hit.damage:
-		var amount: float = hit.damage[dtype] * vs_more
+	# FP-11h The Tyrant's Anvil: the attack after a block carries the anvil's heat as added fire damage
+	var damage := hit.damage
+	var heat := LegendaryEffects.anvil_heat(hit)
+	if heat > 0.0:
+		damage = hit.damage.duplicate()
+		damage["fire"] = float(damage.get("fire", 0.0)) + heat
+	for dtype in damage:
+		var amount: float = damage[dtype] * vs_more
 		if dtype == "physical":
 			amount *= 1.0 - armor_reduction(ts.get_stat("armor") + LegendaryEffects.extra_armor(target), amount)
 		else:
