@@ -318,11 +318,15 @@
     {
       "time": "2026-12-25 18:30 UTC",
       "msg": "spire merged (FP-13f/g)"
+    },
+    {
+      "time": "2026-12-25 20:46 UTC",
+      "msg": "riftquest merged (FP-13h); v0.100020 with EXE refresh"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-25 18:30 UTC"
+  "updated": "2026-12-25 20:46 UTC"
 }

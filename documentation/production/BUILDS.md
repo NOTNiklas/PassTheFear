@@ -52,3 +52,4 @@ history table below name it.
 | 2026-12-18 | v0.100017: Region III content complete (Tide Archive, Pearl Vaults, Corallith, Crown Sanctum, Drowned Emperor, Q10–Q14, S3, uniques), life-bar and tint fixes – EXE refreshed | suite 401/401, smoke 0, input 0, pck probe OK |
 | 2026-12-19 | v0.100018: Region III complete (REGION=3 loop, quest-xp cut), Region IV groundwork (hazards, enemies, Waste kit) – EXE refreshed | suite 414/414, smoke 0, REGION=3 loop 0 (5 classes), pck probe OK |
 | 2026-12-25 | v0.100019: Region IV complete (quests Q15–Q19, S4, REGION=4 loop), Region V areas, Region VI groundwork – EXE refreshed | suite 485/485, smoke 0, REGION=4 loop 0 (5 classes), pck probe OK |
+| 2026-12-25 | v0.100020: Region V and VI complete (quests, uniques, REGION=5/6 loops), Rift areas and bosses – EXE refreshed | suite 520/520, smoke 0, REGION=6 loop 0 (warden, warrior, runeknight), pck probe OK |

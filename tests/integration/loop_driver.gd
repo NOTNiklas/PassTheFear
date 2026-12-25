@@ -214,6 +214,11 @@ func _finish(r: Dictionary, kill_cb: Callable, pick_cb: Callable, t0: float) -> 
 ## A death respawns in the camp and re-enters the crucible (the area resets), up to MAX_DEATHS.
 func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false) -> bool:
 	var start := gt
+	if r.get("aborted", false):
+		# past MAX_DEATHS the run has failed: let game time pass so the callers' own caps end their loops
+		# instead of spinning inside one frame and printing "died at" without end
+		await _wait(minf(cap, 5.0))
+		return false
 	while gt - start < cap:
 		var area := _area()
 		var p: Player = area.player if area != null else null
@@ -228,6 +233,7 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 			print("  %s died at z %.0f (game %.0fs, level %d, flasks %d)%s" % [GameState.class_id, p.global_position.z,
 				gt - start, GameState.level, GameState.inventory.count_of("life_flask"), bl])
 			if r["deaths"] > MAX_DEATHS:
+				r["aborted"] = true
 				return false
 			await _wait(2.0)
 			area.respawn_player()

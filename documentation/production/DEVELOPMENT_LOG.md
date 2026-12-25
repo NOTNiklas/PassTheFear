@@ -3557,3 +3557,20 @@ with the EXE in the repository root.
 - **Portals:** the placeholder signs in the Shattered Approach and the Drifting Isles are now real portals.
 - **Checks:** suite 508/508, smoke 0, perf 0 budget warnings.
 - **Next:** FP-13h, the Region VI quests Q25–Q29, S6 and the REGION=6 driver.
+
+## v0.100020 – Region V and VI complete (FP-12h, FP-13c–h) (2026-12-25)
+
+- **FP-13h (riftquest agent):**
+  - Quests Q25–Q29 and S6, with the S6 link chests (`RiftArea.link_chest`) and the Starcast recipe.
+  - Uniques: The Architect's Plumb (Q29 reward), Meridian (drop from the Void Architect), Bound Orbit (drop from Vharos).
+  - `tests/integration/region6_driver.gd` (`REGION=6`, slot 11).
+- **Driver fix:** once a run passed MAX_DEATHS, `loop_driver._clear` returned at once and its callers spun inside a single frame. One log grew to 300 MB. A failed run is now marked `aborted`, and later `_clear` calls let game time pass, so each caller's own time cap ends its loop.
+
+### DEVELOPMENT REPORT
+- Suite 520/520, smoke 0, pck probe OK, version 0.100020, EXE refreshed.
+- REGION=6 loop: warden, warrior and runeknight finish with 0 failures, all at level 28.
+- Arcanist, ranger and monk fail with more than 3 deaths. They have low life (324–370) and the bot stays inside a gravity well's crushing core. This is open for the driver and for FP-17 balance.
+- Next: FP-14 (Region VII, "The Heart Beneath the World").
+- Open:
+  - Own Meshy models for every placeholder boss and enemy.
+  - The arcanist and runeknight runs report "passives 0".
