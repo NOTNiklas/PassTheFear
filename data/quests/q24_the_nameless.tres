@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q24_the_nameless"
+kind = "main"
+display_name = "The Nameless"
+description = "Hour Key and Silvered Eye: the Archive Gate will open to both. Under the broken dome the last High Recorder still holds the fifth shard of the burning sky, and to make room for a whole city's memory they wrote their own name out of every book. Whatever they were, the Archivist is only the keeping now."
+prerequisites = PackedStringArray("q22_stopped_hours", "q23_through_the_glass")
+giver = "maren"
+turn_in = "maren"
+objectives = [{"id": "enter", "text": "Enter the Great Archive", "type": "enter", "target": "great_archive", "count": 1}, {"id": "boss", "text": "Defeat the Nameless Archivist", "type": "kill_boss", "target": "nameless_archivist", "count": 1}]
+reward_xp = 6325.0
+reward_items = PackedStringArray("unique_unwritten_name")
+reward_passive_points = 1

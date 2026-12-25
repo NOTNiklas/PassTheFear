@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CraftingRecipeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_recipe_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+recipe_id = "smith_mirrorcast"
+display_name = "Mirrorcast"
+sort_order = 13
+operation = "improve"
+description = "Recasts the item from its own reflection, the way the Recorders copied a worn book: +15 item levels, then rerolls values. Rare or Epic items only. Taught by Lamplighter Maren."
+inputs = {"primal_fragment": 2, "elemental_core": 3}
+min_rarity = 2
+max_rarity = 3
+level_step = 15
+locked = true

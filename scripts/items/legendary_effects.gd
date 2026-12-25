@@ -29,6 +29,14 @@ extends Node
 ##   tyrant_anvil – (FP-11h, The Tyrant's Anvil) blocking a hit heats the anvil ("anvil_heat" for
 ##                 ANVIL_HEAT_TIME s): the player's next attack hit deals ANVIL_HEAT_BASE + ANVIL_HEAT_PER_LEVEL ×
 ##                 level added fire damage (DamageService.apply_hit asks anvil_heat(), which spends it).
+##   unwritten_name – (FP-12h, The Unwritten Name) the wearer cannot be Time-Slowed (blocks_status()); once every
+##                 NAME_EVERY s of game time a kill by the player raises the slain (not a boss, echo or minion) as an
+##                 allied echo for NAME_ECHO_TIME s (a temporary minion, Enemy.become_echo).
+##   last_page   – (FP-12h, Last Page) every PAGE_EVERY-th spell hit by the player is written again: the target takes
+##                 PAGE_MULT of the hit's damage once more as cold (an echo never counts or echoes itself).
+##   dukes_reflection – (FP-12h, The Duke's Reflection) blocking a hit sends its reflection back: the attacker takes
+##                 DUKE_REFLECT of the blocked hit's damage as physical, and enemies within DUKE_RADIUS m are Taunted
+##                 onto the player for DUKE_TAUNT_TIME s.
 
 const EFFECTS := {
 	"ember_heart": "Killing a Burning enemy spreads Burn to enemies within 4 m and leaves burning ground for 3 seconds.",
@@ -41,6 +49,9 @@ const EFFECTS := {
 	"devoured_sun": "Kills while you are Burning restore 3% of your maximum Life. You cannot be Sand-Blinded.",
 	"dawnbreaker": "Every fifth hit erupts like a heat vent under the target: 150% of the hit's damage as fire to enemies within 2.5 m, and they Burn.",
 	"tyrant_anvil": "Blocking a hit heats the anvil: your next attack within 4 seconds deals added fire damage (20 + 4 per level).",
+	"unwritten_name": "You cannot be Time-Slowed. Once every 6 seconds, a kill raises the slain as an echo that fights for you for 4 seconds.",
+	"last_page": "Every fourth spell hit is written again: the target takes 50% of the hit's damage once more as cold.",
+	"dukes_reflection": "Blocking a hit shows the attacker its reflection: it takes the blocked blow back as physical damage, and enemies within 4 m are Taunted for 2 seconds.",
 }
 const SPREAD_RADIUS := 4.0
 const BONE_PACT_LEECH := 0.08
@@ -65,6 +76,13 @@ const ANVIL_HEAT_STATUS := "anvil_heat"
 const ANVIL_HEAT_TIME := 4.0
 const ANVIL_HEAT_BASE := 20.0
 const ANVIL_HEAT_PER_LEVEL := 4.0
+const NAME_EVERY := 6.0
+const NAME_ECHO_TIME := 4.0
+const PAGE_EVERY := 4
+const PAGE_MULT := 0.5
+const DUKE_REFLECT := 1.0
+const DUKE_RADIUS := 4.0
+const DUKE_TAUNT_TIME := 2.0
 
 var spread_count := 0
 var zones_spawned := 0
@@ -77,7 +95,18 @@ var dawn_hits := 0
 var dawn_eruptions := 0
 var anvil_heats := 0
 var anvil_spent := 0.0
+var name_echoes := 0
+## unwritten_name: game time (s) at which the next kill may raise an echo.
+var name_ready_at := 0.0
+var page_hits := 0
+var page_echoes := 0
+var reflections := 0
+var _clock := 0.0
 var _fire_ground: ReactionData
+
+
+func _process(delta: float) -> void:
+	_clock += delta
 
 
 func _ready() -> void:
@@ -128,6 +157,24 @@ func _on_enemy_killed(ctx: Dictionary) -> void:
 	if not src.is_minion and not src.dead and src.has_status("burn") and active("devoured_sun"):
 		src.heal(src.max_life() * DEVOURED_SUN_HEAL)
 		sun_feasts += 1
+	if not src.is_minion and not src.dead and active("unwritten_name"):
+		_unwritten_name(src, target)
+
+
+## unwritten_name: the slain rises as an allied echo (once every NAME_EVERY s).
+func _unwritten_name(src: Combatant, target: Combatant) -> void:
+	if _clock < name_ready_at or target.is_boss:
+		return
+	var e := target.actor() as Enemy
+	var me := src.actor()
+	if e == null or me == null or e.is_echo or e.is_minion or not e.is_inside_tree() or not me.is_inside_tree():
+		return
+	var echo := Minions.raise(me, e.def.enemy_id, e.global_position, NAME_ECHO_TIME, 0, true)
+	if echo == null:
+		return
+	echo.become_echo(NAME_ECHO_TIME)
+	name_ready_at = _clock + NAME_EVERY
+	name_echoes += 1
 
 
 func _ember_heart(src: Combatant, target: Combatant) -> void:
@@ -152,6 +199,7 @@ func _on_hit(ctx: Dictionary) -> void:
 	_thorns(ctx)
 	_undertow(ctx)
 	_dawnbreaker(ctx)
+	_last_page(ctx)
 	var src = ctx.get("source")
 	if src == null or not is_instance_valid(src) or not src.is_minion or src.team != "player":
 		return
@@ -269,6 +317,8 @@ func _on_blocked(ctx: Dictionary) -> void:
 		return
 	if active("coral_ward") and target.apply_status(CORAL_WARD_STATUS, CORAL_WARD_ARMOR, CORAL_WARD_TIME, target):
 		wards_grown += 1
+	if active("dukes_reflection"):
+		_reflect(target, ctx.get("source"), ctx.get("hit"))
 	if active("tyrant_anvil"):
 		var heat := ANVIL_HEAT_BASE + ANVIL_HEAT_PER_LEVEL * float(target.level)
 		if target.apply_status(ANVIL_HEAT_STATUS, heat, ANVIL_HEAT_TIME, target):
@@ -283,8 +333,11 @@ static func extra_armor(c: Combatant) -> float:
 
 
 ## devoured_sun: true when `status_id` cannot take hold on `c` (the Crown's wearer is never Sand-Blinded).
+## unwritten_name: nor Time-Slowed while wearing the Unwritten Name.
 func blocks_status(c: Combatant, status_id: String) -> bool:
-	return status_id == "sandblind" and c != null and c.team == "player" and not c.is_minion and active("devoured_sun")
+	if c == null or c.team != "player" or c.is_minion:
+		return false
+	return (status_id == "sandblind" and active("devoured_sun")) or (status_id == "timeslow" and active("unwritten_name"))
 
 
 ## dawnbreaker: every DAWN_EVERY-th attack hit by the player erupts under its target.
@@ -341,3 +394,62 @@ func anvil_heat(hit: HitData) -> float:
 	src.status_changed.emit()
 	anvil_spent += heat
 	return heat
+
+
+## last_page: every PAGE_EVERY-th spell hit by the player repeats as a cold echo on its target.
+func _last_page(ctx: Dictionary) -> void:
+	var src = ctx.get("source")
+	var target = ctx.get("target")
+	if src == null or not is_instance_valid(src) or src.team != "player" or src.is_minion:
+		return
+	if target == null or not is_instance_valid(target) or target.team == "player" or target.dead:
+		return
+	var hit: HitData = ctx.get("hit")
+	if hit == null or not hit.is_spell or hit.tags.has("last_page") or not active("last_page"):
+		return
+	var total := 0.0
+	for v in (ctx.get("dealt", {}) as Dictionary).values():
+		total += float(v)
+	if total <= 0.0:
+		return
+	page_hits += 1
+	if page_hits % PAGE_EVERY != 0:
+		return
+	page_echoes += 1
+	var actor: Node3D = target.actor()
+	if actor != null and actor.is_inside_tree():
+		Vfx.sparks(actor, actor.global_position + Vector3(0, 1.2, 0), Color(0.7, 0.8, 1.0), 12, 2.5, 0.4)
+	var h := HitData.new()
+	h.source = src
+	h.skill_id = "last_page"
+	h.tags = PackedStringArray(["last_page", "cold"])
+	h.damage = {"cold": total * PAGE_MULT}
+	h.can_be_evaded = false
+	h.attacker_level = src.level
+	DamageService.apply_hit(h, target)
+
+
+## dukes_reflection: the blocked blow goes back to its attacker, and the enemies near the player are Taunted.
+func _reflect(target: Combatant, src, hit: HitData) -> void:
+	reflections += 1
+	if src != null and is_instance_valid(src) and src is Combatant and not src.dead and src.team != "player" and hit != null:
+		var total := 0.0
+		for v in hit.damage.values():
+			total += float(v)
+		if total > 0.0:
+			var h := HitData.new()
+			h.source = target
+			h.skill_id = "dukes_reflection"
+			h.tags = PackedStringArray(["dukes_reflection", "physical"])
+			h.damage = {"physical": total * DUKE_REFLECT}
+			h.can_be_evaded = false
+			h.attacker_level = target.level
+			DamageService.apply_hit(h, src)
+	var me := target.actor()
+	if me == null or not me.is_inside_tree():
+		return
+	Vfx.flash(me, me.global_position + Vector3(0, 1.0, 0), 1.2, Color(0.85, 0.88, 1.0, 0.5), 0.25)
+	for hb in HitQuery.hurtboxes_in_radius(me, me.global_position, DUKE_RADIUS, Hurtbox.layer_for("enemy")):
+		var c: Combatant = hb.actor.get("combatant")
+		if c != null and not c.dead:
+			c.apply_status("taunted", 1.0, DUKE_TAUNT_TIME, target)

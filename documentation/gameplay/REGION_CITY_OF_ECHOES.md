@@ -588,3 +588,102 @@ the Quarter's archive road, the hidden mirror moved clear of a shelf. Tests: `te
 
 **Not in FP-12f/g:** own Meshy models for Selvane and the Archivist; quests Q20–Q24, S5's quest text, the
 NPC lines and the uniques (FP-12h).
+
+## 15. As built (FP-12h, 2026-12-25)
+
+**Quests** (`data/quests/`). Region IV's progression × 1.15; the plan's "gold" is paid in shards (the game has no
+gold). One change from §6: Q22 and Q23 both follow Q21 and Q24 waits for both, as Q17/Q18/Q19 do in Region IV
+(the Archive Gate needs both items, so either may come first).
+
+| id | Giver → turn-in | Objectives (type:target) | Reward |
+|---|---|---|---|
+| `q20_remembering_city` | idris (after `q19_sun_devourer`) → maren | enter:lampwick, talk:maren | 3 450 xp, life + mana flask |
+| `q21_last_parade` | maren | enter:hollow_boulevards, event:hollow_boulevards_last_parade, interact:hollow_boulevards_parade_lamp | 3 850 xp, 4 ash shards |
+| `q22_stopped_hours` | maren (after Q21) | interact:stopped_quarter_hand_west/south/east, event:stopped_quarter_ossory_defeated, item:hour_key | 4 250 xp, 1 passive point |
+| `q23_through_the_glass` | maren (after Q21) | enter:mirror_galleries, interact:mirror_galleries_lock_portrait, interact:mirror_galleries_lock_glass, event:selvane_defeated, item:silvered_eye | 4 600 xp, recipe `smith_mirrorcast` |
+| `q24_the_nameless` | maren (after Q22 + Q23) | enter:great_archive, kill_boss:nameless_archivist | 6 325 xp, 1 passive point, `unique_unwritten_name` |
+| `s5_what_was_forgotten` | pell (after Q20) | interact:hollow_boulevards_alcove, stopped_quarter_alcove, mirror_galleries_alcove | 2 000 xp, 3 Shards of Fortune + 2 of Ascension, support gem Twin Echo, a rare Iron Ring |
+
+Every flag is the one the area scripts set (§13/§14), unchanged. As with every objective of these types, a flag,
+item, area or boss kill gained before a quest starts still counts.
+
+**NPCs:**
+- Idris: the Q20 offer ("a city the caravans stopped visiting… Ostravel") and farewell; nothing else of Region IV
+  was touched.
+- Maren: lines for Q20–Q24 (the Q20 hand-in, then every role of Q21–Q24); new greetings after
+  `selvane_defeated` and `nameless_archivist_defeated` (after the two from FP-12d).
+- Pell: the S5 lines and a greeting after the Archivist.
+- Tamsin is unchanged (no quest in the plan).
+
+**Recipe:** `smith_mirrorcast` ("Mirrorcast", locked, taught by Q23). It adds +15 item levels, then rerolls values.
+It takes Rare or Epic items and costs 2 primal fragments and 3 elemental cores.
+
+**Uniques.** Original names and effects, wired in `LegendaryEffects`; icons rendered with
+`blender/icons/render_item_icons.py` from new builders in `item_models.py` (`unwritten_locket`, `last_page`,
+`dukes_reflection`).
+
+| id | Slot | Effect | Source |
+|---|---|---|---|
+| `unique_unwritten_name` | amulet (30 % chaos res, 45 mana, 35 life) | `unwritten_name`: you cannot be Time-Slowed (`blocks_status`); once every 6 s of game time a kill raises the slain (not a boss, echo or minion) as an allied echo for 4 s (a temporary minion through `Minions.raise`, then `Enemy.become_echo`) | Q24 |
+| `unique_last_page` | wand (6–11 phys, 35 % inc. spell, 40 % inc. cold, 30 mana) | `last_page`: every fourth spell hit is written again: the target takes 50 % of the hit's damage once more as cold (the echo never counts) | the Nameless Archivist, 20 % |
+| `unique_dukes_reflection` | shield (120 armour, 30 % block, 40 life, 20 % cold res) | `dukes_reflection`: a block sends the blow back: the attacker takes the blocked hit's damage as physical, and enemies within 4 m are Taunted onto you for 2 s (bosses ignore the taunt) | Selvane, 20 % |
+
+**Tests:** `tests/integration/test_echo_quests.gd` (10 tests) covers:
+- the quest data, its real ids, the as-built flags (read from the area scripts) and the 1.15 × XP;
+- the chain Q20–Q24 with its gating;
+- S5 and the Mirrorcast recipe;
+- the NPC lines and greetings;
+- the unique data and drop rates;
+- each of the three effects.
+
+**Region driver:** `tests/integration/region5_driver.gd` (`REGION=5`; `REGION_LEVEL` 21, `REGION_SLOT` 10), wired
+in `tests/smoke_boot.gd`. It extends the Region IV driver.
+- Start state:
+  - Q1–Q19, S3 and S4 are done, with the earlier regions' flags (`sunswallower_defeated` among them), quest items
+    and waypoints;
+  - the kit is the best of 40 item-level-19 rares and the Crown of the Devoured Sun, plus 4 life and 4 mana flasks.
+- The route:
+  - Emberrest (Q20) → the north road → Lampwick Gate (Q20 in, Q21, S5 from Pell);
+  - the Boulevards: the Last Parade, the parade lamp, the reward chest; the alcove's mirror and its two chests;
+  - Lampwick (Q21 in, Q22, Q23);
+  - the Boulevards' waypoint → the Stopped Quarter: the west and south clocks, the workshop's clockwork and its
+    chests, the east clock (`stopped_quarter_time_restarted`), the archive gate, Bellwarden Ossory, the Hour Key;
+  - Lampwick (Q22 in);
+  - the Boulevards' waypoint → the Mirror Galleries: the west and east mirrors (`mirror_galleries_lock_portrait`),
+    the reflecting gallery's and the scriptorium's mirrors (`mirror_galleries_lock_glass`), the hidden mirror and
+    the reliquary, the glass stair;
+  - the Hall of Reflections: Selvane, the Silvered Eye, the portal home (Q23 and S5 in, Q24);
+  - the Boulevards' waypoint → the Stopped Quarter → the archive road → the Great Archive: the Archive Gate (both
+    items), the Nameless Archivist, home (Q24 in).
+- Every boss and named fight has a respawn `_route`, and boss time is logged per boss (Ossory, Selvane, the
+  Archivist).
+- The final checks:
+  - the Unwritten Name, the rare ring and the Mirrorcast recipe are received;
+  - the run ends between level 23 and 27;
+  - save/load gives a `SaveSnapshot` diff of "" with no repair notes;
+  - after the load: 18 world flags, 6 quests, 5 waypoints, both quest items, the Unwritten Name and the recipe.
+
+**Loop results** (assisted, `LOOP_SPEED=4`, level 21 →):
+
+| Class | Result | Deaths | Assists | Ossory | Selvane | Archivist | Kills | End level | Route |
+|---|---|---|---|---|---|---|---|---|---|
+| warden | 0 failures | 0 | 1 | 25.3 s | 38.9 s | 23.9 s | 214 | 25 | 999 s |
+| arcanist ¹ | 0 failures | 1 | 14 | 18.7 s | 23.7 s | 18.0 s | 219 | 25 | 2 040 s |
+| ranger ¹ | 0 failures | 0 | 21 | 50.3 s | 21.2 s | 29.4 s | 219 | 25 | 2 240 s |
+
+¹ Before the driver's loot fix below (the warden's first run was the same: 0 failures, 2 223 s).
+
+- Every class ends at level 25 from 21, as planned, so the quest XP needed no cut.
+- **Driver fix: the walk to far loot.** After the Mirror Galleries' reliquary, `_open_chests_near` picks up every
+  item lying anywhere in the area, and the bot's straight walk to loot left in the portrait hall pressed it into
+  walls for about 400 game seconds (20 s per item). `_loot_memory` now opens the hidden room's chests and picks up
+  only what lies within 6 m of them; the warden's route fell from 2 223 s to 999 s.
+- No blocked path, unreachable switch, wrong flag, lost reward or softlock was found. The arcanist's one death
+  (life 307) was early on the Boulevards and the run went on from the respawn route.
+- No game code was changed apart from the three effects in `LegendaryEffects`.
+
+**Open:**
+- The Meshy models (Selvane, the Nameless Archivist, three placeholder enemies) are still pending; FP-12 is marked
+  COMPLETED with that part PENDING.
+- Only three of the classes were looped (the brief asked for the warden and two more).
+- The arcanist and the ranger lean on assists (14 and 21 refills).

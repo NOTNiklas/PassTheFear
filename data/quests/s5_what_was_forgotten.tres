@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "s5_what_was_forgotten"
+kind = "side"
+display_name = "What Was Forgotten"
+description = "Pell the bookbinder says memories come loose from the Archive's books and lie about the city like dropped gloves. Three were hidden away by people who wanted them kept: behind a gate on the boulevards' ring road, in a shuttered workshop in the clockmakers' quarter, and in a reliquary in the Mirror Galleries. Each was sealed by a clock or a mirror nearby."
+prerequisites = PackedStringArray("q20_remembering_city")
+giver = "pell"
+turn_in = "pell"
+objectives = [{"id": "boulevards", "text": "Find the lost memory on the Hollow Boulevards", "type": "interact", "target": "hollow_boulevards_alcove", "count": 1}, {"id": "quarter", "text": "Find the lost memory in the Stopped Quarter", "type": "interact", "target": "stopped_quarter_alcove", "count": 1}, {"id": "galleries", "text": "Find the lost memory in the Mirror Galleries", "type": "interact", "target": "mirror_galleries_alcove", "count": 1}]
+reward_xp = 2000.0
+reward_items = PackedStringArray("shard_fortune", "shard_fortune", "shard_fortune", "shard_ascension", "shard_ascension")
+reward_gems = PackedStringArray("twin_echo")
+reward_rare_items = PackedStringArray("iron_ring")
