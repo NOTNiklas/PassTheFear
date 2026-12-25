@@ -3540,3 +3540,11 @@ with the EXE in the repository root.
 - Fixed a flaky test: `test_flame_rift_variants` now compares the eruption against the average burn tick, not the peak. One critical tick had made the peak as big as the eruption.
 - Suite 491/491, smoke 0, perf 0 budget warnings.
 - Next: FP-12h (Region V quests and the REGION=5 driver).
+
+### Merge – FP-12h (echoquest agent) (2026-12-25)
+- **Quests:** Q20–Q24 and S5, plus the Mirrorcast recipe.
+- **Uniques:** Unwritten Name (Q24 reward), Last Page (Archivist drop), Duke's Reflection (Selvane drop).
+- **Region V driver:** `tests/integration/region5_driver.gd` (`REGION=5`, slot 10). Warden, arcanist and ranger finish at 0 failures, each at level 25.
+- **Driver fix:** after the Galleries' reliquary the bot no longer chases loose loot across the area. It now picks up only what the hidden-room chests drop.
+- Suite 501/501, smoke 0. Region V (FP-12) is complete, except the own Meshy models.
+- Next: FP-13f/g (Inverted Spire, Void Heart and the Region VI bosses).
