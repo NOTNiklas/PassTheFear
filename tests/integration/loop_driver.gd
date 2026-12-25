@@ -254,6 +254,8 @@ func _clear(r: Dictionary, pick: Callable, cap: float, boss_fight: bool = false)
 				target.combatant.max_life(), target.get("phase"), p.combatant.life, p.combatant.mana, _next_slot(p)])
 		var to := target.global_position - p.global_position
 		to.y = 0.0
+		if to.length() < 0.05:
+			to = Vector3(0.05, 0.0, 0.0)  # an enemy right on the player: any direction backs off from it
 		var s := _next_slot(p)
 		var reach := 2.0
 		if s >= 0:
@@ -344,17 +346,21 @@ func _flasks(p: Player, r: Dictionary) -> void:
 
 
 ## Moves toward `dest` at the player's move speed for up to `time` game seconds.
+## Always takes at least one physics frame: callers loop on it, and a step that returned at once (already
+## there, e.g. backing off from an enemy standing exactly on the player) spun them forever in one frame.
 func _step_towards(p: Player, dest: Vector3, stop: float, time: float) -> void:
 	var t := 0.0
 	while t < time and is_instance_valid(p) and not p.is_dead():
 		var dt := get_physics_process_delta_time()
 		var flat := Vector3(dest.x, p.global_position.y, dest.z)
 		if p.global_position.distance_to(flat) <= stop:
-			return
+			break
 		p.visual.face(flat - p.global_position, false)
 		p.global_position = p.global_position.move_toward(flat, p.move_speed * dt)
 		await get_tree().physics_frame
 		t += dt
+	if t == 0.0:
+		await get_tree().physics_frame
 
 
 ## Walks to `dest`; gives up after `cap` game seconds (an item can land where the lane bot cannot go).

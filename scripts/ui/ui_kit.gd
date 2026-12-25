@@ -32,6 +32,7 @@ const STAT_NAMES := {
 	"focus_gain_inc": "% increased Combat Focus gained", "focus_on_block": "Combat Focus gained on Block",
 	"resonance_more": "% more Spell Damage per Resonance", "resonance_fire_energy": "Arcane Energy per resonant Fire spell",
 	"shadow_copy_damage": "% increased Shadow Copy Damage", "shadow_copy_add": "Shadow Copy on a full Blood Blade spend",
+	"added_fire_min": "Adds minimum Fire Damage to Attacks", "added_fire_max": "Adds maximum Fire Damage to Attacks",
 	"damage_fire": "% increased Fire Damage", "damage_chaos": "% increased Chaos Damage",
 	"burn_chance": "% Chance to Burn", "poison_chance": "% Chance to Poison",
 	# FP-01/FP-02 mastery stats

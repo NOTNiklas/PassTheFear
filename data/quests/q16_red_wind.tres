@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q16_red_wind"
+kind = "main"
+display_name = "The Red Wind"
+description = "South of the dune gate lie the Glass Dunes, where the Concord's city burned to glass. In the wyrm's rib bowl the red wind gathers – the Sunswallower's breath – and things come out of the sand with it. Under the bowl the Concord built a wind-forge to bank that wind. Idris asks you to survive the red wind and bank the forge."
+prerequisites = PackedStringArray("q15_salt_road")
+giver = "idris"
+turn_in = "idris"
+objectives = [{"id": "enter", "text": "Go down into the Glass Dunes", "type": "enter", "target": "glass_dunes", "count": 1}, {"id": "wind", "text": "Survive the Red Wind in the rib bowl", "type": "event", "target": "glass_dunes_red_wind", "count": 1}, {"id": "bank", "text": "Bank the wind-forge", "type": "interact", "target": "glass_dunes_wind_banked", "count": 1}]
+reward_xp = 3350.0
+reward_items = PackedStringArray("ash_shard", "ash_shard", "ash_shard", "ash_shard")

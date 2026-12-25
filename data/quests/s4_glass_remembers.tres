@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "s4_glass_remembers"
+kind = "side"
+display_name = "Glass Remembers"
+description = "Mirelle the glassblower says the Concord sealed what it valued behind poured glass, and cooled each seal with a valve somewhere near. Three caches were never found: one in the Glass Dunes, one in the Brass Graveyard, one under the forges. Find their cooling valves and see what the glass kept."
+prerequisites = PackedStringArray("q15_salt_road")
+giver = "mirelle"
+turn_in = "mirelle"
+objectives = [{"id": "dunes", "text": "Open the glass-sealed cache in the Glass Dunes", "type": "interact", "target": "glass_dunes_cache", "count": 1}, {"id": "graveyard", "text": "Open the glass-sealed cache in the Brass Graveyard", "type": "interact", "target": "brass_graveyard_cache", "count": 1}, {"id": "underforge", "text": "Open the glass-sealed cache in the Underforge", "type": "interact", "target": "underforge_cache", "count": 1}]
+reward_xp = 1750.0
+reward_items = PackedStringArray("shard_fortune", "shard_fortune", "shard_fortune", "shard_ascension")
+reward_gems = PackedStringArray("cinder_infusion")
+reward_rare_items = PackedStringArray("bone_amulet")

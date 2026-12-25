@@ -20,6 +20,15 @@ extends Node
 ##                 as lightning, to the nearest other Wet enemy within UNDERTOW_RADIUS m (a chain never chains).
 ##   coral_ward  – (FP-10h, Vaultwarden's Bulwark) blocking a hit grows a coral ward for CORAL_WARD_TIME s:
 ##                 +CORAL_WARD_ARMOR armour (DamageService.apply_hit adds extra_armor()).
+##   devoured_sun – (FP-11h, Crown of the Devoured Sun) a kill by the player while Burning restores
+##                 DEVOURED_SUN_HEAL of maximum life; the wearer cannot be Sand-Blinded (StatusController.apply
+##                 asks blocks_status()).
+##   dawnbreaker – (FP-11h, Dawnbreaker) every DAWN_EVERY-th attack hit by the player erupts like a heat vent
+##                 under the target: DAWN_MULT of the hit's damage as fire, with a Burn, to enemies within
+##                 DAWN_RADIUS m (an eruption never counts or erupts itself).
+##   tyrant_anvil – (FP-11h, The Tyrant's Anvil) blocking a hit heats the anvil ("anvil_heat" for
+##                 ANVIL_HEAT_TIME s): the player's next attack hit deals ANVIL_HEAT_BASE + ANVIL_HEAT_PER_LEVEL ×
+##                 level added fire damage (DamageService.apply_hit asks anvil_heat(), which spends it).
 
 const EFFECTS := {
 	"ember_heart": "Killing a Burning enemy spreads Burn to enemies within 4 m and leaves burning ground for 3 seconds.",
@@ -29,6 +38,9 @@ const EFFECTS := {
 	"tidebound": "While you stand in water, a kill makes your skills cost no mana for 2 seconds. Currents and whirlpools cannot carry you.",
 	"undertow": "Hits on Wet enemies chain 60% of their damage as lightning to another Wet enemy within 6 m.",
 	"coral_ward": "Blocking a hit grows a coral ward: +300 armour for 3 seconds.",
+	"devoured_sun": "Kills while you are Burning restore 3% of your maximum Life. You cannot be Sand-Blinded.",
+	"dawnbreaker": "Every fifth hit erupts like a heat vent under the target: 150% of the hit's damage as fire to enemies within 2.5 m, and they Burn.",
+	"tyrant_anvil": "Blocking a hit heats the anvil: your next attack within 4 seconds deals added fire damage (20 + 4 per level).",
 }
 const SPREAD_RADIUS := 4.0
 const BONE_PACT_LEECH := 0.08
@@ -45,6 +57,14 @@ const UNDERTOW_RADIUS := 6.0
 const CORAL_WARD_STATUS := "coral_ward"
 const CORAL_WARD_ARMOR := 300.0
 const CORAL_WARD_TIME := 3.0
+const DEVOURED_SUN_HEAL := 0.03
+const DAWN_EVERY := 5
+const DAWN_MULT := 1.5
+const DAWN_RADIUS := 2.5
+const ANVIL_HEAT_STATUS := "anvil_heat"
+const ANVIL_HEAT_TIME := 4.0
+const ANVIL_HEAT_BASE := 20.0
+const ANVIL_HEAT_PER_LEVEL := 4.0
 
 var spread_count := 0
 var zones_spawned := 0
@@ -52,6 +72,11 @@ var pact_healed := 0.0
 var thorns_reflected := 0.0
 var undertow_chains := 0
 var wards_grown := 0
+var sun_feasts := 0
+var dawn_hits := 0
+var dawn_eruptions := 0
+var anvil_heats := 0
+var anvil_spent := 0.0
 var _fire_ground: ReactionData
 
 
@@ -100,6 +125,9 @@ func _on_enemy_killed(ctx: Dictionary) -> void:
 		src.apply_status(THORNS_STATUS, THORNS_REFLECT, THORNS_TIME, src)
 	if not src.is_minion and not src.dead and src.has_status("wet") and active("tidebound"):
 		src.apply_status(TIDE_SURGE_STATUS, 1.0, TIDE_SURGE_TIME, src)
+	if not src.is_minion and not src.dead and src.has_status("burn") and active("devoured_sun"):
+		src.heal(src.max_life() * DEVOURED_SUN_HEAL)
+		sun_feasts += 1
 
 
 func _ember_heart(src: Combatant, target: Combatant) -> void:
@@ -123,6 +151,7 @@ func _ember_heart(src: Combatant, target: Combatant) -> void:
 func _on_hit(ctx: Dictionary) -> void:
 	_thorns(ctx)
 	_undertow(ctx)
+	_dawnbreaker(ctx)
 	var src = ctx.get("source")
 	if src == null or not is_instance_valid(src) or not src.is_minion or src.team != "player":
 		return
@@ -238,10 +267,12 @@ func _on_blocked(ctx: Dictionary) -> void:
 	var target = ctx.get("target")
 	if target == null or not is_instance_valid(target) or target.team != "player" or target.is_minion or target.dead:
 		return
-	if not active("coral_ward"):
-		return
-	if target.apply_status(CORAL_WARD_STATUS, CORAL_WARD_ARMOR, CORAL_WARD_TIME, target):
+	if active("coral_ward") and target.apply_status(CORAL_WARD_STATUS, CORAL_WARD_ARMOR, CORAL_WARD_TIME, target):
 		wards_grown += 1
+	if active("tyrant_anvil"):
+		var heat := ANVIL_HEAT_BASE + ANVIL_HEAT_PER_LEVEL * float(target.level)
+		if target.apply_status(ANVIL_HEAT_STATUS, heat, ANVIL_HEAT_TIME, target):
+			anvil_heats += 1
 
 
 ## coral_ward: armour added to `c` while the ward lasts (DamageService.apply_hit).
@@ -249,3 +280,64 @@ static func extra_armor(c: Combatant) -> float:
 	if c == null or not c.has_status(CORAL_WARD_STATUS):
 		return 0.0
 	return float(c.status.magnitude(CORAL_WARD_STATUS))
+
+
+## devoured_sun: true when `status_id` cannot take hold on `c` (the Crown's wearer is never Sand-Blinded).
+func blocks_status(c: Combatant, status_id: String) -> bool:
+	return status_id == "sandblind" and c != null and c.team == "player" and not c.is_minion and active("devoured_sun")
+
+
+## dawnbreaker: every DAWN_EVERY-th attack hit by the player erupts under its target.
+func _dawnbreaker(ctx: Dictionary) -> void:
+	var src = ctx.get("source")
+	var target = ctx.get("target")
+	if src == null or not is_instance_valid(src) or src.team != "player" or src.is_minion:
+		return
+	if target == null or not is_instance_valid(target) or target.team == "player":
+		return
+	var hit: HitData = ctx.get("hit")
+	if hit == null or not hit.is_attack or hit.tags.has("dawnbreaker") or not active("dawnbreaker"):
+		return
+	var total := 0.0
+	for v in (ctx.get("dealt", {}) as Dictionary).values():
+		total += float(v)
+	if total <= 0.0:
+		return
+	dawn_hits += 1
+	if dawn_hits % DAWN_EVERY != 0:
+		return
+	var actor: Node3D = target.actor()
+	if actor == null or not actor.is_inside_tree():
+		return
+	var pos := actor.global_position
+	dawn_eruptions += 1
+	Vfx.sparks(actor, pos + Vector3(0, 0.4, 0), Color(1.0, 0.6, 0.2), 18, 4.0, 0.5)
+	Vfx.ground_decal(actor, pos, DAWN_RADIUS, Color(1.0, 0.5, 0.15, 0.4), 0.6)
+	for hb in HitQuery.hurtboxes_in_radius(actor, pos, DAWN_RADIUS, Hurtbox.layer_for("enemy")):
+		var c: Combatant = hb.actor.get("combatant")
+		if c == null or c.dead:
+			continue
+		var h := HitData.new()
+		h.source = src
+		h.skill_id = "dawnbreaker"
+		h.tags = PackedStringArray(["dawnbreaker", "fire"])
+		h.damage = {"fire": total * DAWN_MULT}
+		h.can_be_evaded = false
+		h.status_effect = "burn"
+		h.status_chance = 100.0
+		h.attacker_level = src.level
+		DamageService.apply_hit(h, c)
+
+
+## tyrant_anvil: the added fire damage of `hit` (the player's next attack after a block); spends the heat.
+func anvil_heat(hit: HitData) -> float:
+	if hit == null or not hit.is_attack or not is_instance_valid(hit.source):
+		return 0.0
+	var src: Combatant = hit.source
+	if src.team != "player" or src.is_minion or not src.has_status(ANVIL_HEAT_STATUS):
+		return 0.0
+	var heat := float(src.status.magnitude(ANVIL_HEAT_STATUS))
+	src.status.remove(ANVIL_HEAT_STATUS)
+	src.status_changed.emit()
+	anvil_spent += heat
+	return heat
