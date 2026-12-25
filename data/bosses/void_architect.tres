@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "void_architect"
+engage_range = 15.0
+immune_statuses = PackedStringArray("taunted", "chill")
+loot_rolls = 9
+guaranteed_rare = 1
+loot_rarity_bonus = 460.0
+defeat_message = "The Void Architect comes apart along the lines it drew. Its frame falls slack, the tear in the crater closes, and the Rift is only a wound again – not a door."
+accent_color = Color(0.92, 0.32, 1.0, 1)

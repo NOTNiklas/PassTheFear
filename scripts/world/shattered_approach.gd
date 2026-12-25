@@ -5,7 +5,7 @@ extends RiftArea
 ## `shattered_approach_unmooring`): two gravity wells open on it, its edge starts to crumble, and three waves of
 ## voidspawn, rift stalkers and void seers come over the bridges. Once they fall the island's anchor can be driven
 ## (`shattered_approach_anchor`): the wells collapse, the edge steadies and the reward chest appears.
-## Exits: Meridian Watch (south), the Drifting Isles (east), the Inverted Spire (north; FP-13f, a placeholder sign).
+## Exits: Meridian Watch (south), the Drifting Isles (east), the stair down to the Inverted Spire (north; FP-13f).
 ## Authored in scenes/world/shattered_approach.tscn, composed by tools/layout/areas/shattered_approach.gd.
 ## documentation/gameplay/REGION_THE_RIFT.md §4.2
 

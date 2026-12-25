@@ -9,7 +9,7 @@ extends "res://tools/layout/rift_isles.gd"
 ##               gravity well and steadies the causeway beside it; all three still the ring and collapse the three
 ##               crushing wells round the central isle
 ##   centre      Kessra the Unmoored and her pack; she drops the Lodestone
-##   north       beyond the north isle, the road on to the Void Heart (FP-13g, a placeholder sign for now)
+##   north       on the north isle, the hanging ring on to the Void Heart (FP-13g)
 ##   north-west  off the ring, the hidden ledge (S6) with a chest
 ## About fifty voidspawn, rift stalkers, void seers, sentinels, collapsars and weavers in twelve packs, plus Kessra.
 
@@ -134,14 +134,14 @@ func _centre() -> void:
 	c.occupy(S(0, 0), 5.0)
 
 
-# ----------------------------------------------------------------- north: the Void Heart road (FP-13g placeholder)
+# ----------------------------------------------------------------- north: the hanging ring on to the Void Heart (FP-13g)
 func _void_heart_road() -> void:
 	c.begin("VoidHeartRoad")
 	var n := q(NORTH)
 	var top := Vector2(n.x - 3.0, n.y + 5.2)
 	c.prop("Rift_Portal", S(top.x, top.y), DOWN, 0.9)
-	c.point(LayoutPoint.Kind.SIGN, S(top.x + 3.2, top.y - 1.8), DOWN, {"label": "Look through the ring",
-		"text": "A ring of hanging stones, the void between them turning slowly. Far beyond, past the last of the isles, a crater of light where the fragment struck: the Void Heart. The ring will not take you yet. The Wayfinders say it wants two things the Rift has hidden."})
+	c.point(LayoutPoint.Kind.PORTAL, S(top.x, top.y), UP, {"target_area": "void_heart", "target_spawn": "from_isles",
+		"label": "The Void Heart (the hanging ring)", "model": "none"})
 	c.spawn("from_void_heart", S(n.x, n.y + 1.0), DOWN)
 	c.light(S(top.x, top.y) + Vector3(0, 2.6, 0.6), 1.0, 6.0, VOIDLIGHT, false)
 	c.occupy(S(top.x, top.y), 3.0)

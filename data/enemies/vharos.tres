@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "vharos"
+display_name = "Vharos, the Bound Orbit"
+model_path = "res://assets/enemies/BOS_HollowKing.glb"
+model_scale = 1.25
+model_tint = Color(0.62, 0.7, 1.15, 1.0)
+archetype = "boss"
+base_life = 1150.0
+life_per_level = 150.0
+base_damage = 18.0
+damage_per_level = 3.5
+damage_type = "physical"
+move_speed = 3.5
+attack_range = 3.8
+attack_windup = 0.8
+attack_recover = 0.75
+attack_cooldown = 1.25
+attack_shape = "cone"
+attack_radius = 4.6
+projectile_speed = 14.0
+projectile_color = Color(0.5, 0.65, 1.0, 1)
+xp = 760.0
+armor = 220.0
+resistances = {"chaos": 50.0, "cold": 30.0, "lightning": 10.0, "fire": -25.0}
+status_effect = "bleed"
+status_chance = 25.0
+body_radius = 1.1
+stagger_threshold = 0.5
+loot_chance = 1.0
