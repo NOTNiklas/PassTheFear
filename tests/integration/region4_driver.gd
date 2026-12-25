@@ -307,7 +307,11 @@ func _dunes(cid: String, r: Dictionary) -> bool:
 	if ev == null:
 		return false
 	var t := gt
+	var deaths: int = r["deaths"]
 	while not GameState.has_flag("glass_dunes_red_wind") and gt - t < SECTION_CAP * 1.5:
+		if r["deaths"] != deaths:  # the area reset: the event starts over, and so does its time
+			deaths = r["deaths"]
+			t = gt
 		ev = _red_wind()
 		if ev == null:
 			await _wait(0.5)

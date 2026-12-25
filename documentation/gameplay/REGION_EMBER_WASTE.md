@@ -651,27 +651,39 @@ extends the Region III driver.
   - save/load gives a `SaveSnapshot` diff of "" with no repair notes;
   - after the load: 18 world flags, 6 quests, 6 waypoints, both quest items, the Crown and the recipe.
 
-**Loop results** (assisted, `LOOP_SPEED=4`, level 17 →):
+**Loop results** (assisted, `LOOP_SPEED=4`, level 17 →, on the tree merged with `claude/bold-knuth-ehkjew`
+and the fixes below):
 
-| Class | Result | Deaths | Assists | Vask | Anvilheart | Sunswallower | End level |
-|---|---|---|---|---|---|---|---|
-| warden | 0 failures | 1 | 78 | – ¹ | 31.9 s | 163.5 s | 21 |
-| arcanist | 0 failures | 0 | 2 | – ¹ | 23.2 s | 29.3 s | 21 |
-| ranger | 0 failures | 0 | 26 | 31.5 s | 21.7 s | 33.2 s | 21 |
-| summoner | 0 failures | 0 | 6 | 1.8 s | 14.8 s | 18.1 s | 21 |
-| bloodbinder | BB_RESULT |
+| Class | Result | Deaths | Assists | Vask | Anvilheart | Sunswallower | Kills | End level |
+|---|---|---|---|---|---|---|---|---|
+| warden | 0 failures | 0 | 29 | 62.4 s | 29.8 s | 150.4 s | 180 | 21 |
+| arcanist | 0 failures | 0 | 0 | 16.7 s | 23.4 s | 31.5 s | 187 | 21 |
+| ranger | 0 failures | 0 | 53 | 50.7 s | 17.2 s | 21.5 s | 194 | 21 |
+| summoner | 0 failures | 0 | 2 | 24.4 s | 17.8 s | 19.9 s | 190 | 21 |
+| bloodbinder ¹ | 0 failures | 0 | 9 | 34.7 s | 48.0 s | 47.7 s | 182 | 21 |
 
-¹ Measured before Vask's timer started at the yard gate: he died on the approach.
+¹ Run before the last base merge and before the driver's step fix, under the local debugger (`-d`).
 
-- The warden's death was at the Sun Temple's sanctum mouth. Burn ticks and a 43 fire hit landed with no flasks
-  left. The retry won.
 - Every class ends at level 21 from 17, as planned (20–21).
-- No game bugs were found: no blocked path, unreachable switch, wrong flag, lost reward or softlock.
+- **Game bug fixed: the Underforge glass cache was open to the rock.** `room(CACHE, {}, ["W"])` left the cache's
+  whole west side unwalled; only the 7 m corridor mouth closed it, so about 2.5 m either side of the iron door
+  led out of the dungeon. The bloodbinder walked out there and wandered outside the rooms. The room is now
+  `room(CACHE, {"W": [0.0]})`, so it is walled either side of the door. `scenes/world/underforge.tscn` was
+  recomposed: two wall pieces were added, and nothing else moved. `test_underforge` checks both walls.
+- **Driver bug fixed: a one-frame infinite loop.** When an enemy stood exactly on a ranged-kit bot (`to` = 0, as
+  seen in the debugger in the Crucible Deep), the back-off step returned without waiting a frame, and `_clear`
+  spun forever inside one frame. The run then went quiet until the timeout. `_step_towards` now always takes at
+  least one physics frame, and a zero offset backs off along +X.
+- The driver also restarts the Red Wind's time cap after a death (the area resets, and the event starts
+  over). A warden death at the bowl had run out the old cap.
+- No other blocked path, unreachable switch, wrong flag, lost reward or softlock was found.
 - A probe walked a body to every switch and chest from twelve sides. Every valve can be reached within the
-  2.6 m interact range (physics lets a body stand about 1 m from the smelter valve). The bot's own walk stops
-  near 3 m from three valves, a bot limit.
+  2.6 m interact range. The bot's own straight-line walk stops 3–4.7 m from some valves (the bellows valve is
+  behind the pipes), a bot limit; the driver interacts from there.
+- `R4_TRACE=1` prints the bot's position, route and the enemies near it every 20 game seconds.
 
 **Open:**
 - The Meshy models (Anvilheart, the Sunswallower, three placeholder enemies) are still pending.
 - There is no "temple" ambience bed yet.
-- The warden leans on assists (78 refills) and takes 2½ minutes for the Sunswallower.
+- The warden and the ranger lean on assists (29 and 53 refills), and the warden takes 2½ minutes for the
+  Sunswallower.
