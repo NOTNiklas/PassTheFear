@@ -9,7 +9,7 @@ const ART_DIR := "res://assets/ui/loading/"
 const TIP_SECONDS := 6.5
 const REGIONS := {"hub": "Region I  ·  The Ashmark", "thornwatch": "Region II  ·  The Bloodwood",
 	"saltmere": "Region III  ·  The Sunken Crown", "emberrest": "Region IV  ·  The Ember Waste",
-	"lampwick": "Region V  ·  The City of Echoes"}
+	"lampwick": "Region V  ·  The City of Echoes", "meridian_watch": "Region VI  ·  The Rift"}
 const MARGIN := 96.0
 
 var area_id := ""

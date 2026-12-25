@@ -5,7 +5,7 @@ extends LayoutNode
 ## `required_item` is held, swinging away from its front (+Z). Built before the navigation bake, so a
 ## shut gate blocks paths until it opens (a navigation link opens with it).
 
-enum Model { WOOD, IRON, SPHINCTER, THORN, VAULT, SUN, ARCHIVE }
+enum Model { WOOD, IRON, SPHINCTER, THORN, VAULT, SUN, ARCHIVE, RIFT }
 ## FP-09c SPHINCTER: the Hollow Root's organic gate – its flesh petals shrink back into the root ring.
 ## FP-09f THORN: a living thorn wall (the Mire Matron's island, the Thornheart); it withers like the
 ## sphincter's petals.
@@ -15,8 +15,10 @@ enum Model { WOOD, IRON, SPHINCTER, THORN, VAULT, SUN, ARCHIVE }
 ## the sand and the sun-wheel on the lintel flares.
 ## FP-12c ARCHIVE: the City of Echoes' Archive Gate (Echo_Arch); two bronze clock-lattice leaves slide back into
 ## the piers, the veil of stilled memory between them fades and the arch's clock runs on.
+## FP-13c RIFT: the Rift Gate (Rift_Portal); a dark ward seals the void membrane until it opens, then the ward
+## fades, the membrane's swirl starts to turn and the gate lights magenta.
 const MODELS := ["Gate", "Gate_Iron", "Root_Sphincter", "Blood_Thorn_Wall", "Sunk_Vault_Door", "Waste_Gate_Arch",
-	"Echo_Arch"]
+	"Echo_Arch", "Rift_Portal"]
 
 @export var model: Model = Model.WOOD:
 	set(v):

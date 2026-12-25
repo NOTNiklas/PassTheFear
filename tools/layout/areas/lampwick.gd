@@ -14,6 +14,8 @@ extends RegionComposition
 ##   south      the north road back down to Emberrest (a gap in the houses); the waypoint and Lamplighter Maren
 ##              on the way in
 ##   north-east a stopped clock tower; north-west a faceless Recorder statue
+##   south-east FP-13d: beyond the south road's gap the lamplit road forks east to Meridian Watch (Region VI), folding
+##              back on itself until the Nameless Archivist falls (composed last, so the rest keeps its placements)
 ## Outside the houses the dusk city goes on: facades, ruins and a broken colonnade, no way through.
 
 const SCENE := "res://scenes/world/lampwick.tscn"
@@ -53,6 +55,7 @@ func compose(comp: LayoutComposer) -> void:
 	_outside()
 	_dressing()
 	_ground()
+	_meridian_road()
 
 
 ## Yaw that turns a model's +X (a street lamp's arm) towards `target` from `from`.
@@ -251,3 +254,16 @@ func _ground() -> void:
 		c.path("echo_flagstone", sq, t, 3.2, 2, 1.0)
 	c.path("echo_cobble", S(GATE.x, GATE.y), S(GATE.x, GATE.y + 14.0), 7.0, 1, 1.0)
 	c.path("echo_cobble", S(ROAD.x, ROAD.y), S(ROAD.x, ROAD.y - 10.0), 6.0, 1, 1.5)
+
+
+# ----------------------------------------------------------------- south-east: the lamplit road east to Meridian Watch (FP-13d)
+func _meridian_road() -> void:
+	c.begin("MeridianRoad")
+	var road := S(9.5, -25.0)
+	c.point(LayoutPoint.Kind.PORTAL, road, RIGHT, {"target_area": "meridian_watch", "target_spawn": "from_lampwick",
+		"label": "Meridian Watch (the lamplit road east)", "model": "none", "requires_flag": "nameless_archivist_defeated",
+		"locked_text": "The road east folds back on itself while the Archivist still writes."})
+	lamp(S(6.5, -22.8), S(9.5, -25.0), true, 0.9)
+	c.prop("Village_Signpost", S(5.5, -27.0), RIGHT + 20.0, 0.85)
+	c.path("echo_cobble", S(ROAD.x + 2.0, ROAD.y - 4.5), S(11.0, -25.5), 4.5, 2, 1.5)
+	c.spawn("from_meridian", S(2.5, -23.0), UP)

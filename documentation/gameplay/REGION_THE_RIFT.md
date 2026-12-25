@@ -261,9 +261,9 @@ the per-level growth.
 | Well and crumble pools | the boss's timed pools as wells or dropping floor | `BossPhaseData.pool_kind = "gravity_well"` / `"crumble"`, `Boss.spawn_pool` | done (FP-13a) |
 | Region lighting preset | deep blue starlight, magenta void light | `RegionComposition.RIFT` (+ `VOIDLIGHT`, `RIFTBLUE`), `kit_gallery.gd` `LIGHT=rift` | done (FP-13b) |
 | Ground materials | void rock with lit fissures, crystal ground, star-field abyss | `GroundKit` ids, `build_ground.py` | done (FP-13b) |
-| Anchor switch | a switch style that drives `Rift_Anchor`'s chain taut | `LayoutPoint.SwitchStyle` | FP-13c |
-| Rift gate | the boss gate opens on two items | `LayoutDoor` on `Rift_Portal` | FP-13c |
-| Ambience and music | "void", "orrery" beds | `MusicDirector.AMBIENCE` | FP-13e/f |
+| Anchor switch | a switch style that drives `Rift_Anchor`'s chain taut | `LayoutPoint.SwitchStyle.ANCHOR`, `Interactable.prepare_anchor`/`_drive_anchor` | done (FP-13c) |
+| Rift gate | the boss gate opens on two items | `LayoutDoor.Model.RIFT` on `Rift_Portal`, `Door._build_rift` | done (FP-13c) |
+| Ambience and music | "void", "orrery" beds | `MusicDirector.AMBIENCE` | "void" done (FP-13e); "orrery" FP-13f |
 
 ## 8. Assets
 
@@ -446,3 +446,57 @@ the portal use emissive materials; at most 12 dynamic lights per area.
   - `rift_abyss` is still a vivid floor up close; use it for the void beyond the islands, not under play;
   - the ground textures are tile-repetitive from high cameras (like the other regions').
 - Tests: `test_rift_kit` (3). `test_ashmark_kit` now includes `ENV_Rift_*` with the 5k budget.
+
+## 13. As built (FP-13c/d/e, 2026-12-25)
+
+**FP-13c, the pieces.**
+- *Anchor switch.* `LayoutPoint.SwitchStyle.ANCHOR` ("anchor") wears `Rift_Anchor` and uses the kit collider.
+  - Undriven: the 52 chain links sag (`Interactable.anchor_sag`, up to 0.55 m mid-chain), the RAnStone* meshes are dark, and a faint magenta light flickers.
+  - Driving it turns the stones blue, puts up a steady blue light (1.6, range 7) and tweens the links taut.
+  - Its flag drops every hazard with that `off_flag`, the wells and the crumbling slabs included.
+- *Rift Gate.* `LayoutDoor.Model.RIFT` uses `Rift_Portal`.
+  - Shut: a dark ward fills the oval, the swirl (RPSwirl*, RPEye) hangs still and the magenta light is dim.
+  - Opening fades the ward, raises the light to 2.4 and spins the swirl (`Door.rift_spinning()`).
+  - It opens on flag(s) plus an item, like the Archive gate. Meant for FP-13g with the Lodestone and the Star-Chart.
+- *Beacon shrine.* Any `Rift_*` shrine look gets a pulsing rift-blue light at 3.3 m.
+
+**FP-13d, the hub and the road.**
+- *Meridian Watch* (`meridian_watch`, level 26, hub of Region VI) is a camp across three joined islands.
+  - It has the beacon shrine, a waypoint, the stash, Corwen's forge (smithy) and Old Tamsin's wagon (trader).
+  - The anchor bridge runs east to the first isle, where the arch leads on to the Approach.
+  - The lamplit road runs west back to Lampwick Gate.
+  - NPCs: Wayfinder Sabeth (`sabeth`) at the bridge head and Corwen (`corwen`) at the forge. Both have greetings and topics but no quest lines; FP-13h adds them.
+  - Spawns: `default`, `from_lampwick`, `from_approach`, `from_first_isle`.
+- *Lampwick Gate's road east.* `_meridian_road()` is the last call in `lampwick.gd`.
+  - A portal to `meridian_watch/from_lampwick`, with a lamp, a signpost, cobbles and the spawn `from_meridian`.
+  - Gated by `nameless_archivist_defeated`.
+  - The scene diff only adds nodes (the `MeridianRoad` group); the existing nodes keep their unique ids.
+- Routing, the loading line "Region VI · The Rift", the loading art for all three areas, and the "void" ambience bed (a beating sub-drone, crystal chimes, a falling groan).
+
+**FP-13e, the areas.** Both run on `RiftArea` (`scripts/world/rift_area.gd`). It points every crumbling slab's `return_point` at the nearest island centre, so a fall never drops the player beside a causeway. The layouts use `tools/layout/rift_isles.gd`:
+- islands are circles of rock over the abyss, ringed by debris colliders;
+- bridges and roads open gaps in the ring;
+- causeways of crumbling slabs on alternating beats are walled at the sides.
+
+- *The Shattered Approach* (`shattered_approach`, level 26; 132 m, eight islands, 50 monsters in 12 packs).
+  - Gravity wells: one on the entry bridge and four by the packs. Two crumbling slabs on the north isle, plus the 5-slab causeway in the west.
+  - *The Unmooring* (`shattered_approach_unmooring`, 3 waves of 7/8/9 over three bridges) starts on the central island. Its first wave opens two wells and an 8-tile crumbling rim. Each rim tile falls back towards the centre, and all of them hang on `shattered_approach_anchor`.
+  - The anchor switch (`requires_flag` = the event flag) collapses them and drops the reward chest.
+  - Also here: the waypoint, the hidden ledge (S6) with a chest beyond a bridge, and the exits east to the Isles and south to the Watch.
+  - North stands the stair placeholder (SIGN) for the Inverted Spire, with spawn `from_spire`.
+- *The Drifting Isles* (`drifting_isles`, level 27; 140 m; a ring of six isles at r 40 round a central isle; 52 monsters).
+  - The ring alternates bridges with three 6-slab causeways. A spoke bridge runs from the entry to the centre.
+  - Three anchors: `drifting_isles_anchor_east`, `drifting_isles_anchor_north`, `drifting_isles_anchor_west` (on the south-east, north and south-west isles). Each collapses its isle's well and steadies the next causeway.
+  - When all three are driven, `drifting_isles_anchored` is set and the three crushing wells round the central isle collapse.
+  - *Kessra the Unmoored* (encounter `kessra`) is a rare Rift Stalker with +1 modifier and +80 % more life. Each leap (the ravager charge) leaves a 5 m gravity well for 5 s. She sets `drifting_isles_kessra_defeated` and drops `lodestone` (new quest item).
+  - Also here: the waypoint, the Wayfinders' sign, the hidden ledge (S6) with a chest, and the Void Heart ring placeholder (SIGN) with spawn `from_void_heart` north.
+
+**Placeholders for FP-13f/g.**
+- The Inverted Spire stair stands at screen (0, 51) on the Approach's north isle, next to spawn `from_spire`. Swap the SIGN for a PORTAL to `inverted_spire`.
+- The Void Heart ring stands at screen (-3, 45.2) on the Isles' north isle, next to spawn `from_void_heart`. Swap the SIGN for a PORTAL, or a RIFT door on the Lodestone and the Star-Chart.
+
+**Budgets.**
+- Lights per area: 7, 6 and 3.
+- Wells and slabs in the layout: 0/0, 5/7 and 6/18. The Unmooring adds 2 wells and 8 slabs at runtime.
+- `tests/integration/test_rift_areas.gd` (6 tests) covers all of the above.
+

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "corwen"
+display_name = "Corwen"
+title = "Chain-wright"
+greeting = "Mind the sparks. Every link on that bridge came off this anvil, and every one of them has my mark. If one ever breaks, come and tell me. If you can."
+look_class = "warrior"
+plate_color = Color(0.85, 0.8, 0.7, 1)
+topics = [{"text": "The anchors", "node": "anchors"}, {"text": "Lost links", "node": "links"}]
+dialogue = {"anchors": {"text": "Iron cage, blue lodestone, four chains staked into rock that has not moved yet. Drive one and whatever it stands on stops drifting, and the wells near it close up like a fist opening. The deep does not like iron. Nobody knows why. I do not ask.", "options": [{"text": "Back", "next": ""}]}, "links": {"text": "When a crossing goes bad the chain goes with it, and the links scatter over the isles. Good iron, my iron. Out there it rusts into the void. I hate to waste it.", "options": [{"text": "Back", "next": ""}]}}

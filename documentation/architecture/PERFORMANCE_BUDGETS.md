@@ -281,3 +281,20 @@ The throne, the old worst case, is now at 22 % of the 2 000 draw-call budget.
   kinds that use the same material still draw as separate batches (one MultiMesh per piece), but they share
   the material and texture state, and their textures are loaded once (12 MB for the library instead of
   ~60 MB embedded). Draw calls per batch = materials of the piece (KIT_REFERENCE.md §2, column Mats).
+
+### Region VI hub and first areas (FP-13d/e, 2026-12-25)
+`PERF=1 PERF_AREAS=meridian_watch,shattered_approach,drifting_isles`, headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| meridian_watch (hub) | 0 | 0.00 | 0.84 | 0.64 | 1 043 | 8 ms | PASS |
+| shattered_approach | 50 | 0.46 | 2.85 | 2.45 | 2 853 | 10 ms | PASS |
+| drifting_isles | 52 incl. Kessra | 0.50 | 2.85 | 3.13 | 2 985 | 11 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`.
+- Layout lights: the Watch 7, the Approach 6, the Isles 3. Each well and crumbling slab adds its own OmniLight.
+- The Approach starts with 5 wells and 7 slabs; the Unmooring adds 2 wells and 8 rim slabs while it runs.
+- The Isles have 6 wells and 18 slabs (cap 10 / 24), and Kessra's short-lived landing wells come on top.
+- The island rims are many small debris colliders and props: the static batcher instances 199 (Approach) and 170 (Isles) models into 88 and 68 multimeshes.
+- Draw calls were not measured (headless).
+

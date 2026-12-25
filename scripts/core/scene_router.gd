@@ -41,6 +41,10 @@ const AREAS := {
 	"mirror_galleries": {"scene": "res://scenes/world/mirror_galleries.tscn", "name": "The Mirror Galleries", "level": 23, "hub": "lampwick"},
 	"hall_of_reflections": {"scene": "res://scenes/world/hall_of_reflections.tscn", "name": "The Hall of Reflections", "level": 24, "hub": "lampwick"},
 	"great_archive": {"scene": "res://scenes/world/great_archive.tscn", "name": "The Great Archive", "level": 25, "hub": "lampwick"},
+	# Region VI – the Rift (FP-13)
+	"meridian_watch": {"scene": "res://scenes/world/meridian_watch.tscn", "name": "Meridian Watch", "level": 26, "hub": "meridian_watch"},
+	"shattered_approach": {"scene": "res://scenes/world/shattered_approach.tscn", "name": "The Shattered Approach", "level": 26, "hub": "meridian_watch"},
+	"drifting_isles": {"scene": "res://scenes/world/drifting_isles.tscn", "name": "The Drifting Isles", "level": 27, "hub": "meridian_watch"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
