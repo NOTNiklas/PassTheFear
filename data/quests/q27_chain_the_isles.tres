@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+quest_id = "q27_chain_the_isles"
+kind = "main"
+display_name = "Chain the Isles"
+description = "East of the Approach the Drifting Isles turn in a slow ring round a central isle. Three Wayfinder anchors stand on the ring, never driven. Drive all three and the ring stops; then the wells round the central isle close, and Kessra the Unmoored, who was a Wayfinder once, can be reached. She carries the Lodestone, the stone that pulls."
+prerequisites = PackedStringArray("q26_the_unmooring")
+giver = "sabeth"
+turn_in = "sabeth"
+objectives = [{"id": "east", "text": "Drive the east anchor", "type": "interact", "target": "drifting_isles_anchor_east", "count": 1}, {"id": "north", "text": "Drive the north anchor", "type": "interact", "target": "drifting_isles_anchor_north", "count": 1}, {"id": "west", "text": "Drive the west anchor", "type": "interact", "target": "drifting_isles_anchor_west", "count": 1}, {"id": "kessra", "text": "Defeat Kessra the Unmoored", "type": "event", "target": "drifting_isles_kessra_defeated", "count": 1}, {"id": "lodestone", "text": "Take the Lodestone", "type": "item", "target": "lodestone", "count": 1}]
+reward_xp = 4890.0
+reward_passive_points = 1

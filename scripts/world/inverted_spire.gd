@@ -19,6 +19,10 @@ const ROOMS: Array = [
 ]
 enum { FOOT, NAVE, LEDGE, STAIRWELL, ORRERY_STAIR }
 
+## FP-13h: the hidden ledge's chest holds one of Corwen's anchor links (S6); opening it sets this flag.
+const LINK_FLAG := "inverted_spire_link"
+const LINK_CHEST := Vector2(-33.5, 31.5)
+
 
 func _init() -> void:
 	area_id = "inverted_spire"
@@ -33,3 +37,4 @@ static func room_centres() -> Array:
 
 func populate() -> void:
 	steady_falls(room_centres())
+	link_chest(LINK_FLAG, LINK_CHEST)

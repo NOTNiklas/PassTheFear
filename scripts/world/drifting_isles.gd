@@ -29,6 +29,10 @@ var kessra: Enemy
 var leap_wells := 0
 var _was_leaping := false
 
+## FP-13h: the hidden ledge's chest holds one of Corwen's anchor links (S6); opening it sets this flag.
+const LINK_FLAG := "drifting_isles_link"
+const LINK_CHEST := Vector2(-53.0, 31.0)
+
 
 func _init() -> void:
 	area_id = "drifting_isles"
@@ -44,6 +48,7 @@ static func isle_centres() -> Array:
 
 func populate() -> void:
 	steady_falls(isle_centres())
+	link_chest(LINK_FLAG, LINK_CHEST)
 	if driven_anchors() == ANCHORS.size() and not GameState.has_flag(ANCHORED):
 		GameState.set_flag(ANCHORED)
 	var list: Array = layout_result.get("encounters", {}).get(KESSRA, [])

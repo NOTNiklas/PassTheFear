@@ -13,6 +13,8 @@ func _ready() -> void:
 		which = "res://tests/integration/input_driver.gd"
 	elif OS.get_environment("PERF") != "":
 		which = "res://tests/performance/perf_driver.gd"
+	elif OS.get_environment("REGION") == "6":
+		which = "res://tests/integration/region6_driver.gd"
 	elif OS.get_environment("REGION") == "5":
 		which = "res://tests/integration/region5_driver.gd"
 	elif OS.get_environment("REGION") == "4":

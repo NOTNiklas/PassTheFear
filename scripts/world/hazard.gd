@@ -388,6 +388,8 @@ func carry_all(delta: float) -> void:
 		var moved := Vector3.ZERO
 		if b == area.player and LegendaryEffects.stands_fast(area.player.combatant):
 			moved = flow_at(b.global_position)  # FP-10h Tidebound Diadem: in the water, but not carried
+		elif b == area.player and kind == "gravity_well" and LegendaryEffects.well_fast(area.player.combatant):
+			moved = flow_at(b.global_position)  # FP-13h Architect's Plumb: in the well, but not pulled
 		else:
 			moved = carry(b, delta)
 		if kind == "gravity_well":

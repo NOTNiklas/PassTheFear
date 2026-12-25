@@ -34,3 +34,26 @@ func rift_hazard(kind: String, pos: Vector3, diameter: float, off_flag: String, 
 	if kind == "crumble":
 		h.return_point = to_global(rtn) if rtn != Vector3.INF else Vector3.INF
 	return h
+
+
+## FP-13h (S6 "Broken Links"): the layout's chest nearest to screen point `at` (within LINK_REACH m) holds one of
+## Corwen's lost anchor links; opening it sets world flag `flag` (the quest's interact objective). Returns the chest.
+const LINK_REACH := 4.0
+
+
+func link_chest(flag: String, at: Vector2) -> Interactable:
+	var want := to_global(screen(at))
+	var best: Interactable = null
+	for n in layout_result.get("points", []):
+		var it := n as Interactable
+		if it == null or it.kind != "chest" or it.global_position.distance_to(want) > LINK_REACH:
+			continue
+		if best == null or it.global_position.distance_to(want) < best.global_position.distance_to(want):
+			best = it
+	if best != null:
+		best.used.connect(func(_by: Node) -> void:
+			if not GameState.has_flag(flag):
+				GameState.set_flag(flag)
+				EventBus.message.emit("Among the hoard lies a length of anchor chain, a link stamped with Corwen's mark.",
+					Color(0.75, 0.8, 0.9)))
+	return best
