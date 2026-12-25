@@ -306,11 +306,15 @@
     {
       "time": "2026-12-25 15:57 UTC",
       "msg": "sunquest merged (FP-11h); v0.100019 with EXE refresh"
+    },
+    {
+      "time": "2026-12-25 16:54 UTC",
+      "msg": "voidwalk merged (FP-13c/d/e); flaky flame-rift test fixed"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-25 15:57 UTC"
+  "updated": "2026-12-25 16:54 UTC"
 }

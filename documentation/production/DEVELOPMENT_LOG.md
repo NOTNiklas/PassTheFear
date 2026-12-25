@@ -3529,3 +3529,14 @@ with the EXE in the repository root.
 - Work now runs at a reduced pace: one agent at a time, to stay inside the usage limits.
 - Next: FP-13c/d/e (voidwalk agent resumes), then FP-12h (Region V quests and the REGION=5 driver).
 - Open: own Meshy models for every placeholder boss and enemy.
+
+### Merge – FP-13c/d/e (voidwalk agent) (2026-12-25)
+- New areas:
+  - Meridian Watch: the Region VI hub, with Sabeth and Corwen.
+  - The Shattered Approach: the Unmooring event and an anchor.
+  - The Drifting Isles: three anchors, and the rare Kessra, who drops the Lodestone.
+- Lampwick's road east now opens after `nameless_archivist_defeated`.
+- New shared code: `scripts/world/rift_area.gd` (falling players return to the nearest island) and `tools/layout/rift_isles.gd`.
+- Fixed a flaky test: `test_flame_rift_variants` now compares the eruption against the average burn tick, not the peak. One critical tick had made the peak as big as the eruption.
+- Suite 491/491, smoke 0, perf 0 budget warnings.
+- Next: FP-12h (Region V quests and the REGION=5 driver).

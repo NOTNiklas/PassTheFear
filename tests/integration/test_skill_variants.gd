@@ -148,7 +148,9 @@ func test_flame_rift_variants() -> void:
 	runner.check(SkillExecutor.ground_bursts == bursts + 1, "Volcanic Rift erupts once")
 	# tick counts follow frame timing and hit rolls vary, so judge the eruption by its own hit: one blow far
 	# bigger than any burn tick
-	runner.check(t_near[2] > plain_peak * 2.0, "the eruption lands one big hit (%.0f vs ticks of %.0f)" % [t_near[2], plain_peak])
+	# compare against the average tick: a single crit tick can make the peak as big as the eruption
+	var plain_avg: float = plain_dmg / maxf(plain_hits, 1)
+	runner.check(t_near[2] > plain_avg * 2.0, "the eruption lands one big hit (%.0f vs average tick %.1f, peak %.0f)" % [t_near[2], plain_avg, plain_peak])
 	# Wandering Rift: walks out to the far enemy
 	t_far[1] = 0
 	SkillExecutor.execute(rift, _mods(1, ["wandering_rift"]), p, Vector3(0, 0, 10))
