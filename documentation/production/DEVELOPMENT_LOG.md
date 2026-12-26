@@ -3594,3 +3594,12 @@ with the EXE in the repository root.
   - The Unmade Shallows, with three clamps and the rare Ysolt, who drops the Ember Caul.
 - **Checks:** suite 538/538, smoke 0, perf 0 warnings.
 - **Next:** FP-14f/g, the Marrow Vaults, the Cradle of Ash with Hesk, and the Heart Chamber with Kaerunis.
+
+### Merge – FP-14f/g (kaerunis agent) (2026-12-26)
+- **Marrow Vaults:** a dungeon at level 33.
+- **Cradle of Ash:** Hesk the Ribkeeper, who drops the Marrow Seal.
+- **Heart Chamber:** the Heart Gate opens with the Ember Caul and the Marrow Seal. Behind it is Kaerunis in 4 phases.
+- **Epilogue hook:** the `campaign_ended` signal and `open_epilogue()`, for FP-15/16.
+- **Shared boss code:** a new arena edge now replaces the previous one instead of stacking on it.
+- **Checks:** suite 545/545, smoke 0, perf 0 warnings.
+- **Next:** FP-14h, the quests Q30–Q34 and S7, uniques, and the REGION=7 driver.

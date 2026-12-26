@@ -330,11 +330,15 @@
     {
       "time": "2026-12-26 11:38 UTC",
       "msg": "hearthdeep merged (FP-14c/d/e)"
+    },
+    {
+      "time": "2026-12-26 12:22 UTC",
+      "msg": "kaerunis merged (FP-14f/g)"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-26 11:38 UTC"
+  "updated": "2026-12-26 12:22 UTC"
 }
