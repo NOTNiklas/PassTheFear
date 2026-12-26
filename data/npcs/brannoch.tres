@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "brannoch"
+display_name = "Brannoch"
+title = "Bone-carver"
+greeting = "Mind the shavings. That is old bone, older than the stair. If you have steel that needs mending, set it on the bench; I can work more than bone, if I must. I just like bone better. It remembers."
+look_class = "warrior"
+plate_color = Color(0.9, 0.82, 0.68, 1)
+greetings = [{"flag": "ribwall_descent_first_beat", "text": "The ribs in the Descent rang when the hall beat. I heard them from here, like a choir tuning. You stood in the middle of that? Then you have better ears than sense."}]
+topics = [{"text": "The bone", "node": "bone"}, {"text": "The flutes", "node": "flutes"}, {"text": "The Keeper", "node": "keeper"}]
+dialogue = {"bone": {"text": "Everything down here grew before the world did. The ribs in the Descent belonged to something that walked on the god's back when the god was young. The bone is hard as iron and sings when you cut it. I cut it carefully.", "options": [{"text": "Back", "next": ""}]}, "flutes": {"text": "The Hearthbound sang over the wound with flutes cut from that bone, one for every voice in the choir. I carve them still, though there is nobody left to play them but the Keeper. Three of the old ones went down into the dark with their players. I would like them back, someday.", "options": [{"text": "Back", "next": ""}]}, "keeper": {"text": "Yselde found me at the foot of the stair with my leg broken and a pack full of bone. She set the leg, and she let me stay. She talks to the altar when she thinks I am asleep. I do not tell her that I am not.", "options": [{"text": "Back", "next": ""}]}}

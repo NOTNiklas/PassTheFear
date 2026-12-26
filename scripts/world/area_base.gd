@@ -472,6 +472,10 @@ const ECHO_LAMP_WARM := Color(1.0, 0.74, 0.46)
 ## FP-13c: the Wayfinders' ice-blue (the beacon shrine, a driven anchor's lodestone) against the Rift's magenta.
 const RIFT_BLUE := Color(0.38, 0.6, 1.0)
 const RIFT_MAGENTA := Color(0.92, 0.32, 1.0)
+## FP-14c: the god's ash-blood (veins, the Heart Gate's seam, the vigil altar's embers) and the Hearthbound's pale gilt
+## (a clamped vein's ring, the folds); the same colours as RegionComposition.HEARTGLOW and FOLDLIGHT.
+const HEART_GLOW := Color(1.0, 0.36, 0.12)
+const HEART_GILT := Color(1.0, 0.9, 0.68)
 
 
 ## The save shrine. `look` (VS-01c): see _custom_look(); the Ashmark altar (Village_Shrine_Altar) gets a
@@ -525,6 +529,15 @@ func shrine(pos: Vector3, look: String = "") -> Interactable:
 		var tw4 := light.create_tween().set_loops()
 		tw4.tween_property(light, "light_energy", 1.8, 1.6).set_trans(Tween.TRANS_SINE)
 		tw4.tween_property(light, "light_energy", 2.4, 1.3).set_trans(Tween.TRANS_SINE)
+	elif look.begins_with("Heart_"):  # FP-14c: the vigil altar's embers in their gilt bowl; they never go out
+		light.light_color = HEART_GLOW
+		light.light_energy = 2.0
+		light.omni_range = 9.0
+		light.position = Vector3(0, 2.1, 0)
+		var tw5 := light.create_tween().set_loops()
+		tw5.tween_property(light, "light_energy", 2.5, 0.25).set_trans(Tween.TRANS_SINE)
+		tw5.tween_property(light, "light_energy", 1.7, 0.9).set_trans(Tween.TRANS_SINE)
+		tw5.tween_interval(0.5)
 	it.add_child(light)
 	return it
 
@@ -670,9 +683,12 @@ func waypoint(pos: Vector3, rot_y: float = 0.0) -> Interactable:
 ## and "lamp" (a lamplighters' street lamp – lit, its warm flame drives the stilled time back).
 ## FP-13c: "anchor" (a Wayfinders' iron anchor – driven, its slack chains draw taut and its lodestone burns blue; the
 ## gravity wells and crumbling ground that share its flag collapse and steady).
+## FP-14c: "clamp" (a Hearthbound vein clamp – screwed shut, its wheel turns down, its jaws bite and its vein goes
+## dark; the heart veins and inversions that share its flag go out and close).
 const SWITCH_MODELS := {"lever": "Lever", "bell": "Bell", "beacon": "Beacon", "lantern": "Blood_Lantern",
 	"sac": "Root_Heart_Sac", "sluice": "Sunk_Sluice", "rune": "Sunk_Obelisk", "valve": "Waste_Valve",
-	"clock": "Echo_Clock_Gears", "mirror": "Echo_Mirror", "lamp": "Echo_Street_Lamp", "anchor": "Rift_Anchor"}
+	"clock": "Echo_Clock_Gears", "mirror": "Echo_Mirror", "lamp": "Echo_Street_Lamp", "anchor": "Rift_Anchor",
+	"clamp": "Heart_Vein_Clamp"}
 
 
 func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label: String = "") -> Interactable:
@@ -684,7 +700,8 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 		"beacon": "Light the beacon", "lantern": "Light the lantern", "sac": "Burst the heart sac",
 		"sluice": "Turn the sluice wheel", "rune": "Wake the rune obelisk",
 		"valve": "Close the forge valve", "clock": "Restart the clockwork", "mirror": "Turn the mirror to the light",
-		"lamp": "Light the street lamp", "anchor": "Drive the anchor"}.get(style, "Use")
+		"lamp": "Light the street lamp", "anchor": "Drive the anchor",
+		"clamp": "Clamp the vein"}.get(style, "Use")
 	props.add_child(it)
 	it.position = pos
 	it.rotation.y = rot_y
@@ -698,6 +715,8 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 		Interactable.rig_clock(m)
 	elif style == "mirror":
 		Interactable.rig_mirror(m)
+	elif style == "clamp":
+		Interactable.rig_clamp(m)
 	it.add_child(m)
 	match style:
 		"lever":
@@ -737,6 +756,9 @@ func switch(style: String, flag: String, pos: Vector3, rot_y: float = 0.0, label
 		"anchor":
 			it.prepare_anchor()
 			it.add_child(_prop_body(KitCatalog.collider("Rift_Anchor")))
+		"clamp":
+			it.prepare_clamp()
+			it.add_child(_prop_body(KitCatalog.collider("Heart_Vein_Clamp")))
 	if GameState.has_flag(flag):
 		it.show_switched(true)
 	return it

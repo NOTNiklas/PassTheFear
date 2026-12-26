@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NpcDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/npc_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+npc_id = "yselde"
+display_name = "Keeper Yselde"
+title = "Last of the Hearthbound"
+greeting = "Softly, at the altar. It can hear footsteps now. You came down the Root Stair, then, past everything the stair was built for. Sit, if you like. I have not had anyone to keep the vigil with in a very long time."
+look_class = "monk"
+plate_color = Color(1, 0.62, 0.42, 1)
+greetings = [{"flag": "ribwall_descent_first_beat", "text": "The rib hall beat. I felt it through the altar, the whole hollow lifted and settled. And then it went still, because of you. Thank you. I mean that more than I can say it."}, {"flag": "unmade_shallows_stilled", "text": "Three clamps shut in the Shallows. The dreaming there is thinner now; I could almost hear myself think last night. I had forgotten what my own thoughts sound like."}, {"flag": "unmade_shallows_ysolt_defeated", "text": "Ysolt. She sang beside me for forty years before the song turned. Did she say anything, at the end? No. Of course not. Keep the caul. She would want it to go down, not up."}]
+topics = [{"text": "The Hearthbound", "node": "hearthbound"}, {"text": "The first beat", "node": "beat"}, {"text": "The fragments", "node": "fragments"}, {"text": "The dreaming", "node": "dreaming"}, {"text": "Your vigil", "node": "vigil"}]
+dialogue = {"hearthbound": {"text": "We were an order before there were kingdoms to give us names. We clamped the veins with gilt, we sang over the wound, and the god under the world slept. A thousand years of keeping, one night of the Ashfall, and then there was only me.", "options": [{"text": "Back", "next": ""}]}, "beat": {"text": "The Ashfall was not a star. It was a heartbeat, the first in an age. It cracked the crust and threw six pieces of the heart up through the world, and they came down as fire. Everything since has been the time between that beat and the next.", "options": [{"text": "Back", "next": ""}]}, "fragments": {"text": "Every fragment you broke or took went home. Down, through the stone, back into the heart. It is nearly whole again. I am not telling you that to blame you. Someone had to carry them, and they were always going to come back here.", "options": [{"text": "Back", "next": ""}]}, "dreaming": {"text": "The voice your forest heard. The bargain the Drowned Queen kept. The Architect and his stair. All of it was the god dreaming through its own pieces, calling them home. It does not hate the world. It does not know the world is there.", "options": [{"text": "Back", "next": ""}]}, "vigil": {"text": "I keep the fire in the bowl and I sing the old verses. Some nights I think I keep it asleep. Some nights I think I only keep it company. I have stopped asking which. It is the same fire either way.", "options": [{"text": "Back", "next": ""}]}}

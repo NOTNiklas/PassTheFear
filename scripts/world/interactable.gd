@@ -114,7 +114,8 @@ func interact(by: Node) -> void:
 				"clock": "The wheels shudder, catch and turn. For the first time in an age, the clock ticks.",
 				"mirror": "The mirror swings upright and catches the lamplight. A pale beam runs out across the floor.",
 				"lamp": "The wick takes the flame. Warm light spills over the stones, and the stilled air stirs.",
-				"anchor": "The anchor bites. Its chains draw taut with a crack like ice, and the ground round it stops drifting."}.get(style, "Done.")
+				"anchor": "The anchor bites. Its chains draw taut with a crack like ice, and the ground round it stops drifting.",
+				"clamp": "The wheel grinds down. The gilt jaws bite into the vein, and the ash-blood under the stone goes dark and still."}.get(style, "Done.")
 			EventBus.message.emit(line, Color(1.0, 0.8, 0.45))
 			SaveManager.save_game()
 		"sign":  # a gate that explains what it needs, a lore plaque
@@ -228,6 +229,8 @@ func show_switched(instant: bool) -> void:
 			_light_lamp(instant)
 		"anchor":
 			_drive_anchor(instant)
+		"clamp":
+			_shut_clamp(instant)
 
 
 ## FP-09c: a cleansing lantern – a pale, cold flame behind the glass and a steady light.
@@ -733,6 +736,127 @@ func _drive_anchor(instant: bool) -> void:
 	Sfx.play("gate", global_position, -6.0)
 	Vfx.sparks(self, global_position + Vector3(0, ANCHOR_LIGHT_Y, 0), AreaBase.RIFT_BLUE, 34, 3.0, 0.9)
 	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 7.0, AreaBase.RIFT_BLUE, 1.0)
+
+
+# ----------------------------------------------------------------- FP-14c the Hearthbound's vein clamp
+## Vein clamp (ENV_Heart_Vein_Clamp): a vein arches out of the ground through a gilt clamp ring with a screw wheel on
+## top. rig_clamp gathers the screw, the wheel and its spokes (HVCScrew, HVCWheel, HVCSpoke*) under a pivot "Screw"
+## on the screw's axis, and each jaw (HVCJaw*) under its own pivot. Open, the screw stands CLAMP_LIFT metres proud,
+## the jaws gape CLAMP_GAPE metres, the vein's crest (HVCVeinGlow) burns and an ember light beats over it. Clamped,
+## the wheel turns CLAMP_TURNS turns down onto the ring, the jaws bite, the crest goes dark and a pale gilt light
+## comes up.
+const CLAMP_LIFT := 0.32
+const CLAMP_GAPE := 0.14
+const CLAMP_TURNS := 2.0
+const CLAMP_DARK := Color(0.14, 0.06, 0.05)
+const CLAMP_LIGHT_Y := 1.6
+
+
+static func rig_clamp(m: Node3D) -> void:
+	if m == null or m.get_node_or_null("Screw") != null:
+		return
+	var pivot := Node3D.new()
+	pivot.name = "Screw"
+	var parts: Array[Node] = []
+	for pre in ["HVCScrew", "HVCWheel", "HVCSpoke"]:
+		parts.append_array(m.find_children(pre + "*", "MeshInstance3D", true, false))
+	var jaws := m.find_children("HVCJaw*", "MeshInstance3D", true, false)
+	m.add_child(pivot)
+	for n in parts:
+		_repivot(m, n as Node3D, pivot)
+	for k in jaws.size():
+		var jp := Node3D.new()
+		jp.name = "Jaw%d" % k
+		m.add_child(jp)
+		var mi := jaws[k] as MeshInstance3D
+		var side := signf((_model_xf(m, mi) * mi.get_aabb().get_center()).z)
+		jp.set_meta("side", side if side != 0.0 else 1.0)
+		_repivot(m, mi, jp)
+
+
+static func _repivot(m: Node3D, mi: Node3D, pivot: Node3D) -> void:
+	var xf := _model_xf(m, mi)
+	mi.owner = null  # the glTF scene owns its meshes; the pivot is ours
+	mi.get_parent().remove_child(mi)
+	pivot.add_child(mi)
+	mi.transform = pivot.transform.affine_inverse() * xf
+
+
+func _clamp_jaws() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	var m := get_node_or_null("Model")
+	if m == null:
+		return out
+	for c in m.get_children():
+		if c is Node3D and str(c.name).begins_with("Jaw"):
+			out.append(c as Node3D)
+	return out
+
+
+func prepare_clamp() -> void:
+	var m := get_node_or_null("Model")
+	var sc := m.get_node_or_null("Screw") as Node3D if m != null else null
+	if sc != null:
+		sc.position.y = CLAMP_LIFT
+	for j in _clamp_jaws():
+		j.position.z = float(j.get_meta("side", 1.0)) * CLAMP_GAPE
+	var l := OmniLight3D.new()
+	l.name = "ClampLight"
+	l.light_color = AreaBase.HEART_GLOW
+	l.light_energy = 0.7
+	l.omni_range = 4.5
+	l.position = Vector3(0, CLAMP_LIGHT_Y, 0)
+	add_child(l)
+	var tw := l.create_tween().set_loops()  # the vein beats under the open clamp
+	tw.tween_property(l, "light_energy", 1.2, 0.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(l, "light_energy", 0.5, 0.8).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(0.6)
+
+
+## True once the clamp has been screwed shut (its light turns gilt).
+func clamp_shut() -> bool:
+	var l := get_node_or_null("ClampLight") as OmniLight3D
+	return l != null and l.light_color == AreaBase.HEART_GILT
+
+
+## The wheel turns down onto the ring, the jaws bite, the vein's crest goes dark; a steady gilt light.
+func _shut_clamp(instant: bool) -> void:
+	var m := get_node_or_null("Model")
+	if m != null:
+		var dark := Vfx.mat(CLAMP_DARK, false)
+		for g in m.find_children("HVCVeinGlow*", "MeshInstance3D", true, false):
+			(g as MeshInstance3D).material_override = dark
+	var old := get_node_or_null("ClampLight") as OmniLight3D
+	if old != null:
+		old.name = "ClampLightOld"
+		old.queue_free()
+	var l := OmniLight3D.new()
+	l.name = "ClampLight"
+	l.light_color = AreaBase.HEART_GILT
+	l.light_energy = 0.9
+	l.omni_range = 5.0
+	l.position = Vector3(0, CLAMP_LIGHT_Y + 0.6, 0)
+	add_child(l)
+	var sc := m.get_node_or_null("Screw") as Node3D if m != null else null
+	var jaws := _clamp_jaws()
+	if instant:
+		if sc != null:
+			sc.position.y = 0.0
+			sc.rotation.y = TAU * CLAMP_TURNS
+		for j in jaws:
+			j.position.z = 0.0
+		return
+	var tw := create_tween().set_parallel(true)
+	if sc != null:
+		tw.tween_property(sc, "position:y", 0.0, 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(sc, "rotation:y", TAU * CLAMP_TURNS, 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for j in jaws:
+		tw.tween_property(j, "position:z", 0.0, 0.35).set_delay(1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	Sfx.play("lever", global_position, 0.0, 0.0)
+	Sfx.play("gate", global_position, -6.0)
+	Vfx.sparks(self, global_position + Vector3(0, 1.4, 0), AreaBase.HEART_GILT, 30, 3.0, 0.9)
+	Vfx.sparks(self, global_position + Vector3(0, 0.6, 0), AreaBase.HEART_GLOW, 20, 2.0, 0.6)
+	Vfx.ring(self, global_position + Vector3(0, 0.2, 0), 7.0, AreaBase.HEART_GILT, 1.0)
 
 
 ## Rune obelisk (ENV_Sunk_Obelisk): the glyph columns start dark (hidden: plain stone).

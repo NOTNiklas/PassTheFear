@@ -48,6 +48,10 @@ const AREAS := {
 	"inverted_spire": {"scene": "res://scenes/world/inverted_spire.tscn", "name": "The Inverted Spire", "level": 28, "hub": "meridian_watch"},
 	"bound_orbit": {"scene": "res://scenes/world/bound_orbit.tscn", "name": "The Bound Orbit", "level": 29, "hub": "meridian_watch"},
 	"void_heart": {"scene": "res://scenes/world/void_heart.tscn", "name": "The Void Heart", "level": 30, "hub": "meridian_watch"},
+	# Region VII – the Heart Beneath the World (FP-14)
+	"hearthdeep": {"scene": "res://scenes/world/hearthdeep.tscn", "name": "Hearthdeep", "level": 31, "hub": "hearthdeep"},
+	"ribwall_descent": {"scene": "res://scenes/world/ribwall_descent.tscn", "name": "The Ribwall Descent", "level": 31, "hub": "hearthdeep"},
+	"unmade_shallows": {"scene": "res://scenes/world/unmade_shallows.tscn", "name": "The Unmade Shallows", "level": 32, "hub": "hearthdeep"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
