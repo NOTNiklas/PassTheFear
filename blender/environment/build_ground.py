@@ -36,6 +36,9 @@ The Rift (FP-13b, REGION_THE_RIFT.md §8.1):
     voidrock    blue-black rock plates split by fissures, a few lit by violet light from below (emission map)
     riftcrystal void rock studded with magenta and ice-blue crystal facets (emission map)
     starfield   the abyss edge: black depth with drifting nebula and stars (emission map)
+The Heart Beneath the World (FP-14b, REGION_HEART_BENEATH.md §8.1):
+    ashvein     dark primeval stone plates, drifts of grey ash, thin veins of ash-blood glowing through (emission map)
+    fossilbed   pale fossil strata: bands of ash-grey stone with bones and shells pressed flat in them
 With arguments, only the named grounds are written:  build_ground.py moss bog
 """
 import math
@@ -656,10 +659,75 @@ def starfield():
     write("starfield", c, h, 1.0, e)
 
 
+def ashvein():
+    """The Heart's floor: dark primeval stone in broad plates, ash drifted into the low places, and thin branching
+    veins of ash-blood that glow through the rock (two networks of ridged noise lines), dimmed where ash lies on
+    them."""
+    f1, f2, cid = voronoi(331, 6, 0.9)
+    edge = f2 - f1
+    plate = np.clip(edge * 4.0, 0, 1) ** 0.7
+    rng = np.random.default_rng(332)
+    tint = rng.uniform(0.75, 1.15, 36)[cid]
+    ridged = 1.0 - np.abs(fbm(333, 1.5) - 0.5) * 2.0
+    fine = fbm(334, 0.8)
+    grit = speckle(335, 150, 1.3)
+    v1 = 1.0 - np.abs(fbm(336, 1.7, lo=2) - 0.5) * 2.0
+    v2 = 1.0 - np.abs(fbm(337, 1.6, lo=3) - 0.5) * 2.0
+    vein = np.maximum(np.clip((v1 - 0.975) / 0.025, 0, 1) ** 1.6, 0.6 * np.clip((v2 - 0.98) / 0.02, 0, 1) ** 1.6)
+    vein *= np.clip((fbm(339, 2.0, lo=1) - 0.5) * 4.0, 0, 1)  # the veins run in a few places, not everywhere
+    ash_d = np.clip((fbm(338, 1.8, lo=1) - 0.55) * 3.0, 0, 1)
+    h = plate * (0.45 + 0.2 * ridged) + 0.06 * fine + 0.05 * grit - 0.12 * vein + 0.08 * ash_d
+    c = lerp(col((0.032, 0.028, 0.026)), col((0.085, 0.074, 0.066)), np.clip(ridged * 0.6 + fine * 0.4, 0, 1)) * tint[..., None]
+    c = lerp(c, col((0.15, 0.14, 0.13)), ash_d * 0.65)
+    c = lerp(c, col((0.012, 0.01, 0.01)), np.clip(1.0 - edge / 0.04, 0, 1) * 0.8)
+    c = lerp(c, col((0.32, 0.07, 0.02)), vein * 0.8 * (1.0 - ash_d * 0.6))
+    e = col((1.0, 0.3, 0.06)) * (vein * 0.75 * (1.0 - ash_d * 0.75))[..., None]
+    write("ashvein", c, h, 10.0, e)
+
+
+def fossilbed():
+    """Fossil strata, the floor of the old bone chambers: wavy bands of ash-grey and pale stone, ribs, vertebrae
+    and spiral shells pressed flat in them, fine cracks."""
+    yy, xx = np.mgrid[0:N, 0:N] / N
+    warp = fbm(341, 1.8, lo=1)
+    bands = 0.5 + 0.5 * np.sin((yy * 6.0 + warp * 1.2) * 2 * np.pi)
+    fine = fbm(342, 0.8)
+    low = fbm(343, 1.9, lo=1)
+    rng = np.random.default_rng(344)
+    bone = np.zeros((N, N))
+    for k in range(9):  # ribs: thin arcs
+        cy, cx = rng.uniform(0, 1, 2)
+        r = rng.uniform(0.08, 0.16)
+        a0 = rng.uniform(0, 2 * np.pi)
+        dy = (yy - cy + 0.5) % 1.0 - 0.5
+        dx = (xx - cx + 0.5) % 1.0 - 0.5
+        d = np.abs(np.sqrt(dx * dx + dy * dy) - r)
+        ang = (np.arctan2(dy, dx) - a0) % (2 * np.pi)
+        bone = np.maximum(bone, np.clip(1.0 - d / 0.008, 0, 1) * (ang < 1.9))
+    for k in range(5):  # spiral shells
+        cy, cx = rng.uniform(0, 1, 2)
+        dy = (yy - cy + 0.5) % 1.0 - 0.5
+        dx = (xx - cx + 0.5) % 1.0 - 0.5
+        rr = np.sqrt(dx * dx + dy * dy)
+        ang = np.arctan2(dy, dx)
+        spiral = 0.5 + 0.5 * np.sin(np.log(rr + 1e-4) * 9.0 - ang)
+        bone = np.maximum(bone, np.clip((spiral - 0.75) * 4.0, 0, 1) * (rr < 0.05))
+    vert = speckle(345, 30, 4.0, soft=True)
+    g1, g2, _ = voronoi(346, 11, 1.0)
+    crack = np.clip(1.0 - (g2 - g1) / 0.02, 0, 1) * np.clip((fbm(347, 1.4) - 0.5) * 3.0, 0, 1)
+    h = 0.4 + 0.15 * bands + 0.1 * low + 0.05 * fine + 0.25 * bone + 0.15 * vert - 0.15 * crack
+    c = lerp(col((0.085, 0.08, 0.075)), col((0.17, 0.16, 0.145)), np.clip(bands * 0.7 + low * 0.3, 0, 1))
+    c *= (0.85 + 0.3 * fine)[..., None]
+    c = lerp(c, col((0.36, 0.32, 0.26)), np.clip(bone + vert * 0.7, 0, 1) * 0.85)
+    c = lerp(c, col((0.03, 0.028, 0.026)), crack * 0.7)
+    write("fossilbed", c, h, 9.0)
+
+
 def build(names=()):
     os.makedirs(OUT, exist_ok=True)
     for g in (ash, scorch, dirt, cobble, embers, gravel, macro, moss, bloodsoil, bog, sap, flesh, wetstone, tidesand,
-              kelpmat, shallows, dunesand, basalt, lavacrust, citycobble, marble, dust, voidrock, riftcrystal, starfield):
+              kelpmat, shallows, dunesand, basalt, lavacrust, citycobble, marble, dust, voidrock, riftcrystal, starfield,
+              ashvein, fossilbed):
         if not names or g.__name__ in names:
             g()
 

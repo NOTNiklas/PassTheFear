@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "marrow_crawler"
+display_name = "Marrow Crawler"
+model_path = "res://assets/enemies/ENM_Ghoul.glb"
+model_scale = 1.0
+model_tint = Color(0.9, 0.76, 0.62, 1.0)
+archetype = "melee"
+base_life = 46.0
+life_per_level = 12.5
+base_damage = 9.0
+damage_per_level = 2.35
+move_speed = 4.8
+attack_range = 1.9
+attack_windup = 0.42
+attack_recover = 0.5
+attack_cooldown = 1.0
+attack_shape = "cone"
+attack_radius = 2.2
+xp = 15.0
+armor = 20.0
+resistances = {"chaos": 30.0, "cold": -25.0, "fire": 50.0}
+status_effect = "bleed"
+status_chance = 25.0
+body_radius = 0.45
+loot_chance = 0.3

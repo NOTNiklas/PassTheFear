@@ -50,10 +50,15 @@ extends Resource
 ## FP-12a: "time_slow" = a pool of stilled time (Hazard kind "time_slow": Time-Slows, slows projectiles).
 ## FP-13a: "gravity_well" = a gravity well that pulls the player to its eye and bends projectiles (Boss.WELL_PULL);
 ## "crumble" = the ground under the player cracks and falls open into the void (Hazard kind "crumble").
+## FP-14a: "heart_vein" = a vein of ash-blood that beats (fire, throws the player off) every Boss.VEIN_PERIOD s
+## and mends between beats (Hazard kind "heart_vein"); "inversion" = a fold of reality that turns the player and
+## projectiles inside over through its centre every Boss.FOLD_PERIOD s (Hazard kind "inversion").
 @export var pool_kind: String = ""
 ## "" = the arena edge burns (decals); "blight" = the edge becomes a ring of blight mire.
 ## FP-10: "current" = the edge becomes a maelstrom, a ring of current that sweeps the player round.
 ## FP-11a: "sandstorm" = the edge becomes a dust wall, a ring of sandstorm that drives the player inwards.
 ## FP-12a: "time_slow" = the still margin, a ring of stilled time: out at the edge the player crawls.
 ## FP-13a: "crumble" = the Unmaking, a ring of crumbling ground that falls open in turns (Boss.EDGE_TURNS).
+## FP-14a: "heart_vein" = the Heartwall, a ring of heart veins that beat in turns (Boss.HEARTWALL_PERIOD) and throw
+## the player standing on one back in towards the arena centre.
 @export var edge_kind: String = ""
