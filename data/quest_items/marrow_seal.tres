@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "marrow_seal"
+display_name = "The Marrow Seal"
+description = "A disc of fossil bone as wide as your palm, the Hearthbound's sigil pressed into it in gilt. It is warm on one side and cold on the other, and the warm side always turns towards the heart. Hesk the Ribkeeper kept it for an order that no longer exists. The other half of what the Heart Gate asks for."
+color = Color(0.95, 0.88, 0.7, 1)
+model = "Sigil"

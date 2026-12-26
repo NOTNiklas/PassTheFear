@@ -155,8 +155,9 @@ func _east_road() -> void:
 	var top := Vector2(EAST.x - 3.0, EAST.y)
 	for s in [-1.0, 1.0]:
 		c.prop("Heart_Vein_Pillar", S(top.x, top.y + s * 3.4), c.rng.randf() * 360.0, 0.8)
-	c.point(LayoutPoint.Kind.SIGN, S(top.x - 1.5, top.y - 2.0), DOWN, {"label": "Look down the road",
-		"text": "The road runs on east, downhill, and the stone of its walls grows warm and soft, like flesh over bone. Far ahead something beats, slow and enormous. At the end of the road two great ribs lean together over a seam of light: a gate that wants two things the deep has hidden."})
+	# FP-14g: the road on is a portal now (it was a placeholder sign in FP-14e); the Heart Gate stands in the chamber
+	c.point(LayoutPoint.Kind.PORTAL, S(top.x - 1.5, top.y - 2.0), DOWN, {"target_area": "heart_chamber",
+		"target_spawn": "from_shallows", "label": "The Heart Chamber (the road down)", "model": "none"})
 	c.spawn("from_heart_chamber", S(top.x - 4.5, top.y), LEFT)
 	c.light(S(top.x, top.y) + Vector3(0, 2.6, 0), 1.0, 6.5, HEARTGLOW, false)
 	c.occupy(S(top.x, top.y), 3.5)

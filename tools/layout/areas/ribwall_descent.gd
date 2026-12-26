@@ -9,7 +9,7 @@ extends "res://tools/layout/heart_hollow.gd"
 ##               its vein clamp and reward chest
 ##   east        a road under lone ribs to the Unmade Shallows
 ##   west        a lobe of ash mounds; behind a cleft in its far wall the hidden ledge (S7) with a chest
-##   north       the great skull: the way down to the Marrow Vaults (FP-14f)
+##   north       the great skull: the stair down to the Marrow Vaults (FP-14f)
 ## The first live veins lie across the roads and under the packs. About fifty marrow crawlers, vein hounds, ashen
 ## augurs, rib wardens, ash clots and inverted cantors in eleven packs, plus the waves.
 
@@ -154,8 +154,9 @@ func _skull() -> void:
 	c.begin("VaultsSkull")
 	var sk := S(SKULL.x, SKULL.y - 5.0)
 	c.prop("Heart_Skull", S(SKULL.x, SKULL.y - 1.0), DOWN, 1.4)
-	c.point(LayoutPoint.Kind.SIGN, S(SKULL.x + 4.0, SKULL.y - 6.5), DOWN, {"label": "Look into the skull",
-		"text": "A skull the size of a house, its jaw sunk in the ash. Between the teeth a stair of fossil bone goes down into the spine of the thing: the Marrow Vaults. Something warm breathes up out of it. Not yet."})
+	# FP-14f: the skull's stair down is a portal now (it was a placeholder sign in FP-14e)
+	c.point(LayoutPoint.Kind.PORTAL, S(SKULL.x + 4.0, SKULL.y - 6.5), DOWN, {"target_area": "marrow_vaults",
+		"target_spawn": "from_descent", "label": "The Marrow Vaults (down through the skull)", "model": "none"})
 	c.spawn("from_vaults", S(SKULL.x, SKULL.y - 9.0), DOWN)
 	c.light(sk + Vector3(0, 2.6, 0), 1.1, 7.0, HEARTGLOW, false)
 	c.occupy(sk, 4.0)

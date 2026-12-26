@@ -52,6 +52,9 @@ const AREAS := {
 	"hearthdeep": {"scene": "res://scenes/world/hearthdeep.tscn", "name": "Hearthdeep", "level": 31, "hub": "hearthdeep"},
 	"ribwall_descent": {"scene": "res://scenes/world/ribwall_descent.tscn", "name": "The Ribwall Descent", "level": 31, "hub": "hearthdeep"},
 	"unmade_shallows": {"scene": "res://scenes/world/unmade_shallows.tscn", "name": "The Unmade Shallows", "level": 32, "hub": "hearthdeep"},
+	"marrow_vaults": {"scene": "res://scenes/world/marrow_vaults.tscn", "name": "The Marrow Vaults", "level": 33, "hub": "hearthdeep"},
+	"cradle_of_ash": {"scene": "res://scenes/world/cradle_of_ash.tscn", "name": "The Cradle of Ash", "level": 34, "hub": "hearthdeep"},
+	"heart_chamber": {"scene": "res://scenes/world/heart_chamber.tscn", "name": "The Heart Chamber", "level": 35, "hub": "hearthdeep"},
 }
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 

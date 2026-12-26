@@ -278,8 +278,8 @@ production plan.
 | FP-14c | Clamp switch style, the Heart Gate, hub shrine on the altar | COMPLETED |
 | FP-14d | Hub Hearthdeep, the Root Stair from Meridian Watch, Keeper Yselde, Brannoch the bone-carver | COMPLETED |
 | FP-14e | Areas: the Ribwall Descent (the First Beat event), the Unmade Shallows (three vein clamps, Ysolt the Twice-Born → Ember Caul); ambience | COMPLETED |
-| FP-14f | The Marrow Vaults and the Cradle of Ash + Hesk the Ribkeeper (→ Marrow Seal); Meshy models for the placeholder enemies | NOT STARTED |
-| FP-14g | The Heart Chamber + Kaerunis, Firstborn of the Ash (Meshy, 4 phases: volley; vein pools and hound summons; the Heartwall and inversion pools; the Unbeing) | NOT STARTED |
+| FP-14f | The Marrow Vaults and the Cradle of Ash + Hesk the Ribkeeper (→ Marrow Seal); Meshy models for the placeholder enemies | COMPLETED (areas, Hesk on a placeholder reuse, the Marrow Seal; Meshy models for Hesk and the six placeholder enemies PENDING) |
+| FP-14g | The Heart Chamber + Kaerunis, Firstborn of the Ash (Meshy, 4 phases: volley; vein pools and hound summons; the Heartwall and inversion pools; the Unbeing) | COMPLETED (area, Heart Gate on the Ember Caul + Marrow Seal, 4-phase fight on a placeholder reuse, portal home and the FP-15/16 epilogue hook; Meshy model PENDING) |
 | FP-14h | Quests Q30–Q34, S7, NPC lines, uniques; region driver and save round trip | NOT STARTED |
 | FP-15 | Story campaign integration | NOT STARTED |
 | FP-16 | Endgame | NOT STARTED |

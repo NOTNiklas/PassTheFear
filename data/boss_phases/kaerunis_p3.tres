@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BossPhaseData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_phase_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+phase_id = "kaerunis_p3"
+boss_id = "kaerunis"
+phase_index = 3
+life_threshold = 0.5
+patterns = PackedStringArray("cleave", "slam", "volley", "rifts")
+ranged_pattern = "leap"
+speed_mult = 0.8
+rift_count = 5
+summon_enemy_id = "marrow_crawler"
+summon_count = 3
+summon_radius = 5.0
+message = "The Heartwall! The chamber's rim beats in turns, and wherever the god dreams the world turns inside out."
+nova_interval = 10.0
+nova_radius = 7.0
+edge_radius = 12.0
+edge_damage = 0.15
+volley_count = 9
+volley_spread = 80.0
+pool_interval = 6.0
+pool_radius = 2.6
+pool_time = 6.0
+pool_kind = "inversion"
+edge_kind = "heart_vein"

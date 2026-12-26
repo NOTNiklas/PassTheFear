@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "kaerunis"
+engage_range = 16.0
+immune_statuses = PackedStringArray("taunted", "burn")
+loot_rolls = 12
+guaranteed_rare = 2
+loot_rarity_bonus = 560.0
+defeat_message = "Kaerunis, Firstborn of the Ash, lies down in the dark it was born in. The heart beats once more, slowly, and then not again. Above you, very far away, the world goes on, and does not know how near it came to waking."
+accent_color = Color(1.0, 0.26, 0.1, 1)

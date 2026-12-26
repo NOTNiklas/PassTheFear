@@ -33,7 +33,10 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	"inverted_spire": "void", "bound_orbit": "void", "void_heart": "void",
 	# Region VII, the Heart Beneath the World (FP-14e): a hollow under the world, a slow far heartbeat through the stone,
 	# a warm low rumble, embers ticking, a creak of old bone; the vigil's hollow has the same bed
-	"hearthdeep": "hollow", "ribwall_descent": "hollow", "unmade_shallows": "hollow"}
+	"hearthdeep": "hollow", "ribwall_descent": "hollow", "unmade_shallows": "hollow",
+	# FP-14f/g: the vaults in the god's spine have the same bed; in the Heart Chamber the heart itself beats, close and
+	# slow, four times a loop, under a deep warm drone
+	"marrow_vaults": "hollow", "cradle_of_ash": "hollow", "heart_chamber": "heartbeat"}
 
 var state := "explore"
 var area := ""
@@ -362,6 +365,17 @@ func _make(id: String) -> AudioStreamWAV:
 				var cr := fmod(k + 0.6, 1.0) * LOOP_SECONDS  # one creak a loop
 				var creak := sin(TAU * (210.0 + 30.0 * sin(TAU * 9.0 * cr)) * t) * exp(-cr * 2.2) * 0.03
 				v = lub + dub + rumble + tick + creak
+			"amb_heartbeat":  # the Heart Chamber (FP-14g): the god's heart close by, a deep lub-dub four times a loop
+				# over a warm drone that swells after each beat, a wet hiss of blood through the arteries
+				lp += 0.003 * (noise - lp)
+				lp2 += 0.03 * (noise - lp2)
+				var hb3 := fmod(k * 4.0, 1.0) * LOOP_SECONDS / 4.0  # seconds since this quarter's beat
+				var lub2 := (sin(TAU * 38.0 * t) + sin(TAU * 76.0 * t) * 0.25) * exp(-hb3 * 7.0) * 0.42
+				var hb4 := hb3 - 0.3
+				var dub2 := sin(TAU * 52.0 * t) * exp(-hb4 * 9.0) * 0.3 if hb4 > 0.0 else 0.0
+				var swell := (sin(TAU * 29.0 * t) + sin(TAU * 43.5 * t) * 0.6) * (0.04 + 0.05 * exp(-hb3 * 2.0))
+				var hiss := lp2 * (0.6 + 0.4 * exp(-hb3 * 3.0)) * 0.8
+				v = lub2 + dub2 + swell + hiss + lp * 2.0
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
