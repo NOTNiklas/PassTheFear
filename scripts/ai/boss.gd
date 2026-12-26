@@ -22,6 +22,9 @@ var arena_center := Vector3.INF
 var novas_cast := 0
 var _nova_t := 0.0
 var _edge_decals: Array = []
+## FP-14g: counts the arena edges a fight has raised. A later phase with its own edge (Kaerunis: the Heartwall in
+## phase 3, the Unbeing in phase 4) replaces the earlier one: the old edge is cleared and its loop stops.
+var edge_generation := 0
 var _pool_t := 0.0
 var pools_spread := 0
 ## FP-10g: the hazards the timed pools left (tests; freed hazards stay in the list until they are gone).
@@ -418,20 +421,25 @@ func in_burning_edge(p: Vector3) -> bool:
 	return Vector2(p.x - arena_center.x, p.z - arena_center.z).length() > ph.edge_radius
 
 
-## The arena edge burns until the boss dies: fire decals on the ring, damage outside it.
+## The arena edge burns until the boss dies (or a later phase raises its own edge): fire decals on the ring,
+## damage outside it.
 func _burning_edge(ph: BossPhaseData) -> void:
 	if arena_center == Vector3.INF:
 		arena_center = global_position
+	edge_generation += 1
+	var gen := edge_generation
+	_clear_edge()
 	if is_inside_tree():
 		build_edge(get_tree().current_scene, ph)
-	while is_instance_valid(self) and state != "dead" and is_inside_tree():
+	while is_instance_valid(self) and state != "dead" and is_inside_tree() and gen == edge_generation:
 		await get_tree().create_timer(0.5).timeout
-		if not is_instance_valid(self) or state == "dead":
+		if not is_instance_valid(self) or state == "dead" or gen != edge_generation:
 			break
 		for t in get_tree().get_nodes_in_group("player_team"):
 			if in_burning_edge((t as Node3D).global_position):
 				_deal(t, ph.edge_damage)
-	_clear_edge()
+	if is_instance_valid(self) and gen == edge_generation:
+		_clear_edge()
 
 
 ## Marks the arena edge of `ph` in `scene`: ember decals, or (when the scene builds hazards) a ring of

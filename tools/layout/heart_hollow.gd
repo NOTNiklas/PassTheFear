@@ -35,7 +35,9 @@ func _open(p: Vector2) -> bool:
 
 ## The cavern wall round the closed screen polygon `pts` (the walkable edge): Heart_Wall cliffs along every edge,
 ## pushed outward from the polygon's centre, a boulder (Heart_Rock) on every corner; none inside an opening.
-func cavern(pts: Array) -> void:
+## FP-14g: `pieces` maps an edge index (edge i runs from pts[i] to pts[i + 1]) to another wall piece (the Heart
+## Chamber's `Heart_Chamber_Wall`); those edges get no corner boulder.
+func cavern(pts: Array, pieces: Dictionary = {}) -> void:
 	c.begin("Cavern")
 	var ctr := Vector2.ZERO
 	for p in pts:
@@ -54,10 +56,10 @@ func cavern(pts: Array) -> void:
 				continue
 			var w := S(b.x - a.x, b.y - a.y)
 			var yaw := rad_to_deg(atan2(-w.z, w.x)) + c.rng.randf_range(-6.0, 6.0) + (180.0 if c.rng.randf() < 0.5 else 0.0)
-			c.prop("Heart_Wall", S(q.x, q.y), yaw, c.rng.randf_range(0.95, 1.15), {"fade": true}, 0.0)
+			c.prop(str(pieces.get(i, "Heart_Wall")), S(q.x, q.y), yaw, c.rng.randf_range(0.95, 1.15), {"fade": true}, 0.0)
 			wall_pieces += 1
 		var corner := a + (a - ctr).normalized() * 1.2
-		if not _open(corner):
+		if not _open(corner) and not pieces.has(i):
 			c.prop("Heart_Rock", S(corner.x, corner.y), c.rng.randf() * 360.0, c.rng.randf_range(1.1, 1.4), {}, 0.0)
 
 

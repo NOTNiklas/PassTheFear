@@ -6,7 +6,7 @@ extends HeartArea
 ## ribs, and three waves of marrow crawlers, vein hounds and ashen augurs come up from below. Once they fall the hall's
 ## vein clamp can be screwed shut (`ribwall_descent_clamped`): the veins go dark, the folds close and the reward chest
 ## appears.
-## Exits: Hearthdeep (south), the Unmade Shallows (east), the skull down to the Marrow Vaults (north; FP-14f).
+## Exits: Hearthdeep (south), the Unmade Shallows (east), the skull stair down to the Marrow Vaults (north; FP-14f).
 ## Authored in scenes/world/ribwall_descent.tscn, composed by tools/layout/areas/ribwall_descent.gd.
 ## documentation/gameplay/REGION_HEART_BENEATH.md §4.2
 

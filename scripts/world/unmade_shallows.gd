@@ -6,7 +6,7 @@ extends HeartArea
 ## round the central circle is stilled (`unmade_shallows_stilled`): its veins go dark and its inversions close. In the
 ## circle sings Ysolt the Twice-Born (a named rare Inverted Cantor with more life): each time she mends an ally an
 ## inversion opens under the player. She drops the Ember Caul.
-## Exits: the Ribwall Descent (west), the road on to the Heart Chamber (east; FP-14g).
+## Exits: the Ribwall Descent (west), the road down to the Heart Chamber and its Heart Gate (east; FP-14g).
 ## Authored in scenes/world/unmade_shallows.tscn, composed by tools/layout/areas/unmade_shallows.gd.
 ## documentation/gameplay/REGION_HEART_BENEATH.md §4.3
 

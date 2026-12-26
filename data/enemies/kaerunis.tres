@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/enemy_definition.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+enemy_id = "kaerunis"
+display_name = "Kaerunis, Firstborn of the Ash"
+model_path = "res://assets/enemies/BOS_HollowKing.glb"
+model_scale = 5.8
+model_tint = Color(1.45, 0.38, 0.26, 1.0)
+archetype = "boss"
+base_life = 2100.0
+life_per_level = 215.0
+base_damage = 22.0
+damage_per_level = 4.2
+damage_type = "fire"
+move_speed = 3.2
+attack_range = 5.0
+attack_windup = 0.9
+attack_recover = 0.8
+attack_cooldown = 1.3
+attack_shape = "cone"
+attack_radius = 6.0
+projectile_speed = 14.0
+projectile_color = Color(1.0, 0.4, 0.15, 1)
+xp = 1400.0
+armor = 200.0
+resistances = {"fire": 70.0, "chaos": 50.0, "lightning": 15.0, "cold": -30.0}
+status_effect = "burn"
+status_chance = 30.0
+body_radius = 1.6
+stagger_threshold = 0.5
+loot_chance = 1.0

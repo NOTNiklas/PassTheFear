@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/boss_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+boss_id = "hesk"
+engage_range = 13.0
+immune_statuses = PackedStringArray("taunted")
+loot_rolls = 6
+guaranteed_rare = 1
+loot_rarity_bonus = 380.0
+defeat_message = "Hesk the Ribkeeper folds down over the seal he kept, rib by rib, until he is only bone in the ash. Under him, still warm, lies the Marrow Seal."
+accent_color = Color(0.95, 0.85, 0.62, 1)

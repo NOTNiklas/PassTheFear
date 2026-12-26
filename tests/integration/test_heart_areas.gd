@@ -169,7 +169,8 @@ func test_clamp_switch_heart_gate_and_altar() -> void:
 	# the Heart Gate
 	runner.check(LayoutDoor.MODELS[LayoutDoor.Model.HEART] == "Heart_Gate", "LayoutDoor model HEART")
 	var flags: Array[String] = ["heart_test_gate"]
-	# FP-14g gives it the Ember Caul and the Marrow Seal; the Marrow Seal is FP-14f's, so a second held item stands in
+	# a generic gate on two held items (the Heart Chamber's own gate, on the Ember Caul and the Marrow Seal, is tested in
+	# test_heart_depths.gd)
 	var door := a.door("Heart_Gate", Vector3(0, 0, -10), 0.0, flags, "ember_caul,lodestone", "The membrane will not part.")
 	runner.check(not door.is_open and door._membrane != null and door._membrane.visible and not door.heart_parted(),
 		"shut, its membrane hangs over the passage")
@@ -312,9 +313,10 @@ func test_ribwall_descent_first_beat_and_clamp() -> void:
 	a.layout_result = res
 	a.populate()
 	var p := _portals(a)
-	runner.check(p.has(["hearthdeep", "from_descent"]) and p.has(["unmade_shallows", "from_descent"]) and p.size() == 2,
-		"back up to Hearthdeep and on to the Unmade Shallows %s" % str(p))
-	runner.check(_interactables(a, "sign").size() >= 2, "the Hearthbound marker and the skull's placeholder (FP-14f)")
+	runner.check(p.has(["hearthdeep", "from_descent"]) and p.has(["unmade_shallows", "from_descent"])
+		and p.has(["marrow_vaults", "from_descent"]) and p.size() == 3,
+		"back up to Hearthdeep, on to the Unmade Shallows and down the skull to the Marrow Vaults (FP-14f) %s" % str(p))
+	runner.check(_interactables(a, "sign").size() >= 1, "the Hearthbound marker")
 	runner.check(_interactables(a, "chest").size() >= 1, "the hidden ledge's chest")
 	var n := _count_enemies(res)
 	runner.check(n >= 40 and n <= 60, "about fifty monsters (%d)" % n)
@@ -361,8 +363,9 @@ func test_unmade_shallows_clamps_and_ysolt() -> void:
 	a.layout_result = res
 	a.populate()
 	var p := _portals(a)
-	runner.check(p.has(["ribwall_descent", "from_shallows"]) and p.size() == 1, "back to the Ribwall Descent %s" % str(p))
-	runner.check(_interactables(a, "sign").size() >= 2, "the Hearthbound marker and the Heart Chamber road's placeholder (FP-14g)")
+	runner.check(p.has(["ribwall_descent", "from_shallows"]) and p.has(["heart_chamber", "from_shallows"]) and p.size() == 2,
+		"back to the Ribwall Descent and on down to the Heart Chamber (FP-14g) %s" % str(p))
+	runner.check(_interactables(a, "sign").size() >= 1, "the Hearthbound marker")
 	runner.check(_interactables(a, "chest").size() >= 1, "the hidden ledge's chest")
 	var n := _count_enemies(res)
 	runner.check(n >= 40 and n <= 60, "about fifty monsters (%d)" % n)

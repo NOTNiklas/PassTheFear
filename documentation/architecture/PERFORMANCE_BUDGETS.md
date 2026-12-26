@@ -329,3 +329,20 @@ The throne, the old worst case, is now at 22 % of the 2 000 draw-call budget.
   The Shallows have 8 veins and 5 inversions in the layout; Ysolt's mends add short-lived folds under the player (2.4 s each).
 - The static batcher instances 189 (Descent) and 178 (Shallows) models into 59 and 68 multimeshes.
 - Draw calls were not measured (headless).
+
+### Region VII depths (FP-14f/g, 2026-12-26)
+`PERF=1 PERF_AREAS=marrow_vaults,cradle_of_ash,heart_chamber`, headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| marrow_vaults | 49 | 0.33 | 2.81 | 1.93 | 2 643 | 10 ms | PASS |
+| cradle_of_ash | 6 incl. Hesk | 0.06 | 0.66 | 0.55 | 1 026 | 8 ms | PASS |
+| heart_chamber | 13 incl. Kaerunis | 0.10 | 0.71 | 0.66 | 1 393 | 8 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`.
+- Layout lights: the Vaults 7, the Cradle 6, the Chamber 5 (cap 12, checked by `test_heart_depths`).
+- Veins and inversions in the layout: the Vaults 10 / 4, the Cradle 0 / 0, the Chamber 2 / 0 (caps 12 / 8). In the fight, Kaerunis's
+  Heartwall (18 veins, phase 3) and the Unbeing (18 crumbling tiles, phase 4) are never up together: a later phase's edge
+  replaces the earlier one (`Boss.edge_generation`). Pools add at most a few short-lived veins or folds.
+- The static batcher instances 166 (Vaults), 78 (Cradle) and 111 (Chamber) models into 30, 19 and 30 multimeshes.
+- Draw calls were not measured (headless).

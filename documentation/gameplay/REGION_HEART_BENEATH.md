@@ -200,8 +200,8 @@ rooting it into the floor. The approach: two packs, a waypoint. The entry is the
   centre; `pool_kind = "heart_vein"` beats right after its swell, then every `VEIN_PERIOD` 3 s;
   `pool_kind = "inversion"` folds right after its gathering, then every `FOLD_PERIOD` 4 s. Tested. The
   phase-4 crumble edge is the Rift's, unchanged.
-- A four-phase `BossDefinition` needs no new code: the controller reads any number of `BossPhaseData`
-  (checked in FP-14g).
+- A four-phase `BossDefinition` needs no new data code: the controller reads any number of `BossPhaseData`
+  (checked in FP-14g). One fix was needed: a later phase's edge now replaces the earlier one (`Boss.edge_generation`, §14).
 
 ## 5. Enemies
 
@@ -214,8 +214,8 @@ rooting it into the floor. The approach: two packs, a waypoint. The entry is the
 | `ash_clot` | Ash Clot | melee (slow, area) | a swollen clot of ash-blood; slow circle slam; **bursts into a heart vein** when it dies (r 3, 6 s) | reuse: Sporebloat HQ ×1.3, ember-red tint — placeholder, own Meshy model pending |
 | `inverted_cantor` | Inverted Cantor | support | a Hearthbound singer whose song turned inside out; chaos; mends (22 %) and wards | reuse: Drowned Courtier HQ ×1.95, pale tint — placeholder, own Meshy model pending |
 | `ysolt` | Ysolt the Twice-Born | named rare | §4.3 (an Inverted Cantor with modifiers, FP-14e) | – |
-| `hesk` | Hesk the Ribkeeper | boss (mini) | §4.5 | reuse (FP-14f) — placeholder, own Meshy model pending |
-| `kaerunis` | Kaerunis, Firstborn of the Ash | boss (final) | §4.6 | reuse (FP-14g) — placeholder, own Meshy model pending |
+| `hesk` | Hesk the Ribkeeper | boss (mini) | §4.5 | reuse: Gnarlmaw HQ ×3.3, pale fossil-bone tint (FP-14f) — placeholder, own Meshy model pending |
+| `kaerunis` | Kaerunis, Firstborn of the Ash | boss (final) | §4.6 | reuse: Mother of the Thornheart HQ ×5.8 (about 5.5 m, the largest boss), deep ember-red tint (FP-14g) — placeholder, own Meshy model pending |
 
 **FP-14a implementation:** data in `data/enemies/<id>.tres`. No new models were generated (the brief forbids
 Meshy in FP-14a/b): every regular enemy reuses a rigged model with `model_tint` and `model_scale`. Their
@@ -274,8 +274,8 @@ Fire builds that carried the player through the Rift meet a wall here; cold is t
 | Ground materials | primeval stone with glowing veins, fossil strata, warm flagstone | `GroundKit` ids, `build_ground.py` | done (FP-14b) |
 | Clamp switch | a switch style that screws a `Heart_Vein_Clamp` shut | `LayoutPoint.SwitchStyle`, `Interactable` | done (FP-14c) |
 | Heart gate | the final gate opens on two items | `LayoutDoor.Model` on `Heart_Gate`, `Door` | done (FP-14c) |
-| Four-phase boss | the controller with four `BossPhaseData` | data only | FP-14g |
-| Ambience and music | "hollow", "heartbeat" beds | `MusicDirector.AMBIENCE` | "hollow" done (FP-14e); "heartbeat" FP-14g |
+| Four-phase boss | the controller with four `BossPhaseData`; a later phase's edge replaces the earlier one | data, `Boss.edge_generation` | done (FP-14g) |
+| Ambience and music | "hollow", "heartbeat" beds | `MusicDirector.AMBIENCE` | done ("hollow" FP-14e, "heartbeat" FP-14g) |
 
 ## 8. Assets
 
@@ -371,8 +371,8 @@ lights per area.
 - [x] The six regular enemies exist as data with region resistances and play on reused rigged models.
 - [x] The Heart kit (20 pieces), its materials, ground types and light preset are built, baked, tested and
   rendered.
-- [ ] The dungeon plays through: veins and inversions, Hesk, the Marrow Seal.
-- [ ] The final fight works: four phases, seal, reward, return, `kaerunis_defeated`.
+- [x] The dungeon plays through: veins and inversions, Hesk, the Marrow Seal (FP-14f; tested, not yet driven by the region driver).
+- [x] The final fight works: four phases, seal, reward, return, `kaerunis_defeated` (FP-14g; tested; the Q34 unique is FP-14h).
 - [ ] Flags, waypoints, quest items and NPC state survive a save round trip.
 - [ ] Every area has been rendered and checked by eye; no critical bugs are open.
 
@@ -546,7 +546,7 @@ but no quest lines; FP-14h adds those.
     - She sets `unmade_shallows_ysolt_defeated` and drops `ember_caul`.
   - The hidden ledge (S7): a chest at screen (44, 45) in the north-east nook behind a cleft wall, with a 3-monster guard.
 
-**Placeholders for FP-14f/g.**
+**Placeholders for FP-14f/g** (both are portals since FP-14f/g, §14).
 - *The Marrow Vaults:* the skull (`Heart_Skull`) at the north end of the Descent, with a SIGN at screen (4, 55.5) next to
   spawn `from_vaults` (0, 53). Swap the SIGN for a PORTAL to `marrow_vaults`.
 - *The Heart Chamber road:* the east end of the Shallows, with a SIGN at screen (55.5, -2) next to spawn
@@ -564,3 +564,115 @@ glowing red patches with ember motes; the inversions read as pale rings over sta
 Still open:
 - From high cameras, the fossil ground outside the Hearthdeep walls looks walkable (there is no collider beyond the walls).
 - The back wall of the Hearthdeep south niche fades in front of the camera at the portal.
+
+## 14. As built (FP-14f/g, 2026-12-26)
+
+No Meshy calls were made. FP-14f/g did not touch `data/quests`; the quest lines Q33/Q34, the uniques and the region driver
+through these areas are FP-14h.
+
+**Shared pieces.**
+- `tools/layout/marrow_halls.gd` (as `rift_halls.gd` for the Rift): rooms and corridors from `forge_dungeon.gd`, walled with
+  `Heart_Wall` (camera fade) and `Heart_Rock` at the joints; `vein()`, `inversion()` (each a dressing prop plus a
+  `LayoutHazard`, dressing kept off them) and `pod()`.
+- `heart_hollow.gd`'s `cavern(pts, pieces)` takes an optional map of edge index → wall piece (the Heart Chamber's circle is
+  `Heart_Chamber_Wall`); existing callers are unchanged.
+- All three areas run on `HeartArea`; road veins are aimed with `aim_beats()`.
+- `Boss.edge_generation`: a phase with its own arena edge clears the previous phase's edge and stops its damage loop, so
+  Kaerunis's Heartwall (phase 3) and the Unbeing (phase 4) are never up together (§10). Earlier bosses have at most one
+  edge phase and are unaffected.
+- Routing: `marrow_vaults` (33), `cradle_of_ash` (34), `heart_chamber` (35), all with hub `hearthdeep`. Ambience: the Vaults
+  and the Cradle use "hollow"; the Heart Chamber has the new "heartbeat" bed (`amb_heartbeat`: a deep lub-dub four times a
+  loop over a warm drone that swells after each beat, a hiss of blood). Loading art for all three areas.
+
+**FP-14f, the Marrow Vaults** (`marrow_vaults`, level 33; 84 × 130 m; `scripts/world/marrow_vaults.gd`,
+`tools/layout/areas/marrow_vaults.gd`). Five halls one under the other (screen north = deeper):
+- *The skull stair's foot* (screen (0, 0)): spawns `default`/`from_descent` at (0, -3.5); the stair up through a rib cage to
+  `ribwall_descent/from_vaults`; waypoint; shrine (`Heart_Obelisk`); a Hearthbound marker (sign); 3 crawlers.
+- A vein (4.5 m, period 4) lies across each of the three stairs between the halls; they throw along the stair.
+- *The Spine Hall* (0, 30): four veins in its floor (4.6 m, period 4.4, two turns), two fossil spines along its sides, three
+  packs.
+- *The hidden ledge* (S7) (-31, 30): the side passage west folds (an inversion, 5 m, period 4.6, in its middle carries the
+  player across); the chest at `LEDGE_CHEST` (-33.5, 31.5); a 3-monster guard.
+- *The Junction* (0, 66): a vein in its heart (5.5 m), three inversions round it (5 m, period 5), four packs, pods.
+- *The Marrow Stair* (0, 99): two veins, the vaults' guard (6) and watch (4), and the stair down to
+  `cradle_of_ash/from_vaults`; spawn `from_cradle` at (0, 104.5).
+- 10 veins and 4 inversions in the layout; 49 monsters in 11 packs (rib wardens, ash clots, inverted cantors, marrow
+  crawlers, vein hounds, ashen augurs); 7 lights.
+
+**FP-14f, the Cradle of Ash** (`cradle_of_ash`, level 34; 60 × 82 m; `scripts/world/cradle_of_ash.gd`,
+`tools/layout/areas/cradle_of_ash.gd`), as the Bound Orbit:
+- South: spawns `default`/`from_vaults` at (0, -3.5); the marrow stair up to `marrow_vaults/from_cradle`; waypoint; shrine;
+  a gilt plate (sign); the hall-mouth pack (5).
+- The hall (`HALL` (0, 38), `RING_R` 18): a ring of 17 strata walls with its mouth at the south, eight sinew pods along the
+  walls, the great skull (`Heart_Skull` ×1.7) over the north of the floor; 6 lights.
+- **Hesk the Ribkeeper** (`hesk`, mini-boss, level 34 + 1):
+  - Phase 1: `cleave`, `slam`, `leap`; leap at range.
+  - Phase 2 (below 50 %): `cleave`, `slam`, `volley` (7 bone shards, 60°); heart-vein pools under the player (every 6.5 s,
+    r 2.4, 7 s); 3 marrow crawlers at 4.5 m; speed ×0.85.
+  - Data: `data/enemies/hesk.tres`, `data/bosses/hesk.tres`, `data/boss_phases/hesk_p1/p2.tres`. Resists fire 50 and
+    chaos 40, cold −25.
+  - Engaging seals the hall's mouth. The defeat sets **`hesk_defeated`**, emits `boss_defeated` `hesk`, leaves **the Marrow
+    Seal** (`marrow_seal`, new `data/quest_items/marrow_seal.tres`) and opens the portal to `hearthdeep/default`.
+
+**FP-14g, the Heart Chamber** (`heart_chamber`, level 35; 68 × 104 m; `scripts/world/heart_chamber.gd`,
+`tools/layout/areas/heart_chamber.gd`). One cavern: the approach and the chamber joined by a 7.2 m neck.
+- *The entry* (`ENTRY` (0, -48)): spawns `default`/`from_shallows` at (0, -50); the road back up to
+  `unmade_shallows/from_heart_chamber`; waypoint; a road vein.
+- *The approach* (`APPROACH` (0, -24)): two packs (6 + 6), the shrine (`Heart_Obelisk`), the last Hearthbound marker (sign),
+  a second road vein, pods.
+- *The Heart Gate* (`LayoutDoor.Model.HEART`) in the neck at (0, -6.6): `required_item = "ember_caul,marrow_seal"`; neither
+  item alone opens it. `HeartChamber.gate_ready()` says whether both are held.
+- *The chamber* (`CHAMBER` (0, 16), `CHAMBER_R` 22): `Heart_Chamber_Wall` all round, the god's heart (`Heart_Core` ×1.4) at
+  the north rim, burst Hearthbound clamps on its arteries, vein pillars and obelisks; 5 lights in the area.
+- **Kaerunis, Firstborn of the Ash** (`kaerunis`, final boss, level 35 + 1), per the §4.6 table:
+  - Phase 1: `cleave`, `cleave`, `slam`; a 7-ember volley (60°) at range.
+  - Phase 2 (75 %): adds `volley` and `rifts` (4); leap at range; 2 vein hounds at 6 m; heart-vein pools every 7 s.
+  - Phase 3 (50 %): the Heartwall (`edge_kind` "heart_vein", `edge_radius` 12); inversion pools every 6 s; 3 marrow
+    crawlers; nova every 10 s (r 7); a 9-ember volley (80°); rifts (5).
+  - Phase 4 (25 %): the Unbeing (`edge_kind` "crumble", the Rift's, `edge_radius` 12) replaces the Heartwall; heart-vein
+    pools every 4.5 s; nova every 7 s; a 13-ember volley (120°); rifts (7); speed ×0.7.
+  - Data: `data/enemies/kaerunis.tres` (fire damage, resists fire 70 and chaos 50, cold −30), `data/bosses/kaerunis.tres`
+    (12 loot rolls, 2 guaranteed rares, immune to taunt and burn), `data/boss_phases/kaerunis_p1..p4.tres`.
+  - Engaging seals the gate. The defeat sets **`kaerunis_defeated`**, emits `boss_defeated` `kaerunis` and opens the
+    portal to `hearthdeep/default`.
+- **The epilogue hook (FP-15/16).** `HeartChamber` emits the signal `campaign_ended` once when Kaerunis falls (and on entry
+  while `kaerunis_defeated` is set). `open_epilogue(target, spawn, label)` raises one portal at screen `EPILOGUE_POINT`
+  (6, 7), beside the way home. With `EPILOGUE_AREA` empty (as built) nothing more happens; FP-15/16 set `EPILOGUE_AREA`
+  (and `EPILOGUE_SPAWN`, `EPILOGUE_LABEL`) to the epilogue or endgame entry, or connect to `campaign_ended` and call
+  `open_epilogue()` themselves.
+
+**The FP-14e placeholders are gone.**
+- The Ribwall Descent's skull SIGN at (4, 55.5) is a portal to `marrow_vaults/from_descent` (back: `from_vaults`).
+- The Unmade Shallows' road SIGN at (55.5, -2) is a portal to `heart_chamber/from_shallows` (back: `from_heart_chamber`). The
+  Heart Gate stands in the chamber, not on the Shallows.
+- Both areas were recomposed `--fresh`; their scene diffs are the sign→portal swap and new node unique ids.
+
+**Placeholder models** (registry `target_notes` "placeholder, own Meshy model pending (REGION_HEART_BENEATH 8.2)"):
+- Hesk: `enm_gnarlmaw_hq` at `model_scale` 3.3 with a pale fossil-bone tint (about 2.9 m).
+- Kaerunis: `enm_thorn_mother_hq` at `model_scale` 5.8 with a deep ember-red tint: about 5.5 m, the largest scale and the
+  tallest of all bosses (the tests measure it against every boss).
+
+**Ids for FP-14h.**
+- Flags: `hesk_defeated`, `kaerunis_defeated`. `boss_defeated` events: `hesk`, `kaerunis`.
+- Quest items: `marrow_seal` (new), `ember_caul` (FP-14e).
+- Spawns: marrow_vaults `default`, `from_descent`, `from_cradle`; cradle_of_ash `default`, `from_vaults`; heart_chamber
+  `default`, `from_shallows`. Waypoints in all three areas.
+- The S7 Vaults flute chest: `MarrowVaults.LEDGE_CHEST` (-33.5, 31.5).
+
+**Tests.** `tests/integration/test_heart_depths.gd` (7 tests): routing, markers and budgets; the two new portals; the Vaults;
+Hesk's data and fight; the Heart Gate; Kaerunis's data (four phases, the largest boss) and fight (every phase, the Heartwall
+replaced by the Unbeing, the defeat, the portal home, the epilogue hook). `test_heart_areas` now expects the portals.
+
+**Budgets.** PERFORMANCE_BUDGETS.md, "Region VII depths". Enemies 49 / 6 / 13.
+
+**Visual review.** High overviews, game shots and the loading art for all three areas. Fixed:
+- loose vein-root dressing read as live veins: removed (only real veins wear `Heart_Vein_Root`);
+- the fossil floor squares stuck out past the round walls of the hall and the chamber: smaller, and the centre flagstone is
+  three turned squares instead of one;
+- Hesk read small and dark next to the player: ×3.3 and a paler tint;
+- the Heart Chamber's loading still looked into the back of the entry niche: re-aimed up the approach at the gate.
+
+Still open:
+- Hesk's tint brightens Gnarlmaw's crimson bark rather than making it bone-pale; it reads as its own boss, not as bone.
+- Kaerunis's tint makes a flat, saturated red figure; it reads as the god at play distance, but its own model is the fix.
+- The fossil spines in the Spine Hall are thin from the game camera.
