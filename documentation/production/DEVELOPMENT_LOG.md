@@ -3574,3 +3574,11 @@ with the EXE in the repository root.
 - Open:
   - Own Meshy models for every placeholder boss and enemy.
   - The arcanist and runeknight runs report "passives 0".
+
+### Merge – FP-14a/b (heart agent) (2026-12-26)
+- **Region VII plan:** `REGION_HEART_BENEATH.md` (levels 31–35). The final boss is Kaerunis, Firstborn of the Ash, in 4 phases. The mini-boss is Hesk the Ribkeeper.
+- **New hazards:** `heart_vein` (heals between beats, then burns and throws) and `inversion` (swaps the player to the mirror point and turns projectiles back).
+- **Enemies:** 6 new ones, all on placeholder models.
+- **Art:** the 20-piece `Heart_` Blender kit, new ground textures and the HEARTDEEP light.
+- **Checks:** suite 532/532, smoke 0.
+- **Next:** FP-14c/d/e (hearthdeep hub, Ribwall Descent, Unmade Shallows).
