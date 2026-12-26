@@ -3582,3 +3582,15 @@ with the EXE in the repository root.
 - **Art:** the 20-piece `Heart_` Blender kit, new ground textures and the HEARTDEEP light.
 - **Checks:** suite 532/532, smoke 0.
 - **Next:** FP-14c/d/e (hearthdeep hub, Ribwall Descent, Unmade Shallows).
+
+### Merge – FP-14c/d/e (hearthdeep agent) (2026-12-26)
+- **New features:**
+  - Vein clamps, which put out the veins that share their flag.
+  - The Heart Gate.
+  - A beating light on the Heart shrines.
+- **New areas:**
+  - Hearthdeep, the Region VII hub, with Yselde and Brannoch. It is reached by the Root Stair from Meridian Watch.
+  - The Ribwall Descent, with the First Beat event.
+  - The Unmade Shallows, with three clamps and the rare Ysolt, who drops the Ember Caul.
+- **Checks:** suite 538/538, smoke 0, perf 0 warnings.
+- **Next:** FP-14f/g, the Marrow Vaults, the Cradle of Ash with Hesk, and the Heart Chamber with Kaerunis.

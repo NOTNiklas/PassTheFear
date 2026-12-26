@@ -326,11 +326,15 @@
     {
       "time": "2026-12-26 10:42 UTC",
       "msg": "heart merged (FP-14a/b)"
+    },
+    {
+      "time": "2026-12-26 11:38 UTC",
+      "msg": "hearthdeep merged (FP-14c/d/e)"
     }
   ],
   "credits": {
     "budget": 0,
     "spent": 191
   },
-  "updated": "2026-12-26 10:42 UTC"
+  "updated": "2026-12-26 11:38 UTC"
 }
