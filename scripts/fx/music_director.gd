@@ -30,7 +30,10 @@ const AMBIENCE := {"hub": "embers", "forest": "wind", "throne": "crypt", "crucib
 	# drifting stone; on the camp's cliff the same hush under the Wayfinders' chains
 	"meridian_watch": "void", "shattered_approach": "void", "drifting_isles": "void",
 	# FP-13f/g: the tower, the orrery hall and the crater hum with the same deep
-	"inverted_spire": "void", "bound_orbit": "void", "void_heart": "void"}
+	"inverted_spire": "void", "bound_orbit": "void", "void_heart": "void",
+	# Region VII, the Heart Beneath the World (FP-14e): a hollow under the world, a slow far heartbeat through the stone,
+	# a warm low rumble, embers ticking, a creak of old bone; the vigil's hollow has the same bed
+	"hearthdeep": "hollow", "ribwall_descent": "hollow", "unmade_shallows": "hollow"}
 
 var state := "explore"
 var area := ""
@@ -346,6 +349,19 @@ func _make(id: String) -> AudioStreamWAV:
 				var gr := fmod(k + 0.35, 1.0) * LOOP_SECONDS  # one groan of drifting stone a loop
 				var groan := sin(TAU * (70.0 - gr * 6.0) * t) * exp(-gr * 0.8) * 0.06 * (0.7 + 0.3 * lp2 * 20.0)
 				v = sub + chime + groan + lp2 * 2.6
+			"amb_hollow":  # the Heart Beneath (FP-14e): a slow lub-dub through the stone twice a loop, a warm low rumble,
+				# embers ticking, one creak of old bone
+				lp += 0.004 * (noise - lp)
+				lp2 += 0.04 * (noise - lp2)
+				var hb := fmod(k * 2.0, 1.0) * LOOP_SECONDS / 2.0  # seconds since this loop half's beat
+				var lub := sin(TAU * 46.0 * t) * exp(-hb * 9.0) * 0.32
+				var hb2 := hb - 0.34
+				var dub := sin(TAU * 58.0 * t) * exp(-hb2 * 11.0) * 0.22 if hb2 > 0.0 else 0.0
+				var rumble := (sin(TAU * 32.5 * t) + sin(TAU * 49.0 * t) * 0.5) * (0.05 + 0.02 * sin(TAU * k)) + lp * 2.4
+				var tick := lp2 * (0.5 if fmod(t * 7.3, 1.0) < 0.012 else 0.0)
+				var cr := fmod(k + 0.6, 1.0) * LOOP_SECONDS  # one creak a loop
+				var creak := sin(TAU * (210.0 + 30.0 * sin(TAU * 9.0 * cr)) * t) * exp(-cr * 2.2) * 0.03
+				v = lub + dub + rumble + tick + creak
 		data.encode_s16(i * 2, int(clamp(v, -1.0, 1.0) * 24000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS

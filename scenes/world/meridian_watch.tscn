@@ -1062,3 +1062,50 @@ ground = "rift_crystal"
 size = Vector2(4.5, 13.563709)
 layer = 3
 edge = 1.2
+
+[node name="RootStair" type="Node3D" parent="Layout/Composed" unique_id=821220509]
+
+[node name="Heart_Stairs_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=2079089602]
+transform = Transform3D(0.8454889, 0, 0.533993, 0, 1, 0, -0.533993, 0, 0.8454889, 20.364676, 0, 13.859294)
+script = ExtResource("5_12ddb")
+env_name = "Heart_Stairs"
+model_scale = 1.1
+collider = 3
+
+[node name="Heart_Vein_Pillar_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=377727372]
+transform = Transform3D(-0.26403642, 0, -0.9645127, 0, 1, 0, 0.9645127, 0, -0.26403642, 17.889803, 0, 15.485639)
+script = ExtResource("5_12ddb")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.55
+collider = 3
+
+[node name="Heart_Vein_Pillar_2" type="Node3D" parent="Layout/Composed/RootStair" unique_id=484218422]
+transform = Transform3D(-0.5170021, 0, -0.8559841, 0, 1, 0, 0.8559841, 0, -0.5170021, 21.991022, 0, 11.384419)
+script = ExtResource("5_12ddb")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.55
+collider = 3
+
+[node name="Portal_3" type="Node3D" parent="Layout/Composed/RootStair" unique_id=1087548046]
+transform = Transform3D(0.9333455, 0, 0.35897934, 0, 1, 0, -0.35897934, 0, 0.9333455, 18.384777, 0, 12.162237)
+script = ExtResource("4_gkgp4")
+kind = 1
+target_area = "hearthdeep"
+target_spawn = "from_meridian"
+label = "Hearthdeep (the Root Stair)"
+requires_flag = "void_architect_defeated"
+locked_text = "The stair down is still being built."
+model = "none"
+
+[node name="Light_8" type="Node3D" parent="Layout/Composed/RootStair" unique_id=1816443740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.364676, 2.2, 13.859294)
+script = ExtResource("6_f8ud1")
+energy = 1.1
+light_range = 6.0
+color = Color(1, 0.36, 0.12, 1)
+flicker = false
+
+[node name="Spawn_from_hearthdeep_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=12613555]
+transform = Transform3D(-0.9333455, 0, -0.35897928, 0, 1, 0, 0.35897928, 0, -0.9333455, 15.414928, 0, 10.32376)
+script = ExtResource("4_gkgp4")
+spawn_name = "from_hearthdeep"

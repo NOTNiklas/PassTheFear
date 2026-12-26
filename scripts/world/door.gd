@@ -68,6 +68,17 @@ const RIFT_CENTRE := Vector3(0, 2.6, 0)
 const RIFT_OVAL := Vector2(1.45, 2.1)
 const RIFT_SPIN := 0.18
 const RIFT_WARD := Color(0.04, 0.02, 0.08, 0.88)
+## FP-14c: the Heart Gate (ENV_Heart_Gate) – two great fossil ribs leaning into a pointed arch, a sinew membrane
+## stretched between them. Sealed, the membrane hangs shut over the passage and its seam (HGSeam) is dark, a dim
+## ember glow behind it. Opening, the seam flares ember-red and the membrane (HGMembrane*, under one pivot at the
+## arch's point, HEART_APEX) draws up into the point of the arch and is gone; the arch keeps glowing. The piers get
+## their kit colliders. It opens on the Ember Caul and the Marrow Seal (`required_item`, FP-14g).
+var _membrane: Node3D
+var _seam: Array[MeshInstance3D] = []
+var _heart_light: OmniLight3D
+const HEART_MODEL := "Heart_Gate"
+const HEART_APEX := Vector3(0, 6.2, -0.3)
+const HEART_SEAM_DARK := Color(0.16, 0.05, 0.04)
 
 
 ## Builds the gate from `model_name` (an ENV model with DoorL/DoorR). Call while the area is built
@@ -80,6 +91,8 @@ func setup(area: AreaBase, model_name: String) -> void:
 		_collect_clock_hands(m)
 	elif model_name == RIFT_MODEL:
 		_collect_swirl(m)
+	elif model_name == HEART_MODEL:
+		_collect_membrane(m)
 	add_child(m)
 	for n in ["DoorL", "DoorR"]:
 		var leaf := m.find_child(n, true, false) as Node3D
@@ -91,6 +104,8 @@ func setup(area: AreaBase, model_name: String) -> void:
 		_build_archive(area)
 	elif model_name == RIFT_MODEL:
 		_build_rift(area)
+	elif model_name == HEART_MODEL:
+		_build_heart(area)
 	elif _leaves.is_empty() and _disc == null:
 		_collect_petals(m)
 	# the stone frame always blocks (two jambs)
@@ -190,6 +205,12 @@ func open(instant: bool = false) -> void:
 		Vfx.ring(self, global_position + Vector3(0, 0.2, 0.6), 5.0, AreaBase.RIFT_MAGENTA, 1.0)
 		Vfx.sparks(self, to_global(RIFT_CENTRE + Vector3(0, 0, 0.3)), AreaBase.RIFT_MAGENTA, 50, 3.5, 1.4)
 		Vfx.sparks(self, to_global(RIFT_CENTRE + Vector3(0, 0, 0.3)), AreaBase.RIFT_BLUE, 24, 2.0, 1.0)
+	elif _membrane != null:
+		Sfx.play("death", global_position, 2.0, 0.0)
+		Sfx.play("gate", global_position, -2.0)
+		Vfx.ring(self, global_position + Vector3(0, 0.2, 0.6), 5.0, AreaBase.HEART_GLOW, 1.0)
+		Vfx.sparks(self, to_global(Vector3(0, 3.0, 0.2)), AreaBase.HEART_GLOW, 50, 3.5, 1.4)
+		Vfx.sparks(self, to_global(HEART_APEX), AreaBase.HEART_GILT, 24, 2.0, 1.0)
 	elif _disc != null:
 		Sfx.play("gate", global_position, 2.0, 0.0)
 		Sfx.play("waypoint", global_position, -2.0)
@@ -200,7 +221,8 @@ func open(instant: bool = false) -> void:
 	if open_text != "":
 		EventBus.message.emit(open_text, Color(1.0, 0.8, 0.45))
 	var tw := create_tween().set_parallel(true)
-	if not _petals.is_empty() or _disc != null or _grille != null or _veil != null or _ward != null:
+	if not _petals.is_empty() or _disc != null or _grille != null or _veil != null or _ward != null \
+			or _membrane != null:
 		tw.tween_method(_set_leaves, 0.0, 1.0, 2.2 if _petals.is_empty() else 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for leaf in _leaves:
 		var target := OPEN_ANGLE * (1.0 if leaf.name == "DoorL" else -1.0)
@@ -235,6 +257,14 @@ func _set_leaves(t: float) -> void:
 		_rift_light.light_energy = lerpf(0.25, 2.4, t)
 		if t >= 0.999:
 			_spin_swirl()
+	if _membrane != null:  # the membrane draws up into the arch's point; the seam flares and the arch glows
+		var k := maxf(0.02, 1.0 - t)
+		_membrane.scale = Vector3(k, k, 1.0)
+		_membrane.visible = t < 0.999
+		_heart_light.light_energy = lerpf(0.3, 2.4, t)
+		var hot := Vfx.mat(HEART_SEAM_DARK.lerp(AreaBase.HEART_GLOW, t), false)
+		for sm in _seam:
+			sm.material_override = hot
 	if _disc != null:  # rolls to its right (+X) without slipping: turn = distance / radius
 		_disc.position = VAULT_CENTRE + Vector3(VAULT_ROLL * t, 0, 0)
 		_disc.rotation.z = -VAULT_ROLL * t / VAULT_RADIUS
@@ -407,6 +437,45 @@ func _build_rift(area: AreaBase) -> void:
 	_rift_light.omni_range = 9.0
 	_rift_light.position = RIFT_CENTRE + Vector3(0, 0, 1.2)
 	add_child(_rift_light)
+
+
+## The Heart Gate: the membrane's two faces under one pivot at the arch's point (before the model enters the tree),
+## and the seam meshes.
+func _collect_membrane(m: Node3D) -> void:
+	_membrane = Node3D.new()
+	_membrane.name = "Membrane"
+	_membrane.position = HEART_APEX
+	var parts := m.find_children("HGMembrane*", "MeshInstance3D", true, false)
+	for n in m.find_children("HGSeam*", "MeshInstance3D", true, false):
+		_seam.append(n as MeshInstance3D)
+	m.add_child(_membrane)
+	for n in parts:
+		var mi := n as Node3D
+		var xf := Interactable._model_xf(m, mi)
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		_membrane.add_child(mi)
+		mi.transform = _membrane.transform.affine_inverse() * xf
+
+
+## The Heart Gate's seal: the seam dark, a dim ember glow behind the membrane.
+func _build_heart(area: AreaBase) -> void:
+	add_child(area._prop_body(KitCatalog.collider(HEART_MODEL)))
+	var dark := Vfx.mat(HEART_SEAM_DARK, false)
+	for sm in _seam:
+		sm.material_override = dark
+	_heart_light = OmniLight3D.new()
+	_heart_light.name = "HeartLight"
+	_heart_light.light_color = AreaBase.HEART_GLOW
+	_heart_light.light_energy = 0.3
+	_heart_light.omni_range = 9.0
+	_heart_light.position = Vector3(0, 3.0, 1.2)
+	add_child(_heart_light)
+
+
+## True once the Heart Gate's membrane has drawn up into the arch.
+func heart_parted() -> bool:
+	return _membrane != null and not _membrane.visible
 
 
 ## True while the open Rift Gate's swirl turns.

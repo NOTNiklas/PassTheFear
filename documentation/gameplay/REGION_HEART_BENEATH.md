@@ -272,10 +272,10 @@ Fire builds that carried the player through the Rift meet a wall here; cold is t
 | Vein and inversion pools | the boss's timed pools as veins or folds | `BossPhaseData.pool_kind = "heart_vein"` / `"inversion"`, `Boss.spawn_pool` | done (FP-14a) |
 | Region lighting preset | no sky; dim ember key light, warm ambient off the ash, red-brown haze | `RegionComposition.HEARTDEEP` (+ `HEARTGLOW`, `FOLDLIGHT`), `kit_gallery.gd` `LIGHT=heart` | done (FP-14b) |
 | Ground materials | primeval stone with glowing veins, fossil strata, warm flagstone | `GroundKit` ids, `build_ground.py` | done (FP-14b) |
-| Clamp switch | a switch style that screws a `Heart_Vein_Clamp` shut | `LayoutPoint.SwitchStyle`, `Interactable` | FP-14c |
-| Heart gate | the final gate opens on two items | `LayoutDoor.Model` on `Heart_Gate`, `Door` | FP-14c |
+| Clamp switch | a switch style that screws a `Heart_Vein_Clamp` shut | `LayoutPoint.SwitchStyle`, `Interactable` | done (FP-14c) |
+| Heart gate | the final gate opens on two items | `LayoutDoor.Model` on `Heart_Gate`, `Door` | done (FP-14c) |
 | Four-phase boss | the controller with four `BossPhaseData` | data only | FP-14g |
-| Ambience and music | "hollow", "heartbeat" beds | `MusicDirector.AMBIENCE` | FP-14e / FP-14g |
+| Ambience and music | "hollow", "heartbeat" beds | `MusicDirector.AMBIENCE` | "hollow" done (FP-14e); "heartbeat" FP-14g |
 
 ## 8. Assets
 
@@ -461,3 +461,106 @@ lights per area.
   - the bone material reads warm-grey under the ember light rather than pale; fine at play distance;
   - the ground textures are tile-repetitive from high cameras (like the other regions').
 - Tests: `test_heart_kit` (3). `test_ashmark_kit` now includes `ENV_Heart_*` with the 5k budget.
+
+## 13. As built (FP-14c/d/e, 2026-12-26)
+
+No Meshy calls were made. FP-14c/d/e did not touch `data/quests`. Yselde and Brannoch have greetings and topics
+but no quest lines; FP-14h adds those.
+
+**FP-14c, the pieces.**
+- *Clamp switch.* `LayoutPoint.SwitchStyle.CLAMP` ("clamp") wears `Heart_Vein_Clamp`, with the prompt "Clamp the vein"
+  and the kit collider.
+  - `Interactable.rig_clamp` puts the screw, wheel and spokes under one "Screw" pivot and each jaw under a "Jaw" pivot.
+  - Open (`prepare_clamp`): the screw stands 0.32 m proud, the jaws gape, the vein's crest glows and an ember light beats.
+  - Clamping it (`_shut_clamp`) turns the wheel two turns down onto the ring and closes the jaws. The vein crest
+    (HVCVeinGlow*) goes dark and the light turns steady gilt (`clamp_shut()`).
+  - Its flag puts out every heart vein and closes every inversion with that `off_flag`. A rebuilt clamp starts shut.
+- *Heart Gate.* `LayoutDoor.Model.HEART` uses `Heart_Gate`.
+  - Shut: the membrane (HGMembrane*) hangs over the passage, the seam is dark and a dim ember light glows.
+  - Opening draws the membrane up into the arch and hides it, lights the seam gilt and raises the light to 2.4
+    (`Door.heart_parted()`).
+  - It opens on flag(s) plus items, like the Rift Gate. It is meant for FP-14g with `required_item = "ember_caul,marrow_seal"`.
+- *Vigil-altar shrine.* Any `Heart_*` shrine look gets a beating ember light (`AreaBase.HEART_GLOW`) at 2.1 m over the bowl.
+  `AreaBase.HEART_GLOW` and `HEART_GILT` are the runtime colours.
+
+**FP-14d, the hub and the stair.**
+- *Hearthdeep* (`hearthdeep`, level 31, hub of Region VII, `scripts/world/hearthdeep.gd`).
+  - A walled hollow, 60 × 62 m. The vigil altar (`Heart_Altar`, the shrine) stands at screen (0, 2) in a ring of six
+    obelisks; the vigil stone (sign) is beside it.
+  - Also: the waypoint, the stash, Brannoch's bone-bench smithy (west), Old Tamsin's wagon (trader).
+  - NPCs: Keeper Yselde (`yselde`) by the altar, Brannoch the bone-carver (`brannoch`) at the smithy, Old Tamsin (`tamsin`).
+  - The Root Stair (`Heart_Stairs`) climbs out of the north-east wall to `meridian_watch/from_hearthdeep`.
+  - A rib passage leads south to a walled niche and the way down to `ribwall_descent/from_hearthdeep`.
+  - Spawns: `default`, `from_meridian`, `from_descent`; waypoint. No monsters, no hazards. Lights: 6.
+- *Meridian Watch's Root Stair.* `_root_stair()` is the last call in `meridian_watch.gd`.
+  - A `Heart_Stairs` going down at the camp's south rim (screen (4.6, -24.2)), between two vein pillars, with an ember light.
+  - Its portal goes to `hearthdeep/from_meridian`. It needs `void_architect_defeated`; until then it says "The stair down
+    is still being built."
+  - Spawn `from_hearthdeep` at screen (3.6, -18.2).
+  - The scene diff only adds nodes (the `RootStair` group, 47 lines); the existing nodes keep their unique ids.
+- *Routing and the rest.*
+  - `SceneRouter`: `hearthdeep` (31), `ribwall_descent` (31), `unmade_shallows` (32), all with hub `hearthdeep`.
+  - The loading line "Region VII · The Heart Beneath the World", and loading art for all three areas.
+  - The "hollow" ambience bed (`amb_hollow`): a lub-dub twice a loop, a low rumble, ember ticks and a creak of bone.
+  - New data: `data/npcs/yselde.tres`, `data/npcs/brannoch.tres`, `data/quest_items/ember_caul.tres` ("The Ember Caul").
+
+**FP-14e, the areas.** Both run on `HeartArea` (`scripts/world/heart_area.gd`).
+- `aim_beats()` points every road vein's `return_point` at the nearest road point, so a beat throws the player along
+  the road, not into a wall.
+- `heart_hazard()` raises a vein or fold at runtime.
+- The layouts use `tools/layout/heart_hollow.gd`:
+  - `cavern()` walls a polygon with `Heart_Wall` (faded when in front of the camera) and `Heart_Rock` corners, with openings;
+  - `exit_niche()`, `rib_passage()`;
+  - `vein()` and `inversion()` (each a dressing prop plus a `LayoutHazard`);
+  - `clamp_switch()`.
+
+- *The Ribwall Descent* (`ribwall_descent`, level 31; 120 × 140 m; 48 monsters in 11 packs).
+  - The entry is at the south, from the Hearthdeep niche (spawns `default`/`from_hearthdeep` at screen (0, -58)), with
+    the waypoint and a Hearthbound marker (sign).
+  - Six road veins at load. None of them hang on a flag; the Descent's live veins stay live.
+  - *The rib hall* (screen (0, 0), r 16): a ring of ribs arching inward. *The First Beat* (`ribwall_descent_first_beat`,
+    radius 12, 3 waves of 7/8/9 marrow crawlers, vein hounds and ashen augurs, from the west, north and east roads).
+    - Its first wave raises four veins (r 7.5, size 5, period 4, two turns) that throw the player into the hall.
+    - It also opens two inversions between the ribs (r 11.5, period 5).
+    - All of them hang on `ribwall_descent_clamped`.
+  - The clamp at the hall's south-west (`requires_flag` = the event flag) sets `ribwall_descent_clamped`. That stills the
+    hall and drops the reward chest. A won but unclamped hall beats again when the area is reloaded.
+  - The east road goes on to `unmade_shallows/from_descent` (spawn `from_shallows`).
+  - The hidden ledge (S7): a chest at screen (-50, 31) behind a cleft in the west lobe's far wall, with a 3-monster guard.
+- *The Unmade Shallows* (`unmade_shallows`, level 32; 128 × 116 m; 51 monsters in 12 packs, Ysolt among them).
+  - The entry is at the west (spawns `default`/`from_descent` at screen (-54, 0)), with the waypoint and a Hearthbound
+    marker (sign). The portal leads back to `ribwall_descent/from_shallows`.
+  - *The central circle* (screen (6, 2), r 15): a ring of obelisks; two inversions at (6 ± 7.5, 2) and three veins at r 9,
+    all off `unmade_shallows_stilled`.
+  - Three clamps on flagstones, each with its own vein (off its own flag) and an obelisk:
+    - `unmade_shallows_clamp_north` (4, 44);
+    - `unmade_shallows_clamp_east` (34, -36);
+    - `unmade_shallows_clamp_west` (-26, -38).
+    The area counts them ("1 / 3"…). The third sets `unmade_shallows_stilled`.
+  - Outside the circle: three inversions in stone rings at (-30, 24), (36, 24) and (4, -26), and two more road veins.
+    In the layout: 8 veins and 5 inversions.
+  - *Ysolt the Twice-Born* (encounter `ysolt`) at the circle's heart: a rare Inverted Cantor with +1 modifier and +70 % more
+    life, and a 4-monster choir.
+    - Each time she mends (`SupportBrain.heals_done` rises), a 5 m inversion ("YsoltFold", period 4, 2.4 s) opens
+      under the player.
+    - She sets `unmade_shallows_ysolt_defeated` and drops `ember_caul`.
+  - The hidden ledge (S7): a chest at screen (44, 45) in the north-east nook behind a cleft wall, with a 3-monster guard.
+
+**Placeholders for FP-14f/g.**
+- *The Marrow Vaults:* the skull (`Heart_Skull`) at the north end of the Descent, with a SIGN at screen (4, 55.5) next to
+  spawn `from_vaults` (0, 53). Swap the SIGN for a PORTAL to `marrow_vaults`.
+- *The Heart Chamber road:* the east end of the Shallows, with a SIGN at screen (55.5, -2) next to spawn
+  `from_heart_chamber` (52.5, 0). Swap the SIGN for a PORTAL, or for a HEART door on `ember_caul,marrow_seal`.
+
+**Budgets.**
+- Lights per area: Hearthdeep 6, the Descent 7, the Shallows 7.
+- Veins and inversions in the layout: 0/0, 6/0 and 8/5. The First Beat adds 4 veins and 2 inversions at runtime, and
+  Ysolt adds short-lived folds.
+- Performance: PERFORMANCE_BUDGETS.md, "Region VII hub and first areas".
+- `tests/integration/test_heart_areas.gd` (6 tests) covers all of the above.
+
+**Visual review.** Top and game shots for all three areas and the Root Stair, plus the loading art. The veins read as
+glowing red patches with ember motes; the inversions read as pale rings over standing stones.
+Still open:
+- From high cameras, the fossil ground outside the Hearthdeep walls looks walkable (there is no collider beyond the walls).
+- The back wall of the Hearthdeep south niche fades in front of the camera at the portal.

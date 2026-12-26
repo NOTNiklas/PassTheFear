@@ -275,9 +275,9 @@ production plan.
 | FP-14 | Region VII – The Heart Beneath the World (production plan: gameplay/REGION_HEART_BENEATH.md) | IN PROGRESS |
 | FP-14a | Region VII plan; heart veins (`heart_vein` hazard: mend everyone on it between beats, swell, the beat burns the player for 2.2 × dps fire and throws them 3 m off, toward `return_point` if set, walls stop the throw; enemies never thrown; `off_flag`), inversions (`inversion` hazard: gather, then fold the player through the centre, wall-safe, and turn projectiles inside back; enemies never folded; `off_flag`), boss `edge_kind "heart_vein"` (the Heartwall) and `pool_kind "heart_vein"`/`"inversion"`; enemies Marrow Crawler, Vein Hound, Ashen Augur, Rib Warden, Ash Clot (bursts into a vein), Inverted Cantor (tinted reuses; own Meshy models pending for all six) | COMPLETED |
 | FP-14b | Heart kit (Blender): 20 pieces (rock, wall, chamber wall, rib, rib cage, spine, skull, fossil shell, vein pillar, vein root, vein clamp, ember crystal, ash mound, obelisk, altar, Heart Gate, stairs, inversion ring, pods, the heart), 10 library materials, ground types (ash-vein stone, fossil bed, flagstone), HEARTDEEP light preset, catalog colliders, bake, gallery | COMPLETED |
-| FP-14c | Clamp switch style, the Heart Gate, hub shrine on the altar | NOT STARTED |
-| FP-14d | Hub Hearthdeep, the Root Stair from Meridian Watch, Keeper Yselde, Brannoch the bone-carver | NOT STARTED |
-| FP-14e | Areas: the Ribwall Descent (the First Beat event), the Unmade Shallows (three vein clamps, Ysolt the Twice-Born → Ember Caul); ambience | NOT STARTED |
+| FP-14c | Clamp switch style, the Heart Gate, hub shrine on the altar | COMPLETED |
+| FP-14d | Hub Hearthdeep, the Root Stair from Meridian Watch, Keeper Yselde, Brannoch the bone-carver | COMPLETED |
+| FP-14e | Areas: the Ribwall Descent (the First Beat event), the Unmade Shallows (three vein clamps, Ysolt the Twice-Born → Ember Caul); ambience | COMPLETED |
 | FP-14f | The Marrow Vaults and the Cradle of Ash + Hesk the Ribkeeper (→ Marrow Seal); Meshy models for the placeholder enemies | NOT STARTED |
 | FP-14g | The Heart Chamber + Kaerunis, Firstborn of the Ash (Meshy, 4 phases: volley; vein pools and hound summons; the Heartwall and inversion pools; the Unbeing) | NOT STARTED |
 | FP-14h | Quests Q30–Q34, S7, NPC lines, uniques; region driver and save round trip | NOT STARTED |

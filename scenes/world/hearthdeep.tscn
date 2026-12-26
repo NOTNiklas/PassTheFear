@@ -1,0 +1,955 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/hearthdeep.gd" id="1_5emg7"]
+[ext_resource type="Script" path="res://scripts/world/layout/area_layout.gd" id="2_n6y0x"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_point.gd" id="3_5qnn3"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_prop.gd" id="4_iivet"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_npc.gd" id="5_lqbkt"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_light.gd" id="6_blbku"]
+[ext_resource type="Script" path="res://scripts/world/layout/layout_ground.gd" id="7_mtikd"]
+
+[node name="Hearthdeep" type="Node3D" unique_id=1926951260]
+script = ExtResource("1_5emg7")
+
+[node name="Layout" type="Node3D" parent="." unique_id=848307586]
+script = ExtResource("2_n6y0x")
+background_color = Color(0.03, 0.012, 0.008, 1)
+fog_color = Color(0.12, 0.05, 0.035, 1)
+fog_density = 0.011
+ambient_color = Color(0.4, 0.29, 0.25, 1)
+ambient_energy = 0.5
+sun_color = Color(1, 0.66, 0.46, 1)
+sun_energy = 0.72
+sun_rotation = Vector3(-42, -50, 0)
+ground_size = Vector2(108, 110)
+ground_center = Vector3(0.70710677, 0, 0.70710677)
+ground_yaw = 45.0
+bounds = Rect2(-29.292892, -30.292892, 60, 62)
+bounds_yaw = 45.0
+
+[node name="Composed" type="Node3D" parent="Layout" unique_id=285506994]
+
+[node name="Vigil" type="Node3D" parent="Layout/Composed" unique_id=946132256]
+
+[node name="Shrine_1" type="Node3D" parent="Layout/Composed/Vigil" unique_id=1906534243]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -1.4142135, 0, -1.4142135)
+script = ExtResource("3_5qnn3")
+kind = 3
+model = "Heart_Altar"
+
+[node name="Heart_Obelisk_1" type="Node3D" parent="Layout/Composed/Vigil" unique_id=1608724558]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 0.52692926, 0, -8.658657)
+script = ExtResource("4_iivet")
+env_name = "Heart_Obelisk"
+model_scale = 0.85
+collider = 3
+
+[node name="Heart_Obelisk_2" type="Node3D" parent="Layout/Composed/Vigil" unique_id=65040956]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -6.7175145, 0, -6.7175145)
+script = ExtResource("4_iivet")
+env_name = "Heart_Obelisk"
+model_scale = 0.85
+collider = 3
+
+[node name="Heart_Obelisk_3" type="Node3D" parent="Layout/Composed/Vigil" unique_id=505611902]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, -8.658657, 0, 0.52692926)
+script = ExtResource("4_iivet")
+env_name = "Heart_Obelisk"
+model_scale = 0.85
+collider = 3
+
+[node name="Heart_Obelisk_4" type="Node3D" parent="Layout/Composed/Vigil" unique_id=1705830508]
+transform = Transform3D(-0.9659258, 0, 0.25881913, 0, 1, 0, -0.25881913, 0, -0.9659258, -3.3553565, 0, 5.83023)
+script = ExtResource("4_iivet")
+env_name = "Heart_Obelisk"
+model_scale = 0.85
+collider = 3
+
+[node name="Heart_Obelisk_5" type="Node3D" parent="Layout/Composed/Vigil" unique_id=2041386649]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 3.8890872, 0, 3.8890872)
+script = ExtResource("4_iivet")
+env_name = "Heart_Obelisk"
+model_scale = 0.85
+collider = 3
+
+[node name="Heart_Obelisk_6" type="Node3D" parent="Layout/Composed/Vigil" unique_id=980904399]
+transform = Transform3D(0.25881907, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, 0.25881907, 5.83023, 0, -3.3553565)
+script = ExtResource("4_iivet")
+env_name = "Heart_Obelisk"
+model_scale = 0.85
+collider = 3
+
+[node name="NPC_yselde_1" type="Node3D" parent="Layout/Composed/Vigil" unique_id=2018870199]
+transform = Transform3D(0.8778956, 0, 0.47885212, 0, 1, 0, -0.47885212, 0, 0.8778956, 1.9798989, 0, -2.2627418)
+script = ExtResource("5_lqbkt")
+npc_id = "yselde"
+
+[node name="Waypoint_1" type="Node3D" parent="Layout/Composed/Vigil" unique_id=1380753427]
+transform = Transform3D(-0.9363291, 0, -0.3511235, 0, 1, 0, 0.3511235, 0, -0.9363291, 2.828427, 0, 9.899495)
+script = ExtResource("3_5qnn3")
+kind = 7
+
+[node name="Spawn_default_1" type="Node3D" parent="Layout/Composed/Vigil" unique_id=1938371160]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 7.424621, 0, 10.253048)
+script = ExtResource("3_5qnn3")
+
+[node name="Sign_1" type="Node3D" parent="Layout/Composed/Vigil" unique_id=938028327]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -1.8384776, 0, 2.6870058)
+script = ExtResource("3_5qnn3")
+kind = 10
+label = "Read the vigil stone"
+text = "KEEP THE FIRE. SING THE VERSES. DO NOT WAKE WHAT SLEEPS. Below it, cut later and less evenly: and if it wakes, keep it company."
+
+[node name="Heart_Spine_1" type="Node3D" parent="Layout/Composed/Vigil" unique_id=476742829]
+transform = Transform3D(-0.42261818, 0, -0.9063078, 0, 1, 0, 0.9063078, 0, -0.42261818, -6.2743235, 0, 9.008326)
+script = ExtResource("4_iivet")
+env_name = "Heart_Spine"
+model_scale = 0.5
+collider = 3
+
+[node name="Heart_Spine_2" type="Node3D" parent="Layout/Composed/Vigil" unique_id=2032741791]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 4.3357863, 0, 8.545078)
+script = ExtResource("4_iivet")
+env_name = "Heart_Spine"
+model_scale = 0.5
+collider = 3
+
+[node name="Heart_Spine_3" type="Node3D" parent="Layout/Composed/Vigil" unique_id=878825128]
+transform = Transform3D(0.9961947, 0, -0.08715574, 0, 1, 0, 0.08715574, 0, 0.9961947, 10.042026, 0, -0.4119225)
+script = ExtResource("4_iivet")
+env_name = "Heart_Spine"
+model_scale = 0.5
+collider = 3
+
+[node name="RootStair" type="Node3D" parent="Layout/Composed" unique_id=1897649802]
+
+[node name="Heart_Stairs_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=1014359170]
+transform = Transform3D(-0.99995846, 0, -0.009118104, 0, 1, 0, 0.009118104, 0, -0.99995846, -1.6263456, 0, -24.678026)
+script = ExtResource("4_iivet")
+env_name = "Heart_Stairs"
+model_scale = 1.2
+collider = 3
+
+[node name="Portal_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=213120518]
+transform = Transform3D(-0.9999469, 0, 0.010308711, 0, 1, 0, -0.010308711, 0, -0.9999469, -1.2020816, 0, -21.99102)
+script = ExtResource("3_5qnn3")
+kind = 1
+target_area = "meridian_watch"
+target_spawn = "from_hearthdeep"
+label = "Meridian Watch (the Root Stair)"
+model = "none"
+
+[node name="Spawn_from_meridian_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=203883599]
+transform = Transform3D(0.9999469, 0, -0.010308728, 0, 1, 0, 0.010308728, 0, 0.9999469, -1.0606601, 0, -17.324116)
+script = ExtResource("3_5qnn3")
+spawn_name = "from_meridian"
+
+[node name="Heart_Vein_Pillar_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=1969084753]
+transform = Transform3D(0.014120598, 0, -0.9999003, 0, 1, 0, 0.9999003, 0, 0.014120598, -5.3091893, 0, -23.829498)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.7
+collider = 3
+
+[node name="Heart_Vein_Pillar_2" type="Node3D" parent="Layout/Composed/RootStair" unique_id=2054324805]
+transform = Transform3D(-0.2429344, 0, 0.9700427, 0, 1, 0, -0.9700427, 0, -0.2429344, 1.4908123, 0, -23.829498)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.7
+collider = 3
+
+[node name="Light_1" type="Node3D" parent="Layout/Composed/RootStair" unique_id=647548857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6263456, 2.6, -24.678026)
+script = ExtResource("6_blbku")
+energy = 1.2
+color = Color(1, 0.36, 0.12, 1)
+flicker = false
+
+[node name="DescentRoad" type="Node3D" parent="Layout/Composed" unique_id=1840067749]
+
+[node name="Heart_Ribcage_1" type="Node3D" parent="Layout/Composed/DescentRoad" unique_id=335990554]
+transform = Transform3D(0.7512284, 0, 0.66004235, 0, 1, 0, -0.66004235, 0, 0.7512284, 12.904698, 0, 12.904698)
+script = ExtResource("4_iivet")
+env_name = "Heart_Ribcage"
+model_scale = 1.039074
+collider = 3
+
+[node name="Heart_Ribcage_2" type="Node3D" parent="Layout/Composed/DescentRoad" unique_id=89459766]
+transform = Transform3D(0.7058023, 0, 0.70840883, 0, 1, 0, -0.70840883, 0, 0.7058023, 15.379573, 0, 15.379573)
+script = ExtResource("4_iivet")
+env_name = "Heart_Ribcage"
+model_scale = 1.0431521
+collider = 3
+
+[node name="Portal_2" type="Node3D" parent="Layout/Composed/DescentRoad" unique_id=1754430705]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 17.324116, 0, 17.324116)
+script = ExtResource("3_5qnn3")
+kind = 1
+target_area = "ribwall_descent"
+target_spawn = "from_hearthdeep"
+label = "The Ribwall Descent"
+model = "none"
+
+[node name="Spawn_from_descent_1" type="Node3D" parent="Layout/Composed/DescentRoad" unique_id=256202812]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, 9.899495, 0, 9.899495)
+script = ExtResource("3_5qnn3")
+spawn_name = "from_descent"
+
+[node name="Light_2" type="Node3D" parent="Layout/Composed/DescentRoad" unique_id=186027023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.142136, 2.4, 14.142136)
+script = ExtResource("6_blbku")
+energy = 1.0
+light_range = 6.5
+color = Color(1, 0.36, 0.12, 1)
+flicker = false
+
+[node name="Village_Signpost_1" type="Node3D" parent="Layout/Composed/DescentRoad" unique_id=1273568164]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, 12.869344, 0, 8.34386)
+script = ExtResource("4_iivet")
+env_name = "Village_Signpost"
+model_scale = 0.85
+collider = 3
+
+[node name="Bench" type="Node3D" parent="Layout/Composed" unique_id=884252777]
+
+[node name="Smithy_1" type="Node3D" parent="Layout/Composed/Bench" unique_id=583905943]
+transform = Transform3D(-0.17666404, 0, 0.9842712, 0, 1, 0, -0.9842712, 0, -0.17666404, -15.202796, 0, 1.0606601)
+script = ExtResource("3_5qnn3")
+kind = 6
+
+[node name="NPC_brannoch_1" type="Node3D" parent="Layout/Composed/Bench" unique_id=1903948021]
+transform = Transform3D(-0.5026505, 0, 0.86448973, 0, 1, 0, -0.86448973, 0, -0.5026505, -13.63301, 0, 3.01406)
+script = ExtResource("5_lqbkt")
+npc_id = "brannoch"
+
+[node name="Heart_Spine_4" type="Node3D" parent="Layout/Composed/Bench" unique_id=912957001]
+transform = Transform3D(-0.9842712, 0, -0.17666407, 0, 1, 0, 0.17666407, 0, -0.9842712, -17.832567, 0, 1.1262782)
+script = ExtResource("4_iivet")
+env_name = "Heart_Spine"
+model_scale = 0.6
+collider = 3
+
+[node name="Heart_Rib_1" type="Node3D" parent="Layout/Composed/Bench" unique_id=753739292]
+transform = Transform3D(0.7640718, 0, 0.6451312, 0, 1, 0, -0.6451312, 0, 0.7640718, -17.771996, 0, -1.9325342)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rib"
+model_scale = 0.8
+collider = 3
+
+[node name="Heart_Fossil_Shell_1" type="Node3D" parent="Layout/Composed/Bench" unique_id=197886137]
+transform = Transform3D(-0.6451312, 0, 0.7640718, 0, 1, 0, -0.7640718, 0, -0.6451312, -16.303162, 0, 5.118886)
+script = ExtResource("4_iivet")
+env_name = "Heart_Fossil_Shell"
+model_scale = 0.7
+collider = 3
+
+[node name="Light_3" type="Node3D" parent="Layout/Composed/Bench" unique_id=132501545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.612233, 1.6, 0.9546617)
+script = ExtResource("6_blbku")
+energy = 1.6
+light_range = 6.5
+color = Color(1, 0.62, 0.3, 1)
+
+[node name="Trader" type="Node3D" parent="Layout/Composed" unique_id=1688951030]
+
+[node name="Village_Wagon_Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=726534678]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -7.071068, 0, 14.142136)
+script = ExtResource("4_iivet")
+env_name = "Village_Wagon_Trader"
+collider = 3
+
+[node name="Trader_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=1912957534]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, -5.303301, 0, 12.374369)
+script = ExtResource("3_5qnn3")
+kind = 5
+model = "none"
+
+[node name="NPC_tamsin_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=1172354575]
+transform = Transform3D(-0.42261833, 0, 0.90630776, 0, 1, 0, -0.90630776, 0, -0.42261833, -4.454773, 0, 14.283557)
+script = ExtResource("5_lqbkt")
+npc_id = "tamsin"
+
+[node name="Light_4" type="Node3D" parent="Layout/Composed/Trader" unique_id=92946360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3740115, 1.9, 14.495689)
+script = ExtResource("6_blbku")
+energy = 1.2
+light_range = 5.5
+color = Color(1, 0.72, 0.42, 1)
+flicker = false
+
+[node name="Village_Sacks_1" type="Node3D" parent="Layout/Composed/Trader" unique_id=372619575]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -10.040916, 0, 14.849242)
+script = ExtResource("4_iivet")
+env_name = "Village_Sacks"
+collider = 3
+
+[node name="Stash" type="Node3D" parent="Layout/Composed" unique_id=297122424]
+
+[node name="Stash_1" type="Node3D" parent="Layout/Composed/Stash" unique_id=57364122]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 14.142136, 0, -1.4142135)
+script = ExtResource("3_5qnn3")
+kind = 4
+
+[node name="Village_Crate_1" type="Node3D" parent="Layout/Composed/Stash" unique_id=2038289538]
+transform = Transform3D(0.8364453, 0, -0.54805046, 0, 1, 0, 0.54805046, 0, 0.8364453, 17.324116, 0, -1.767767)
+script = ExtResource("4_iivet")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Village_Barrel_1" type="Node3D" parent="Layout/Composed/Stash" unique_id=100539622]
+transform = Transform3D(-0.954425, 0, 0.298451, 0, 1, 0, -0.298451, 0, -0.954425, 16.122034, 0, -3.9597976)
+script = ExtResource("4_iivet")
+env_name = "Village_Barrel"
+collider = 3
+
+[node name="Village_Crate_2" type="Node3D" parent="Layout/Composed/Stash" unique_id=363385548]
+transform = Transform3D(-0.18770227, 0, 0.98222595, 0, 1, 0, -0.98222595, 0, -0.18770227, 15.202796, 0, 2.4748738)
+script = ExtResource("4_iivet")
+env_name = "Village_Crate"
+collider = 3
+
+[node name="Heart_Rib_2" type="Node3D" parent="Layout/Composed/Stash" unique_id=1253715956]
+transform = Transform3D(-0.9659258, 0, 0.25881913, 0, 1, 0, -0.25881913, 0, -0.9659258, 13.435029, 0, -9.192389)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rib"
+model_scale = 0.9
+collider = 3
+
+[node name="Dressing" type="Node3D" parent="Layout/Composed" unique_id=2076259750]
+
+[node name="Heart_Vein_Pillar_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=806927301]
+transform = Transform3D(-0.5674013, 0, 0.8234414, 0, 1, 0, -0.8234414, 0, -0.5674013, -12.020815, 0, 13.435029)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.9
+collider = 3
+
+[node name="Heart_Vein_Pillar_4" type="Node3D" parent="Layout/Composed/Dressing" unique_id=192344781]
+transform = Transform3D(-0.95891017, 0, 0.28370988, 0, 1, 0, -0.28370988, 0, -0.95891017, 8.838835, 0, -17.324116)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.9
+collider = 3
+
+[node name="Heart_Vein_Pillar_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1210496523]
+transform = Transform3D(0.6709897, 0, -0.74146664, 0, 1, 0, 0.74146664, 0, 0.6709897, -12.020815, 0, -14.849242)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.9
+collider = 3
+
+[node name="Heart_Vein_Pillar_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1257201051]
+transform = Transform3D(0.965917, 0, -0.25885198, 0, 1, 0, 0.25885198, 0, 0.965917, 5.656854, 0, 18.384777)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 0.9
+collider = 3
+
+[node name="Heart_Ember_Crystal_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=82522565]
+transform = Transform3D(-0.97843623, 0, 0.20654924, 0, 1, 0, -0.20654924, 0, -0.97843623, -16.61701, 0, -8.131728)
+script = ExtResource("4_iivet")
+env_name = "Heart_Ember_Crystal"
+collider = 3
+
+[node name="Light_5" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1126776957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.61701, 1.6, -8.131728)
+script = ExtResource("6_blbku")
+energy = 0.9
+light_range = 5.0
+color = Color(1, 0.36, 0.12, 1)
+flicker = false
+
+[node name="Heart_Ember_Crystal_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1216340310]
+transform = Transform3D(0.91999996, 0, -0.39191848, 0, 1, 0, 0.39191848, 0, 0.91999996, 19.445436, 0, -5.303301)
+script = ExtResource("4_iivet")
+env_name = "Heart_Ember_Crystal"
+collider = 3
+
+[node name="Light_6" type="Node3D" parent="Layout/Composed/Dressing" unique_id=25807413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.445436, 1.6, -5.303301)
+script = ExtResource("6_blbku")
+energy = 0.9
+light_range = 5.0
+color = Color(1, 0.36, 0.12, 1)
+flicker = false
+
+[node name="Heart_Skull_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=270069484]
+transform = Transform3D(-0.016391182, 0, 0.99986565, 0, 1, 0, -0.99986565, 0, -0.016391182, -21.566757, 0, 0.35355338)
+script = ExtResource("4_iivet")
+env_name = "Heart_Skull"
+model_scale = 0.7
+collider = 3
+
+[node name="Heart_Fossil_Shell_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=280288929]
+transform = Transform3D(0.57357645, 0, 0.81915206, 0, 1, 0, -0.81915206, 0, 0.57357645, -7.071068, 0, -19.091883)
+script = ExtResource("4_iivet")
+env_name = "Heart_Fossil_Shell"
+model_scale = 0.8
+collider = 3
+
+[node name="Heart_Ash_Mound_1" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1685662875]
+transform = Transform3D(0.6408067, 0, -0.7677023, 0, 1, 0, 0.7677023, 0, 0.6408067, 15.556349, 0, 7.071068)
+script = ExtResource("4_iivet")
+env_name = "Heart_Ash_Mound"
+model_scale = 0.8
+
+[node name="Heart_Ash_Mound_2" type="Node3D" parent="Layout/Composed/Dressing" unique_id=55965351]
+transform = Transform3D(0.89529365, 0, 0.4454764, 0, 1, 0, -0.4454764, 0, 0.89529365, -10.606602, 0, 6.363961)
+script = ExtResource("4_iivet")
+env_name = "Heart_Ash_Mound"
+model_scale = 0.8
+
+[node name="Heart_Ash_Mound_3" type="Node3D" parent="Layout/Composed/Dressing" unique_id=1234416114]
+transform = Transform3D(-0.3786009, 0, -0.92556006, 0, 1, 0, 0.92556006, 0, -0.3786009, 1.4142135, 0, -16.970562)
+script = ExtResource("4_iivet")
+env_name = "Heart_Ash_Mound"
+model_scale = 0.8
+
+[node name="Cavern" type="Node3D" parent="Layout/Composed" unique_id=2119251101]
+
+[node name="Heart_Wall_1" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1081934691]
+transform = Transform3D(-0.4592307, 0, -0.88831705, 0, 1, 0, 0.88831705, 0, -0.4592307, 18.743738, 0, 10.120679)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0302548
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_2" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1736229335]
+transform = Transform3D(0.40885857, 0, 0.9125978, 0, 1, 0, -0.9125978, 0, 0.40885857, 19.991385, 0, 6.7494617)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0890539
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_3" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1656199807]
+transform = Transform3D(-0.37647307, 0, -0.92642754, 0, 1, 0, 0.92642754, 0, -0.37647307, 21.210016, 0, 3.3658094)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1004553
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_1" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1163843843]
+transform = Transform3D(-0.89678293, 0, -0.44247076, 0, 1, 0, 0.44247076, 0, -0.89678293, 17.90023, 0, 12.07247)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.1661075
+collider = 3
+
+[node name="Heart_Wall_4" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1889270840]
+transform = Transform3D(0.13794498, 0, -0.9904399, 0, 1, 0, 0.9904399, 0, 0.13794498, 21.591873, 0, -0.7184716)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0882235
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_5" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1580886134]
+transform = Transform3D(0.07319861, 0, -0.9973174, 0, 1, 0, 0.9973174, 0, 0.07319861, 21.239939, 0, -4.788088)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1320568
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_6" type="Node3D" parent="Layout/Composed/Cavern" unique_id=886633866]
+transform = Transform3D(-0.085535705, 0, 0.9963351, 0, 1, 0, -0.9963351, 0, -0.085535705, 20.042988, 0, -8.708581)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0047137
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_2" type="Node3D" parent="Layout/Composed/Cavern" unique_id=649141867]
+transform = Transform3D(0.7991377, 0, -0.601148, 0, 1, 0, 0.601148, 0, 0.7991377, 22.391708, 0, 1.640331)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.1652055
+collider = 3
+
+[node name="Heart_Wall_7" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1831670768]
+transform = Transform3D(0.59798753, 0, -0.8015054, 0, 1, 0, 0.8015054, 0, 0.59798753, 18.435072, 0, -12.679825)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.95010966
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_8" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1444454055]
+transform = Transform3D(-0.60110617, 0, 0.7991692, 0, 1, 0, -0.7991692, 0, -0.60110617, 15.7697935, 0, -15.682564)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0584753
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_9" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1318515086]
+transform = Transform3D(0.6615685, 0, -0.7498847, 0, 1, 0, 0.7498847, 0, 0.6615685, 13.419464, 0, -18.951797)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.962046
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_3" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1375095291]
+transform = Transform3D(0.098951824, 0, 0.9950922, 0, 1, 0, -0.9950922, 0, 0.098951824, 20.202015, 0, -11.062242)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.1909155
+collider = 3
+
+[node name="Heart_Wall_10" type="Node3D" parent="Layout/Composed/Cavern" unique_id=909637122]
+transform = Transform3D(-0.8111731, 0, 0.58480614, 0, 1, 0, -0.58480614, 0, -0.8111731, 9.772637, 0, -21.670454)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1256427
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_11" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1951164774]
+transform = Transform3D(0.8951495, 0, -0.44576597, 0, 1, 0, 0.44576597, 0, 0.8951495, 5.9736834, 0, -24.286966)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0047495
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_4" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1480490325]
+transform = Transform3D(0.71953195, 0, 0.6944594, 0, 1, 0, -0.6944594, 0, 0.71953195, 11.983362, 0, -20.794764)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.2519777
+collider = 3
+
+[node name="Heart_Wall_12" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1204597397]
+transform = Transform3D(0.99046975, 0, -0.13773037, 0, 1, 0, 0.13773037, 0, 0.99046975, 1.9173808, 0, -26.190287)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0607893
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_13" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1825842134]
+transform = Transform3D(0.975277, 0, -0.22098601, 0, 1, 0, 0.22098601, 0, 0.975277, -1.7856076, 0, -27.11332)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0261773
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_5" type="Node3D" parent="Layout/Composed/Cavern" unique_id=851946182]
+transform = Transform3D(0.19866261, 0, -0.98006797, 0, 1, 0, 0.98006797, 0, 0.19866261, 3.7354152, 0, -25.931974)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.1379837
+collider = 3
+
+[node name="Heart_Wall_14" type="Node3D" parent="Layout/Composed/Cavern" unique_id=467920456]
+transform = Transform3D(0.78604317, 0, 0.61817163, 0, 1, 0, -0.61817163, 0, 0.78604317, -6.1835065, 0, -26.088072)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1177901
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_15" type="Node3D" parent="Layout/Composed/Cavern" unique_id=605374100]
+transform = Transform3D(-0.7567734, 0, -0.6536773, 0, 1, 0, 0.6536773, 0, -0.7567734, -8.856081, 0, -23.059443)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.104751
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_6" type="Node3D" parent="Layout/Composed/Cavern" unique_id=625568584]
+transform = Transform3D(-0.54965734, 0, -0.8353902, 0, 1, 0, 0.8353902, 0, -0.54965734, -4.0731835, 0, -27.702297)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.3745227
+collider = 3
+
+[node name="Heart_Wall_16" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1159359421]
+transform = Transform3D(0.6388432, 0, 0.769337, 0, 1, 0, -0.769337, 0, 0.6388432, -11.937316, 0, -20.308527)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.087979
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_17" type="Node3D" parent="Layout/Composed/Cavern" unique_id=247444961]
+transform = Transform3D(0.64090323, 0, 0.7676217, 0, 1, 0, -0.7676217, 0, 0.64090323, -14.276243, 0, -17.029646)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0412167
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_18" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1445819320]
+transform = Transform3D(0.594267, 0, 0.8042678, 0, 1, 0, -0.8042678, 0, 0.594267, -17.235802, 0, -14.275914)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0632361
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_7" type="Node3D" parent="Layout/Composed/Cavern" unique_id=64803201]
+transform = Transform3D(-0.9242459, 0, -0.3817978, 0, 1, 0, 0.3817978, 0, -0.9242459, -10.456654, 0, -22.276018)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.244817
+collider = 3
+
+[node name="Heart_Wall_19" type="Node3D" parent="Layout/Composed/Cavern" unique_id=974843752]
+transform = Transform3D(0.2720801, 0, 0.9622746, 0, 1, 0, -0.9622746, 0, 0.2720801, -19.503496, 0, -10.554717)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.961851
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_20" type="Node3D" parent="Layout/Composed/Cavern" unique_id=395087572]
+transform = Transform3D(0.2826909, 0, 0.95921105, 0, 1, 0, -0.95921105, 0, 0.2826909, -20.77615, 0, -6.730396)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0030931
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_21" type="Node3D" parent="Layout/Composed/Cavern" unique_id=608127589]
+transform = Transform3D(-0.3952229, 0, -0.91858524, 0, 1, 0, 0.91858524, 0, -0.3952229, -22.254015, 0, -2.9830306)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1287498
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_8" type="Node3D" parent="Layout/Composed/Cavern" unique_id=93048139]
+transform = Transform3D(-0.74005216, 0, 0.6725495, 0, 1, 0, -0.6725495, 0, -0.74005216, -18.736448, 0, -12.585607)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.3372035
+collider = 3
+
+[node name="Heart_Wall_22" type="Node3D" parent="Layout/Composed/Cavern" unique_id=983617858]
+transform = Transform3D(-0.19644347, 0, 0.9805151, 0, 1, 0, -0.9805151, 0, -0.19644347, -22.710327, 0, 1.2893746)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0761381
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_23" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1330849465]
+transform = Transform3D(0.23404512, 0, -0.9722257, 0, 1, 0, 0.9722257, 0, 0.23404512, -21.899912, 0, 4.804246)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.9838506
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_24" type="Node3D" parent="Layout/Composed/Cavern" unique_id=745506496]
+transform = Transform3D(-0.2946745, 0, 0.9555977, 0, 1, 0, -0.9555977, 0, -0.2946745, -20.831432, 0, 8.267507)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1311394
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_9" type="Node3D" parent="Layout/Composed/Cavern" unique_id=927928806]
+transform = Transform3D(-0.88279295, 0, 0.46976227, 0, 1, 0, -0.46976227, 0, -0.88279295, -23.115334, 0, -0.5979242)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.3385738
+collider = 3
+
+[node name="Heart_Wall_25" type="Node3D" parent="Layout/Composed/Cavern" unique_id=2019849248]
+transform = Transform3D(-0.7065592, 0, 0.70765394, 0, 1, 0, -0.70765394, 0, -0.7065592, -19.387638, 0, 12.180415)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.9994228
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_26" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1109605818]
+transform = Transform3D(-0.68151116, 0, 0.7318077, 0, 1, 0, -0.7318077, 0, -0.68151116, -16.662287, 0, 15.132322)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0544018
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_27" type="Node3D" parent="Layout/Composed/Cavern" unique_id=564407609]
+transform = Transform3D(0.5821169, 0, -0.8131051, 0, 1, 0, 0.8131051, 0, 0.5821169, -13.800893, 0, 17.969116)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.96285725
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_10" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1637666732]
+transform = Transform3D(0.27389452, 0, -0.96175975, 0, 1, 0, 0.96175975, 0, 0.27389452, -20.808723, 0, 10.547909)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.2267371
+collider = 3
+
+[node name="Heart_Wall_28" type="Node3D" parent="Layout/Composed/Cavern" unique_id=375345671]
+transform = Transform3D(0.9851561, 0, -0.17166093, 0, 1, 0, 0.17166093, 0, 0.9851561, -10.362781, 0, 20.473623)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.022112
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_29" type="Node3D" parent="Layout/Composed/Cavern" unique_id=433189855]
+transform = Transform3D(0.9724156, 0, -0.23325484, 0, 1, 0, 0.23325484, 0, 0.9724156, -6.6127243, 0, 21.50115)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1480007
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_30" type="Node3D" parent="Layout/Composed/Cavern" unique_id=2116617227]
+transform = Transform3D(0.94999486, 0, -0.31226546, 0, 1, 0, 0.31226546, 0, 0.94999486, -2.8000088, 0, 22.27804)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.9841067
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_11" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1597830929]
+transform = Transform3D(-0.90682036, 0, 0.42151728, 0, 1, 0, -0.42151728, 0, -0.90682036, -12.593499, 0, 20.146412)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.3253367
+collider = 3
+
+[node name="Heart_Wall_31" type="Node3D" parent="Layout/Composed/Cavern" unique_id=250224730]
+transform = Transform3D(0.9412008, 0, 0.33784768, 0, 1, 0, -0.33784768, 0, 0.9412008, 1.7060606, 0, 22.090334)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0755599
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_32" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1680300122]
+transform = Transform3D(-0.9506424, 0, -0.31028855, 0, 1, 0, 0.31028855, 0, -0.9506424, 5.531963, 0, 20.000757)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.0998026
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_33" type="Node3D" parent="Layout/Composed/Cavern" unique_id=595178532]
+transform = Transform3D(-0.94534487, 0, -0.32607228, 0, 1, 0, 0.32607228, 0, -0.94534487, 9.6203375, 0, 18.548616)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 0.971109
+collider = 3
+occluder = true
+
+[node name="Heart_Rock_12" type="Node3D" parent="Layout/Composed/Cavern" unique_id=1629757716]
+transform = Transform3D(0.9745316, 0, -0.22425033, 0, 1, 0, 0.22425033, 0, 0.9745316, -0.73229444, 0, 23.120047)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.2388759
+collider = 3
+
+[node name="Heart_Rock_13" type="Node3D" parent="Layout/Composed/Cavern" unique_id=623525861]
+transform = Transform3D(-0.5756708, 0, -0.81768155, 0, 1, 0, 0.81768155, 0, -0.5756708, 11.91969, 0, 18.006317)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.1291932
+collider = 3
+
+[node name="Niche" type="Node3D" parent="Layout/Composed" unique_id=1477311293]
+
+[node name="Heart_Wall_34" type="Node3D" parent="Layout/Composed/Niche" unique_id=885577463]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 19.480791, 0, 13.399673)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1833333333333333
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_35" type="Node3D" parent="Layout/Composed/Niche" unique_id=157925749]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 13.399673, 0, 19.480791)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.1833333333333333
+collider = 3
+occluder = true
+
+[node name="Heart_Wall_36" type="Node3D" parent="Layout/Composed/Niche" unique_id=488850412]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 19.374725, 0, 19.374725)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.4666666666666668
+collider = 3
+occluder = true
+
+[node name="Beyond" type="Node3D" parent="Layout/Composed" unique_id=1859779916]
+
+[node name="Heart_Rock_14" type="Node3D" parent="Layout/Composed/Beyond" unique_id=2128978635]
+transform = Transform3D(0.9999025, 0, -0.013964024, 0, 1, 0, 0.013964024, 0, 0.9999025, -39.59798, 0, 2.828427)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.4744184
+
+[node name="Heart_Rock_15" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1071695432]
+transform = Transform3D(0.075290605, 0, 0.9971616, 0, 1, 0, -0.9971616, 0, 0.075290605, 36.769554, 0, -2.828427)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.2590324
+
+[node name="Heart_Rib_3" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1121097184]
+transform = Transform3D(0.9842284, 0, -0.17690271, 0, 1, 0, 0.17690271, 0, 0.9842284, -4.2426405, 0, 38.183765)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rib"
+model_scale = 1.4443752
+
+[node name="Heart_Rock_16" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1604555354]
+transform = Transform3D(-0.9973005, 0, -0.0734279, 0, 1, 0, 0.0734279, 0, -0.9973005, 5.656854, 0, -36.769554)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.3908198
+
+[node name="Heart_Wall_37" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1061218682]
+transform = Transform3D(-0.87367076, 0, -0.48651764, 0, 1, 0, 0.48651764, 0, -0.87367076, -20.506096, 0, -23.334524)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.6047013
+
+[node name="Heart_Vein_Pillar_7" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1762505882]
+transform = Transform3D(-0.7834706, 0, -0.6214289, 0, 1, 0, 0.6214289, 0, -0.7834706, 11.313708, 0, 31.112698)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 1.423134
+
+[node name="Heart_Wall_38" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1794532115]
+transform = Transform3D(-0.811463, 0, 0.5844038, 0, 1, 0, -0.5844038, 0, -0.811463, 31.112698, 0, 11.313708)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.3184474
+
+[node name="Heart_Rock_17" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1170786681]
+transform = Transform3D(0.007531107, 0, -0.9999716, 0, 1, 0, 0.9999716, 0, 0.007531107, -24.04163, 0, 21.213203)
+script = ExtResource("4_iivet")
+env_name = "Heart_Rock"
+model_scale = 1.3823751
+
+[node name="Heart_Wall_39" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1724080319]
+transform = Transform3D(-0.82134527, 0, -0.57043135, 0, 1, 0, 0.57043135, 0, -0.82134527, 23.334524, 0, -23.334524)
+script = ExtResource("4_iivet")
+env_name = "Heart_Wall"
+model_scale = 1.359879
+
+[node name="Heart_Vein_Pillar_8" type="Node3D" parent="Layout/Composed/Beyond" unique_id=1651073868]
+transform = Transform3D(-0.22278918, 0, 0.9748666, 0, 1, 0, -0.9748666, 0, -0.22278918, -4.2426405, 0, -38.183765)
+script = ExtResource("4_iivet")
+env_name = "Heart_Vein_Pillar"
+model_scale = 1.4225928
+
+[node name="Ground" type="Node3D" parent="Layout/Composed" unique_id=145753919]
+
+[node name="Ground_heart_fossil_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1436630851]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+script = ExtResource("7_mtikd")
+ground = "heart_fossil"
+size = Vector2(110, 110)
+
+[node name="Ground_heart_ashvein_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=1246428369]
+transform = Transform3D(0.96718454, 0, 0.25407493, 0, 1, 0, -0.25407493, 0, 0.96718454, -18.384777, 0, 1.4142135)
+script = ExtResource("7_mtikd")
+ground = "heart_ashvein"
+size = Vector2(14, 12)
+layer = 1
+edge = 3.5
+
+[node name="Ground_heart_ashvein_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=506129073]
+transform = Transform3D(0.8988739, 0, 0.43820727, 0, 1, 0, -0.43820727, 0, 0.8988739, 19.79899, 0, 0)
+script = ExtResource("7_mtikd")
+ground = "heart_ashvein"
+size = Vector2(14, 12)
+layer = 1
+edge = 3.5
+
+[node name="Ground_heart_ashvein_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=866966978]
+transform = Transform3D(0.9994138, 0, 0.0342365, 0, 1, 0, -0.0342365, 0, 0.9994138, 2.828427, 0, -19.79899)
+script = ExtResource("7_mtikd")
+ground = "heart_ashvein"
+size = Vector2(14, 12)
+layer = 1
+edge = 3.5
+
+[node name="Ground_heart_ashvein_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=58630728]
+transform = Transform3D(0.9885801, 0, 0.1506962, 0, 1, 0, -0.1506962, 0, 0.9885801, -1.4142135, 0, 18.384777)
+script = ExtResource("7_mtikd")
+ground = "heart_ashvein"
+size = Vector2(14, 12)
+layer = 1
+edge = 3.5
+
+[node name="Ground_heart_flagstone_1" type="Node3D" parent="Layout/Composed/Ground" unique_id=984715618]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -1.4142135, 0, -1.4142135)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(19, 19)
+layer = 2
+edge = 2.5
+
+[node name="Ground_heart_flagstone_2" type="Node3D" parent="Layout/Composed/Ground" unique_id=1334363892]
+transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, -1.4142135, 0, -1.4142135)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(19, 19)
+layer = 2
+edge = 2.5
+
+[node name="Ground_heart_flagstone_3" type="Node3D" parent="Layout/Composed/Ground" unique_id=1257753291]
+transform = Transform3D(-0.25881904, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, -0.25881904, -1.4142135, 0, -1.4142135)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(19, 19)
+layer = 2
+edge = 2.5
+
+[node name="Ground_heart_flagstone_4" type="Node3D" parent="Layout/Composed/Ground" unique_id=1280700405]
+transform = Transform3D(0.17666407, 0, -0.9842712, 0, 1, 0, 0.9842712, 0, 0.17666407, -8.308505, 0, -0.1767767)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(3.2, 15.608927)
+layer = 3
+edge = 1.0
+
+[node name="Ground_heart_flagstone_5" type="Node3D" parent="Layout/Composed/Ground" unique_id=897860652]
+transform = Transform3D(0.96244967, 0, -0.27146018, 0, 1, 0, 0.27146018, 0, 0.96244967, -3.3587573, 0, 5.4800777)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(3.2, 15.926549)
+layer = 3
+edge = 1.0
+
+[node name="Ground_heart_flagstone_6" type="Node3D" parent="Layout/Composed/Ground" unique_id=1881595084]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.363961, 0, -1.4142135)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(3.2, 17.15635)
+layer = 3
+edge = 1.0
+
+[node name="Ground_heart_flagstone_7" type="Node3D" parent="Layout/Composed/Ground" unique_id=962758211]
+transform = Transform3D(-0.9999469, 0, 0.010308711, 0, 1, 0, -0.010308711, 0, -0.9999469, -1.3081475, 0, -11.702617)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(3.2, 22.177902)
+layer = 3
+edge = 1.0
+
+[node name="Ground_heart_flagstone_8" type="Node3D" parent="Layout/Composed/Ground" unique_id=1848790867]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 7.071068, 0, 7.071068)
+script = ExtResource("7_mtikd")
+ground = "heart_flagstone"
+size = Vector2(3.2, 25.599998)
+layer = 3
+edge = 1.0

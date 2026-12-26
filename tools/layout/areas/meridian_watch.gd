@@ -11,6 +11,8 @@ extends "res://tools/layout/rift_isles.gd"
 ##   north       tents, chain winches (small anchors) on the rim
 ##   north-east  the great iron anchor at the head of the anchor bridge, Wayfinder Sabeth; across the bridge the
 ##               first drifting island and the way on to the Shattered Approach
+##   south       FP-14d: at the foot of the cliff wall on the south lobe, the Root Stair down to Hearthdeep (Region VII),
+##               still being built until the Void Architect falls (composed last, so the rest keeps its placements)
 ## The cliff wall closes the camp's south-west; everywhere else the rock ends in the starless deep.
 
 const SCENE := "res://scenes/world/meridian_watch.tscn"
@@ -51,6 +53,7 @@ func compose(comp: LayoutComposer) -> void:
 	build_rims()
 	_outside()
 	_ground()
+	_root_stair()
 
 
 # ----------------------------------------------------------------- the cliff top (three lobes) and the first island
@@ -204,3 +207,20 @@ func _ground() -> void:
 	for t in [S(-13.5, -2.0), S(-8.5, -12.0), S(9.0, -11.0), S(11.0, 8.5), S(-17.0, -13.0)]:
 		c.path("rift_flagstone", b, t, 3.2, 3, 1.0)
 	c.path("rift_crystal", S(ROAD_A.x + 2.0, ROAD_A.y + 2.0), S(ROAD_B.x, ROAD_B.y), 4.5, 3, 1.2)
+
+
+# ----------------------------------------------------------------- south: the Root Stair down to Hearthdeep (FP-14d)
+func _root_stair() -> void:
+	c.begin("RootStair")
+	var top := Vector2(4.6, -24.2)
+	var inward := S(SOUTH.x, SOUTH.y)
+	var st := S(top.x, top.y)
+	c.prop("Heart_Stairs", st, LayoutComposer.face(inward, st), 1.1)
+	for s in [-1.0, 1.0]:
+		c.prop("Heart_Vein_Pillar", S(top.x + s * 2.9, top.y + 0.6), c.rng.randf() * 360.0, 0.55)
+	var foot := S(top.x - 0.2, top.y + 2.6)
+	c.point(LayoutPoint.Kind.PORTAL, foot, LayoutComposer.face(inward, foot), {"target_area": "hearthdeep",
+		"target_spawn": "from_meridian", "label": "Hearthdeep (the Root Stair)", "model": "none",
+		"requires_flag": "void_architect_defeated", "locked_text": "The stair down is still being built."})
+	c.light(st + Vector3(0, 2.2, 0), 1.1, 6.0, HEARTGLOW, false)
+	c.spawn("from_hearthdeep", S(top.x - 1.0, top.y + 6.0), LayoutComposer.face(foot, inward))

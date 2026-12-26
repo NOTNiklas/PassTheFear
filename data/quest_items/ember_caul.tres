@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="QuestItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest_item_definition.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+item_id = "ember_caul"
+display_name = "The Ember Caul"
+description = "A thin red membrane, warm as a hand, that Ysolt wore over her face when she sang. It still beats, very slowly, when you hold it near the stone. Half of what the Heart Gate asks for."
+color = Color(1, 0.42, 0.2, 1)
+model = "Sigil"

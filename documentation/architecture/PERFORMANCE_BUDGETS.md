@@ -313,3 +313,19 @@ The throne, the old worst case, is now at 22 % of the 2 000 draw-call budget.
 - The fights add at runtime: Vharos 3 voidspawn and short-lived wells; the Architect 2 rift stalkers, 3 voidspawn, wells, crumbling pools and the Unmaking's 18 tiles in phase 3. That is at most about 20 enemies in the Heart.
 - Draw calls were not measured (headless).
 
+
+### Region VII hub and first areas (FP-14d/e, 2026-12-26)
+`PERF=1 PERF_AREAS=hearthdeep,ribwall_descent,unmade_shallows`, headless, same driver, single run.
+
+| Area | Enemies | Enemy AI ms (≤ 2) | Process ms (≤ 6) | Physics ms (≤ 8) | Nodes (≤ 5 000) | Worst frame | Result |
+|---|---|---|---|---|---|---|---|
+| hearthdeep (hub) | 0 | 0.00 | 0.62 | 0.43 | 1 069 | 8 ms | PASS |
+| ribwall_descent | 48 | 0.29 | 1.15 | 1.43 | 2 611 | 8 ms | PASS |
+| unmade_shallows | 51 incl. Ysolt | 0.35 | 1.44 | 1.36 | 2 811 | 9 ms | PASS |
+
+`PERF RESULT: 0 budget warnings`.
+- Layout lights: Hearthdeep, the Descent and the Shallows each stay within the cap of 12 (checked by `test_heart_areas`).
+- The Descent has 6 road veins at load; the First Beat adds 4 veins and 2 inversions in the rib hall (10 / 2 of the caps 12 / 8).
+  The Shallows have 8 veins and 5 inversions in the layout; Ysolt's mends add short-lived folds under the player (2.4 s each).
+- The static batcher instances 189 (Descent) and 178 (Shallows) models into 59 and 68 multimeshes.
+- Draw calls were not measured (headless).
